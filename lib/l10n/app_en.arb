@@ -1,0 +1,39 @@
+
+{
+  "@@locale": "en",
+  "appTitle": "UTS Mobile",
+  "applicant": "Applicant",
+  "student": "Student",
+  "tuitionTitle": "Tuition fees",
+  "academicYear": "Academic year",
+  "perYear": "per year",
+  "demoData": "Demo data",
+  "demoWarning": "Prices are for testing purposes only.",
+  "tuitionUnavailable": "Tuition fees are not published yet",
+  "retry": "Retry",
+
+  "admissionBannerLabel": "UNIVERSITY ADMISSIONS",
+  "admissionBannerTitle": "Your journey starts here",
+  "admissionBannerDescription": "Everything future students need in one app.",
+  "admissionSection": "Admissions",
+  "programsTitle": "Educational programs",
+  "programsSubtitle": "Programs and fields of study",
+  "tuitionSubtitle": "Tuition information",
+  "calendarTitle": "Admission calendar",
+  "calendarSubtitle": "Important dates",
+  "documentsTitle": "Documents",
+  "documentsSubtitle": "Required admission documents",
+  "dormitoryTitle": "Dormitory",
+  "dormitorySubtitle": "Accommodation and housing",
+  "contactsTitle": "Contacts",
+  "contactsSubtitle": "Admissions office",
+  "admissionInfo": "Admission information will be updated when official university data becomes available.",
+  
+  "tuitionSearch": "Search educational programs",
+  "tuitionDemoWarning": "Demo prices. These are not official tuition fees.",
+  "tuitionDataSource": "Data source",
+  "tuitionApiUnavailable": "Tuition API is not connected yet",
+  "tuitionNoResults": "No programs found",
+  "tuitionYear": "Academic year"
+
+}

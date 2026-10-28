@@ -1,0 +1,39 @@
+
+{
+  "@@locale": "kk",
+  "appTitle": "UTS Mobile",
+  "applicant": "Талапкер",
+  "student": "Студент",
+  "tuitionTitle": "Оқу ақысы",
+  "academicYear": "Оқу жылы",
+  "perYear": "жылына",
+  "demoData": "Демонстрациялық деректер",
+  "demoWarning": "Бағалар тек тестілеу үшін көрсетілген.",
+  "tuitionUnavailable": "Оқу ақысы әлі жарияланбаған",
+  "retry": "Қайталау",
+  
+  "admissionBannerLabel": "УНИВЕРСИТЕТКЕ ТҮСУ",
+  "admissionBannerTitle": "Болашағың осы жерден басталады",
+  "admissionBannerDescription": "Болашақ студенттерге қажетті ақпарат бір қосымшада.",
+  "admissionSection": "Оқуға түсу",
+  "programsTitle": "Білім беру бағдарламалары",
+  "programsSubtitle": "Мамандықтар мен бағыттар",
+  "tuitionSubtitle": "Оқу ақысы туралы ақпарат",
+  "calendarTitle": "Қабылдау күнтізбесі",
+  "calendarSubtitle": "Маңызды күндер",
+  "documentsTitle": "Құжаттар",
+  "documentsSubtitle": "Оқуға түсу үшін қажетті құжаттар",
+  "dormitoryTitle": "Жатақхана",
+  "dormitorySubtitle": "Тұру және орналастыру",
+  "contactsTitle": "Байланыс",
+  "contactsSubtitle": "Қабылдау комиссиясы",
+  "admissionInfo": "Оқуға түсу туралы ақпарат университеттің ресми деректері алынғаннан кейін жаңартылады.",
+
+  "tuitionSearch": "Білім беру бағдарламасын іздеу",
+  "tuitionDemoWarning": "Демонстрациялық бағалар. Ресми оқу ақысы болып саналмайды.",
+  "tuitionDataSource": "Деректер көзі",
+  "tuitionApiUnavailable": "Оқу ақысының API жүйесі әлі қосылмаған",
+  "tuitionNoResults": "Бағдарламалар табылмады",
+  "tuitionYear": "Оқу жылы"
+
+}

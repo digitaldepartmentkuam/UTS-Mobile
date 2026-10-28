@@ -1,8 +1,21 @@
 import 'package:flutter/material.dart';
 
+import '../../l10n/app_localizations.dart';
+
 import 'presentation/programs_screen.dart';
 import 'presentation/documents_screen.dart';
 import 'presentation/contacts_screen.dart';
+import 'presentation/tuition_screen.dart';
+
+// Независимые от языка идентификаторы разделов.
+enum ApplicantSection {
+  programs,
+  tuition,
+  calendar,
+  documents,
+  dormitory,
+  contacts,
+}
 
 class ApplicantHomeScreen extends StatelessWidget {
   const ApplicantHomeScreen({super.key});
@@ -11,15 +24,15 @@ class ApplicantHomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return Scaffold(
       appBar: AppBar(
-        title: const Text(
-          'Абитуриент',
-          style: TextStyle(fontWeight: FontWeight.w600),
+        title: Text(
+          l10n.applicant,
+          style: const TextStyle(fontWeight: FontWeight.w600),
         ),
-        centerTitle: false,
       ),
-
       body: SafeArea(
         child: LayoutBuilder(
           builder: (context, constraints) {
@@ -33,23 +46,23 @@ class ApplicantHomeScreen extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _buildWelcomeBanner(),
+                      _buildWelcomeBanner(l10n),
 
                       const SizedBox(height: 28),
 
                       Text(
-                        'Поступление',
+                        l10n.admissionSection,
                         style: Theme.of(context).textTheme.titleLarge
                             ?.copyWith(fontWeight: FontWeight.bold),
                       ),
 
                       const SizedBox(height: 16),
 
-                      _buildGrid(context, isWide),
+                      _buildGrid(isWide, l10n),
 
                       const SizedBox(height: 24),
 
-                      _buildInfoCard(),
+                      _buildInfoCard(l10n),
                     ],
                   ),
                 ),
@@ -61,7 +74,8 @@ class ApplicantHomeScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildWelcomeBanner() {
+  // Приветственный баннер.
+  Widget _buildWelcomeBanner(AppLocalizations l10n) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(24),
@@ -69,40 +83,39 @@ class ApplicantHomeScreen extends StatelessWidget {
         color: primaryColor,
         borderRadius: BorderRadius.circular(20),
       ),
-      child: const Column(
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'ПОСТУПЛЕНИЕ В УНИВЕРСИТЕТ',
-            style: TextStyle(
+            l10n.admissionBannerLabel,
+            style: const TextStyle(
               color: Colors.white70,
               fontSize: 12,
               letterSpacing: 1,
             ),
           ),
 
-          SizedBox(height: 12),
+          const SizedBox(height: 12),
 
           Text(
-            'Твой путь начинается здесь',
-            style: TextStyle(
+            l10n.admissionBannerTitle,
+            style: const TextStyle(
               color: Colors.white,
               fontSize: 24,
               fontWeight: FontWeight.bold,
             ),
           ),
 
-          SizedBox(height: 12),
+          const SizedBox(height: 12),
 
           Text(
-            'Всё необходимое для будущих студентов '
-            'в одном приложении.',
-            style: TextStyle(color: Colors.white, fontSize: 14),
+            l10n.admissionBannerDescription,
+            style: const TextStyle(color: Colors.white, fontSize: 14),
           ),
 
-          SizedBox(height: 12),
+          const SizedBox(height: 12),
 
-          Align(
+          const Align(
             alignment: Alignment.centerRight,
             child: Icon(Icons.school_rounded, size: 60, color: Colors.white70),
           ),
@@ -111,37 +124,44 @@ class ApplicantHomeScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildGrid(BuildContext context, bool isWide) {
+  // Сетка разделов.
+  Widget _buildGrid(bool isWide, AppLocalizations l10n) {
     final items = [
       _ApplicantItem(
-        'Образовательные программы',
-        'Специальности и направления',
-        Icons.menu_book_outlined,
+        section: ApplicantSection.programs,
+        title: l10n.programsTitle,
+        subtitle: l10n.programsSubtitle,
+        icon: Icons.menu_book_outlined,
       ),
       _ApplicantItem(
-        'Стоимость обучения',
-        'Информация об оплате',
-        Icons.payments_outlined,
+        section: ApplicantSection.tuition,
+        title: l10n.tuitionTitle,
+        subtitle: l10n.tuitionSubtitle,
+        icon: Icons.payments_outlined,
       ),
       _ApplicantItem(
-        'Календарь поступления',
-        'Важные даты',
-        Icons.calendar_month_outlined,
+        section: ApplicantSection.calendar,
+        title: l10n.calendarTitle,
+        subtitle: l10n.calendarSubtitle,
+        icon: Icons.calendar_month_outlined,
       ),
       _ApplicantItem(
-        'Документы',
-        'Что необходимо для поступления',
-        Icons.description_outlined,
+        section: ApplicantSection.documents,
+        title: l10n.documentsTitle,
+        subtitle: l10n.documentsSubtitle,
+        icon: Icons.description_outlined,
       ),
       _ApplicantItem(
-        'Общежитие',
-        'Проживание и заселение',
-        Icons.apartment_outlined,
+        section: ApplicantSection.dormitory,
+        title: l10n.dormitoryTitle,
+        subtitle: l10n.dormitorySubtitle,
+        icon: Icons.apartment_outlined,
       ),
       _ApplicantItem(
-        'Контакты',
-        'Приёмная комиссия',
-        Icons.support_agent_outlined,
+        section: ApplicantSection.contacts,
+        title: l10n.contactsTitle,
+        subtitle: l10n.contactsSubtitle,
+        icon: Icons.support_agent_outlined,
       ),
     ];
 
@@ -156,14 +176,13 @@ class ApplicantHomeScreen extends StatelessWidget {
         mainAxisExtent: 170,
       ),
       itemBuilder: (context, index) {
-        final item = items[index];
-
-        return _ApplicantCard(item: item);
+        return _ApplicantCard(item: items[index]);
       },
     );
   }
 
-  Widget _buildInfoCard() {
+  // Информационный блок.
+  Widget _buildInfoCard(AppLocalizations l10n) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
@@ -171,19 +190,17 @@ class ApplicantHomeScreen extends StatelessWidget {
         color: const Color(0xFFE8F0FF),
         borderRadius: BorderRadius.circular(16),
       ),
-      child: const Row(
+      child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.info_outline, color: primaryColor),
+          const Icon(Icons.info_outline, color: primaryColor),
 
-          SizedBox(width: 12),
+          const SizedBox(width: 12),
 
           Expanded(
             child: Text(
-              'Информация о поступлении будет '
-              'обновляться после подключения '
-              'официальных данных университета.',
-              style: TextStyle(color: Color(0xFF24446F)),
+              l10n.admissionInfo,
+              style: const TextStyle(color: Color(0xFF24446F)),
             ),
           ),
         ],
@@ -192,18 +209,81 @@ class ApplicantHomeScreen extends StatelessWidget {
   }
 }
 
+// Модель элемента меню.
 class _ApplicantItem {
+  final ApplicantSection section;
   final String title;
   final String subtitle;
   final IconData icon;
 
-  const _ApplicantItem(this.title, this.subtitle, this.icon);
+  const _ApplicantItem({
+    required this.section,
+    required this.title,
+    required this.subtitle,
+    required this.icon,
+  });
 }
 
+// Карточка раздела.
 class _ApplicantCard extends StatelessWidget {
   final _ApplicantItem item;
 
   const _ApplicantCard({required this.item});
+
+  void _openSection(BuildContext context) {
+    Widget? screen;
+
+    switch (item.section) {
+      case ApplicantSection.programs:
+        screen = const ProgramsScreen();
+        break;
+
+      case ApplicantSection.tuition:
+        screen = const TuitionScreen();
+        break;
+
+      case ApplicantSection.documents:
+        screen = const DocumentsScreen();
+        break;
+
+      case ApplicantSection.contacts:
+        screen = const ContactsScreen();
+        break;
+
+      case ApplicantSection.calendar:
+      case ApplicantSection.dormitory:
+        screen = null;
+        break;
+    }
+
+    if (screen != null) {
+      Navigator.of(context)
+          .push(MaterialPageRoute<void>(builder: (_) => screen!));
+      return;
+    }
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          '${item.title}: '
+          '${_comingSoonMessage(context)}',
+        ),
+      ),
+    );
+  }
+
+  String _comingSoonMessage(BuildContext context) {
+    final language = Localizations.localeOf(context).languageCode;
+
+    switch (language) {
+      case 'kk':
+        return 'Бөлім әзірленуде';
+      case 'en':
+        return 'Coming soon';
+      default:
+        return 'Раздел пока в разработке';
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -211,35 +291,7 @@ class _ApplicantCard extends StatelessWidget {
       margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: () {
-          if (item.title == 'Образовательные программы') {
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => const ProgramsScreen()),
-            );
-            return;
-          }
-
-          if (item.title == 'Документы') {
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => const DocumentsScreen()),
-            );
-            return;
-          }
-
-          if (item.title == 'Контакты') {
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => const ContactsScreen()),
-            );
-            return;
-          }
-
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Раздел "${item.title}" пока в разработке')),
-          );
-        },
+        onTap: () => _openSection(context),
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Column(

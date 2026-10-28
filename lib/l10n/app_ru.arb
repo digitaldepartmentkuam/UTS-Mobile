@@ -1,0 +1,39 @@
+
+{
+  "@@locale": "ru",
+  "appTitle": "UTS Mobile",
+  "applicant": "Абитуриент",
+  "student": "Студент",
+  "tuitionTitle": "Стоимость обучения",
+  "academicYear": "Учебный год",
+  "perYear": "в год",
+  "demoData": "Демонстрационные данные",
+  "demoWarning": "Цены приведены только для тестирования.",
+  "tuitionUnavailable": "Стоимость пока не опубликована",
+  "retry": "Повторить",
+
+  "admissionBannerLabel": "ПОСТУПЛЕНИЕ В УНИВЕРСИТЕТ",
+  "admissionBannerTitle": "Твой путь начинается здесь",
+  "admissionBannerDescription": "Всё необходимое для будущих студентов в одном приложении.",
+  "admissionSection": "Поступление",
+  "programsTitle": "Образовательные программы",
+  "programsSubtitle": "Специальности и направления",
+  "tuitionSubtitle": "Информация об оплате",
+  "calendarTitle": "Календарь поступления",
+  "calendarSubtitle": "Важные даты",
+  "documentsTitle": "Документы",
+  "documentsSubtitle": "Что необходимо для поступления",
+  "dormitoryTitle": "Общежитие",
+  "dormitorySubtitle": "Проживание и заселение",
+  "contactsTitle": "Контакты",
+  "contactsSubtitle": "Приёмная комиссия",
+  "admissionInfo": "Информация о поступлении обновляется после получения официальных данных университета.",
+
+  "tuitionSearch": "Поиск образовательной программы",
+  "tuitionDemoWarning": "Демонстрационные цены. Не являются официальной стоимостью обучения.",
+  "tuitionDataSource": "Источник данных",
+  "tuitionApiUnavailable": "API стоимости обучения пока не подключён",
+  "tuitionNoResults": "Программы не найдены",
+  "tuitionYear": "Учебный год"
+
+}

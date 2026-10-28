@@ -1,36 +1,39 @@
-
 import 'package:flutter/material.dart';
 
 import '../applicant/applicant_home_screen.dart';
 import '../auth/login_screen.dart';
+
+import '../../shared/widgets/language_switcher.dart';
+import '../../l10n/app_localizations.dart';
 
 class WelcomeScreen extends StatelessWidget {
   const WelcomeScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return Scaffold(
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        actions: const [LanguageSwitcher(), SizedBox(width: 12)],
+      ),
       body: SafeArea(
         child: LayoutBuilder(
           builder: (context, constraints) {
-            final isLandscape =
-                constraints.maxWidth > constraints.maxHeight;
+            final isLandscape = constraints.maxWidth > constraints.maxHeight;
 
             return SingleChildScrollView(
               child: ConstrainedBox(
-                constraints: BoxConstraints(
-                  minHeight: constraints.maxHeight,
-                ),
+                constraints: BoxConstraints(minHeight: constraints.maxHeight),
                 child: Center(
                   child: Padding(
                     padding: const EdgeInsets.all(24),
                     child: ConstrainedBox(
-                      constraints: const BoxConstraints(
-                        maxWidth: 850,
-                      ),
+                      constraints: const BoxConstraints(maxWidth: 850),
                       child: Column(
-                        mainAxisAlignment:
-                            MainAxisAlignment.center,
+                        mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           const Icon(
                             Icons.school_rounded,
@@ -42,12 +45,8 @@ class WelcomeScreen extends StatelessWidget {
 
                           Text(
                             'UTS Mobile',
-                            style: Theme.of(context)
-                                .textTheme
-                                .headlineMedium
-                                ?.copyWith(
-                                  fontWeight: FontWeight.bold,
-                                ),
+                            style: Theme.of(context).textTheme.headlineMedium
+                                ?.copyWith(fontWeight: FontWeight.bold),
                           ),
 
                           const SizedBox(height: 8),
@@ -57,9 +56,7 @@ class WelcomeScreen extends StatelessWidget {
                             textAlign: TextAlign.center,
                           ),
 
-                          SizedBox(
-                            height: isLandscape ? 24 : 48,
-                          ),
+                          SizedBox(height: isLandscape ? 24 : 48),
 
                           Flex(
                             direction: isLandscape
@@ -70,9 +67,8 @@ class WelcomeScreen extends StatelessWidget {
                                 Expanded(
                                   child: _RoleCard(
                                     icon: Icons.school_outlined,
-                                    title: 'Абитуриент',
-                                    subtitle:
-                                        'Поступление и информация',
+                                    title: l10n.applicant,
+                                    subtitle: 'Поступление и информация',
                                     onTap: () {
                                       _openApplicant(context);
                                     },
@@ -81,9 +77,8 @@ class WelcomeScreen extends StatelessWidget {
                               else
                                 _RoleCard(
                                   icon: Icons.school_outlined,
-                                  title: 'Абитуриент',
-                                  subtitle:
-                                      'Поступление и информация',
+                                  title: l10n.applicant,
+                                  subtitle: 'Поступление и информация',
                                   onTap: () {
                                     _openApplicant(context);
                                   },
@@ -98,9 +93,8 @@ class WelcomeScreen extends StatelessWidget {
                                 Expanded(
                                   child: _RoleCard(
                                     icon: Icons.menu_book_outlined,
-                                    title: 'Студент',
-                                    subtitle:
-                                        'Вход в личный кабинет',
+                                    title: l10n.student,
+                                    subtitle: 'Вход в личный кабинет',
                                     onTap: () {
                                       _openLogin(context);
                                     },
@@ -109,9 +103,8 @@ class WelcomeScreen extends StatelessWidget {
                               else
                                 _RoleCard(
                                   icon: Icons.menu_book_outlined,
-                                  title: 'Студент',
-                                  subtitle:
-                                      'Вход в личный кабинет',
+                                  title: l10n.student,
+                                  subtitle: 'Вход в личный кабинет',
                                   onTap: () {
                                     _openLogin(context);
                                   },
@@ -134,18 +127,14 @@ class WelcomeScreen extends StatelessWidget {
   void _openApplicant(BuildContext context) {
     Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (_) => const ApplicantHomeScreen(),
-      ),
+      MaterialPageRoute(builder: (_) => const ApplicantHomeScreen()),
     );
   }
 
   void _openLogin(BuildContext context) {
     Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (_) => const LoginScreen(),
-      ),
+      MaterialPageRoute(builder: (_) => const LoginScreen()),
     );
   }
 }
@@ -168,17 +157,8 @@ class _RoleCard extends StatelessWidget {
     return Card(
       child: ListTile(
         contentPadding: const EdgeInsets.all(20),
-        leading: Icon(
-          icon,
-          size: 32,
-          color: const Color(0xFF2456B8),
-        ),
-        title: Text(
-          title,
-          style: const TextStyle(
-            fontWeight: FontWeight.bold,
-          ),
-        ),
+        leading: Icon(icon, size: 32, color: const Color(0xFF2456B8)),
+        title: Text(title, style: const TextStyle(fontWeight: FontWeight.bold)),
         subtitle: Text(subtitle),
         trailing: const Icon(Icons.chevron_right),
         onTap: onTap,
