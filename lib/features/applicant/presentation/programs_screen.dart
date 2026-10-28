@@ -1,13 +1,11 @@
-
 import 'package:flutter/material.dart';
-import 'package:dio/dio.dart';
 
-import '../../../core/config/app_config.dart';
 import '../data/api_program_repository.dart';
 import '../data/models/education_program.dart';
 // import '../data/mock_program_repository.dart';
 import '../domain/program_repository.dart';
 import 'program_details_screen.dart';
+import '../../../core/network/api_client.dart';
 
 class ProgramsScreen extends StatefulWidget {
   const ProgramsScreen({super.key});
@@ -17,20 +15,15 @@ class ProgramsScreen extends StatefulWidget {
 }
 
 class _ProgramsScreenState extends State<ProgramsScreen> {
-  late final ProgramRepository _repository =
-    ApiProgramRepository(
-      Dio(
-        BaseOptions(
-          baseUrl: AppConfig.apiBaseUrl,
-          connectTimeout: const Duration(seconds: 15),
-          receiveTimeout: const Duration(seconds: 15),
-        ),
-      ),
-    );
-  final TextEditingController _searchController =
-      TextEditingController();
+  late final ApiClient _apiClient = ApiClient();
 
-  late final Future<List<EducationProgram>> _programsFuture;
+  late final ProgramRepository _repository = ApiProgramRepository(
+    _apiClient.dio,
+  );
+
+  final TextEditingController _searchController = TextEditingController();
+
+  late Future<List<EducationProgram>> _programsFuture;
 
   String _searchQuery = '';
   String _selectedCategory = 'Все направления';
@@ -49,9 +42,7 @@ class _ProgramsScreenState extends State<ProgramsScreen> {
     super.dispose();
   }
 
-  List<EducationProgram> _filterPrograms(
-    List<EducationProgram> programs,
-  ) {
+  List<EducationProgram> _filterPrograms(List<EducationProgram> programs) {
     return programs.where((program) {
       final query = _searchQuery.toLowerCase();
 
@@ -67,24 +58,60 @@ class _ProgramsScreenState extends State<ProgramsScreen> {
     }).toList();
   }
 
+  void _reloadPrograms() {
+    setState(() {
+      _programsFuture = _repository.getPrograms();
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Образовательные программы'),
-      ),
+      appBar: AppBar(title: const Text('Образовательные программы')),
       body: FutureBuilder<List<EducationProgram>>(
         future: _programsFuture,
         builder: (context, snapshot) {
           if (snapshot.connectionState != ConnectionState.done) {
-            return const Center(
-              child: CircularProgressIndicator(),
-            );
+            return const Center(child: CircularProgressIndicator());
           }
 
           if (snapshot.hasError) {
-            return const Center(
-              child: Text('Не удалось загрузить программы'),
+            return Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(
+                      Icons.wifi_off_rounded,
+                      size: 52,
+                      color: Colors.grey,
+                    ),
+
+                    const SizedBox(height: 16),
+
+                    const Text(
+                      'Не удалось загрузить программы',
+                      textAlign: TextAlign.center,
+                    ),
+
+                    const SizedBox(height: 8),
+
+                    const Text(
+                      'Проверьте подключение к серверу.',
+                      textAlign: TextAlign.center,
+                    ),
+
+                    const SizedBox(height: 20),
+
+                    FilledButton.icon(
+                      onPressed: _reloadPrograms,
+                      icon: const Icon(Icons.refresh),
+                      label: const Text('Повторить'),
+                    ),
+                  ],
+                ),
+              ),
             );
           }
 
@@ -163,26 +190,21 @@ class _ProgramsScreenState extends State<ProgramsScreen> {
                   if (filtered.isEmpty)
                     const Padding(
                       padding: EdgeInsets.all(32),
-                      child: Center(
-                        child: Text('Программы не найдены'),
-                      ),
+                      child: Center(child: Text('Программы не найдены')),
                     )
                   else
                     GridView.builder(
                       shrinkWrap: true,
                       physics: const NeverScrollableScrollPhysics(),
                       itemCount: filtered.length,
-                      gridDelegate:
-                          SliverGridDelegateWithFixedCrossAxisCount(
+                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                         crossAxisCount: isWide ? 2 : 1,
                         mainAxisSpacing: 12,
                         crossAxisSpacing: 12,
                         mainAxisExtent: 145,
                       ),
                       itemBuilder: (context, index) {
-                        return _ProgramCard(
-                          program: filtered[index],
-                        );
+                        return _ProgramCard(program: filtered[index]);
                       },
                     ),
                 ],
@@ -198,9 +220,7 @@ class _ProgramsScreenState extends State<ProgramsScreen> {
 class _ProgramCard extends StatelessWidget {
   final EducationProgram program;
 
-  const _ProgramCard({
-    required this.program,
-  });
+  const _ProgramCard({required this.program});
 
   @override
   Widget build(BuildContext context) {
@@ -212,9 +232,7 @@ class _ProgramCard extends StatelessWidget {
           Navigator.push(
             context,
             MaterialPageRoute(
-              builder: (_) => ProgramDetailsScreen(
-                program: program,
-              ),
+              builder: (_) => ProgramDetailsScreen(program: program),
             ),
           );
         },
@@ -249,9 +267,7 @@ class _ProgramCard extends StatelessWidget {
                 program.category,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: Colors.grey,
-                ),
+                style: const TextStyle(color: Colors.grey),
               ),
             ],
           ),
