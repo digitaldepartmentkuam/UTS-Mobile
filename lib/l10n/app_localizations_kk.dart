@@ -107,4 +107,57 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get tuitionYear => 'Оқу жылы';
+
+  @override
+  String get calendarDemoWarning =>
+      'Демонстрациялық іс-шаралар. Бұл күндер қабылдау комиссиясының ресми мерзімдері емес.';
+
+  @override
+  String get calendarApiUnavailable =>
+      'Серверлік күнтізбе әлі қосылмаған. Ресми күндер жарияланған жоқ.';
+
+  @override
+  String get calendarLoadError => 'Күнтізбені жүктеу мүмкін болмады';
+
+  @override
+  String get calendarPreviousMonth => 'Алдыңғы ай';
+
+  @override
+  String get calendarNextMonth => 'Келесі ай';
+
+  @override
+  String get calendarChooseMonth => 'Күнді, айды және жылды таңдаңыз';
+
+  @override
+  String get calendarEventsForDay => 'Күн оқиғалары';
+
+  @override
+  String get calendarNoEvents => 'Таңдалған күнге іс-шара жоқ';
+
+  @override
+  String get calendarUpcoming => 'Алдағы іс-шаралар';
+
+  @override
+  String get calendarNoUpcoming => 'Алдағы іс-шаралар жоқ';
+
+  @override
+  String get calendarLocation => 'Өтетін орны';
+
+  @override
+  String get calendarClose => 'Жабу';
+
+  @override
+  String get calendarTypeDocuments => 'Құжаттарды қабылдау';
+
+  @override
+  String get calendarTypeExam => 'Қабылдау емтихандары';
+
+  @override
+  String get calendarTypeConsultation => 'Кеңес';
+
+  @override
+  String get calendarTypeResults => 'Нәтижелерді жариялау';
+
+  @override
+  String get calendarTypeOther => 'Басқа іс-шара';
 }

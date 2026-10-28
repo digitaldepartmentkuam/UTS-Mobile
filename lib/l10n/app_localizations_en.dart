@@ -107,4 +107,57 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tuitionYear => 'Academic year';
+
+  @override
+  String get calendarDemoWarning =>
+      'Demo events. These dates are not official admissions deadlines.';
+
+  @override
+  String get calendarApiUnavailable =>
+      'The server calendar is not connected yet. Official dates have not been published.';
+
+  @override
+  String get calendarLoadError => 'Could not load the calendar';
+
+  @override
+  String get calendarPreviousMonth => 'Previous month';
+
+  @override
+  String get calendarNextMonth => 'Next month';
+
+  @override
+  String get calendarChooseMonth => 'Choose a date, month and year';
+
+  @override
+  String get calendarEventsForDay => 'Events for the day';
+
+  @override
+  String get calendarNoEvents => 'There are no events on the selected day';
+
+  @override
+  String get calendarUpcoming => 'Upcoming events';
+
+  @override
+  String get calendarNoUpcoming => 'There are no upcoming events';
+
+  @override
+  String get calendarLocation => 'Location';
+
+  @override
+  String get calendarClose => 'Close';
+
+  @override
+  String get calendarTypeDocuments => 'Document submission';
+
+  @override
+  String get calendarTypeExam => 'Entrance assessments';
+
+  @override
+  String get calendarTypeConsultation => 'Consultation';
+
+  @override
+  String get calendarTypeResults => 'Results publication';
+
+  @override
+  String get calendarTypeOther => 'Other event';
 }

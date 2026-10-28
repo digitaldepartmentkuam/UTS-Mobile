@@ -1,4 +1,3 @@
-
 class TuitionFee {
   final String programCode;
   final String programName;

@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 class LoginScreen extends StatelessWidget {
@@ -7,9 +6,7 @@ class LoginScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Вход в UTS'),
-      ),
+      appBar: AppBar(title: const Text('Вход в UTS')),
       body: Padding(
         padding: const EdgeInsets.all(24),
         child: Column(
@@ -34,10 +31,7 @@ class LoginScreen extends StatelessWidget {
 
             const SizedBox(height: 24),
 
-            FilledButton(
-              onPressed: null,
-              child: const Text('Войти'),
-            ),
+            FilledButton(onPressed: null, child: const Text('Войти')),
           ],
         ),
       ),

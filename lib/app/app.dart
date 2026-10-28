@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -19,11 +18,7 @@ class UtsApp extends ConsumerWidget {
       title: 'UTS Mobile',
       debugShowCheckedModeBanner: false,
       locale: locale,
-      supportedLocales: const [
-        Locale('ru'),
-        Locale('kk'),
-        Locale('en'),
-      ],
+      supportedLocales: const [Locale('ru'), Locale('kk'), Locale('en')],
       localizationsDelegates: const [
         AppLocalizations.delegate,
         GlobalMaterialLocalizations.delegate,
@@ -39,9 +34,7 @@ class UtsApp extends ConsumerWidget {
             statusBarBrightness: Brightness.light,
           ),
         ),
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF2456B8),
-        ),
+        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF2456B8)),
         scaffoldBackgroundColor: const Color(0xFFF7F9FC),
       ),
       home: const WelcomeScreen(),

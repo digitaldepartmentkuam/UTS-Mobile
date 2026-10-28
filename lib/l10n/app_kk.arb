@@ -34,6 +34,23 @@
   "tuitionDataSource": "Деректер көзі",
   "tuitionApiUnavailable": "Оқу ақысының API жүйесі әлі қосылмаған",
   "tuitionNoResults": "Бағдарламалар табылмады",
-  "tuitionYear": "Оқу жылы"
+  "tuitionYear": "Оқу жылы",
+  "calendarDemoWarning": "Демонстрациялық іс-шаралар. Бұл күндер қабылдау комиссиясының ресми мерзімдері емес.",
+  "calendarApiUnavailable": "Серверлік күнтізбе әлі қосылмаған. Ресми күндер жарияланған жоқ.",
+  "calendarLoadError": "Күнтізбені жүктеу мүмкін болмады",
+  "calendarPreviousMonth": "Алдыңғы ай",
+  "calendarNextMonth": "Келесі ай",
+  "calendarChooseMonth": "Күнді, айды және жылды таңдаңыз",
+  "calendarEventsForDay": "Күн оқиғалары",
+  "calendarNoEvents": "Таңдалған күнге іс-шара жоқ",
+  "calendarUpcoming": "Алдағы іс-шаралар",
+  "calendarNoUpcoming": "Алдағы іс-шаралар жоқ",
+  "calendarLocation": "Өтетін орны",
+  "calendarClose": "Жабу",
+  "calendarTypeDocuments": "Құжаттарды қабылдау",
+  "calendarTypeExam": "Қабылдау емтихандары",
+  "calendarTypeConsultation": "Кеңес",
+  "calendarTypeResults": "Нәтижелерді жариялау",
+  "calendarTypeOther": "Басқа іс-шара"
 
 }

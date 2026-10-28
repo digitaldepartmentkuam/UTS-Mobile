@@ -1,4 +1,3 @@
-
 class AdmissionDocument {
   final String id;
   final String title;

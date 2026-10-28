@@ -1,4 +1,3 @@
-
 import 'package:dio/dio.dart';
 
 import '../domain/program_repository.dart';
@@ -11,26 +10,18 @@ class ApiProgramRepository implements ProgramRepository {
 
   @override
   Future<List<EducationProgram>> getPrograms() async {
-    final response = await _dio.get(
-      '/api/admissions/programs',
-    );
+    final response = await _dio.get('/api/admissions/programs');
 
-    final body = Map<String, dynamic>.from(
-      response.data as Map,
-    );
+    final body = Map<String, dynamic>.from(response.data as Map);
 
     if (body['success'] != true) {
-      throw Exception(
-        body['message'] ?? 'Не удалось загрузить программы',
-      );
+      throw Exception(body['message'] ?? 'Не удалось загрузить программы');
     }
 
     final items = body['data'] as List<dynamic>? ?? [];
 
     return items.map((item) {
-      return EducationProgram.fromJson(
-        Map<String, dynamic>.from(item as Map),
-      );
+      return EducationProgram.fromJson(Map<String, dynamic>.from(item as Map));
     }).toList();
   }
 }

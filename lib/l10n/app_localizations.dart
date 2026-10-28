@@ -291,6 +291,108 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Учебный год'**
   String get tuitionYear;
+
+  /// No description provided for @calendarDemoWarning.
+  ///
+  /// In ru, this message translates to:
+  /// **'Демонстрационные события. Эти даты не являются официальными сроками приёмной комиссии.'**
+  String get calendarDemoWarning;
+
+  /// No description provided for @calendarApiUnavailable.
+  ///
+  /// In ru, this message translates to:
+  /// **'Серверный календарь пока не подключён. Официальные даты ещё не опубликованы.'**
+  String get calendarApiUnavailable;
+
+  /// No description provided for @calendarLoadError.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось загрузить календарь'**
+  String get calendarLoadError;
+
+  /// No description provided for @calendarPreviousMonth.
+  ///
+  /// In ru, this message translates to:
+  /// **'Предыдущий месяц'**
+  String get calendarPreviousMonth;
+
+  /// No description provided for @calendarNextMonth.
+  ///
+  /// In ru, this message translates to:
+  /// **'Следующий месяц'**
+  String get calendarNextMonth;
+
+  /// No description provided for @calendarChooseMonth.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выберите дату, месяц и год'**
+  String get calendarChooseMonth;
+
+  /// No description provided for @calendarEventsForDay.
+  ///
+  /// In ru, this message translates to:
+  /// **'События дня'**
+  String get calendarEventsForDay;
+
+  /// No description provided for @calendarNoEvents.
+  ///
+  /// In ru, this message translates to:
+  /// **'На выбранный день событий нет'**
+  String get calendarNoEvents;
+
+  /// No description provided for @calendarUpcoming.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ближайшие события'**
+  String get calendarUpcoming;
+
+  /// No description provided for @calendarNoUpcoming.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ближайших событий нет'**
+  String get calendarNoUpcoming;
+
+  /// No description provided for @calendarLocation.
+  ///
+  /// In ru, this message translates to:
+  /// **'Место'**
+  String get calendarLocation;
+
+  /// No description provided for @calendarClose.
+  ///
+  /// In ru, this message translates to:
+  /// **'Закрыть'**
+  String get calendarClose;
+
+  /// No description provided for @calendarTypeDocuments.
+  ///
+  /// In ru, this message translates to:
+  /// **'Приём документов'**
+  String get calendarTypeDocuments;
+
+  /// No description provided for @calendarTypeExam.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вступительные испытания'**
+  String get calendarTypeExam;
+
+  /// No description provided for @calendarTypeConsultation.
+  ///
+  /// In ru, this message translates to:
+  /// **'Консультация'**
+  String get calendarTypeConsultation;
+
+  /// No description provided for @calendarTypeResults.
+  ///
+  /// In ru, this message translates to:
+  /// **'Публикация результатов'**
+  String get calendarTypeResults;
+
+  /// No description provided for @calendarTypeOther.
+  ///
+  /// In ru, this message translates to:
+  /// **'Другое мероприятие'**
+  String get calendarTypeOther;
 }
 
 class _AppLocalizationsDelegate

@@ -1,0 +1,34 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/providers/locale_provider.dart';
+import '../data/mock_admission_calendar_repository.dart';
+import '../data/models/admission_event.dart';
+
+enum AdmissionCalendarSource { mock, api }
+
+class AdmissionCalendarSourceNotifier
+    extends Notifier<AdmissionCalendarSource> {
+  @override
+  AdmissionCalendarSource build() =>
+      kReleaseMode ? AdmissionCalendarSource.api : AdmissionCalendarSource.mock;
+
+  void change(AdmissionCalendarSource source) => state = source;
+}
+
+final admissionCalendarSourceProvider =
+    NotifierProvider<AdmissionCalendarSourceNotifier, AdmissionCalendarSource>(
+      AdmissionCalendarSourceNotifier.new,
+    );
+
+final admissionCalendarRepositoryProvider =
+    Provider<MockAdmissionCalendarRepository>(
+      (ref) => MockAdmissionCalendarRepository(),
+    );
+
+final admissionEventsProvider = FutureProvider<List<AdmissionEvent>>((ref) {
+  final locale = ref.watch(localeProvider);
+  return ref
+      .watch(admissionCalendarRepositoryProvider)
+      .getEvents(languageCode: locale?.languageCode ?? 'ru');
+});

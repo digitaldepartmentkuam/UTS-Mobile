@@ -6,6 +6,7 @@ import 'presentation/programs_screen.dart';
 import 'presentation/documents_screen.dart';
 import 'presentation/contacts_screen.dart';
 import 'presentation/tuition_screen.dart';
+import 'presentation/admission_calendar_screen.dart';
 
 // Независимые от языка идентификаторы разделов.
 enum ApplicantSection {
@@ -251,6 +252,9 @@ class _ApplicantCard extends StatelessWidget {
         break;
 
       case ApplicantSection.calendar:
+        screen = const AdmissionCalendarScreen();
+        break;
+
       case ApplicantSection.dormitory:
         screen = null;
         break;

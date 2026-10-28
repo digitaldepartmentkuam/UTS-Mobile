@@ -34,6 +34,23 @@
   "tuitionDataSource": "Data source",
   "tuitionApiUnavailable": "Tuition API is not connected yet",
   "tuitionNoResults": "No programs found",
-  "tuitionYear": "Academic year"
+  "tuitionYear": "Academic year",
+  "calendarDemoWarning": "Demo events. These dates are not official admissions deadlines.",
+  "calendarApiUnavailable": "The server calendar is not connected yet. Official dates have not been published.",
+  "calendarLoadError": "Could not load the calendar",
+  "calendarPreviousMonth": "Previous month",
+  "calendarNextMonth": "Next month",
+  "calendarChooseMonth": "Choose a date, month and year",
+  "calendarEventsForDay": "Events for the day",
+  "calendarNoEvents": "There are no events on the selected day",
+  "calendarUpcoming": "Upcoming events",
+  "calendarNoUpcoming": "There are no upcoming events",
+  "calendarLocation": "Location",
+  "calendarClose": "Close",
+  "calendarTypeDocuments": "Document submission",
+  "calendarTypeExam": "Entrance assessments",
+  "calendarTypeConsultation": "Consultation",
+  "calendarTypeResults": "Results publication",
+  "calendarTypeOther": "Other event"
 
 }

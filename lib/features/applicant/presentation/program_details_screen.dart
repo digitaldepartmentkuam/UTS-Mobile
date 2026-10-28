@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 import '../data/models/education_program.dart';
@@ -6,25 +5,18 @@ import '../data/models/education_program.dart';
 class ProgramDetailsScreen extends StatelessWidget {
   final EducationProgram program;
 
-  const ProgramDetailsScreen({
-    super.key,
-    required this.program,
-  });
+  const ProgramDetailsScreen({super.key, required this.program});
 
   @override
   Widget build(BuildContext context) {
     const primaryColor = Color(0xFF2456B8);
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('О программе'),
-      ),
+      appBar: AppBar(title: const Text('О программе')),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(
-              maxWidth: 760,
-            ),
+            constraints: const BoxConstraints(maxWidth: 760),
             child: ListView(
               padding: const EdgeInsets.all(20),
               children: [
@@ -45,9 +37,7 @@ class ProgramDetailsScreen extends StatelessWidget {
                       const SizedBox(height: 20),
                       Text(
                         program.code,
-                        style: const TextStyle(
-                          color: Colors.white70,
-                        ),
+                        style: const TextStyle(color: Colors.white70),
                       ),
                       const SizedBox(height: 8),
                       Text(
@@ -87,10 +77,7 @@ class ProgramDetailsScreen extends StatelessWidget {
                     padding: EdgeInsets.all(16),
                     child: Row(
                       children: [
-                        Icon(
-                          Icons.info_outline,
-                          color: primaryColor,
-                        ),
+                        Icon(Icons.info_outline, color: primaryColor),
                         SizedBox(width: 12),
                         Expanded(
                           child: Text(
@@ -139,19 +126,9 @@ class _InfoSection extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    title,
-                    style: Theme.of(context)
-                        .textTheme
-                        .labelMedium,
-                  ),
+                  Text(title, style: Theme.of(context).textTheme.labelMedium),
                   const SizedBox(height: 6),
-                  Text(
-                    value,
-                    style: Theme.of(context)
-                        .textTheme
-                        .bodyLarge,
-                  ),
+                  Text(value, style: Theme.of(context).textTheme.bodyLarge),
                 ],
               ),
             ),

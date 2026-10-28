@@ -34,6 +34,23 @@
   "tuitionDataSource": "Источник данных",
   "tuitionApiUnavailable": "API стоимости обучения пока не подключён",
   "tuitionNoResults": "Программы не найдены",
-  "tuitionYear": "Учебный год"
+  "tuitionYear": "Учебный год",
+  "calendarDemoWarning": "Демонстрационные события. Эти даты не являются официальными сроками приёмной комиссии.",
+  "calendarApiUnavailable": "Серверный календарь пока не подключён. Официальные даты ещё не опубликованы.",
+  "calendarLoadError": "Не удалось загрузить календарь",
+  "calendarPreviousMonth": "Предыдущий месяц",
+  "calendarNextMonth": "Следующий месяц",
+  "calendarChooseMonth": "Выберите дату, месяц и год",
+  "calendarEventsForDay": "События дня",
+  "calendarNoEvents": "На выбранный день событий нет",
+  "calendarUpcoming": "Ближайшие события",
+  "calendarNoUpcoming": "Ближайших событий нет",
+  "calendarLocation": "Место",
+  "calendarClose": "Закрыть",
+  "calendarTypeDocuments": "Приём документов",
+  "calendarTypeExam": "Вступительные испытания",
+  "calendarTypeConsultation": "Консультация",
+  "calendarTypeResults": "Публикация результатов",
+  "calendarTypeOther": "Другое мероприятие"
 
 }

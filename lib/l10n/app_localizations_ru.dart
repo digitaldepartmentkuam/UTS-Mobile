@@ -108,4 +108,57 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get tuitionYear => 'Учебный год';
+
+  @override
+  String get calendarDemoWarning =>
+      'Демонстрационные события. Эти даты не являются официальными сроками приёмной комиссии.';
+
+  @override
+  String get calendarApiUnavailable =>
+      'Серверный календарь пока не подключён. Официальные даты ещё не опубликованы.';
+
+  @override
+  String get calendarLoadError => 'Не удалось загрузить календарь';
+
+  @override
+  String get calendarPreviousMonth => 'Предыдущий месяц';
+
+  @override
+  String get calendarNextMonth => 'Следующий месяц';
+
+  @override
+  String get calendarChooseMonth => 'Выберите дату, месяц и год';
+
+  @override
+  String get calendarEventsForDay => 'События дня';
+
+  @override
+  String get calendarNoEvents => 'На выбранный день событий нет';
+
+  @override
+  String get calendarUpcoming => 'Ближайшие события';
+
+  @override
+  String get calendarNoUpcoming => 'Ближайших событий нет';
+
+  @override
+  String get calendarLocation => 'Место';
+
+  @override
+  String get calendarClose => 'Закрыть';
+
+  @override
+  String get calendarTypeDocuments => 'Приём документов';
+
+  @override
+  String get calendarTypeExam => 'Вступительные испытания';
+
+  @override
+  String get calendarTypeConsultation => 'Консультация';
+
+  @override
+  String get calendarTypeResults => 'Публикация результатов';
+
+  @override
+  String get calendarTypeOther => 'Другое мероприятие';
 }

@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 import '../data/models/admission_document.dart';
@@ -37,22 +36,16 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Документы для поступления'),
-      ),
+      appBar: AppBar(title: const Text('Документы для поступления')),
       body: FutureBuilder<List<AdmissionDocument>>(
         future: _documentsFuture,
         builder: (context, snapshot) {
           if (snapshot.connectionState != ConnectionState.done) {
-            return const Center(
-              child: CircularProgressIndicator(),
-            );
+            return const Center(child: CircularProgressIndicator());
           }
 
           if (snapshot.hasError) {
-            return const Center(
-              child: Text('Не удалось загрузить документы'),
-            );
+            return const Center(child: Text('Не удалось загрузить документы'));
           }
 
           final documents = snapshot.data ?? [];
@@ -112,15 +105,11 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
                       child: CheckboxListTile(
                         value: _checkedIds.contains(document.id),
                         onChanged: (value) {
-                          _toggleDocument(
-                            document.id,
-                            value ?? false,
-                          );
+                          _toggleDocument(document.id, value ?? false);
                         },
                         title: Text(document.title),
                         subtitle: Text(document.description),
-                        controlAffinity:
-                            ListTileControlAffinity.leading,
+                        controlAffinity: ListTileControlAffinity.leading,
                       ),
                     ),
                 ],
