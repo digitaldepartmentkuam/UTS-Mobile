@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../applicant/applicant_home_screen.dart';
 import '../auth/login_screen.dart';
 
-import '../../shared/widgets/language_switcher.dart';
 import '../../l10n/app_localizations.dart';
 
 class WelcomeScreen extends StatelessWidget {
@@ -17,7 +16,7 @@ class WelcomeScreen extends StatelessWidget {
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
-        actions: const [LanguageSwitcher(), SizedBox(width: 12)],
+        actions: const [SizedBox(width: 12)],
       ),
       body: SafeArea(
         child: LayoutBuilder(

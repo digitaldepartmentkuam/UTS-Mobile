@@ -11,6 +11,9 @@
   "demoWarning": "Цены приведены только для тестирования.",
   "tuitionUnavailable": "Стоимость пока не опубликована",
   "retry": "Повторить",
+  "settingsTitle": "Настройки",
+  "quickSettingsTitle": "Быстрые настройки",
+  "appLanguage": "Язык приложения",
 
   "admissionBannerLabel": "ПОСТУПЛЕНИЕ В УНИВЕРСИТЕТ",
   "admissionBannerTitle": "Твой путь начинается здесь",

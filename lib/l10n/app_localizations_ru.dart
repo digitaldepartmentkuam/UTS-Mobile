@@ -40,6 +40,15 @@ class AppLocalizationsRu extends AppLocalizations {
   String get retry => 'Повторить';
 
   @override
+  String get settingsTitle => 'Настройки';
+
+  @override
+  String get quickSettingsTitle => 'Быстрые настройки';
+
+  @override
+  String get appLanguage => 'Язык приложения';
+
+  @override
   String get admissionBannerLabel => 'ПОСТУПЛЕНИЕ В УНИВЕРСИТЕТ';
 
   @override

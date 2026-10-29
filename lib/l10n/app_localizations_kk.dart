@@ -40,6 +40,15 @@ class AppLocalizationsKk extends AppLocalizations {
   String get retry => 'Қайталау';
 
   @override
+  String get settingsTitle => 'Баптаулар';
+
+  @override
+  String get quickSettingsTitle => 'Жылдам баптаулар';
+
+  @override
+  String get appLanguage => 'Қолданба тілі';
+
+  @override
   String get admissionBannerLabel => 'УНИВЕРСИТЕТКЕ ТҮСУ';
 
   @override

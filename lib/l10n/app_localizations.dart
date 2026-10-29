@@ -160,6 +160,24 @@ abstract class AppLocalizations {
   /// **'Повторить'**
   String get retry;
 
+  /// No description provided for @settingsTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Настройки'**
+  String get settingsTitle;
+
+  /// No description provided for @quickSettingsTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Быстрые настройки'**
+  String get quickSettingsTitle;
+
+  /// No description provided for @appLanguage.
+  ///
+  /// In ru, this message translates to:
+  /// **'Язык приложения'**
+  String get appLanguage;
+
   /// No description provided for @admissionBannerLabel.
   ///
   /// In ru, this message translates to:

@@ -7,6 +7,7 @@ import 'presentation/contacts_screen.dart';
 import 'presentation/tuition_screen.dart';
 import 'presentation/admission_calendar_screen.dart';
 import '../applicant_application/presentation/applications_screen.dart';
+import 'presentation/faq_screen.dart';
 
 // Независимые от языка идентификаторы разделов.
 enum ApplicantSection {
@@ -16,6 +17,7 @@ enum ApplicantSection {
   applications,
   dormitory,
   contacts,
+  faq,
 }
 
 class ApplicantHomeScreen extends StatelessWidget {
@@ -165,6 +167,12 @@ class ApplicantHomeScreen extends StatelessWidget {
         subtitle: l10n.contactsSubtitle,
         icon: Icons.support_agent_outlined,
       ),
+      _ApplicantItem(
+        section: ApplicantSection.faq,
+        title: 'Частые вопросы',
+        subtitle: 'Ответы о поступлении',
+        icon: Icons.help_outline_rounded,
+      ),
     ];
 
     return GridView.builder(
@@ -260,6 +268,10 @@ class _ApplicantCard extends StatelessWidget {
 
       case ApplicantSection.dormitory:
         screen = null;
+        break;
+
+      case ApplicantSection.faq:
+        screen = const FaqScreen();
         break;
     }
 

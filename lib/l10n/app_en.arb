@@ -11,6 +11,9 @@
   "demoWarning": "Prices are for testing purposes only.",
   "tuitionUnavailable": "Tuition fees are not published yet",
   "retry": "Retry",
+  "settingsTitle": "Settings",
+  "quickSettingsTitle": "Quick settings",
+  "appLanguage": "App language",
 
   "admissionBannerLabel": "UNIVERSITY ADMISSIONS",
   "admissionBannerTitle": "Your journey starts here",

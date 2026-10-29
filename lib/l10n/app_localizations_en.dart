@@ -40,6 +40,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get retry => 'Retry';
 
   @override
+  String get settingsTitle => 'Settings';
+
+  @override
+  String get quickSettingsTitle => 'Quick settings';
+
+  @override
+  String get appLanguage => 'App language';
+
+  @override
   String get admissionBannerLabel => 'UNIVERSITY ADMISSIONS';
 
   @override

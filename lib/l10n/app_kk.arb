@@ -11,6 +11,9 @@
   "demoWarning": "Бағалар тек тестілеу үшін көрсетілген.",
   "tuitionUnavailable": "Оқу ақысы әлі жарияланбаған",
   "retry": "Қайталау",
+  "settingsTitle": "Баптаулар",
+  "quickSettingsTitle": "Жылдам баптаулар",
+  "appLanguage": "Қолданба тілі",
   
   "admissionBannerLabel": "УНИВЕРСИТЕТКЕ ТҮСУ",
   "admissionBannerTitle": "Болашағың осы жерден басталады",
