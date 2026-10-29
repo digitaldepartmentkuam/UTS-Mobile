@@ -1,6 +1,6 @@
 import 'package:dio/dio.dart';
 
-import '../config/app_config.dart';
+import 'package:flutter_application_1/core/config/app_config.dart';
 
 class ApiClient {
   late final Dio dio;

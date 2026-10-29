@@ -3,15 +3,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:flutter_application_1/features/applicant/application/document_checklist_provider.dart';
-import 'package:flutter_application_1/features/applicant/data/admission_document_catalog.dart';
-import 'package:flutter_application_1/features/applicant/data/models/admission_document.dart';
-import 'package:flutter_application_1/features/applicant_application/data/mock_application_repository.dart';
-import 'package:flutter_application_1/features/applicant_application/domain/applicant_application.dart';
-import 'package:flutter_application_1/features/applicant_application/application/application_providers.dart';
-import 'package:flutter_application_1/features/applicant_application/presentation/application_details_screen.dart';
-import 'package:flutter_application_1/features/applicant_application/presentation/application_form_screen.dart';
-import 'package:flutter_application_1/features/applicant_application/presentation/applications_screen.dart';
+import 'package:flutter_application_1/features/admissions/documents/application/document_checklist_provider.dart';
+import 'package:flutter_application_1/features/admissions/documents/data/admission_document_catalog.dart';
+import 'package:flutter_application_1/features/admissions/documents/domain/admission_document.dart';
+import 'package:flutter_application_1/features/admissions/application/data/mock_application_repository.dart';
+import 'package:flutter_application_1/features/admissions/application/domain/applicant_application.dart';
+import 'package:flutter_application_1/features/admissions/application/domain/application_study_options.dart';
+import 'package:flutter_application_1/features/admissions/application/application/application_providers.dart';
+import 'package:flutter_application_1/features/admissions/application/presentation/application_details_screen.dart';
+import 'package:flutter_application_1/features/admissions/application/presentation/application_form_screen.dart';
+import 'package:flutter_application_1/features/admissions/application/presentation/applications_screen.dart';
 import 'package:flutter_application_1/l10n/app_localizations.dart';
 
 ApplicantApplication _draft() => ApplicantApplication(
@@ -22,6 +23,9 @@ ApplicantApplication _draft() => ApplicantApplication(
   lastName: 'Demo',
   firstName: 'Applicant',
   phone: '+000000000',
+  address: 'Demo address',
+  studyMode: ApplicationStudyMode.fullTime,
+  fundingType: ApplicationFundingType.paid,
   documents: const [ApplicationDocument(documentId: 'identity')],
   status: ApplicationStatus.draft,
   history: const [],
@@ -142,6 +146,10 @@ void main() {
       container.read(recentApplicationsProvider).single.accessCode,
       isEmpty,
     );
+    final recent = container.read(recentApplicationsProvider).single;
+    expect(recent.address, created.address);
+    expect(recent.studyMode, created.studyMode);
+    expect(recent.fundingType, created.fundingType);
 
     container.read(recentApplicationsProvider.notifier).clear();
     expect(container.read(recentApplicationsProvider), isEmpty);

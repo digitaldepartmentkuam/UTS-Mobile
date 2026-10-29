@@ -1,17 +1,115 @@
-# flutter_application_1
+# UTS Mobile
 
-A new Flutter project.
+## О проекте
 
-## Getting Started
+UTS Mobile — Flutter-приложение университета для абитуриентов и будущего личного кабинета студента. Сейчас проект находится на этапе прототипа: сценарии поступления доступны на Android, iOS, Web и desktop-платформах Flutter, а студенческий кабинет пока представлен экраном входа без серверной авторизации.
 
-This project is a starting point for a Flutter application.
+## Технологии
 
-A few resources to get you started if this is your first Flutter project:
+- Flutter, Dart SDK `^3.13.7` и Material 3.
+- `flutter_riverpod ^3.4.3` для состояния и внедрения зависимостей.
+- `dio ^5.11.1` для HTTP-запросов.
+- `shared_preferences ^2.5.6` для локальных настроек и чек-листов.
+- Flutter localization и `intl ^0.20.3`.
+- `url_launcher ^6.3.3` для внешних ссылок.
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+Точные разрешённые версии зафиксированы в `pubspec.lock`.
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Архитектура
+
+Функциональность поступления объединена в `lib/features/admissions`:
+
+```text
+lib/
+├── app/                         # MaterialApp и корневая конфигурация
+├── core/                        # config, constants, network, общие providers
+├── features/
+│   ├── admissions/
+│   │   ├── application/         # предварительные заявления и A4-просмотр
+│   │   ├── programs/            # образовательные программы
+│   │   ├── documents/           # требования и локальный чек-лист
+│   │   ├── calendar/            # календарь поступления
+│   │   ├── tuition/             # стоимость обучения
+│   │   ├── faq/                 # частые вопросы
+│   │   ├── contacts/            # контакты
+│   │   └── presentation/        # главный экран admissions
+│   ├── auth/
+│   └── welcome/
+├── l10n/
+└── shared/widgets/              # переиспользуемые UI-компоненты
+```
+
+В подмодулях `domain` содержит модели и контракты, `data` — API/Mock-реализации, `application` — Riverpod-провайдеры и сценарии, `presentation` — экраны. Небольшие подмодули не получают лишние слои.
+
+## Реализованные функции
+
+| Раздел | Состояние |
+|---|---|
+| Welcome и выбор роли | Локальная реализация |
+| Admissions и навигация | Локальная реализация |
+| Образовательные программы | API или Mock через `DATA_SOURCE` |
+| Стоимость обучения | Mock |
+| Календарь поступления | Mock |
+| Документы и чек-лист | Локальный каталог + SharedPreferences |
+| Предварительные заявления | In-memory Mock, без backend |
+| Предпросмотр заявления A4 | Локальная реализация, 50–400%, без PDF/DOCX |
+| FAQ | Mock |
+| Контакты | Локальная реализация |
+| Глобальные настройки языка | Локальная реализация + SharedPreferences |
+| Личный кабинет студента | Не реализован; только демонстрационный вход |
+
+## Запуск
+
+```bash
+flutter pub get
+flutter gen-l10n
+flutter run
+```
+
+## API
+
+`ApiClient` использует `API_BASE_URL`. Значение по умолчанию — `https://uts.kuam.kz`; его можно заменить без изменения исходников:
+
+```bash
+flutter run --dart-define=API_BASE_URL=http://127.0.0.1:5000 --dart-define=DATA_SOURCE=api
+```
+
+Для backend на компьютере и физического Android-устройства можно пробросить порт:
+
+```bash
+adb reverse tcp:5000 tcp:5000
+```
+
+После этого используйте `http://127.0.0.1:5000` как `API_BASE_URL`. Секреты и учётные данные в проекте не хранятся.
+
+## Mock/API
+
+`DATA_SOURCE=mock` используется по умолчанию. `DATA_SOURCE=api` включает существующий публичный API образовательных программ. Календарь, стоимость, FAQ и заявления остаются Mock/локальными. Настоящая отправка заявления, загрузка файлов и серверная авторизация намеренно не выполняются.
+
+## Локализация
+
+Поддерживаются русский, казахский и английский языки. Исходники переводов находятся в `lib/l10n/app_ru.arb`, `app_kk.arb`, `app_en.arb`; код генерируется командой `flutter gen-l10n`. Текст заявления A4 пока фиксирован на русском языке.
+
+## Тестирование
+
+```bash
+flutter analyze
+flutter test
+flutter build apk --debug
+```
+
+Тесты покрывают базовую навигацию, календарь, жизненный цикл Mock-заявлений, сохранение полей модели, валидацию формы и A4-предпросмотр.
+
+## Ограничения
+
+- Заявления существуют только в памяти до перезапуска приложения.
+- Прикрепление документов моделируется вымышленными именами файлов.
+- Реальная отправка, загрузка документов, регистрация и студенческий кабинет не подключены.
+- Сведения Mock-разделов не являются официальными правилами поступления.
+
+## Дальнейшее развитие
+
+- Admissions API на ASP.NET Core и проверка заявлений сотрудниками.
+- Генерация DOCX/PDF.
+- Полноценный личный кабинет студента.
+- Модуль общежития для авторизованных пользователей.

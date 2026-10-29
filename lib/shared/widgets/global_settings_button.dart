@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_application_1/l10n/app_localizations.dart';
+import 'package:flutter_application_1/core/constants/app_colors.dart';
 
 class GlobalSettingsButton extends StatelessWidget {
   const GlobalSettingsButton({super.key, required this.onPressed});
@@ -11,7 +12,7 @@ class GlobalSettingsButton extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
 
     return Material(
-      color: const Color(0xFF2456B8),
+      color: AppColors.primary,
       shape: const CircleBorder(),
       elevation: 4,
       clipBehavior: Clip.antiAlias,

@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_application_1/features/applicant/data/mock_admission_calendar_repository.dart';
-import 'package:flutter_application_1/features/applicant/presentation/admission_calendar_screen.dart';
+import 'package:flutter_application_1/features/admissions/calendar/data/mock_admission_calendar_repository.dart';
+import 'package:flutter_application_1/features/admissions/calendar/presentation/admission_calendar_screen.dart';
 import 'package:flutter_application_1/l10n/app_localizations.dart';
 
 Widget _calendarApp({Locale locale = const Locale('ru')}) => ProviderScope(

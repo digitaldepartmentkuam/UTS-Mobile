@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 
-import '../applicant/applicant_home_screen.dart';
-import '../auth/login_screen.dart';
+import 'package:flutter_application_1/features/admissions/presentation/admissions_home_screen.dart';
+import 'package:flutter_application_1/features/auth/login_screen.dart';
+import 'package:flutter_application_1/core/constants/app_colors.dart';
 
-import '../../l10n/app_localizations.dart';
+import 'package:flutter_application_1/l10n/app_localizations.dart';
 
 class WelcomeScreen extends StatelessWidget {
   const WelcomeScreen({super.key});
@@ -37,7 +38,7 @@ class WelcomeScreen extends StatelessWidget {
                           const Icon(
                             Icons.school_rounded,
                             size: 76,
-                            color: Color(0xFF2456B8),
+                            color: AppColors.primary,
                           ),
 
                           const SizedBox(height: 20),
@@ -126,7 +127,7 @@ class WelcomeScreen extends StatelessWidget {
   void _openApplicant(BuildContext context) {
     Navigator.push(
       context,
-      MaterialPageRoute(builder: (_) => const ApplicantHomeScreen()),
+      MaterialPageRoute(builder: (_) => const AdmissionsHomeScreen()),
     );
   }
 
@@ -156,7 +157,7 @@ class _RoleCard extends StatelessWidget {
     return Card(
       child: ListTile(
         contentPadding: const EdgeInsets.all(20),
-        leading: Icon(icon, size: 32, color: const Color(0xFF2456B8)),
+        leading: Icon(icon, size: 32, color: AppColors.primary),
         title: Text(title, style: const TextStyle(fontWeight: FontWeight.bold)),
         subtitle: Text(subtitle),
         trailing: const Icon(Icons.chevron_right),

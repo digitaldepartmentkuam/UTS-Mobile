@@ -2,15 +2,15 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-class LocaleNotifier extends Notifier<Locale?> {
-  static const _key = 'app_locale';
+import 'package:flutter_application_1/core/constants/app_storage_keys.dart';
 
+class LocaleNotifier extends Notifier<Locale?> {
   @override
   Locale? build() => null;
 
   Future<void> loadLocale() async {
     final prefs = await SharedPreferences.getInstance();
-    final languageCode = prefs.getString(_key);
+    final languageCode = prefs.getString(AppStorageKeys.locale);
 
     if (languageCode == null) return;
 
@@ -23,7 +23,7 @@ class LocaleNotifier extends Notifier<Locale?> {
     state = locale;
 
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_key, locale.languageCode);
+    await prefs.setString(AppStorageKeys.locale, locale.languageCode);
   }
 }
 

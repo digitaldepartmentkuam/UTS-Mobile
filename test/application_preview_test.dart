@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_application_1/features/applicant_application/application/application_preview_builder.dart';
-import 'package:flutter_application_1/features/applicant_application/domain/application_preview_data.dart';
-import 'package:flutter_application_1/features/applicant_application/presentation/application_form_screen.dart';
-import 'package:flutter_application_1/features/applicant_application/presentation/application_preview_screen.dart';
+import 'package:flutter_application_1/features/admissions/application/application/application_preview_builder.dart';
+import 'package:flutter_application_1/features/admissions/application/domain/application_preview_data.dart';
+import 'package:flutter_application_1/features/admissions/application/presentation/application_form_screen.dart';
+import 'package:flutter_application_1/features/admissions/application/presentation/application_preview_screen.dart';
 import 'package:flutter_application_1/l10n/app_localizations.dart';
 
 ApplicationPreviewData _previewData({String suffix = ''}) =>
