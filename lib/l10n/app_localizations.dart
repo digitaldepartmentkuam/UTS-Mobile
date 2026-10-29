@@ -393,6 +393,558 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Другое мероприятие'**
   String get calendarTypeOther;
+
+  /// No description provided for @levelBachelor.
+  ///
+  /// In ru, this message translates to:
+  /// **'Бакалавриат'**
+  String get levelBachelor;
+
+  /// No description provided for @levelMaster.
+  ///
+  /// In ru, this message translates to:
+  /// **'Магистратура'**
+  String get levelMaster;
+
+  /// No description provided for @levelDoctorate.
+  ///
+  /// In ru, this message translates to:
+  /// **'Докторантура'**
+  String get levelDoctorate;
+
+  /// No description provided for @documentsActualityWarning.
+  ///
+  /// In ru, this message translates to:
+  /// **'Перечень основан на опубликованных PDF университета. Уточняйте актуальность для текущей приёмной кампании. Электронная копия не заменяет оригинал.'**
+  String get documentsActualityWarning;
+
+  /// No description provided for @documentsProgress.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подготовлено: {prepared} из {total}'**
+  String documentsProgress(int prepared, int total);
+
+  /// No description provided for @documentsOpenOriginal.
+  ///
+  /// In ru, this message translates to:
+  /// **'Открыть оригинальный PDF'**
+  String get documentsOpenOriginal;
+
+  /// No description provided for @documentsDetails.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подробные требования'**
+  String get documentsDetails;
+
+  /// No description provided for @requirementRequired.
+  ///
+  /// In ru, this message translates to:
+  /// **'Обязательно'**
+  String get requirementRequired;
+
+  /// No description provided for @requirementConditional.
+  ///
+  /// In ru, this message translates to:
+  /// **'При наличии / условно'**
+  String get requirementConditional;
+
+  /// No description provided for @requirementUnspecified.
+  ///
+  /// In ru, this message translates to:
+  /// **'Требование уточняется'**
+  String get requirementUnspecified;
+
+  /// No description provided for @documentsOriginalRequired.
+  ///
+  /// In ru, this message translates to:
+  /// **'Требуется оригинал'**
+  String get documentsOriginalRequired;
+
+  /// No description provided for @documentsCopies.
+  ///
+  /// In ru, this message translates to:
+  /// **'Копии: {count}'**
+  String documentsCopies(int count);
+
+  /// No description provided for @documentsSeeOriginal.
+  ///
+  /// In ru, this message translates to:
+  /// **'Смотрите оригинальный перечень'**
+  String get documentsSeeOriginal;
+
+  /// No description provided for @documentsOriginalTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Оригинальный перечень'**
+  String get documentsOriginalTitle;
+
+  /// No description provided for @documentsPdfError.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось проверить PDF. Повторите попытку или откройте оригинальную ссылку.'**
+  String get documentsPdfError;
+
+  /// No description provided for @documentsPdfReady.
+  ///
+  /// In ru, this message translates to:
+  /// **'PDF проверен. Откройте его во встроенном браузере приложения с масштабированием и прокруткой страниц.'**
+  String get documentsPdfReady;
+
+  /// No description provided for @documentsViewInApp.
+  ///
+  /// In ru, this message translates to:
+  /// **'Открыть в приложении'**
+  String get documentsViewInApp;
+
+  /// No description provided for @documentsOpenBrowser.
+  ///
+  /// In ru, this message translates to:
+  /// **'Открыть в браузере'**
+  String get documentsOpenBrowser;
+
+  /// No description provided for @applicationSectionTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Предварительная проверка документов'**
+  String get applicationSectionTitle;
+
+  /// No description provided for @applicationSectionSubtitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Демо-заявление без отправки на сервер'**
+  String get applicationSectionSubtitle;
+
+  /// No description provided for @applicationEntryTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подача документов'**
+  String get applicationEntryTitle;
+
+  /// No description provided for @applicationEntrySubtitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подача, проверка заявления и перечень документов'**
+  String get applicationEntrySubtitle;
+
+  /// No description provided for @applicationSectionDescription.
+  ///
+  /// In ru, this message translates to:
+  /// **'Раздел предназначен для предварительной проверки документов приёмной комиссией.'**
+  String get applicationSectionDescription;
+
+  /// No description provided for @applicationReleaseUnavailable.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сервис подачи и проверки заявлений пока недоступен: подключение к университету ещё не выполнено.'**
+  String get applicationReleaseUnavailable;
+
+  /// No description provided for @applicationDemoWarning.
+  ///
+  /// In ru, this message translates to:
+  /// **'Демонстрационный режим: не вводите реальные персональные данные. Заявление не отправляется в университет.'**
+  String get applicationDemoWarning;
+
+  /// No description provided for @applicationCreate.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подать документы'**
+  String get applicationCreate;
+
+  /// No description provided for @applicationCheck.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверить заявление'**
+  String get applicationCheck;
+
+  /// No description provided for @applicationNext.
+  ///
+  /// In ru, this message translates to:
+  /// **'Далее'**
+  String get applicationNext;
+
+  /// No description provided for @applicationBack.
+  ///
+  /// In ru, this message translates to:
+  /// **'Назад'**
+  String get applicationBack;
+
+  /// No description provided for @applicationStepProgram.
+  ///
+  /// In ru, this message translates to:
+  /// **'Уровень и программа'**
+  String get applicationStepProgram;
+
+  /// No description provided for @applicationStepProfile.
+  ///
+  /// In ru, this message translates to:
+  /// **'Анкета'**
+  String get applicationStepProfile;
+
+  /// No description provided for @applicationStepDocuments.
+  ///
+  /// In ru, this message translates to:
+  /// **'Документы'**
+  String get applicationStepDocuments;
+
+  /// No description provided for @applicationStepReview.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверка'**
+  String get applicationStepReview;
+
+  /// No description provided for @applicationLevel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Уровень образования'**
+  String get applicationLevel;
+
+  /// No description provided for @applicationProgram.
+  ///
+  /// In ru, this message translates to:
+  /// **'Образовательная программа'**
+  String get applicationProgram;
+
+  /// No description provided for @applicationDemoPrograms.
+  ///
+  /// In ru, this message translates to:
+  /// **'Демонстрационные программы: API пока не классифицирует программы по уровню'**
+  String get applicationDemoPrograms;
+
+  /// No description provided for @applicationPersonalWarning.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не используйте реальные персональные данные — форма работает только локально в памяти.'**
+  String get applicationPersonalWarning;
+
+  /// No description provided for @applicationLastName.
+  ///
+  /// In ru, this message translates to:
+  /// **'Фамилия'**
+  String get applicationLastName;
+
+  /// No description provided for @applicationFirstName.
+  ///
+  /// In ru, this message translates to:
+  /// **'Имя'**
+  String get applicationFirstName;
+
+  /// No description provided for @applicationMiddleName.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отчество (необязательно)'**
+  String get applicationMiddleName;
+
+  /// No description provided for @applicationPhone.
+  ///
+  /// In ru, this message translates to:
+  /// **'Телефон'**
+  String get applicationPhone;
+
+  /// No description provided for @applicationEmail.
+  ///
+  /// In ru, this message translates to:
+  /// **'Email (необязательно)'**
+  String get applicationEmail;
+
+  /// No description provided for @applicationRequired.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заполните обязательное поле'**
+  String get applicationRequired;
+
+  /// No description provided for @applicationInvalidEmail.
+  ///
+  /// In ru, this message translates to:
+  /// **'Введите корректный email'**
+  String get applicationInvalidEmail;
+
+  /// No description provided for @applicationFakeFilesWarning.
+  ///
+  /// In ru, this message translates to:
+  /// **'Прикрепление демонстрационное: создаются только вымышленные имена файлов.'**
+  String get applicationFakeFilesWarning;
+
+  /// No description provided for @applicationNoAttachment.
+  ///
+  /// In ru, this message translates to:
+  /// **'Демо-вложение отсутствует'**
+  String get applicationNoAttachment;
+
+  /// No description provided for @applicationAttachDemo.
+  ///
+  /// In ru, this message translates to:
+  /// **'Прикрепить демо-файл'**
+  String get applicationAttachDemo;
+
+  /// No description provided for @applicationRemoveAttachment.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить демо-файл'**
+  String get applicationRemoveAttachment;
+
+  /// No description provided for @applicationApplicant.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заявитель'**
+  String get applicationApplicant;
+
+  /// No description provided for @applicationAttachedCount.
+  ///
+  /// In ru, this message translates to:
+  /// **'Прикреплено: {count} из {total}'**
+  String applicationAttachedCount(int count, int total);
+
+  /// No description provided for @applicationSubmit.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отправить на предварительную проверку'**
+  String get applicationSubmit;
+
+  /// No description provided for @applicationCreated.
+  ///
+  /// In ru, this message translates to:
+  /// **'Демо-заявление создано'**
+  String get applicationCreated;
+
+  /// No description provided for @applicationNumber.
+  ///
+  /// In ru, this message translates to:
+  /// **'Номер заявления'**
+  String get applicationNumber;
+
+  /// No description provided for @applicationAccessCode.
+  ///
+  /// In ru, this message translates to:
+  /// **'Секретный код'**
+  String get applicationAccessCode;
+
+  /// No description provided for @applicationSaveCode.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сохраните номер и код. Это демонстрационные реквизиты, они исчезнут после перезапуска приложения.'**
+  String get applicationSaveCode;
+
+  /// No description provided for @applicationMemoryWarning.
+  ///
+  /// In ru, this message translates to:
+  /// **'Демо-заявления хранятся только в памяти и исчезают после перезапуска. Секретный код не сохраняется.'**
+  String get applicationMemoryWarning;
+
+  /// No description provided for @applicationAccessDenied.
+  ///
+  /// In ru, this message translates to:
+  /// **'Неверный номер или секретный код'**
+  String get applicationAccessDenied;
+
+  /// No description provided for @applicationNotFound.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заявление не найдено или номер и секретный код не совпадают'**
+  String get applicationNotFound;
+
+  /// No description provided for @applicationChecking.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверяем…'**
+  String get applicationChecking;
+
+  /// No description provided for @applicationShowCode.
+  ///
+  /// In ru, this message translates to:
+  /// **'Показать секретный код'**
+  String get applicationShowCode;
+
+  /// No description provided for @applicationHideCode.
+  ///
+  /// In ru, this message translates to:
+  /// **'Скрыть секретный код'**
+  String get applicationHideCode;
+
+  /// No description provided for @applicationRecentTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Недавно открытые заявления'**
+  String get applicationRecentTitle;
+
+  /// No description provided for @applicationRecentEmpty.
+  ///
+  /// In ru, this message translates to:
+  /// **'Здесь появятся заявления, к которым вы получите доступ в этом сеансе.'**
+  String get applicationRecentEmpty;
+
+  /// No description provided for @applicationOpen.
+  ///
+  /// In ru, this message translates to:
+  /// **'Открыть заявление'**
+  String get applicationOpen;
+
+  /// No description provided for @applicationCreatedAt.
+  ///
+  /// In ru, this message translates to:
+  /// **'Создано'**
+  String get applicationCreatedAt;
+
+  /// No description provided for @applicationStatus.
+  ///
+  /// In ru, this message translates to:
+  /// **'Статус'**
+  String get applicationStatus;
+
+  /// No description provided for @applicationHistory.
+  ///
+  /// In ru, this message translates to:
+  /// **'История статусов'**
+  String get applicationHistory;
+
+  /// No description provided for @applicationDocumentsTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Необходимые документы'**
+  String get applicationDocumentsTitle;
+
+  /// No description provided for @applicationDocumentsDescription.
+  ///
+  /// In ru, this message translates to:
+  /// **'Бакалавриат, магистратура, докторантура'**
+  String get applicationDocumentsDescription;
+
+  /// No description provided for @applicationDocumentsOpen.
+  ///
+  /// In ru, this message translates to:
+  /// **'Посмотреть перечень'**
+  String get applicationDocumentsOpen;
+
+  /// No description provided for @applicationPreApprovedNotice.
+  ///
+  /// In ru, this message translates to:
+  /// **'Предварительная проверка пройдена. Это не означает зачисление в университет.'**
+  String get applicationPreApprovedNotice;
+
+  /// No description provided for @applicationReplaceDemo.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заменить демо-вложение'**
+  String get applicationReplaceDemo;
+
+  /// No description provided for @applicationResubmit.
+  ///
+  /// In ru, this message translates to:
+  /// **'Повторно отправить исправления'**
+  String get applicationResubmit;
+
+  /// No description provided for @applicationDebugStatus.
+  ///
+  /// In ru, this message translates to:
+  /// **'Debug: изменить статус'**
+  String get applicationDebugStatus;
+
+  /// No description provided for @statusDraft.
+  ///
+  /// In ru, this message translates to:
+  /// **'Черновик'**
+  String get statusDraft;
+
+  /// No description provided for @statusSubmitted.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отправлено'**
+  String get statusSubmitted;
+
+  /// No description provided for @statusUnderReview.
+  ///
+  /// In ru, this message translates to:
+  /// **'На проверке'**
+  String get statusUnderReview;
+
+  /// No description provided for @statusRevisionRequired.
+  ///
+  /// In ru, this message translates to:
+  /// **'Требуется доработка'**
+  String get statusRevisionRequired;
+
+  /// No description provided for @statusPreApproved.
+  ///
+  /// In ru, this message translates to:
+  /// **'Предварительно одобрено'**
+  String get statusPreApproved;
+
+  /// No description provided for @statusRejected.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отклонено'**
+  String get statusRejected;
+
+  /// No description provided for @statusCancelled.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отменено'**
+  String get statusCancelled;
+
+  /// No description provided for @demoProgramBachelor.
+  ///
+  /// In ru, this message translates to:
+  /// **'Демо: программа бакалавриата'**
+  String get demoProgramBachelor;
+
+  /// No description provided for @demoProgramMaster.
+  ///
+  /// In ru, this message translates to:
+  /// **'Демо: программа магистратуры'**
+  String get demoProgramMaster;
+
+  /// No description provided for @demoProgramDoctorate.
+  ///
+  /// In ru, this message translates to:
+  /// **'Демо: программа докторантуры'**
+  String get demoProgramDoctorate;
+
+  /// No description provided for @applicationAddress.
+  ///
+  /// In ru, this message translates to:
+  /// **'Адрес проживания'**
+  String get applicationAddress;
+
+  /// No description provided for @applicationStudyMode.
+  ///
+  /// In ru, this message translates to:
+  /// **'Форма обучения'**
+  String get applicationStudyMode;
+
+  /// No description provided for @applicationFundingType.
+  ///
+  /// In ru, this message translates to:
+  /// **'Основание обучения'**
+  String get applicationFundingType;
+
+  /// No description provided for @applicationFullTime.
+  ///
+  /// In ru, this message translates to:
+  /// **'Очная'**
+  String get applicationFullTime;
+
+  /// No description provided for @applicationPartTime.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заочная'**
+  String get applicationPartTime;
+
+  /// No description provided for @applicationGrant.
+  ///
+  /// In ru, this message translates to:
+  /// **'Грант'**
+  String get applicationGrant;
+
+  /// No description provided for @applicationPaid.
+  ///
+  /// In ru, this message translates to:
+  /// **'Платное обучение'**
+  String get applicationPaid;
+
+  /// No description provided for @applicationPreview.
+  ///
+  /// In ru, this message translates to:
+  /// **'Предпросмотр заявления'**
+  String get applicationPreview;
 }
 
 class _AppLocalizationsDelegate

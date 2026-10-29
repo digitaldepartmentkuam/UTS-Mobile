@@ -160,4 +160,303 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get calendarTypeOther => 'Other event';
+
+  @override
+  String get levelBachelor => 'Bachelor\'s';
+
+  @override
+  String get levelMaster => 'Master\'s';
+
+  @override
+  String get levelDoctorate => 'Doctorate';
+
+  @override
+  String get documentsActualityWarning =>
+      'The list is based on university-published PDFs. Confirm it for the current admissions campaign. An electronic copy does not replace an original.';
+
+  @override
+  String documentsProgress(int prepared, int total) {
+    return 'Prepared: $prepared of $total';
+  }
+
+  @override
+  String get documentsOpenOriginal => 'Open original PDF';
+
+  @override
+  String get documentsDetails => 'Detailed requirements';
+
+  @override
+  String get requirementRequired => 'Required';
+
+  @override
+  String get requirementConditional => 'If applicable / conditional';
+
+  @override
+  String get requirementUnspecified => 'To be confirmed';
+
+  @override
+  String get documentsOriginalRequired => 'Original required';
+
+  @override
+  String documentsCopies(int count) {
+    return 'Copies: $count';
+  }
+
+  @override
+  String get documentsSeeOriginal => 'See the original list';
+
+  @override
+  String get documentsOriginalTitle => 'Original list';
+
+  @override
+  String get documentsPdfError =>
+      'The PDF could not be verified. Retry or open the original link.';
+
+  @override
+  String get documentsPdfReady =>
+      'The PDF was verified. Open it in the in-app browser for zooming and page scrolling.';
+
+  @override
+  String get documentsViewInApp => 'Open in app';
+
+  @override
+  String get documentsOpenBrowser => 'Open in browser';
+
+  @override
+  String get applicationSectionTitle => 'Preliminary document review';
+
+  @override
+  String get applicationSectionSubtitle =>
+      'Demo application without server submission';
+
+  @override
+  String get applicationEntryTitle => 'Document submission';
+
+  @override
+  String get applicationEntrySubtitle =>
+      'Submit, check an application, and view required documents';
+
+  @override
+  String get applicationSectionDescription =>
+      'This section is intended for a preliminary document review by the admissions office.';
+
+  @override
+  String get applicationReleaseUnavailable =>
+      'Application submission and access are currently unavailable because the university service is not connected yet.';
+
+  @override
+  String get applicationDemoWarning =>
+      'Demo mode: do not enter real personal data. Nothing is sent to the university.';
+
+  @override
+  String get applicationCreate => 'Submit documents';
+
+  @override
+  String get applicationCheck => 'Check application';
+
+  @override
+  String get applicationNext => 'Next';
+
+  @override
+  String get applicationBack => 'Back';
+
+  @override
+  String get applicationStepProgram => 'Level and program';
+
+  @override
+  String get applicationStepProfile => 'Profile';
+
+  @override
+  String get applicationStepDocuments => 'Documents';
+
+  @override
+  String get applicationStepReview => 'Review';
+
+  @override
+  String get applicationLevel => 'Education level';
+
+  @override
+  String get applicationProgram => 'Educational program';
+
+  @override
+  String get applicationDemoPrograms =>
+      'Demo programs: the API does not classify programs by level yet';
+
+  @override
+  String get applicationPersonalWarning =>
+      'Do not use real personal data; this form works only in memory.';
+
+  @override
+  String get applicationLastName => 'Last name';
+
+  @override
+  String get applicationFirstName => 'First name';
+
+  @override
+  String get applicationMiddleName => 'Middle name (optional)';
+
+  @override
+  String get applicationPhone => 'Phone';
+
+  @override
+  String get applicationEmail => 'Email (optional)';
+
+  @override
+  String get applicationRequired => 'Complete the required field';
+
+  @override
+  String get applicationInvalidEmail => 'Enter a valid email';
+
+  @override
+  String get applicationFakeFilesWarning =>
+      'Attachments are simulated using fictional file names only.';
+
+  @override
+  String get applicationNoAttachment => 'No demo attachment';
+
+  @override
+  String get applicationAttachDemo => 'Attach demo file';
+
+  @override
+  String get applicationRemoveAttachment => 'Remove demo file';
+
+  @override
+  String get applicationApplicant => 'Applicant';
+
+  @override
+  String applicationAttachedCount(int count, int total) {
+    return 'Attached: $count of $total';
+  }
+
+  @override
+  String get applicationSubmit => 'Submit for preliminary review';
+
+  @override
+  String get applicationCreated => 'Demo application created';
+
+  @override
+  String get applicationNumber => 'Application number';
+
+  @override
+  String get applicationAccessCode => 'Secret code';
+
+  @override
+  String get applicationSaveCode =>
+      'Save the number and code. These demo credentials disappear after app restart.';
+
+  @override
+  String get applicationMemoryWarning =>
+      'Demo applications exist only in memory and disappear after restart. The secret code is not saved.';
+
+  @override
+  String get applicationAccessDenied => 'Incorrect number or secret code';
+
+  @override
+  String get applicationNotFound =>
+      'Application not found, or the number and secret code do not match';
+
+  @override
+  String get applicationChecking => 'Checking…';
+
+  @override
+  String get applicationShowCode => 'Show secret code';
+
+  @override
+  String get applicationHideCode => 'Hide secret code';
+
+  @override
+  String get applicationRecentTitle => 'Recently opened applications';
+
+  @override
+  String get applicationRecentEmpty =>
+      'Applications you access during this session will appear here.';
+
+  @override
+  String get applicationOpen => 'Open application';
+
+  @override
+  String get applicationCreatedAt => 'Created';
+
+  @override
+  String get applicationStatus => 'Status';
+
+  @override
+  String get applicationHistory => 'Status history';
+
+  @override
+  String get applicationDocumentsTitle => 'Required documents';
+
+  @override
+  String get applicationDocumentsDescription =>
+      'Bachelor\'s, master\'s, doctorate';
+
+  @override
+  String get applicationDocumentsOpen => 'View list';
+
+  @override
+  String get applicationPreApprovedNotice =>
+      'Preliminary review passed. This is not university admission.';
+
+  @override
+  String get applicationReplaceDemo => 'Replace demo attachment';
+
+  @override
+  String get applicationResubmit => 'Resubmit corrections';
+
+  @override
+  String get applicationDebugStatus => 'Debug: change status';
+
+  @override
+  String get statusDraft => 'Draft';
+
+  @override
+  String get statusSubmitted => 'Submitted';
+
+  @override
+  String get statusUnderReview => 'Under review';
+
+  @override
+  String get statusRevisionRequired => 'Revision required';
+
+  @override
+  String get statusPreApproved => 'Pre-approved';
+
+  @override
+  String get statusRejected => 'Rejected';
+
+  @override
+  String get statusCancelled => 'Cancelled';
+
+  @override
+  String get demoProgramBachelor => 'Demo: bachelor\'s program';
+
+  @override
+  String get demoProgramMaster => 'Demo: master\'s program';
+
+  @override
+  String get demoProgramDoctorate => 'Demo: doctorate program';
+
+  @override
+  String get applicationAddress => 'Residential address';
+
+  @override
+  String get applicationStudyMode => 'Mode of study';
+
+  @override
+  String get applicationFundingType => 'Funding type';
+
+  @override
+  String get applicationFullTime => 'Full-time';
+
+  @override
+  String get applicationPartTime => 'Part-time';
+
+  @override
+  String get applicationGrant => 'Scholarship grant';
+
+  @override
+  String get applicationPaid => 'Tuition-funded';
+
+  @override
+  String get applicationPreview => 'Preview application';
 }

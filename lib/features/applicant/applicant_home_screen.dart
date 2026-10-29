@@ -3,17 +3,17 @@ import 'package:flutter/material.dart';
 import '../../l10n/app_localizations.dart';
 
 import 'presentation/programs_screen.dart';
-import 'presentation/documents_screen.dart';
 import 'presentation/contacts_screen.dart';
 import 'presentation/tuition_screen.dart';
 import 'presentation/admission_calendar_screen.dart';
+import '../applicant_application/presentation/applications_screen.dart';
 
 // Независимые от языка идентификаторы разделов.
 enum ApplicantSection {
   programs,
   tuition,
   calendar,
-  documents,
+  applications,
   dormitory,
   contacts,
 }
@@ -147,10 +147,11 @@ class ApplicantHomeScreen extends StatelessWidget {
         icon: Icons.calendar_month_outlined,
       ),
       _ApplicantItem(
-        section: ApplicantSection.documents,
-        title: l10n.documentsTitle,
-        subtitle: l10n.documentsSubtitle,
-        icon: Icons.description_outlined,
+        section: ApplicantSection.applications,
+        title: l10n.applicationEntryTitle,
+        subtitle: l10n.applicationEntrySubtitle,
+        icon: Icons.fact_check_outlined,
+        isDemo: true,
       ),
       _ApplicantItem(
         section: ApplicantSection.dormitory,
@@ -216,12 +217,14 @@ class _ApplicantItem {
   final String title;
   final String subtitle;
   final IconData icon;
+  final bool isDemo;
 
   const _ApplicantItem({
     required this.section,
     required this.title,
     required this.subtitle,
     required this.icon,
+    this.isDemo = false,
   });
 }
 
@@ -243,12 +246,12 @@ class _ApplicantCard extends StatelessWidget {
         screen = const TuitionScreen();
         break;
 
-      case ApplicantSection.documents:
-        screen = const DocumentsScreen();
-        break;
-
       case ApplicantSection.contacts:
         screen = const ContactsScreen();
+        break;
+
+      case ApplicantSection.applications:
+        screen = const ApplicationsScreen();
         break;
 
       case ApplicantSection.calendar:
@@ -309,6 +312,16 @@ class _ApplicantCard extends StatelessWidget {
                 ),
                 child: Icon(item.icon, color: ApplicantHomeScreen.primaryColor),
               ),
+
+              if (item.isDemo)
+                const Text(
+                  'DEMO',
+                  style: TextStyle(
+                    color: ApplicantHomeScreen.primaryColor,
+                    fontSize: 10,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
 
               const Spacer(),
 

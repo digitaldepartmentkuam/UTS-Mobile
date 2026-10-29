@@ -161,4 +161,303 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get calendarTypeOther => 'Другое мероприятие';
+
+  @override
+  String get levelBachelor => 'Бакалавриат';
+
+  @override
+  String get levelMaster => 'Магистратура';
+
+  @override
+  String get levelDoctorate => 'Докторантура';
+
+  @override
+  String get documentsActualityWarning =>
+      'Перечень основан на опубликованных PDF университета. Уточняйте актуальность для текущей приёмной кампании. Электронная копия не заменяет оригинал.';
+
+  @override
+  String documentsProgress(int prepared, int total) {
+    return 'Подготовлено: $prepared из $total';
+  }
+
+  @override
+  String get documentsOpenOriginal => 'Открыть оригинальный PDF';
+
+  @override
+  String get documentsDetails => 'Подробные требования';
+
+  @override
+  String get requirementRequired => 'Обязательно';
+
+  @override
+  String get requirementConditional => 'При наличии / условно';
+
+  @override
+  String get requirementUnspecified => 'Требование уточняется';
+
+  @override
+  String get documentsOriginalRequired => 'Требуется оригинал';
+
+  @override
+  String documentsCopies(int count) {
+    return 'Копии: $count';
+  }
+
+  @override
+  String get documentsSeeOriginal => 'Смотрите оригинальный перечень';
+
+  @override
+  String get documentsOriginalTitle => 'Оригинальный перечень';
+
+  @override
+  String get documentsPdfError =>
+      'Не удалось проверить PDF. Повторите попытку или откройте оригинальную ссылку.';
+
+  @override
+  String get documentsPdfReady =>
+      'PDF проверен. Откройте его во встроенном браузере приложения с масштабированием и прокруткой страниц.';
+
+  @override
+  String get documentsViewInApp => 'Открыть в приложении';
+
+  @override
+  String get documentsOpenBrowser => 'Открыть в браузере';
+
+  @override
+  String get applicationSectionTitle => 'Предварительная проверка документов';
+
+  @override
+  String get applicationSectionSubtitle =>
+      'Демо-заявление без отправки на сервер';
+
+  @override
+  String get applicationEntryTitle => 'Подача документов';
+
+  @override
+  String get applicationEntrySubtitle =>
+      'Подача, проверка заявления и перечень документов';
+
+  @override
+  String get applicationSectionDescription =>
+      'Раздел предназначен для предварительной проверки документов приёмной комиссией.';
+
+  @override
+  String get applicationReleaseUnavailable =>
+      'Сервис подачи и проверки заявлений пока недоступен: подключение к университету ещё не выполнено.';
+
+  @override
+  String get applicationDemoWarning =>
+      'Демонстрационный режим: не вводите реальные персональные данные. Заявление не отправляется в университет.';
+
+  @override
+  String get applicationCreate => 'Подать документы';
+
+  @override
+  String get applicationCheck => 'Проверить заявление';
+
+  @override
+  String get applicationNext => 'Далее';
+
+  @override
+  String get applicationBack => 'Назад';
+
+  @override
+  String get applicationStepProgram => 'Уровень и программа';
+
+  @override
+  String get applicationStepProfile => 'Анкета';
+
+  @override
+  String get applicationStepDocuments => 'Документы';
+
+  @override
+  String get applicationStepReview => 'Проверка';
+
+  @override
+  String get applicationLevel => 'Уровень образования';
+
+  @override
+  String get applicationProgram => 'Образовательная программа';
+
+  @override
+  String get applicationDemoPrograms =>
+      'Демонстрационные программы: API пока не классифицирует программы по уровню';
+
+  @override
+  String get applicationPersonalWarning =>
+      'Не используйте реальные персональные данные — форма работает только локально в памяти.';
+
+  @override
+  String get applicationLastName => 'Фамилия';
+
+  @override
+  String get applicationFirstName => 'Имя';
+
+  @override
+  String get applicationMiddleName => 'Отчество (необязательно)';
+
+  @override
+  String get applicationPhone => 'Телефон';
+
+  @override
+  String get applicationEmail => 'Email (необязательно)';
+
+  @override
+  String get applicationRequired => 'Заполните обязательное поле';
+
+  @override
+  String get applicationInvalidEmail => 'Введите корректный email';
+
+  @override
+  String get applicationFakeFilesWarning =>
+      'Прикрепление демонстрационное: создаются только вымышленные имена файлов.';
+
+  @override
+  String get applicationNoAttachment => 'Демо-вложение отсутствует';
+
+  @override
+  String get applicationAttachDemo => 'Прикрепить демо-файл';
+
+  @override
+  String get applicationRemoveAttachment => 'Удалить демо-файл';
+
+  @override
+  String get applicationApplicant => 'Заявитель';
+
+  @override
+  String applicationAttachedCount(int count, int total) {
+    return 'Прикреплено: $count из $total';
+  }
+
+  @override
+  String get applicationSubmit => 'Отправить на предварительную проверку';
+
+  @override
+  String get applicationCreated => 'Демо-заявление создано';
+
+  @override
+  String get applicationNumber => 'Номер заявления';
+
+  @override
+  String get applicationAccessCode => 'Секретный код';
+
+  @override
+  String get applicationSaveCode =>
+      'Сохраните номер и код. Это демонстрационные реквизиты, они исчезнут после перезапуска приложения.';
+
+  @override
+  String get applicationMemoryWarning =>
+      'Демо-заявления хранятся только в памяти и исчезают после перезапуска. Секретный код не сохраняется.';
+
+  @override
+  String get applicationAccessDenied => 'Неверный номер или секретный код';
+
+  @override
+  String get applicationNotFound =>
+      'Заявление не найдено или номер и секретный код не совпадают';
+
+  @override
+  String get applicationChecking => 'Проверяем…';
+
+  @override
+  String get applicationShowCode => 'Показать секретный код';
+
+  @override
+  String get applicationHideCode => 'Скрыть секретный код';
+
+  @override
+  String get applicationRecentTitle => 'Недавно открытые заявления';
+
+  @override
+  String get applicationRecentEmpty =>
+      'Здесь появятся заявления, к которым вы получите доступ в этом сеансе.';
+
+  @override
+  String get applicationOpen => 'Открыть заявление';
+
+  @override
+  String get applicationCreatedAt => 'Создано';
+
+  @override
+  String get applicationStatus => 'Статус';
+
+  @override
+  String get applicationHistory => 'История статусов';
+
+  @override
+  String get applicationDocumentsTitle => 'Необходимые документы';
+
+  @override
+  String get applicationDocumentsDescription =>
+      'Бакалавриат, магистратура, докторантура';
+
+  @override
+  String get applicationDocumentsOpen => 'Посмотреть перечень';
+
+  @override
+  String get applicationPreApprovedNotice =>
+      'Предварительная проверка пройдена. Это не означает зачисление в университет.';
+
+  @override
+  String get applicationReplaceDemo => 'Заменить демо-вложение';
+
+  @override
+  String get applicationResubmit => 'Повторно отправить исправления';
+
+  @override
+  String get applicationDebugStatus => 'Debug: изменить статус';
+
+  @override
+  String get statusDraft => 'Черновик';
+
+  @override
+  String get statusSubmitted => 'Отправлено';
+
+  @override
+  String get statusUnderReview => 'На проверке';
+
+  @override
+  String get statusRevisionRequired => 'Требуется доработка';
+
+  @override
+  String get statusPreApproved => 'Предварительно одобрено';
+
+  @override
+  String get statusRejected => 'Отклонено';
+
+  @override
+  String get statusCancelled => 'Отменено';
+
+  @override
+  String get demoProgramBachelor => 'Демо: программа бакалавриата';
+
+  @override
+  String get demoProgramMaster => 'Демо: программа магистратуры';
+
+  @override
+  String get demoProgramDoctorate => 'Демо: программа докторантуры';
+
+  @override
+  String get applicationAddress => 'Адрес проживания';
+
+  @override
+  String get applicationStudyMode => 'Форма обучения';
+
+  @override
+  String get applicationFundingType => 'Основание обучения';
+
+  @override
+  String get applicationFullTime => 'Очная';
+
+  @override
+  String get applicationPartTime => 'Заочная';
+
+  @override
+  String get applicationGrant => 'Грант';
+
+  @override
+  String get applicationPaid => 'Платное обучение';
+
+  @override
+  String get applicationPreview => 'Предпросмотр заявления';
 }

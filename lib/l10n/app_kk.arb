@@ -51,6 +51,33 @@
   "calendarTypeExam": "Қабылдау емтихандары",
   "calendarTypeConsultation": "Кеңес",
   "calendarTypeResults": "Нәтижелерді жариялау",
-  "calendarTypeOther": "Басқа іс-шара"
+  "calendarTypeOther": "Басқа іс-шара",
+
+  "levelBachelor": "Бакалавриат", "levelMaster": "Магистратура", "levelDoctorate": "Докторантура",
+  "documentsActualityWarning": "Тізім университет жариялаған PDF құжаттарына негізделген. Ағымдағы қабылдау науқаны үшін өзектілігін нақтылаңыз. Электрондық көшірме түпнұсқаны алмастырмайды.",
+  "documentsProgress": "Дайын: {prepared} / {total}", "@documentsProgress": {"placeholders": {"prepared": {"type": "int"}, "total": {"type": "int"}}},
+  "documentsOpenOriginal": "Түпнұсқа PDF ашу", "documentsDetails": "Толық талаптар", "requirementRequired": "Міндетті", "requirementConditional": "Бар болса / шартты", "requirementUnspecified": "Нақтылау қажет",
+  "documentsOriginalRequired": "Түпнұсқа қажет", "documentsCopies": "Көшірме: {count}", "@documentsCopies": {"placeholders": {"count": {"type": "int"}}}, "documentsSeeOriginal": "Түпнұсқа тізімді қараңыз", "documentsOriginalTitle": "Түпнұсқа тізім",
+  "documentsPdfError": "PDF тексерілмеді. Қайталап көріңіз немесе түпнұсқа сілтемені ашыңыз.", "documentsPdfReady": "PDF тексерілді. Масштабтау және беттерді айналдыру үшін қолданба ішінде ашыңыз.", "documentsViewInApp": "Қолданбада ашу", "documentsOpenBrowser": "Браузерде ашу",
+  
+  "applicationSectionTitle": "Құжаттарды алдын ала тексеру", "applicationSectionSubtitle": "Серверге жіберілмейтін демо-өтінім", "applicationEntryTitle": "Құжаттарды тапсыру", "applicationEntrySubtitle": "Өтінім беру, тексеру және қажетті құжаттар тізімі", "applicationSectionDescription": "Бұл бөлім құжаттарды қабылдау комиссиясының алдын ала тексеруіне арналған.", "applicationReleaseUnavailable": "Университет сервисі әлі қосылмағандықтан, өтінім беру және тексеру уақытша қолжетімсіз.", "applicationDemoWarning": "Демо режим: нақты жеке деректерді енгізбеңіз. Өтінім университетке жіберілмейді.",
+  "applicationCreate": "Құжаттарды тапсыру", "applicationCheck": "Өтінімді тексеру", "applicationNext": "Келесі", "applicationBack": "Артқа", "applicationStepProgram": "Деңгей және бағдарлама", "applicationStepProfile": "Сауалнама", "applicationStepDocuments": "Құжаттар", "applicationStepReview": "Тексеру",
+  "applicationLevel": "Білім деңгейі", "applicationProgram": "Білім беру бағдарламасы", "applicationDemoPrograms": "Демо-бағдарламалар: API бағдарламаларды деңгей бойынша әлі жіктемейді", "applicationPersonalWarning": "Нақты жеке деректерді пайдаланбаңыз; нысан тек жадта жұмыс істейді.",
+  "applicationLastName": "Тегі", "applicationFirstName": "Аты", "applicationMiddleName": "Әкесінің аты (міндетті емес)", "applicationPhone": "Телефон", "applicationEmail": "Email (міндетті емес)", "applicationRequired": "Міндетті өрісті толтырыңыз", "applicationInvalidEmail": "Дұрыс email енгізіңіз",
+  "applicationFakeFilesWarning": "Тіркемелер тек ойдан шығарылған файл атауларымен модельденеді.", "applicationNoAttachment": "Демо-тіркеме жоқ", "applicationAttachDemo": "Демо-файл тіркеу", "applicationRemoveAttachment": "Демо-файлды жою", "applicationApplicant": "Талапкер",
+  "applicationAttachedCount": "Тіркелді: {count} / {total}", "@applicationAttachedCount": {"placeholders": {"count": {"type": "int"}, "total": {"type": "int"}}}, "applicationSubmit": "Алдын ала тексеруге жіберу", "applicationCreated": "Демо-өтінім жасалды", "applicationNumber": "Өтінім нөмірі", "applicationAccessCode": "Құпия код", "applicationSaveCode": "Нөмір мен кодты сақтаңыз. Демо деректер қолданба қайта іске қосылғанда жойылады.",
+  "applicationMemoryWarning": "Демо-өтінімдер тек жадта сақталады және қайта іске қосылғанда жойылады. Құпия код сақталмайды.", "applicationAccessDenied": "Нөмір немесе құпия код қате", "applicationNotFound": "Өтінім табылмады немесе нөмір мен құпия код сәйкес емес", "applicationChecking": "Тексерілуде…", "applicationShowCode": "Құпия кодты көрсету", "applicationHideCode": "Құпия кодты жасыру", "applicationRecentTitle": "Жақында ашылған өтінімдер", "applicationRecentEmpty": "Осы сеанста қол жеткізген өтінімдеріңіз осында көрсетіледі.", "applicationOpen": "Өтінімді ашу", "applicationCreatedAt": "Жасалды", "applicationStatus": "Мәртебе", "applicationHistory": "Мәртебелер тарихы", "applicationPreApprovedNotice": "Алдын ала тексеруден өтті. Бұл университетке қабылдануды білдірмейді.", "applicationReplaceDemo": "Демо-тіркемені ауыстыру", "applicationResubmit": "Түзетулерді қайта жіберу", "applicationDebugStatus": "Debug: мәртебені өзгерту",
+  "applicationDocumentsTitle": "Қажетті құжаттар", "applicationDocumentsDescription": "Бакалавриат, магистратура, докторантура", "applicationDocumentsOpen": "Тізімді қарау",
+  "statusDraft": "Жоба", "statusSubmitted": "Жіберілді", "statusUnderReview": "Тексерілуде", "statusRevisionRequired": "Түзету қажет", "statusPreApproved": "Алдын ала мақұлданды", "statusRejected": "Қабылданбады", "statusCancelled": "Жойылды",
+  "demoProgramBachelor": "Демо: бакалавриат бағдарламасы", "demoProgramMaster": "Демо: магистратура бағдарламасы", "demoProgramDoctorate": "Демо: докторантура бағдарламасы",
+
+  "applicationAddress": "Тұрғылықты мекенжай",
+  "applicationStudyMode": "Оқу нысаны",
+  "applicationFundingType": "Оқу негізі",
+  "applicationFullTime": "Күндізгі",
+  "applicationPartTime": "Сырттай",
+  "applicationGrant": "Грант",
+  "applicationPaid": "Ақылы оқу",
+  "applicationPreview": "Өтінішті алдын ала қарау"
 
 }

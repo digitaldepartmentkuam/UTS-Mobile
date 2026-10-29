@@ -51,6 +51,32 @@
   "calendarTypeExam": "Entrance assessments",
   "calendarTypeConsultation": "Consultation",
   "calendarTypeResults": "Results publication",
-  "calendarTypeOther": "Other event"
+  "calendarTypeOther": "Other event",
+  "levelBachelor": "Bachelor's", "levelMaster": "Master's", "levelDoctorate": "Doctorate",
+  
+  "documentsActualityWarning": "The list is based on university-published PDFs. Confirm it for the current admissions campaign. An electronic copy does not replace an original.",
+  "documentsProgress": "Prepared: {prepared} of {total}", "@documentsProgress": {"placeholders": {"prepared": {"type": "int"}, "total": {"type": "int"}}},
+  "documentsOpenOriginal": "Open original PDF", "documentsDetails": "Detailed requirements", "requirementRequired": "Required", "requirementConditional": "If applicable / conditional", "requirementUnspecified": "To be confirmed",
+  "documentsOriginalRequired": "Original required", "documentsCopies": "Copies: {count}", "@documentsCopies": {"placeholders": {"count": {"type": "int"}}}, "documentsSeeOriginal": "See the original list", "documentsOriginalTitle": "Original list",
+  "documentsPdfError": "The PDF could not be verified. Retry or open the original link.", "documentsPdfReady": "The PDF was verified. Open it in the in-app browser for zooming and page scrolling.", "documentsViewInApp": "Open in app", "documentsOpenBrowser": "Open in browser",
+  
+  "applicationSectionTitle": "Preliminary document review", "applicationSectionSubtitle": "Demo application without server submission", "applicationEntryTitle": "Document submission", "applicationEntrySubtitle": "Submit, check an application, and view required documents", "applicationSectionDescription": "This section is intended for a preliminary document review by the admissions office.", "applicationReleaseUnavailable": "Application submission and access are currently unavailable because the university service is not connected yet.", "applicationDemoWarning": "Demo mode: do not enter real personal data. Nothing is sent to the university.",
+  "applicationCreate": "Submit documents", "applicationCheck": "Check application", "applicationNext": "Next", "applicationBack": "Back", "applicationStepProgram": "Level and program", "applicationStepProfile": "Profile", "applicationStepDocuments": "Documents", "applicationStepReview": "Review",
+  "applicationLevel": "Education level", "applicationProgram": "Educational program", "applicationDemoPrograms": "Demo programs: the API does not classify programs by level yet", "applicationPersonalWarning": "Do not use real personal data; this form works only in memory.",
+  "applicationLastName": "Last name", "applicationFirstName": "First name", "applicationMiddleName": "Middle name (optional)", "applicationPhone": "Phone", "applicationEmail": "Email (optional)", "applicationRequired": "Complete the required field", "applicationInvalidEmail": "Enter a valid email",
+  "applicationFakeFilesWarning": "Attachments are simulated using fictional file names only.", "applicationNoAttachment": "No demo attachment", "applicationAttachDemo": "Attach demo file", "applicationRemoveAttachment": "Remove demo file", "applicationApplicant": "Applicant",
+  "applicationAttachedCount": "Attached: {count} of {total}", "@applicationAttachedCount": {"placeholders": {"count": {"type": "int"}, "total": {"type": "int"}}}, "applicationSubmit": "Submit for preliminary review", "applicationCreated": "Demo application created", "applicationNumber": "Application number", "applicationAccessCode": "Secret code", "applicationSaveCode": "Save the number and code. These demo credentials disappear after app restart.",
+  "applicationMemoryWarning": "Demo applications exist only in memory and disappear after restart. The secret code is not saved.", "applicationAccessDenied": "Incorrect number or secret code", "applicationNotFound": "Application not found, or the number and secret code do not match", "applicationChecking": "Checking…", "applicationShowCode": "Show secret code", "applicationHideCode": "Hide secret code", "applicationRecentTitle": "Recently opened applications", "applicationRecentEmpty": "Applications you access during this session will appear here.", "applicationOpen": "Open application", "applicationCreatedAt": "Created", "applicationStatus": "Status", "applicationHistory": "Status history", "applicationPreApprovedNotice": "Preliminary review passed. This is not university admission.", "applicationReplaceDemo": "Replace demo attachment", "applicationResubmit": "Resubmit corrections", "applicationDebugStatus": "Debug: change status",
+  "applicationDocumentsTitle": "Required documents", "applicationDocumentsDescription": "Bachelor's, master's, doctorate", "applicationDocumentsOpen": "View list",
+  "statusDraft": "Draft", "statusSubmitted": "Submitted", "statusUnderReview": "Under review", "statusRevisionRequired": "Revision required", "statusPreApproved": "Pre-approved", "statusRejected": "Rejected", "statusCancelled": "Cancelled",
+  "demoProgramBachelor": "Demo: bachelor's program", "demoProgramMaster": "Demo: master's program", "demoProgramDoctorate": "Demo: doctorate program",
 
+  "applicationAddress": "Residential address",
+  "applicationStudyMode": "Mode of study",
+  "applicationFundingType": "Funding type",
+  "applicationFullTime": "Full-time",
+  "applicationPartTime": "Part-time",
+  "applicationGrant": "Scholarship grant",
+  "applicationPaid": "Tuition-funded",
+  "applicationPreview": "Preview application"
 }

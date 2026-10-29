@@ -1,123 +1,150 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../l10n/app_localizations.dart';
+import '../application/document_checklist_provider.dart';
+import '../data/admission_document_catalog.dart';
 import '../data/models/admission_document.dart';
-import '../data/mock_documents_repository.dart';
+import 'official_pdf_screen.dart';
 
-class DocumentsScreen extends StatefulWidget {
+class DocumentsScreen extends ConsumerWidget {
   const DocumentsScreen({super.key});
 
   @override
-  State<DocumentsScreen> createState() => _DocumentsScreenState();
-}
-
-class _DocumentsScreenState extends State<DocumentsScreen> {
-  final _repository = MockDocumentsRepository();
-
-  late final Future<List<AdmissionDocument>> _documentsFuture;
-
-  final Set<String> _checkedIds = {};
-
-  @override
-  void initState() {
-    super.initState();
-    _documentsFuture = _repository.getDocuments();
-  }
-
-  void _toggleDocument(String id, bool checked) {
-    setState(() {
-      if (checked) {
-        _checkedIds.add(id);
-      } else {
-        _checkedIds.remove(id);
-      }
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+    final level = ref.watch(documentChecklistLevelProvider);
+    final checked = ref.watch(documentChecklistProvider).value ?? <String>{};
+    final documents = const AdmissionDocumentCatalog().documents(
+      level,
+      Localizations.localeOf(context).languageCode,
+    );
+    final prepared = documents.where((d) => checked.contains(d.id)).length;
     return Scaffold(
-      appBar: AppBar(title: const Text('Документы для поступления')),
-      body: FutureBuilder<List<AdmissionDocument>>(
-        future: _documentsFuture,
-        builder: (context, snapshot) {
-          if (snapshot.connectionState != ConnectionState.done) {
-            return const Center(child: CircularProgressIndicator());
-          }
-
-          if (snapshot.hasError) {
-            return const Center(child: Text('Не удалось загрузить документы'));
-          }
-
-          final documents = snapshot.data ?? [];
-          final checkedCount = documents
-              .where((doc) => _checkedIds.contains(doc.id))
-              .length;
-
-          final progress = documents.isEmpty
-              ? 0.0
-              : checkedCount / documents.length;
-
-          return Center(
+      appBar: AppBar(title: Text(l10n.documentsTitle)),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          Center(
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 760),
-              child: ListView(
-                padding: const EdgeInsets.all(16),
+              constraints: const BoxConstraints(maxWidth: 820),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Card(
-                    color: const Color(0xFFE8F0FF),
-                    child: Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Icon(
-                            Icons.info_outline,
-                            color: Color(0xFF2456B8),
-                          ),
-                          const SizedBox(width: 12),
-                          const Expanded(
-                            child: Text(
-                              'Демонстрационный список. '
-                              'Уточняйте официальный перечень '
-                              'в приёмной комиссии.',
-                            ),
-                          ),
-                        ],
+                  SegmentedButton<EducationLevel>(
+                    segments: [
+                      ButtonSegment(
+                        value: EducationLevel.bachelor,
+                        label: Text(l10n.levelBachelor),
                       ),
-                    ),
+                      ButtonSegment(
+                        value: EducationLevel.master,
+                        label: Text(l10n.levelMaster),
+                      ),
+                      ButtonSegment(
+                        value: EducationLevel.doctorate,
+                        label: Text(l10n.levelDoctorate),
+                      ),
+                    ],
+                    selected: {level},
+                    onSelectionChanged: (value) => ref
+                        .read(documentChecklistLevelProvider.notifier)
+                        .change(value.first),
                   ),
-
-                  const SizedBox(height: 24),
-
+                  const SizedBox(height: 16),
+                  _Notice(text: l10n.documentsActualityWarning),
+                  const SizedBox(height: 16),
                   Text(
-                    'Подготовлено: $checkedCount из ${documents.length}',
+                    l10n.documentsProgress(prepared, documents.length),
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
-
+                  const SizedBox(height: 8),
+                  LinearProgressIndicator(value: prepared / documents.length),
                   const SizedBox(height: 12),
-
-                  LinearProgressIndicator(value: progress),
-
-                  const SizedBox(height: 20),
-
+                  FilledButton.icon(
+                    onPressed: () => Navigator.push(
+                      context,
+                      MaterialPageRoute<void>(
+                        builder: (_) => OfficialPdfScreen(
+                          url: AdmissionDocumentCatalog.sources[level]!,
+                        ),
+                      ),
+                    ),
+                    icon: const Icon(Icons.picture_as_pdf_outlined),
+                    label: Text(l10n.documentsOpenOriginal),
+                  ),
+                  const SizedBox(height: 16),
                   for (final document in documents)
                     Card(
                       child: CheckboxListTile(
-                        value: _checkedIds.contains(document.id),
-                        onChanged: (value) {
-                          _toggleDocument(document.id, value ?? false);
-                        },
+                        value: checked.contains(document.id),
+                        onChanged: (value) => ref
+                            .read(documentChecklistProvider.notifier)
+                            .toggle(document.id, value ?? false),
                         title: Text(document.title),
-                        subtitle: Text(document.description),
+                        subtitle: Text(_details(document, l10n)),
+                        secondary: IconButton(
+                          tooltip: l10n.documentsDetails,
+                          onPressed: () => showDialog<void>(
+                            context: context,
+                            builder: (_) => AlertDialog(
+                              title: Text(document.title),
+                              content: Text(
+                                '${document.description}\n\n${_details(document, l10n)}',
+                              ),
+                              actions: [
+                                TextButton(
+                                  onPressed: () => Navigator.pop(context),
+                                  child: Text(l10n.calendarClose),
+                                ),
+                              ],
+                            ),
+                          ),
+                          icon: const Icon(Icons.info_outline),
+                        ),
                         controlAffinity: ListTileControlAffinity.leading,
                       ),
                     ),
                 ],
               ),
             ),
-          );
-        },
+          ),
+        ],
       ),
     );
   }
+
+  String _details(AdmissionDocument document, AppLocalizations l10n) {
+    final requirement = switch (document.requirementType) {
+      DocumentRequirementType.required => l10n.requirementRequired,
+      DocumentRequirementType.conditional => l10n.requirementConditional,
+      DocumentRequirementType.unspecified => l10n.requirementUnspecified,
+    };
+    final format = document.originalRequired
+        ? l10n.documentsOriginalRequired
+        : document.copiesCount > 0
+        ? l10n.documentsCopies(document.copiesCount)
+        : l10n.documentsSeeOriginal;
+    return '$requirement · $format';
+  }
+}
+
+class _Notice extends StatelessWidget {
+  const _Notice({required this.text});
+  final String text;
+  @override
+  Widget build(BuildContext context) => Card(
+    color: Theme.of(context).colorScheme.primaryContainer,
+    child: Padding(
+      padding: const EdgeInsets.all(16),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Icon(Icons.info_outline),
+          const SizedBox(width: 12),
+          Expanded(child: Text(text)),
+        ],
+      ),
+    ),
+  );
 }

@@ -40,5 +40,13 @@ void main() {
 
     // Проверяем открывшийся экран.
     expect(find.text('Образовательные программы'), findsOneWidget);
+    expect(find.text('Подача документов'), findsOneWidget);
+    expect(find.text('Документы'), findsNothing);
+
+    await tester.ensureVisible(find.text('Подача документов'));
+    await tester.tap(find.text('Подача документов'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Предварительная проверка документов'), findsOneWidget);
   });
 }

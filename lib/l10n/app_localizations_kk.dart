@@ -160,4 +160,302 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get calendarTypeOther => 'Басқа іс-шара';
+
+  @override
+  String get levelBachelor => 'Бакалавриат';
+
+  @override
+  String get levelMaster => 'Магистратура';
+
+  @override
+  String get levelDoctorate => 'Докторантура';
+
+  @override
+  String get documentsActualityWarning =>
+      'Тізім университет жариялаған PDF құжаттарына негізделген. Ағымдағы қабылдау науқаны үшін өзектілігін нақтылаңыз. Электрондық көшірме түпнұсқаны алмастырмайды.';
+
+  @override
+  String documentsProgress(int prepared, int total) {
+    return 'Дайын: $prepared / $total';
+  }
+
+  @override
+  String get documentsOpenOriginal => 'Түпнұсқа PDF ашу';
+
+  @override
+  String get documentsDetails => 'Толық талаптар';
+
+  @override
+  String get requirementRequired => 'Міндетті';
+
+  @override
+  String get requirementConditional => 'Бар болса / шартты';
+
+  @override
+  String get requirementUnspecified => 'Нақтылау қажет';
+
+  @override
+  String get documentsOriginalRequired => 'Түпнұсқа қажет';
+
+  @override
+  String documentsCopies(int count) {
+    return 'Көшірме: $count';
+  }
+
+  @override
+  String get documentsSeeOriginal => 'Түпнұсқа тізімді қараңыз';
+
+  @override
+  String get documentsOriginalTitle => 'Түпнұсқа тізім';
+
+  @override
+  String get documentsPdfError =>
+      'PDF тексерілмеді. Қайталап көріңіз немесе түпнұсқа сілтемені ашыңыз.';
+
+  @override
+  String get documentsPdfReady =>
+      'PDF тексерілді. Масштабтау және беттерді айналдыру үшін қолданба ішінде ашыңыз.';
+
+  @override
+  String get documentsViewInApp => 'Қолданбада ашу';
+
+  @override
+  String get documentsOpenBrowser => 'Браузерде ашу';
+
+  @override
+  String get applicationSectionTitle => 'Құжаттарды алдын ала тексеру';
+
+  @override
+  String get applicationSectionSubtitle => 'Серверге жіберілмейтін демо-өтінім';
+
+  @override
+  String get applicationEntryTitle => 'Құжаттарды тапсыру';
+
+  @override
+  String get applicationEntrySubtitle =>
+      'Өтінім беру, тексеру және қажетті құжаттар тізімі';
+
+  @override
+  String get applicationSectionDescription =>
+      'Бұл бөлім құжаттарды қабылдау комиссиясының алдын ала тексеруіне арналған.';
+
+  @override
+  String get applicationReleaseUnavailable =>
+      'Университет сервисі әлі қосылмағандықтан, өтінім беру және тексеру уақытша қолжетімсіз.';
+
+  @override
+  String get applicationDemoWarning =>
+      'Демо режим: нақты жеке деректерді енгізбеңіз. Өтінім университетке жіберілмейді.';
+
+  @override
+  String get applicationCreate => 'Құжаттарды тапсыру';
+
+  @override
+  String get applicationCheck => 'Өтінімді тексеру';
+
+  @override
+  String get applicationNext => 'Келесі';
+
+  @override
+  String get applicationBack => 'Артқа';
+
+  @override
+  String get applicationStepProgram => 'Деңгей және бағдарлама';
+
+  @override
+  String get applicationStepProfile => 'Сауалнама';
+
+  @override
+  String get applicationStepDocuments => 'Құжаттар';
+
+  @override
+  String get applicationStepReview => 'Тексеру';
+
+  @override
+  String get applicationLevel => 'Білім деңгейі';
+
+  @override
+  String get applicationProgram => 'Білім беру бағдарламасы';
+
+  @override
+  String get applicationDemoPrograms =>
+      'Демо-бағдарламалар: API бағдарламаларды деңгей бойынша әлі жіктемейді';
+
+  @override
+  String get applicationPersonalWarning =>
+      'Нақты жеке деректерді пайдаланбаңыз; нысан тек жадта жұмыс істейді.';
+
+  @override
+  String get applicationLastName => 'Тегі';
+
+  @override
+  String get applicationFirstName => 'Аты';
+
+  @override
+  String get applicationMiddleName => 'Әкесінің аты (міндетті емес)';
+
+  @override
+  String get applicationPhone => 'Телефон';
+
+  @override
+  String get applicationEmail => 'Email (міндетті емес)';
+
+  @override
+  String get applicationRequired => 'Міндетті өрісті толтырыңыз';
+
+  @override
+  String get applicationInvalidEmail => 'Дұрыс email енгізіңіз';
+
+  @override
+  String get applicationFakeFilesWarning =>
+      'Тіркемелер тек ойдан шығарылған файл атауларымен модельденеді.';
+
+  @override
+  String get applicationNoAttachment => 'Демо-тіркеме жоқ';
+
+  @override
+  String get applicationAttachDemo => 'Демо-файл тіркеу';
+
+  @override
+  String get applicationRemoveAttachment => 'Демо-файлды жою';
+
+  @override
+  String get applicationApplicant => 'Талапкер';
+
+  @override
+  String applicationAttachedCount(int count, int total) {
+    return 'Тіркелді: $count / $total';
+  }
+
+  @override
+  String get applicationSubmit => 'Алдын ала тексеруге жіберу';
+
+  @override
+  String get applicationCreated => 'Демо-өтінім жасалды';
+
+  @override
+  String get applicationNumber => 'Өтінім нөмірі';
+
+  @override
+  String get applicationAccessCode => 'Құпия код';
+
+  @override
+  String get applicationSaveCode =>
+      'Нөмір мен кодты сақтаңыз. Демо деректер қолданба қайта іске қосылғанда жойылады.';
+
+  @override
+  String get applicationMemoryWarning =>
+      'Демо-өтінімдер тек жадта сақталады және қайта іске қосылғанда жойылады. Құпия код сақталмайды.';
+
+  @override
+  String get applicationAccessDenied => 'Нөмір немесе құпия код қате';
+
+  @override
+  String get applicationNotFound =>
+      'Өтінім табылмады немесе нөмір мен құпия код сәйкес емес';
+
+  @override
+  String get applicationChecking => 'Тексерілуде…';
+
+  @override
+  String get applicationShowCode => 'Құпия кодты көрсету';
+
+  @override
+  String get applicationHideCode => 'Құпия кодты жасыру';
+
+  @override
+  String get applicationRecentTitle => 'Жақында ашылған өтінімдер';
+
+  @override
+  String get applicationRecentEmpty =>
+      'Осы сеанста қол жеткізген өтінімдеріңіз осында көрсетіледі.';
+
+  @override
+  String get applicationOpen => 'Өтінімді ашу';
+
+  @override
+  String get applicationCreatedAt => 'Жасалды';
+
+  @override
+  String get applicationStatus => 'Мәртебе';
+
+  @override
+  String get applicationHistory => 'Мәртебелер тарихы';
+
+  @override
+  String get applicationDocumentsTitle => 'Қажетті құжаттар';
+
+  @override
+  String get applicationDocumentsDescription =>
+      'Бакалавриат, магистратура, докторантура';
+
+  @override
+  String get applicationDocumentsOpen => 'Тізімді қарау';
+
+  @override
+  String get applicationPreApprovedNotice =>
+      'Алдын ала тексеруден өтті. Бұл университетке қабылдануды білдірмейді.';
+
+  @override
+  String get applicationReplaceDemo => 'Демо-тіркемені ауыстыру';
+
+  @override
+  String get applicationResubmit => 'Түзетулерді қайта жіберу';
+
+  @override
+  String get applicationDebugStatus => 'Debug: мәртебені өзгерту';
+
+  @override
+  String get statusDraft => 'Жоба';
+
+  @override
+  String get statusSubmitted => 'Жіберілді';
+
+  @override
+  String get statusUnderReview => 'Тексерілуде';
+
+  @override
+  String get statusRevisionRequired => 'Түзету қажет';
+
+  @override
+  String get statusPreApproved => 'Алдын ала мақұлданды';
+
+  @override
+  String get statusRejected => 'Қабылданбады';
+
+  @override
+  String get statusCancelled => 'Жойылды';
+
+  @override
+  String get demoProgramBachelor => 'Демо: бакалавриат бағдарламасы';
+
+  @override
+  String get demoProgramMaster => 'Демо: магистратура бағдарламасы';
+
+  @override
+  String get demoProgramDoctorate => 'Демо: докторантура бағдарламасы';
+
+  @override
+  String get applicationAddress => 'Тұрғылықты мекенжай';
+
+  @override
+  String get applicationStudyMode => 'Оқу нысаны';
+
+  @override
+  String get applicationFundingType => 'Оқу негізі';
+
+  @override
+  String get applicationFullTime => 'Күндізгі';
+
+  @override
+  String get applicationPartTime => 'Сырттай';
+
+  @override
+  String get applicationGrant => 'Грант';
+
+  @override
+  String get applicationPaid => 'Ақылы оқу';
+
+  @override
+  String get applicationPreview => 'Өтінішті алдын ала қарау';
 }
