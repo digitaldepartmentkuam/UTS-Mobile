@@ -1251,6 +1251,180 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Выйти из студенческого кабинета?'**
   String get studentLogoutConfirm;
+
+  /// No description provided for @scheduleLessonsTab.
+  ///
+  /// In ru, this message translates to:
+  /// **'Занятия'**
+  String get scheduleLessonsTab;
+
+  /// No description provided for @attendanceOverall.
+  ///
+  /// In ru, this message translates to:
+  /// **'Общая статистика'**
+  String get attendanceOverall;
+
+  /// No description provided for @attendanceRate.
+  ///
+  /// In ru, this message translates to:
+  /// **'Посещаемость'**
+  String get attendanceRate;
+
+  /// No description provided for @attendanceRateWithExcused.
+  ///
+  /// In ru, this message translates to:
+  /// **'С уважительными причинами'**
+  String get attendanceRateWithExcused;
+
+  /// No description provided for @attendanceMarkedCount.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отметок'**
+  String get attendanceMarkedCount;
+
+  /// No description provided for @attendancePresentCount.
+  ///
+  /// In ru, this message translates to:
+  /// **'Присутствовал'**
+  String get attendancePresentCount;
+
+  /// No description provided for @attendanceLateCount.
+  ///
+  /// In ru, this message translates to:
+  /// **'Опоздал'**
+  String get attendanceLateCount;
+
+  /// No description provided for @attendanceAbsentCount.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отсутствовал'**
+  String get attendanceAbsentCount;
+
+  /// No description provided for @attendanceExcusedCount.
+  ///
+  /// In ru, this message translates to:
+  /// **'Уважительно'**
+  String get attendanceExcusedCount;
+
+  /// No description provided for @attendanceMadeUpCount.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отработано'**
+  String get attendanceMadeUpCount;
+
+  /// No description provided for @attendanceBySubject.
+  ///
+  /// In ru, this message translates to:
+  /// **'По дисциплинам'**
+  String get attendanceBySubject;
+
+  /// No description provided for @attendanceHistory.
+  ///
+  /// In ru, this message translates to:
+  /// **'История'**
+  String get attendanceHistory;
+
+  /// No description provided for @attendanceNoSubjectStats.
+  ///
+  /// In ru, this message translates to:
+  /// **'Статистики по дисциплинам пока нет'**
+  String get attendanceNoSubjectStats;
+
+  /// No description provided for @attendanceNoHistory.
+  ///
+  /// In ru, this message translates to:
+  /// **'История пропусков пуста'**
+  String get attendanceNoHistory;
+
+  /// No description provided for @attendanceUnknownSubject.
+  ///
+  /// In ru, this message translates to:
+  /// **'Название дисциплины недоступно'**
+  String get attendanceUnknownSubject;
+
+  /// No description provided for @attendanceReferencesPartial.
+  ///
+  /// In ru, this message translates to:
+  /// **'Часть названий дисциплин временно недоступна.'**
+  String get attendanceReferencesPartial;
+
+  /// No description provided for @attendanceEmptyTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Статистики пока нет'**
+  String get attendanceEmptyTitle;
+
+  /// No description provided for @attendanceEmptyMessage.
+  ///
+  /// In ru, this message translates to:
+  /// **'После появления отметок здесь отобразится посещаемость.'**
+  String get attendanceEmptyMessage;
+
+  /// No description provided for @attendanceSummaryUnauthorized.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сессия истекла. Войдите снова.'**
+  String get attendanceSummaryUnauthorized;
+
+  /// No description provided for @attendanceSummaryForbidden.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет доступа к статистике посещаемости.'**
+  String get attendanceSummaryForbidden;
+
+  /// No description provided for @attendanceSummaryInvalid.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сервер вернул некорректные данные.'**
+  String get attendanceSummaryInvalid;
+
+  /// No description provided for @attendanceSummaryNetwork.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось загрузить статистику. Проверьте подключение.'**
+  String get attendanceSummaryNetwork;
+
+  /// No description provided for @attendanceStatusAbsent.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отсутствовал'**
+  String get attendanceStatusAbsent;
+
+  /// No description provided for @attendanceStatusLate.
+  ///
+  /// In ru, this message translates to:
+  /// **'Опоздал'**
+  String get attendanceStatusLate;
+
+  /// No description provided for @attendanceStatusExcused.
+  ///
+  /// In ru, this message translates to:
+  /// **'Уважительная причина'**
+  String get attendanceStatusExcused;
+
+  /// No description provided for @attendanceStatusPresent.
+  ///
+  /// In ru, this message translates to:
+  /// **'Присутствовал'**
+  String get attendanceStatusPresent;
+
+  /// No description provided for @attendanceStatusUnknown.
+  ///
+  /// In ru, this message translates to:
+  /// **'Неизвестный статус'**
+  String get attendanceStatusUnknown;
+
+  /// No description provided for @attendanceMadeUp.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отработано'**
+  String get attendanceMadeUp;
+
+  /// No description provided for @attendanceWeek.
+  ///
+  /// In ru, this message translates to:
+  /// **'{week}-я неделя'**
+  String attendanceWeek(int week);
 }
 
 class _AppLocalizationsDelegate

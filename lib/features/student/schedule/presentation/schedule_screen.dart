@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../attendance/presentation/attendance_summary_screen.dart';
 import '../application/schedule_controller.dart';
 import '../application/schedule_references_controller.dart';
 import '../domain/schedule_models.dart';
@@ -21,6 +22,8 @@ class ScheduleScreen extends ConsumerStatefulWidget {
 
 class _ScheduleScreenState extends ConsumerState<ScheduleScreen> {
   int _selectedDayIndex = DateTime.now().weekday.clamp(1, 6) - 1;
+  int _mode = 0;
+  bool _attendanceOpened = false;
 
   @override
   Widget build(BuildContext context) {
@@ -35,7 +38,54 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen> {
           statusCode: error is ScheduleFailure ? error.statusCode : null,
           onRetry: () => ref.invalidate(scheduleProvider),
         ),
-        data: (data) => _content(data, references),
+        data: (data) => Column(
+          children: [
+            SafeArea(
+              bottom: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+                child: SegmentedButton<int>(
+                  key: const Key('schedule-mode-switch'),
+                  segments: [
+                    ButtonSegment(
+                      value: 0,
+                      icon: const Icon(Icons.calendar_view_week_outlined),
+                      label: Text(
+                        key: const Key('schedule-mode-lessons'),
+                        AppLocalizations.of(context)!.scheduleLessonsTab,
+                      ),
+                    ),
+                    ButtonSegment(
+                      value: 1,
+                      icon: const Icon(Icons.insights_outlined),
+                      label: Text(
+                        key: const Key('schedule-mode-attendance'),
+                        AppLocalizations.of(context)!.attendanceTitle,
+                      ),
+                    ),
+                  ],
+                  selected: {_mode},
+                  onSelectionChanged: (selection) => setState(() {
+                    _mode = selection.first;
+                    _attendanceOpened = _attendanceOpened || _mode == 1;
+                  }),
+                ),
+              ),
+            ),
+            Expanded(
+              child: IndexedStack(
+                index: _mode,
+                children: [
+                  _content(data, references),
+                  if (_attendanceOpened)
+                    AttendanceSummaryScreen(termIdEnc: data.term.idEnc)
+                  else
+                    const SizedBox.shrink(),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

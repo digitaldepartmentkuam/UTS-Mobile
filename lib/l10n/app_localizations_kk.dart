@@ -617,4 +617,97 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get studentLogoutConfirm => 'Студенттік кабинеттен шығу керек пе?';
+
+  @override
+  String get scheduleLessonsTab => 'Сабақтар';
+
+  @override
+  String get attendanceOverall => 'Жалпы статистика';
+
+  @override
+  String get attendanceRate => 'Қатысу';
+
+  @override
+  String get attendanceRateWithExcused => 'Себепті жағдайлармен';
+
+  @override
+  String get attendanceMarkedCount => 'Белгі';
+
+  @override
+  String get attendancePresentCount => 'Қатысты';
+
+  @override
+  String get attendanceLateCount => 'Кешікті';
+
+  @override
+  String get attendanceAbsentCount => 'Қатыспады';
+
+  @override
+  String get attendanceExcusedCount => 'Себепті';
+
+  @override
+  String get attendanceMadeUpCount => 'Өтелді';
+
+  @override
+  String get attendanceBySubject => 'Пәндер бойынша';
+
+  @override
+  String get attendanceHistory => 'Тарих';
+
+  @override
+  String get attendanceNoSubjectStats => 'Пәндер бойынша статистика әлі жоқ';
+
+  @override
+  String get attendanceNoHistory => 'Қатыспау тарихы бос';
+
+  @override
+  String get attendanceUnknownSubject => 'Пән атауы қолжетімсіз';
+
+  @override
+  String get attendanceReferencesPartial =>
+      'Кейбір пән атаулары уақытша қолжетімсіз.';
+
+  @override
+  String get attendanceEmptyTitle => 'Статистика әлі жоқ';
+
+  @override
+  String get attendanceEmptyMessage =>
+      'Белгілер қойылғаннан кейін қатысу осында көрсетіледі.';
+
+  @override
+  String get attendanceSummaryUnauthorized => 'Сессия аяқталды. Қайта кіріңіз.';
+
+  @override
+  String get attendanceSummaryForbidden =>
+      'Қатысу статистикасына қолжетімділік жоқ.';
+
+  @override
+  String get attendanceSummaryInvalid => 'Сервер қате дерек қайтарды.';
+
+  @override
+  String get attendanceSummaryNetwork =>
+      'Статистика жүктелмеді. Байланысты тексеріңіз.';
+
+  @override
+  String get attendanceStatusAbsent => 'Қатыспады';
+
+  @override
+  String get attendanceStatusLate => 'Кешікті';
+
+  @override
+  String get attendanceStatusExcused => 'Себепті';
+
+  @override
+  String get attendanceStatusPresent => 'Қатысты';
+
+  @override
+  String get attendanceStatusUnknown => 'Белгісіз мәртебе';
+
+  @override
+  String get attendanceMadeUp => 'Өтелді';
+
+  @override
+  String attendanceWeek(int week) {
+    return '$week-апта';
+  }
 }

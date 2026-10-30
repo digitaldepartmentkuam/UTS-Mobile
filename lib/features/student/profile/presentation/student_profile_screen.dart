@@ -7,6 +7,7 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../auth/application/auth_controller.dart';
 import '../../schedule/application/schedule_controller.dart';
 import '../../schedule/application/schedule_references_controller.dart';
+import '../../attendance/application/attendance_summary_provider.dart';
 
 class StudentProfileScreen extends ConsumerWidget {
   const StudentProfileScreen({super.key, required this.onLoggedOut});
@@ -153,6 +154,7 @@ class StudentProfileScreen extends ConsumerWidget {
     ref.invalidate(scheduleProvider);
     ref.invalidate(scheduleReferencesProvider);
     ref.invalidate(attendanceActionProvider);
+    ref.invalidate(myAttendanceSummaryProvider);
     if (context.mounted) onLoggedOut();
   }
 }

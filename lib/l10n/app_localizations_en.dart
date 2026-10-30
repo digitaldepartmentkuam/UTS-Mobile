@@ -621,4 +621,98 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get studentLogoutConfirm => 'Sign out of the student account?';
+
+  @override
+  String get scheduleLessonsTab => 'Lessons';
+
+  @override
+  String get attendanceOverall => 'Overall statistics';
+
+  @override
+  String get attendanceRate => 'Attendance';
+
+  @override
+  String get attendanceRateWithExcused => 'Including excused';
+
+  @override
+  String get attendanceMarkedCount => 'Marks';
+
+  @override
+  String get attendancePresentCount => 'Present';
+
+  @override
+  String get attendanceLateCount => 'Late';
+
+  @override
+  String get attendanceAbsentCount => 'Absent';
+
+  @override
+  String get attendanceExcusedCount => 'Excused';
+
+  @override
+  String get attendanceMadeUpCount => 'Made up';
+
+  @override
+  String get attendanceBySubject => 'By subject';
+
+  @override
+  String get attendanceHistory => 'History';
+
+  @override
+  String get attendanceNoSubjectStats => 'No subject statistics yet';
+
+  @override
+  String get attendanceNoHistory => 'Absence history is empty';
+
+  @override
+  String get attendanceUnknownSubject => 'Subject name unavailable';
+
+  @override
+  String get attendanceReferencesPartial =>
+      'Some subject names are temporarily unavailable.';
+
+  @override
+  String get attendanceEmptyTitle => 'No statistics yet';
+
+  @override
+  String get attendanceEmptyMessage =>
+      'Attendance will appear here after marks are recorded.';
+
+  @override
+  String get attendanceSummaryUnauthorized =>
+      'Your session expired. Sign in again.';
+
+  @override
+  String get attendanceSummaryForbidden =>
+      'You do not have access to attendance statistics.';
+
+  @override
+  String get attendanceSummaryInvalid => 'The server returned invalid data.';
+
+  @override
+  String get attendanceSummaryNetwork =>
+      'Could not load statistics. Check your connection.';
+
+  @override
+  String get attendanceStatusAbsent => 'Absent';
+
+  @override
+  String get attendanceStatusLate => 'Late';
+
+  @override
+  String get attendanceStatusExcused => 'Excused';
+
+  @override
+  String get attendanceStatusPresent => 'Present';
+
+  @override
+  String get attendanceStatusUnknown => 'Unknown status';
+
+  @override
+  String get attendanceMadeUp => 'Made up';
+
+  @override
+  String attendanceWeek(int week) {
+    return 'Week $week';
+  }
 }

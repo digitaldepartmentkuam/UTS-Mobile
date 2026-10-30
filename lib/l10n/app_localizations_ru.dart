@@ -620,4 +620,97 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get studentLogoutConfirm => 'Выйти из студенческого кабинета?';
+
+  @override
+  String get scheduleLessonsTab => 'Занятия';
+
+  @override
+  String get attendanceOverall => 'Общая статистика';
+
+  @override
+  String get attendanceRate => 'Посещаемость';
+
+  @override
+  String get attendanceRateWithExcused => 'С уважительными причинами';
+
+  @override
+  String get attendanceMarkedCount => 'Отметок';
+
+  @override
+  String get attendancePresentCount => 'Присутствовал';
+
+  @override
+  String get attendanceLateCount => 'Опоздал';
+
+  @override
+  String get attendanceAbsentCount => 'Отсутствовал';
+
+  @override
+  String get attendanceExcusedCount => 'Уважительно';
+
+  @override
+  String get attendanceMadeUpCount => 'Отработано';
+
+  @override
+  String get attendanceBySubject => 'По дисциплинам';
+
+  @override
+  String get attendanceHistory => 'История';
+
+  @override
+  String get attendanceNoSubjectStats => 'Статистики по дисциплинам пока нет';
+
+  @override
+  String get attendanceNoHistory => 'История пропусков пуста';
+
+  @override
+  String get attendanceUnknownSubject => 'Название дисциплины недоступно';
+
+  @override
+  String get attendanceReferencesPartial =>
+      'Часть названий дисциплин временно недоступна.';
+
+  @override
+  String get attendanceEmptyTitle => 'Статистики пока нет';
+
+  @override
+  String get attendanceEmptyMessage =>
+      'После появления отметок здесь отобразится посещаемость.';
+
+  @override
+  String get attendanceSummaryUnauthorized => 'Сессия истекла. Войдите снова.';
+
+  @override
+  String get attendanceSummaryForbidden =>
+      'Нет доступа к статистике посещаемости.';
+
+  @override
+  String get attendanceSummaryInvalid => 'Сервер вернул некорректные данные.';
+
+  @override
+  String get attendanceSummaryNetwork =>
+      'Не удалось загрузить статистику. Проверьте подключение.';
+
+  @override
+  String get attendanceStatusAbsent => 'Отсутствовал';
+
+  @override
+  String get attendanceStatusLate => 'Опоздал';
+
+  @override
+  String get attendanceStatusExcused => 'Уважительная причина';
+
+  @override
+  String get attendanceStatusPresent => 'Присутствовал';
+
+  @override
+  String get attendanceStatusUnknown => 'Неизвестный статус';
+
+  @override
+  String get attendanceMadeUp => 'Отработано';
+
+  @override
+  String attendanceWeek(int week) {
+    return '$week-я неделя';
+  }
 }

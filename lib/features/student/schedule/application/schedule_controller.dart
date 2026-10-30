@@ -6,6 +6,7 @@ import '../data/api_schedule_repository.dart';
 import '../domain/schedule_models.dart';
 import '../domain/schedule_repository.dart';
 import '../domain/attendance_models.dart';
+import '../../attendance/application/attendance_summary_provider.dart';
 
 final scheduleRepositoryProvider = Provider<ScheduleRepository>((ref) {
   return ApiScheduleRepository(ref.watch(dioProvider));
@@ -217,6 +218,7 @@ class AttendanceActionController
       final result = await request();
       state = {...state, sessionId: AsyncData(result)};
       ref.invalidate(attendanceStatusProvider(sessionId));
+      ref.invalidate(myAttendanceSummaryProvider);
       await ref.read(attendanceStatusProvider(sessionId).future);
       return result;
     } catch (error, stackTrace) {

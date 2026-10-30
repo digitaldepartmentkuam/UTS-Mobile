@@ -7,6 +7,9 @@ import 'package:flutter_application_1/core/constants/app_colors.dart';
 import 'package:flutter_application_1/features/auth/application/auth_controller.dart';
 import 'package:flutter_application_1/features/auth/domain/auth_repository.dart';
 import 'package:flutter_application_1/features/auth/domain/auth_user.dart';
+import 'package:flutter_application_1/features/student/attendance/application/attendance_summary_provider.dart';
+import 'package:flutter_application_1/features/student/attendance/domain/attendance_summary.dart';
+import 'package:flutter_application_1/features/student/attendance/domain/attendance_summary_repository.dart';
 import 'package:flutter_application_1/features/student/schedule/application/schedule_controller.dart';
 import 'package:flutter_application_1/features/student/schedule/domain/attendance_models.dart';
 import 'package:flutter_application_1/features/student/schedule/domain/schedule_models.dart';
@@ -113,15 +116,30 @@ class _ScheduleRepo implements ScheduleRepository {
   }) => throw UnimplementedError();
 }
 
-Future<(ProviderContainer, _AuthRepo, _ScheduleRepo)> _pumpShell(
+class _SummaryRepo implements AttendanceSummaryRepository {
+  int calls = 0;
+  @override
+  Future<MyAttendanceSummary> getMySummary(String termIdEnc) async {
+    calls++;
+    return MyAttendanceSummary.fromJson({
+      'termID_Enc': termIdEnc,
+      'subjects': const [],
+      'absences': const [],
+    });
+  }
+}
+
+Future<(ProviderContainer, _AuthRepo, _ScheduleRepo, _SummaryRepo)> _pumpShell(
   WidgetTester tester,
 ) async {
   final auth = _AuthRepo();
   final schedule = _ScheduleRepo();
+  final summary = _SummaryRepo();
   final container = ProviderContainer(
     overrides: [
       authRepositoryProvider.overrideWithValue(auth),
       scheduleRepositoryProvider.overrideWithValue(schedule),
+      attendanceSummaryRepositoryProvider.overrideWithValue(summary),
     ],
   );
   await container.read(authStateProvider.notifier).checkSession();
@@ -139,7 +157,7 @@ Future<(ProviderContainer, _AuthRepo, _ScheduleRepo)> _pumpShell(
     ),
   );
   await tester.pumpAndSettle();
-  return (container, auth, schedule);
+  return (container, auth, schedule, summary);
 }
 
 void main() {
@@ -152,7 +170,7 @@ void main() {
   testWidgets('switches three tabs and keeps schedule state without reload', (
     tester,
   ) async {
-    final (container, _, repository) = await _pumpShell(tester);
+    final (container, _, repository, _) = await _pumpShell(tester);
     addTearDown(container.dispose);
     expect(find.byType(NavigationBar), findsOneWidget);
     await tester.tap(find.byKey(const Key('student-tab-schedule')));
@@ -180,7 +198,7 @@ void main() {
   testWidgets('changes language in profile and hides global settings button', (
     tester,
   ) async {
-    final (container, _, _) = await _pumpShell(tester);
+    final (container, _, _, _) = await _pumpShell(tester);
     addTearDown(container.dispose);
     expect(studentShellActive.value, isTrue);
     expect(find.byType(GlobalSettingsButton), findsNothing);
@@ -193,10 +211,28 @@ void main() {
     expect(container.read(localeProvider)?.languageCode, 'kk');
   });
 
+  testWidgets('attendance mode is lazy and does not reload when toggled', (
+    tester,
+  ) async {
+    final (container, _, _, summary) = await _pumpShell(tester);
+    addTearDown(container.dispose);
+    await tester.tap(find.byKey(const Key('student-tab-schedule')));
+    await tester.pumpAndSettle();
+    expect(summary.calls, 0);
+    await tester.tap(find.byKey(const Key('schedule-mode-attendance')));
+    await tester.pumpAndSettle();
+    expect(summary.calls, 1);
+    await tester.tap(find.byKey(const Key('schedule-mode-lessons')));
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('schedule-mode-attendance')));
+    await tester.pumpAndSettle();
+    expect(summary.calls, 1);
+  });
+
   testWidgets('logout confirms, clears providers and opens login', (
     tester,
   ) async {
-    final (container, auth, _) = await _pumpShell(tester);
+    final (container, auth, _, _) = await _pumpShell(tester);
     addTearDown(container.dispose);
     await tester.tap(find.byKey(const Key('student-tab-profile')));
     await tester.pumpAndSettle();
