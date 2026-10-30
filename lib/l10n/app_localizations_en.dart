@@ -553,4 +553,72 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get attendanceClose => 'Close scanner';
+
+  @override
+  String get scheduleTitle => 'Schedule';
+
+  @override
+  String get scheduleCurrentWeek => 'Current week';
+
+  @override
+  String get scheduleDetails => 'Lesson details';
+
+  @override
+  String get scheduleLoading => 'Loading schedule…';
+
+  @override
+  String get scheduleNoLessons => 'No lessons';
+
+  @override
+  String get studentHomeTab => 'Home';
+
+  @override
+  String get studentProfile => 'Profile';
+
+  @override
+  String get studentGreeting => 'Hello';
+
+  @override
+  String get studentUpcomingLessons => 'Upcoming lessons';
+
+  @override
+  String get studentOpenSchedule => 'Open schedule';
+
+  @override
+  String get studentScheduleUnavailable =>
+      'Schedule is temporarily unavailable';
+
+  @override
+  String get studentNoUpcomingLessons => 'No upcoming lessons';
+
+  @override
+  String get studentLesson => 'Lesson';
+
+  @override
+  String get studentPersonalInfo => 'Personal information';
+
+  @override
+  String get studentFullName => 'Full name';
+
+  @override
+  String get studentGroup => 'Study group';
+
+  @override
+  String get studentSettings => 'Settings';
+
+  @override
+  String get studentSecurity => 'Security';
+
+  @override
+  String get studentServerSession => 'Server authorization';
+
+  @override
+  String get studentServerSessionDescription =>
+      'Access is confirmed by a secure server session';
+
+  @override
+  String get studentLogout => 'Sign out';
+
+  @override
+  String get studentLogoutConfirm => 'Sign out of the student account?';
 }

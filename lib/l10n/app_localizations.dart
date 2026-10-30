@@ -1119,6 +1119,138 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Закрыть сканер'**
   String get attendanceClose;
+
+  /// No description provided for @scheduleTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Расписание'**
+  String get scheduleTitle;
+
+  /// No description provided for @scheduleCurrentWeek.
+  ///
+  /// In ru, this message translates to:
+  /// **'Текущая неделя'**
+  String get scheduleCurrentWeek;
+
+  /// No description provided for @scheduleDetails.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подробности занятия'**
+  String get scheduleDetails;
+
+  /// No description provided for @scheduleLoading.
+  ///
+  /// In ru, this message translates to:
+  /// **'Загружаем расписание…'**
+  String get scheduleLoading;
+
+  /// No description provided for @scheduleNoLessons.
+  ///
+  /// In ru, this message translates to:
+  /// **'Занятий нет'**
+  String get scheduleNoLessons;
+
+  /// No description provided for @studentHomeTab.
+  ///
+  /// In ru, this message translates to:
+  /// **'Главная'**
+  String get studentHomeTab;
+
+  /// No description provided for @studentProfile.
+  ///
+  /// In ru, this message translates to:
+  /// **'Профиль'**
+  String get studentProfile;
+
+  /// No description provided for @studentGreeting.
+  ///
+  /// In ru, this message translates to:
+  /// **'Здравствуйте'**
+  String get studentGreeting;
+
+  /// No description provided for @studentUpcomingLessons.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ближайшие занятия'**
+  String get studentUpcomingLessons;
+
+  /// No description provided for @studentOpenSchedule.
+  ///
+  /// In ru, this message translates to:
+  /// **'Открыть расписание'**
+  String get studentOpenSchedule;
+
+  /// No description provided for @studentScheduleUnavailable.
+  ///
+  /// In ru, this message translates to:
+  /// **'Расписание временно недоступно'**
+  String get studentScheduleUnavailable;
+
+  /// No description provided for @studentNoUpcomingLessons.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ближайших занятий нет'**
+  String get studentNoUpcomingLessons;
+
+  /// No description provided for @studentLesson.
+  ///
+  /// In ru, this message translates to:
+  /// **'Занятие'**
+  String get studentLesson;
+
+  /// No description provided for @studentPersonalInfo.
+  ///
+  /// In ru, this message translates to:
+  /// **'Личная информация'**
+  String get studentPersonalInfo;
+
+  /// No description provided for @studentFullName.
+  ///
+  /// In ru, this message translates to:
+  /// **'ФИО'**
+  String get studentFullName;
+
+  /// No description provided for @studentGroup.
+  ///
+  /// In ru, this message translates to:
+  /// **'Учебная группа'**
+  String get studentGroup;
+
+  /// No description provided for @studentSettings.
+  ///
+  /// In ru, this message translates to:
+  /// **'Настройки'**
+  String get studentSettings;
+
+  /// No description provided for @studentSecurity.
+  ///
+  /// In ru, this message translates to:
+  /// **'Безопасность'**
+  String get studentSecurity;
+
+  /// No description provided for @studentServerSession.
+  ///
+  /// In ru, this message translates to:
+  /// **'Серверная авторизация'**
+  String get studentServerSession;
+
+  /// No description provided for @studentServerSessionDescription.
+  ///
+  /// In ru, this message translates to:
+  /// **'Доступ подтверждается защищённой серверной сессией'**
+  String get studentServerSessionDescription;
+
+  /// No description provided for @studentLogout.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выйти'**
+  String get studentLogout;
+
+  /// No description provided for @studentLogoutConfirm.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выйти из студенческого кабинета?'**
+  String get studentLogoutConfirm;
 }
 
 class _AppLocalizationsDelegate

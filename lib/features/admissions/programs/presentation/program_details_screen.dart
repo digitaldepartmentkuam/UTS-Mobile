@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/core/constants/app_colors.dart';
 
 import 'package:flutter_application_1/features/admissions/programs/domain/education_program.dart';
 
@@ -9,7 +10,7 @@ class ProgramDetailsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const primaryColor = Color(0xFF2456B8);
+    const primaryColor = AppColors.primary;
 
     return Scaffold(
       appBar: AppBar(title: const Text('О программе')),
@@ -120,7 +121,7 @@ class _InfoSection extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(icon, color: const Color(0xFF2456B8)),
+            Icon(icon, color: AppColors.primary),
             const SizedBox(width: 12),
             Expanded(
               child: Column(

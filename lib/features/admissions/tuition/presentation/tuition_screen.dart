@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/core/constants/app_colors.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
@@ -114,7 +115,7 @@ class _TuitionScreenState extends ConsumerState<TuitionScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Card(
-              color: const Color(0xFFE8F0FF),
+              color: AppColors.primaryContainer,
               child: Padding(
                 padding: const EdgeInsets.all(16),
                 child: Text(l10n.tuitionDemoWarning),
@@ -184,7 +185,7 @@ class _TuitionScreenState extends ConsumerState<TuitionScreen> {
                           style: const TextStyle(
                             fontSize: 24,
                             fontWeight: FontWeight.bold,
-                            color: Color(0xFF2456B8),
+                            color: AppColors.primary,
                           ),
                         ),
                         const SizedBox(height: 6),
@@ -205,7 +206,7 @@ class _TuitionScreenState extends ConsumerState<TuitionScreen> {
       padding: const EdgeInsets.symmetric(vertical: 48),
       child: Column(
         children: [
-          Icon(icon, size: 56, color: const Color(0xFF2456B8)),
+          Icon(icon, size: 56, color: AppColors.primary),
           const SizedBox(height: 16),
           Text(text, textAlign: TextAlign.center),
         ],

@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'global_settings_button.dart';
 import 'quick_settings_sheet.dart';
 
+final studentShellActive = ValueNotifier<bool>(false);
+
 class GlobalSettingsOverlay extends StatefulWidget {
   const GlobalSettingsOverlay({super.key, required this.navigatorKey});
 
@@ -40,10 +42,15 @@ class _GlobalSettingsOverlayState extends State<GlobalSettingsOverlay> {
           return const SizedBox.shrink();
         }
 
-        return Positioned(
-          bottom: media.padding.bottom + 16,
-          right: 16,
-          child: GlobalSettingsButton(onPressed: _openSettings),
+        return ValueListenableBuilder<bool>(
+          valueListenable: studentShellActive,
+          builder: (_, active, _) => active
+              ? const SizedBox.shrink()
+              : Positioned(
+                  bottom: media.padding.bottom + 16,
+                  right: 16,
+                  child: GlobalSettingsButton(onPressed: _openSettings),
+                ),
         );
       },
     );

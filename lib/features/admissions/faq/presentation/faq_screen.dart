@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/core/constants/app_colors.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:flutter_application_1/features/admissions/faq/application/faq_providers.dart';
@@ -177,7 +178,7 @@ class _FaqScreenState extends ConsumerState<FaqScreen> {
                     const SizedBox(height: 20),
 
                     Card(
-                      color: const Color(0xFFE8F0FF),
+                      color: AppColors.primaryContainer,
                       child: Padding(
                         padding: const EdgeInsets.all(16),
                         child: Column(

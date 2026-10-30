@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/core/constants/app_colors.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:flutter_application_1/features/admissions/programs/application/program_providers.dart';
@@ -128,13 +129,13 @@ class _ProgramsScreenState extends ConsumerState<ProgramsScreen> {
                     children: [
                       const Row(
                         children: [
-                          Icon(Icons.school_outlined, color: Color(0xFF2456B8)),
+                          Icon(Icons.school_outlined, color: AppColors.primary),
                           SizedBox(width: 10),
                           Expanded(
                             child: Text(
                               'Образовательные программы UTS',
                               style: TextStyle(
-                                color: Color(0xFF2456B8),
+                                color: AppColors.primary,
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
@@ -277,7 +278,7 @@ class _ProgramCard extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
-                  color: Color(0xFF2456B8),
+                  color: AppColors.primary,
                   fontWeight: FontWeight.w600,
                 ),
               ),

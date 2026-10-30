@@ -550,4 +550,71 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get attendanceClose => 'Сканерді жабу';
+
+  @override
+  String get scheduleTitle => 'Сабақ кестесі';
+
+  @override
+  String get scheduleCurrentWeek => 'Ағымдағы апта';
+
+  @override
+  String get scheduleDetails => 'Сабақ мәліметтері';
+
+  @override
+  String get scheduleLoading => 'Кесте жүктелуде…';
+
+  @override
+  String get scheduleNoLessons => 'Сабақ жоқ';
+
+  @override
+  String get studentHomeTab => 'Басты бет';
+
+  @override
+  String get studentProfile => 'Профиль';
+
+  @override
+  String get studentGreeting => 'Сәлеметсіз бе';
+
+  @override
+  String get studentUpcomingLessons => 'Алдағы сабақтар';
+
+  @override
+  String get studentOpenSchedule => 'Кестені ашу';
+
+  @override
+  String get studentScheduleUnavailable => 'Кесте уақытша қолжетімсіз';
+
+  @override
+  String get studentNoUpcomingLessons => 'Алдағы сабақтар жоқ';
+
+  @override
+  String get studentLesson => 'Сабақ';
+
+  @override
+  String get studentPersonalInfo => 'Жеке ақпарат';
+
+  @override
+  String get studentFullName => 'Аты-жөні';
+
+  @override
+  String get studentGroup => 'Оқу тобы';
+
+  @override
+  String get studentSettings => 'Баптаулар';
+
+  @override
+  String get studentSecurity => 'Қауіпсіздік';
+
+  @override
+  String get studentServerSession => 'Серверлік авторизация';
+
+  @override
+  String get studentServerSessionDescription =>
+      'Қолжетімділік қорғалған серверлік сессиямен расталады';
+
+  @override
+  String get studentLogout => 'Шығу';
+
+  @override
+  String get studentLogoutConfirm => 'Студенттік кабинеттен шығу керек пе?';
 }

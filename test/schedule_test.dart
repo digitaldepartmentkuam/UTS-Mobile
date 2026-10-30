@@ -14,6 +14,7 @@ import 'package:flutter_application_1/features/student/schedule/domain/attendanc
 import 'package:flutter_application_1/features/student/schedule/domain/schedule_repository.dart';
 import 'package:flutter_application_1/features/student/schedule/domain/schedule_references.dart';
 import 'package:flutter_application_1/features/student/schedule/presentation/schedule_screen.dart';
+import 'package:flutter_application_1/l10n/app_localizations.dart';
 
 class _Response {
   const _Response(this.status, this.body);
@@ -94,6 +95,7 @@ class _ReferencesRepository implements ScheduleRepository {
   int teacherCalls = 0;
   int groupCalls = 0;
   bool failRooms = false;
+  int gridCalls = 0;
 
   @override
   Future<SubjectReferencePage> getSubjectsPage({
@@ -146,18 +148,22 @@ class _ReferencesRepository implements ScheduleRepository {
     required String termIdEnc,
     required String groupIdEnc,
     required int week,
-  }) async => TimetableGrid.fromJson({
-    'weekNo': week,
-    'dates': [
-      '2026-10-26',
-      '2026-10-27',
-      '2026-10-28',
-      '2026-10-29',
-      '2026-10-30',
-      '2026-10-31',
-    ],
-    'sessions': [_classDto()],
-  });
+  }) async {
+    gridCalls++;
+    return TimetableGrid.fromJson({
+      'weekNo': week,
+      'dates': [
+        '2026-10-26',
+        '2026-10-27',
+        '2026-10-28',
+        '2026-10-29',
+        '2026-10-30',
+        '2026-10-31',
+      ],
+      'sessions': [_classDto()],
+    });
+  }
+
   @override
   Future<MyAttendanceStatus> getAttendanceStatus(String sessionIdEnc) async =>
       _status();
@@ -394,13 +400,63 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [scheduleRepositoryProvider.overrideWithValue(repository)],
-        child: const MaterialApp(home: Scaffold(body: ScheduleScreen())),
+        child: const MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(body: ScheduleScreen()),
+        ),
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Пн 26'));
+    await tester.tap(find.byKey(const Key('schedule-day-0')));
     await tester.pump();
     expect(find.text('Название дисциплины не найдено'), findsOneWidget);
+  });
+
+  testWidgets('week navigation requests one adjacent server week', (
+    tester,
+  ) async {
+    final repository = _ReferencesRepository();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [scheduleRepositoryProvider.overrideWithValue(repository)],
+        child: const MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(body: ScheduleScreen()),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final before = repository.gridCalls;
+    await tester.tap(find.byKey(const Key('schedule-next-week')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(repository.gridCalls, before + 1);
+  });
+
+  testWidgets('lesson card opens the scrollable details bottom sheet', (
+    tester,
+  ) async {
+    final repository = _ReferencesRepository();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [scheduleRepositoryProvider.overrideWithValue(repository)],
+        child: const MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(body: ScheduleScreen()),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('schedule-day-0')));
+    await tester.pump();
+    expect(find.byKey(const Key('lesson-card-session')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('lesson-card-session')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.byType(DraggableScrollableSheet), findsOneWidget);
   });
 
   test('filters matching subgroup and rejects another subgroup', () {

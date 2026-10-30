@@ -553,4 +553,71 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get attendanceClose => 'Закрыть сканер';
+
+  @override
+  String get scheduleTitle => 'Расписание';
+
+  @override
+  String get scheduleCurrentWeek => 'Текущая неделя';
+
+  @override
+  String get scheduleDetails => 'Подробности занятия';
+
+  @override
+  String get scheduleLoading => 'Загружаем расписание…';
+
+  @override
+  String get scheduleNoLessons => 'Занятий нет';
+
+  @override
+  String get studentHomeTab => 'Главная';
+
+  @override
+  String get studentProfile => 'Профиль';
+
+  @override
+  String get studentGreeting => 'Здравствуйте';
+
+  @override
+  String get studentUpcomingLessons => 'Ближайшие занятия';
+
+  @override
+  String get studentOpenSchedule => 'Открыть расписание';
+
+  @override
+  String get studentScheduleUnavailable => 'Расписание временно недоступно';
+
+  @override
+  String get studentNoUpcomingLessons => 'Ближайших занятий нет';
+
+  @override
+  String get studentLesson => 'Занятие';
+
+  @override
+  String get studentPersonalInfo => 'Личная информация';
+
+  @override
+  String get studentFullName => 'ФИО';
+
+  @override
+  String get studentGroup => 'Учебная группа';
+
+  @override
+  String get studentSettings => 'Настройки';
+
+  @override
+  String get studentSecurity => 'Безопасность';
+
+  @override
+  String get studentServerSession => 'Серверная авторизация';
+
+  @override
+  String get studentServerSessionDescription =>
+      'Доступ подтверждается защищённой серверной сессией';
+
+  @override
+  String get studentLogout => 'Выйти';
+
+  @override
+  String get studentLogoutConfirm => 'Выйти из студенческого кабинета?';
 }

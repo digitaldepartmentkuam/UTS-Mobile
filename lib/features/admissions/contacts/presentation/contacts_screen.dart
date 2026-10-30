@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/core/constants/app_colors.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class ContactsScreen extends StatelessWidget {
   const ContactsScreen({super.key});
 
-  static const _blue = Color(0xFF2456B8);
+  static const _blue = AppColors.primary;
 
   static const _buildings = [
     (

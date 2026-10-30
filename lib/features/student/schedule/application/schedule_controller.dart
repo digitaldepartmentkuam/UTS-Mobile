@@ -120,6 +120,19 @@ class ScheduleController extends AsyncNotifier<ScheduleState> {
     final current = state.value;
     if (current == null) return;
     final week = (current.week + delta).clamp(1, current.term.weeksCount);
+    if (week == current.week) return;
+    await _changeToWeek(current, week);
+  }
+
+  Future<void> goToCurrentWeek() async {
+    final current = state.value;
+    if (current == null) return;
+    final week = academicWeek(current.term, DateTime.now());
+    if (week == current.week) return;
+    await _changeToWeek(current, week);
+  }
+
+  Future<void> _changeToWeek(ScheduleState current, int week) async {
     state = AsyncData(current.copyWith(isChangingWeek: true));
     try {
       state = AsyncData(
@@ -131,9 +144,6 @@ class ScheduleController extends AsyncNotifier<ScheduleState> {
         ),
       );
     } catch (error) {
-      if (kDebugMode) {
-        debugPrint('[schedule] week change failed: ${error.runtimeType}');
-      }
       state = AsyncData(current.copyWith(changeError: _messageFor(error)));
     }
   }
