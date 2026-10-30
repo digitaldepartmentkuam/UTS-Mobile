@@ -4,6 +4,11 @@ class AppConfig {
     defaultValue: 'https://uts.kuam.kz',
   );
 
+  static const qrOrigin = String.fromEnvironment(
+    'QR_ORIGIN',
+    defaultValue: 'https://uts.kuam.kz',
+  );
+
   static const admissionsUniversityName = String.fromEnvironment(
     'ADMISSIONS_UNIVERSITY_NAME',
     defaultValue: 'Официальное наименование университета уточняется (демо)',

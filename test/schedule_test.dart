@@ -1,0 +1,573 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:dio/dio.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:flutter_application_1/features/student/schedule/application/schedule_controller.dart';
+import 'package:flutter_application_1/features/student/schedule/application/schedule_references_controller.dart';
+import 'package:flutter_application_1/features/student/schedule/data/api_schedule_repository.dart';
+import 'package:flutter_application_1/features/student/schedule/domain/schedule_models.dart';
+import 'package:flutter_application_1/features/student/schedule/domain/attendance_models.dart';
+import 'package:flutter_application_1/features/student/schedule/domain/schedule_repository.dart';
+import 'package:flutter_application_1/features/student/schedule/domain/schedule_references.dart';
+import 'package:flutter_application_1/features/student/schedule/presentation/schedule_screen.dart';
+
+class _Response {
+  const _Response(this.status, this.body);
+  final int status;
+  final Object body;
+}
+
+class _Adapter implements HttpClientAdapter {
+  _Adapter(this.responses);
+  final List<_Response> responses;
+  final List<RequestOptions> requests = [];
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) async {
+    requests.add(options);
+    final response = responses.removeAt(0);
+    return ResponseBody.fromString(
+      jsonEncode(response.body),
+      response.status,
+      headers: {
+        Headers.contentTypeHeader: [Headers.jsonContentType],
+      },
+    );
+  }
+
+  @override
+  void close({bool force = false}) {}
+}
+
+class _FailingRepository implements ScheduleRepository {
+  int calls = 0;
+  @override
+  Future<StudentProfile> getStudent() async {
+    calls++;
+    throw const ScheduleFailure(400);
+  }
+
+  @override
+  Future<List<AcademicTerm>> getTerms() => throw UnimplementedError();
+  @override
+  Future<TimetableGrid> getGrid({
+    required String termIdEnc,
+    required String groupIdEnc,
+    required int week,
+  }) => throw UnimplementedError();
+  @override
+  Future<MyAttendanceStatus> getAttendanceStatus(String sessionIdEnc) =>
+      throw UnimplementedError();
+  @override
+  Future<CheckinResult> checkinWithPin({
+    required String sessionIdEnc,
+    required String code,
+  }) => throw UnimplementedError();
+  @override
+  Future<CheckinResult> checkinWithQr({
+    required String sessionIdEnc,
+    required String token,
+  }) => throw UnimplementedError();
+  @override
+  Future<Map<String, String>> getGroups() => throw UnimplementedError();
+  @override
+  Future<Map<String, String>> getRooms() => throw UnimplementedError();
+  @override
+  Future<SubjectReferencePage> getSubjectsPage({
+    required int pageNumber,
+    int pageSize = 2000,
+  }) => throw UnimplementedError();
+  @override
+  Future<Map<String, String>> getTeachers() => throw UnimplementedError();
+}
+
+class _ReferencesRepository implements ScheduleRepository {
+  int subjectCalls = 0;
+  int roomCalls = 0;
+  int teacherCalls = 0;
+  int groupCalls = 0;
+  bool failRooms = false;
+
+  @override
+  Future<SubjectReferencePage> getSubjectsPage({
+    required int pageNumber,
+    int pageSize = 2000,
+  }) async {
+    subjectCalls++;
+    return SubjectReferencePage(
+      items: {'subject-$pageNumber': 'Дисциплина $pageNumber'},
+      pageNumber: pageNumber,
+      pageSize: pageSize,
+      totalCount: 2001,
+    );
+  }
+
+  @override
+  Future<Map<String, String>> getRooms() async {
+    roomCalls++;
+    if (failRooms) throw const ScheduleFailure(503);
+    return {'room': '301'};
+  }
+
+  @override
+  Future<Map<String, String>> getTeachers() async {
+    teacherCalls++;
+    return {'teacher-1': 'Основной преподаватель'};
+  }
+
+  @override
+  Future<Map<String, String>> getGroups() async {
+    groupCalls++;
+    return {'group': 'БЖр-32', 'foreign': 'Объединённая группа'};
+  }
+
+  @override
+  Future<StudentProfile> getStudent() async => _student();
+  @override
+  Future<List<AcademicTerm>> getTerms() async => [
+    AcademicTerm(
+      idEnc: 'term',
+      name: '1 семестр',
+      startDate: DateTime(2026, 9, 1),
+      endDate: DateTime(2026, 12, 31),
+      weeksCount: 18,
+      isActive: true,
+    ),
+  ];
+  @override
+  Future<TimetableGrid> getGrid({
+    required String termIdEnc,
+    required String groupIdEnc,
+    required int week,
+  }) async => TimetableGrid.fromJson({
+    'weekNo': week,
+    'dates': [
+      '2026-10-26',
+      '2026-10-27',
+      '2026-10-28',
+      '2026-10-29',
+      '2026-10-30',
+      '2026-10-31',
+    ],
+    'sessions': [_classDto()],
+  });
+  @override
+  Future<MyAttendanceStatus> getAttendanceStatus(String sessionIdEnc) async =>
+      _status();
+  @override
+  Future<CheckinResult> checkinWithPin({
+    required String sessionIdEnc,
+    required String code,
+  }) async => const CheckinResult(
+    status: 1,
+    verdict: CheckinVerdict.present,
+    previousStatus: null,
+  );
+  @override
+  Future<CheckinResult> checkinWithQr({
+    required String sessionIdEnc,
+    required String token,
+  }) async => const CheckinResult(
+    status: 1,
+    verdict: CheckinVerdict.present,
+    previousStatus: null,
+  );
+}
+
+MyAttendanceStatus _status() => MyAttendanceStatus.fromJson({
+  'marked': true,
+  'status': 1,
+  'source': 2,
+  'isMadeUp': false,
+  'markedAt': '2026-10-30T09:01:00Z',
+  'codeState': 'open',
+  'codeWindowMin': 10,
+  'codeOpensAt': null,
+  'codeClosesAt': null,
+  'codeSecondsToChange': 30,
+});
+
+Dio _dio(_Adapter adapter) =>
+    Dio(BaseOptions(baseUrl: 'https://example.test'))
+      ..httpClientAdapter = adapter;
+
+Map<String, dynamic> _classDto({
+  String id = 'session',
+  String date = '2026-10-26',
+  int state = 0,
+  List<Map<String, dynamic>>? groups,
+  List<Map<String, dynamic>>? teachers,
+}) => {
+  'sessionID_Enc': id,
+  'subjectID_Enc': 'subject',
+  'activityType': 0,
+  'weekNo': 9,
+  'dayOfWeek': 1,
+  'date': date,
+  'slotNo': 1,
+  'timeStart': '09:00',
+  'timeEnd': '09:50',
+  'roomID_Enc': 'room',
+  'publishStatus': 1,
+  'state': state,
+  'cancelReason': state == 1 ? 'Причина' : null,
+  'topicTitle': 'Тема занятия',
+  'note': null,
+  'teachers':
+      teachers ??
+      [
+        {'teacherID_Enc': 'teacher-1', 'isPrimary': true},
+      ],
+  'groups':
+      groups ??
+      [
+        {'groupID_Enc': 'group', 'subgroupID_Enc': null, 'isAllActive': true},
+      ],
+  'hasAttendance': true,
+};
+
+StudentProfile _student({Set<String> subgroups = const {'sub-1'}}) =>
+    StudentProfile(
+      idEnc: 'student',
+      fullName: 'Student',
+      groupIdEnc: 'group',
+      groupName: 'БЖр-32',
+      subgroupIdsEnc: subgroups,
+    );
+
+void main() {
+  test('parses the confirmed GridDTO and October 2026 week dates', () {
+    final grid = TimetableGrid.fromJson({
+      'weekNo': 9,
+      'dates': [
+        '2026-10-26',
+        '2026-10-27',
+        '2026-10-28',
+        '2026-10-29',
+        '2026-10-30',
+        '2026-10-31',
+      ],
+      'slots': const [],
+      'sessions': [_classDto()],
+    });
+    expect(grid.weekNo, 9);
+    expect(grid.dates.map((date) => date.day), [26, 27, 28, 29, 30, 31]);
+    expect(grid.sessions.single.slot.startTime, '09:00');
+    expect(grid.sessions.single.topic, 'Тема занятия');
+    expect(grid.invalidDateCount, 0);
+  });
+
+  test('parses multiple teachers and selects primary teacher', () {
+    final session = TimetableSession.tryFromJson(
+      _classDto(
+        teachers: [
+          {'teacherID_Enc': 'teacher-1', 'isPrimary': false},
+          {'teacherID_Enc': 'teacher-2', 'isPrimary': true},
+        ],
+      ),
+    )!;
+    expect(session.teachers, hasLength(2));
+    expect(session.primaryTeacher?.idEnc, 'teacher-2');
+  });
+
+  test(
+    'maps subjects, rooms, teachers and groups using confirmed fields',
+    () async {
+      final adapter = _Adapter([
+        const _Response(200, {
+          'data': {
+            'items': [
+              {'subjectID_Enc': 'subject', 'name': 'Математика'},
+            ],
+            'pageNumber': 1,
+            'pageSize': 2000,
+            'totalCount': 1,
+          },
+        }),
+        const _Response(200, {
+          'data': [
+            {
+              'roomID_Enc': 'room',
+              'roomNumber': '301',
+              'buildingID_Enc': 'building',
+            },
+          ],
+        }),
+        const _Response(200, {
+          'data': [
+            {'staffID_Enc': 'teacher-1', 'fullName': 'Основной преподаватель'},
+            {
+              'staffID_Enc': 'teacher-2',
+              'lastName': 'Дополнительный',
+              'firstName': 'Преподаватель',
+            },
+          ],
+        }),
+        const _Response(200, {
+          'data': [
+            {'groupID_Enc': 'group', 'groupName': 'БЖр-32'},
+            {'groupID_Enc': 'foreign', 'groupName': 'Объединённая группа'},
+          ],
+        }),
+      ]);
+      final repository = ApiScheduleRepository(_dio(adapter));
+      expect(
+        (await repository.getSubjectsPage(pageNumber: 1)).items['subject'],
+        'Математика',
+      );
+      expect((await repository.getRooms())['room'], '301');
+      final teachers = await repository.getTeachers();
+      expect(teachers['teacher-1'], 'Основной преподаватель');
+      expect(teachers['teacher-2'], 'Дополнительный Преподаватель');
+      expect((await repository.getGroups())['group'], 'БЖр-32');
+    },
+  );
+
+  test(
+    'loads all subject pages once and resolves partial failures independently',
+    () async {
+      final repository = _ReferencesRepository()..failRooms = true;
+      final container = ProviderContainer(
+        overrides: [scheduleRepositoryProvider.overrideWithValue(repository)],
+      );
+      addTearDown(container.dispose);
+      final references = await container.read(
+        scheduleReferencesProvider.future,
+      );
+      expect(references.subjects, {
+        'subject-1': 'Дисциплина 1',
+        'subject-2': 'Дисциплина 2',
+      });
+      expect(repository.subjectCalls, 2);
+      expect(references.failed, {ScheduleReferenceKind.rooms});
+      expect(references.teachers['teacher-1'], 'Основной преподаватель');
+    },
+  );
+
+  test('switching schedule week does not reload reference catalogs', () async {
+    final repository = _ReferencesRepository();
+    final container = ProviderContainer(
+      overrides: [scheduleRepositoryProvider.overrideWithValue(repository)],
+    );
+    addTearDown(container.dispose);
+    await container.read(scheduleReferencesProvider.future);
+    await container.read(scheduleProvider.future);
+    await container.read(scheduleProvider.notifier).changeWeek(1);
+    expect(repository.subjectCalls, 2);
+    expect(repository.roomCalls, 1);
+    expect(repository.teacherCalls, 1);
+    expect(repository.groupCalls, 1);
+  });
+
+  test('keeps personal attendance status endpoint', () async {
+    final adapter = _Adapter([
+      const _Response(200, {
+        'data': {
+          'marked': true,
+          'status': 1,
+          'source': 2,
+          'isMadeUp': false,
+          'markedAt': '2026-10-30T09:01:00Z',
+          'codeState': 'open',
+          'codeWindowMin': 10,
+          'codeSecondsToChange': 30,
+        },
+      }),
+    ]);
+    final repository = ApiScheduleRepository(_dio(adapter));
+    expect((await repository.getAttendanceStatus('session')).marked, isTrue);
+    expect(adapter.requests.single.path, '/api/attendance/myStatus');
+    expect(adapter.requests.single.queryParameters['sessionIdEnc'], 'session');
+  });
+
+  testWidgets('shows a clear message when a reference name is missing', (
+    tester,
+  ) async {
+    final repository = _ReferencesRepository();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [scheduleRepositoryProvider.overrideWithValue(repository)],
+        child: const MaterialApp(home: Scaffold(body: ScheduleScreen())),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Пн 26'));
+    await tester.pump();
+    expect(find.text('Название дисциплины не найдено'), findsOneWidget);
+  });
+
+  test('filters matching subgroup and rejects another subgroup', () {
+    final mine = TimetableSession.tryFromJson(
+      _classDto(
+        id: 'mine',
+        groups: [
+          {
+            'groupID_Enc': 'group',
+            'subgroupID_Enc': 'sub-1',
+            'isAllActive': false,
+          },
+        ],
+      ),
+    )!;
+    final other = TimetableSession.tryFromJson(
+      _classDto(
+        id: 'other',
+        groups: [
+          {
+            'groupID_Enc': 'group',
+            'subgroupID_Enc': 'sub-2',
+            'isAllActive': false,
+          },
+        ],
+      ),
+    )!;
+    expect(
+      filterForStudent([mine, other], _student()).sessions.map((s) => s.idEnc),
+      ['mine'],
+    );
+  });
+
+  test('isAllActive includes the lesson even without student subgroups', () {
+    final session = TimetableSession.tryFromJson(_classDto())!;
+    expect(filterForStudent([session], _student(subgroups: {})).sessions, [
+      session,
+    ]);
+  });
+
+  test('empty student subgroup list still retains a whole-group lesson', () {
+    final session = TimetableSession.tryFromJson(
+      _classDto(
+        groups: [
+          {
+            'groupID_Enc': 'group',
+            'subgroupID_Enc': null,
+            'isAllActive': false,
+          },
+        ],
+      ),
+    )!;
+    expect(filterForStudent([session], _student(subgroups: {})).sessions, [
+      session,
+    ]);
+  });
+
+  test(
+    'combined groups include own group and exclude a foreign-only lesson',
+    () {
+      final combined = TimetableSession.tryFromJson(
+        _classDto(
+          id: 'combined',
+          groups: [
+            {
+              'groupID_Enc': 'foreign',
+              'subgroupID_Enc': null,
+              'isAllActive': true,
+            },
+            {
+              'groupID_Enc': 'group',
+              'subgroupID_Enc': null,
+              'isAllActive': true,
+            },
+          ],
+        ),
+      )!;
+      final foreign = TimetableSession.tryFromJson(
+        _classDto(
+          id: 'foreign',
+          groups: [
+            {
+              'groupID_Enc': 'foreign',
+              'subgroupID_Enc': null,
+              'isAllActive': true,
+            },
+          ],
+        ),
+      )!;
+      expect(
+        filterForStudent([
+          combined,
+          foreign,
+        ], _student()).sessions.map((s) => s.idEnc),
+        ['combined'],
+      );
+    },
+  );
+
+  test('recognizes cancelled and moved state values', () {
+    expect(
+      TimetableSession.tryFromJson(_classDto(state: 1))!.state,
+      TimetableSessionState.cancelled,
+    );
+    expect(
+      TimetableSession.tryFromJson(_classDto(state: 2))!.state,
+      TimetableSessionState.moved,
+    );
+  });
+
+  test('empty schedule stays valid', () {
+    final grid = TimetableGrid.fromJson({
+      'weekNo': 9,
+      'dates': ['2026-10-26'],
+      'sessions': const [],
+    });
+    expect(grid.sessions, isEmpty);
+    expect(grid.invalidDateCount, 0);
+  });
+
+  test('invalid dates are counted and never converted to year 2000', () {
+    final grid = TimetableGrid.fromJson({
+      'weekNo': 9,
+      'dates': ['bad-date'],
+      'sessions': [_classDto(date: 'bad-date')],
+    });
+    expect(grid.sessions, isEmpty);
+    expect(grid.dates, isEmpty);
+    expect(grid.invalidDateCount, 2);
+  });
+
+  test('missing group membership is reported as undetermined data', () {
+    final session = TimetableSession.tryFromJson(_classDto(groups: []))!;
+    final result = filterForStudent([session], _student());
+    expect(result.sessions, isEmpty);
+    expect(result.undeterminedCount, 1);
+  });
+
+  for (final status in [400, 403]) {
+    test('surfaces HTTP $status without converting it to empty data', () async {
+      final repository = ApiScheduleRepository(
+        _dio(
+          _Adapter([
+            _Response(status, {'status': status}),
+          ]),
+        ),
+      );
+      await expectLater(
+        repository.getGrid(termIdEnc: 't', groupIdEnc: 'g', week: 9),
+        throwsA(
+          isA<ScheduleFailure>().having((e) => e.statusCode, 'status', status),
+        ),
+      );
+    });
+  }
+
+  test('Riverpod does not automatically retry a rejected request', () async {
+    final repository = _FailingRepository();
+    final container = ProviderContainer(
+      overrides: [scheduleRepositoryProvider.overrideWithValue(repository)],
+    );
+    addTearDown(container.dispose);
+    await expectLater(
+      container.read(scheduleProvider.future),
+      throwsA(isA<ScheduleFailure>()),
+    );
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    expect(repository.calls, 1);
+  });
+}

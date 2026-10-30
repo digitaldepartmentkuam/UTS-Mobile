@@ -469,4 +469,88 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get applicationPreview => 'Предпросмотр заявления';
+
+  @override
+  String get attendanceTitle => 'Посещаемость';
+
+  @override
+  String get attendanceScanQr => 'Сканировать QR';
+
+  @override
+  String get attendancePinLabel => 'Четырёхзначный код';
+
+  @override
+  String get attendanceCheckin => 'Отметиться';
+
+  @override
+  String get attendanceMarked => 'Посещение отмечено';
+
+  @override
+  String get attendanceNotMarked => 'Отметка отсутствует';
+
+  @override
+  String get attendanceCodeNotYet => 'Ввод кода ещё не открыт';
+
+  @override
+  String get attendanceCodeClosed => 'Регистрация по коду завершена';
+
+  @override
+  String get attendanceCodeOff => 'Отметка по коду отключена';
+
+  @override
+  String get attendanceUnavailable => 'Отметка посещаемости недоступна';
+
+  @override
+  String attendanceSeconds(int seconds) {
+    return 'До изменения: $seconds сек.';
+  }
+
+  @override
+  String get attendanceCameraPermission =>
+      'Нет доступа к камере. Разрешите доступ в настройках устройства.';
+
+  @override
+  String get attendanceInvalidQr =>
+      'QR-код не относится к этому занятию или получен с недоверенного адреса.';
+
+  @override
+  String get attendanceSending => 'Отправка отметки…';
+
+  @override
+  String get attendancePresent => 'Посещение успешно отмечено';
+
+  @override
+  String get attendanceLate => 'Отмечено опоздание';
+
+  @override
+  String get attendanceAlready => 'Посещение уже было отмечено';
+
+  @override
+  String get attendanceAlreadyTeacher =>
+      'Посещение уже отмечено преподавателем';
+
+  @override
+  String get attendanceCorrected => 'Статус посещения исправлен';
+
+  @override
+  String get attendanceBadRequest =>
+      'Код или QR недействителен либо окно регистрации закрыто.';
+
+  @override
+  String get attendanceUnauthorized => 'Требуется повторный вход в систему.';
+
+  @override
+  String get attendanceForbidden => 'Нет доступа к отметке посещаемости.';
+
+  @override
+  String get attendanceRateLimited => 'Слишком много попыток. Повторите позже.';
+
+  @override
+  String get attendanceServerError => 'Сервер временно недоступен.';
+
+  @override
+  String get attendanceNetworkError => 'Нет соединения с сервером.';
+
+  @override
+  String get attendanceClose => 'Закрыть сканер';
 }

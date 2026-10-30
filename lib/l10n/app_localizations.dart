@@ -963,6 +963,162 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Предпросмотр заявления'**
   String get applicationPreview;
+
+  /// No description provided for @attendanceTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Посещаемость'**
+  String get attendanceTitle;
+
+  /// No description provided for @attendanceScanQr.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сканировать QR'**
+  String get attendanceScanQr;
+
+  /// No description provided for @attendancePinLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Четырёхзначный код'**
+  String get attendancePinLabel;
+
+  /// No description provided for @attendanceCheckin.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отметиться'**
+  String get attendanceCheckin;
+
+  /// No description provided for @attendanceMarked.
+  ///
+  /// In ru, this message translates to:
+  /// **'Посещение отмечено'**
+  String get attendanceMarked;
+
+  /// No description provided for @attendanceNotMarked.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отметка отсутствует'**
+  String get attendanceNotMarked;
+
+  /// No description provided for @attendanceCodeNotYet.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ввод кода ещё не открыт'**
+  String get attendanceCodeNotYet;
+
+  /// No description provided for @attendanceCodeClosed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Регистрация по коду завершена'**
+  String get attendanceCodeClosed;
+
+  /// No description provided for @attendanceCodeOff.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отметка по коду отключена'**
+  String get attendanceCodeOff;
+
+  /// No description provided for @attendanceUnavailable.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отметка посещаемости недоступна'**
+  String get attendanceUnavailable;
+
+  /// No description provided for @attendanceSeconds.
+  ///
+  /// In ru, this message translates to:
+  /// **'До изменения: {seconds} сек.'**
+  String attendanceSeconds(int seconds);
+
+  /// No description provided for @attendanceCameraPermission.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет доступа к камере. Разрешите доступ в настройках устройства.'**
+  String get attendanceCameraPermission;
+
+  /// No description provided for @attendanceInvalidQr.
+  ///
+  /// In ru, this message translates to:
+  /// **'QR-код не относится к этому занятию или получен с недоверенного адреса.'**
+  String get attendanceInvalidQr;
+
+  /// No description provided for @attendanceSending.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отправка отметки…'**
+  String get attendanceSending;
+
+  /// No description provided for @attendancePresent.
+  ///
+  /// In ru, this message translates to:
+  /// **'Посещение успешно отмечено'**
+  String get attendancePresent;
+
+  /// No description provided for @attendanceLate.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отмечено опоздание'**
+  String get attendanceLate;
+
+  /// No description provided for @attendanceAlready.
+  ///
+  /// In ru, this message translates to:
+  /// **'Посещение уже было отмечено'**
+  String get attendanceAlready;
+
+  /// No description provided for @attendanceAlreadyTeacher.
+  ///
+  /// In ru, this message translates to:
+  /// **'Посещение уже отмечено преподавателем'**
+  String get attendanceAlreadyTeacher;
+
+  /// No description provided for @attendanceCorrected.
+  ///
+  /// In ru, this message translates to:
+  /// **'Статус посещения исправлен'**
+  String get attendanceCorrected;
+
+  /// No description provided for @attendanceBadRequest.
+  ///
+  /// In ru, this message translates to:
+  /// **'Код или QR недействителен либо окно регистрации закрыто.'**
+  String get attendanceBadRequest;
+
+  /// No description provided for @attendanceUnauthorized.
+  ///
+  /// In ru, this message translates to:
+  /// **'Требуется повторный вход в систему.'**
+  String get attendanceUnauthorized;
+
+  /// No description provided for @attendanceForbidden.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет доступа к отметке посещаемости.'**
+  String get attendanceForbidden;
+
+  /// No description provided for @attendanceRateLimited.
+  ///
+  /// In ru, this message translates to:
+  /// **'Слишком много попыток. Повторите позже.'**
+  String get attendanceRateLimited;
+
+  /// No description provided for @attendanceServerError.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сервер временно недоступен.'**
+  String get attendanceServerError;
+
+  /// No description provided for @attendanceNetworkError.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет соединения с сервером.'**
+  String get attendanceNetworkError;
+
+  /// No description provided for @attendanceClose.
+  ///
+  /// In ru, this message translates to:
+  /// **'Закрыть сканер'**
+  String get attendanceClose;
 }
 
 class _AppLocalizationsDelegate

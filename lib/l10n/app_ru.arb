@@ -100,6 +100,12 @@
   "applicationPartTime": "Заочная",
   "applicationGrant": "Грант",
   "applicationPaid": "Платное обучение",
-  "applicationPreview": "Предпросмотр заявления"
+  "applicationPreview": "Предпросмотр заявления",
+  "attendanceTitle": "Посещаемость", "attendanceScanQr": "Сканировать QR", "attendancePinLabel": "Четырёхзначный код", "attendanceCheckin": "Отметиться", "attendanceMarked": "Посещение отмечено", "attendanceNotMarked": "Отметка отсутствует",
+  "attendanceCodeNotYet": "Ввод кода ещё не открыт", "attendanceCodeClosed": "Регистрация по коду завершена", "attendanceCodeOff": "Отметка по коду отключена", "attendanceUnavailable": "Отметка посещаемости недоступна",
+  "attendanceSeconds": "До изменения: {seconds} сек.", "@attendanceSeconds": {"placeholders": {"seconds": {"type": "int"}}},
+  "attendanceCameraPermission": "Нет доступа к камере. Разрешите доступ в настройках устройства.", "attendanceInvalidQr": "QR-код не относится к этому занятию или получен с недоверенного адреса.", "attendanceSending": "Отправка отметки…",
+  "attendancePresent": "Посещение успешно отмечено", "attendanceLate": "Отмечено опоздание", "attendanceAlready": "Посещение уже было отмечено", "attendanceAlreadyTeacher": "Посещение уже отмечено преподавателем", "attendanceCorrected": "Статус посещения исправлен",
+  "attendanceBadRequest": "Код или QR недействителен либо окно регистрации закрыто.", "attendanceUnauthorized": "Требуется повторный вход в систему.", "attendanceForbidden": "Нет доступа к отметке посещаемости.", "attendanceRateLimited": "Слишком много попыток. Повторите позже.", "attendanceServerError": "Сервер временно недоступен.", "attendanceNetworkError": "Нет соединения с сервером.", "attendanceClose": "Закрыть сканер"
 
 }

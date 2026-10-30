@@ -467,4 +467,87 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get applicationPreview => 'Өтінішті алдын ала қарау';
+
+  @override
+  String get attendanceTitle => 'Қатысу';
+
+  @override
+  String get attendanceScanQr => 'QR сканерлеу';
+
+  @override
+  String get attendancePinLabel => 'Төрт таңбалы код';
+
+  @override
+  String get attendanceCheckin => 'Белгілену';
+
+  @override
+  String get attendanceMarked => 'Қатысу белгіленді';
+
+  @override
+  String get attendanceNotMarked => 'Белгі жоқ';
+
+  @override
+  String get attendanceCodeNotYet => 'Код енгізу әлі ашылған жоқ';
+
+  @override
+  String get attendanceCodeClosed => 'Кодпен тіркелу аяқталды';
+
+  @override
+  String get attendanceCodeOff => 'Кодпен белгілену өшірілген';
+
+  @override
+  String get attendanceUnavailable => 'Қатысуды белгілеу қолжетімсіз';
+
+  @override
+  String attendanceSeconds(int seconds) {
+    return 'Өзгеріске дейін: $seconds сек.';
+  }
+
+  @override
+  String get attendanceCameraPermission =>
+      'Камераға қолжетімділік жоқ. Құрылғы баптауларында рұқсат беріңіз.';
+
+  @override
+  String get attendanceInvalidQr =>
+      'QR осы сабаққа жатпайды немесе сенімсіз мекенжайдан алынған.';
+
+  @override
+  String get attendanceSending => 'Белгі жіберілуде…';
+
+  @override
+  String get attendancePresent => 'Қатысу сәтті белгіленді';
+
+  @override
+  String get attendanceLate => 'Кешігу белгіленді';
+
+  @override
+  String get attendanceAlready => 'Қатысу бұрын белгіленген';
+
+  @override
+  String get attendanceAlreadyTeacher => 'Қатысуды оқытушы бұрын белгілеген';
+
+  @override
+  String get attendanceCorrected => 'Қатысу мәртебесі түзетілді';
+
+  @override
+  String get attendanceBadRequest =>
+      'Код немесе QR жарамсыз, не тіркелу терезесі жабық.';
+
+  @override
+  String get attendanceUnauthorized => 'Жүйеге қайта кіру қажет.';
+
+  @override
+  String get attendanceForbidden => 'Қатысуды белгілеуге рұқсат жоқ.';
+
+  @override
+  String get attendanceRateLimited => 'Әрекет тым көп. Кейін қайталаңыз.';
+
+  @override
+  String get attendanceServerError => 'Сервер уақытша қолжетімсіз.';
+
+  @override
+  String get attendanceNetworkError => 'Сервермен байланыс жоқ.';
+
+  @override
+  String get attendanceClose => 'Сканерді жабу';
 }

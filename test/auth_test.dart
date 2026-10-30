@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
@@ -8,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:flutter_application_1/core/network/api_client.dart';
+import 'package:flutter_application_1/core/network/session_cookie_store.dart';
 import 'package:flutter_application_1/features/auth/application/auth_controller.dart';
 import 'package:flutter_application_1/features/auth/data/api_auth_repository.dart';
 import 'package:flutter_application_1/features/auth/domain/auth_failure.dart';
@@ -108,7 +110,7 @@ ProviderContainer _container(_FakeAuthRepository repository) {
 void main() {
   group('ApiAuthRepository', () {
     test('logs in with confirmed JSON shape and keeps server cookie', () async {
-      final client = ApiClient();
+      final client = ApiClient(sessionStore: MemorySessionCookieStore());
       final adapter = _QueueAdapter([
         const _ResponseSpec(
           200,
@@ -145,7 +147,7 @@ void main() {
     });
 
     test('loads /me and sends the cookie received from login', () async {
-      final client = ApiClient();
+      final client = ApiClient(sessionStore: MemorySessionCookieStore());
       final adapter = _QueueAdapter([
         const _ResponseSpec(
           200,
@@ -177,7 +179,7 @@ void main() {
     });
 
     test('maps a rejected login to invalid credentials', () async {
-      final client = ApiClient();
+      final client = ApiClient(sessionStore: MemorySessionCookieStore());
       client.dio.httpClientAdapter = _QueueAdapter([
         const _ResponseSpec(401, {'status': 401}),
       ]);
@@ -272,6 +274,20 @@ void main() {
       expect(container.read(authStateProvider).user, _student);
     });
 
+    test('keeps saved session after a network error during restore', () async {
+      final repository = _FakeAuthRepository()
+        ..session = true
+        ..meFailure = const AuthFailure(AuthFailureType.connection);
+      final container = _container(repository);
+      addTearDown(container.dispose);
+
+      await container.read(authStateProvider.notifier).checkSession();
+
+      expect(container.read(authStateProvider).message, AuthMessage.connection);
+      expect(repository.clearCalls, 0);
+      expect(repository.session, isTrue);
+    });
+
     test('clears an expired session reported by /me', () async {
       final repository = _FakeAuthRepository()
         ..session = true
@@ -324,6 +340,35 @@ void main() {
 
       expect(find.byType(LoginScreen), findsOneWidget);
       expect(find.byType(StudentHomeScreen), findsNothing);
+    });
+  });
+
+  group('secure session restoration contract', () {
+    test('restores a non-expired cookie into a new ApiClient', () async {
+      final store = MemorySessionCookieStore();
+      await store.write([
+        Cookie('access_token', 'opaque-test-value')
+          ..path = '/'
+          ..secure = true
+          ..httpOnly = true
+          ..expires = DateTime.now().add(const Duration(hours: 1)),
+      ]);
+
+      final client = ApiClient(sessionStore: store);
+
+      expect(await client.hasSessionCookie(), isTrue);
+    });
+
+    test('does not restore an expired cookie', () async {
+      final store = MemorySessionCookieStore();
+      await store.write([
+        Cookie('access_token', 'expired-test-value')
+          ..expires = DateTime.now().subtract(const Duration(minutes: 1)),
+      ]);
+
+      final client = ApiClient(sessionStore: store);
+
+      expect(await client.hasSessionCookie(), isFalse);
     });
   });
 }

@@ -81,5 +81,11 @@
   "applicationPartTime": "Part-time",
   "applicationGrant": "Scholarship grant",
   "applicationPaid": "Tuition-funded",
-  "applicationPreview": "Preview application"
+  "applicationPreview": "Preview application",
+  "attendanceTitle": "Attendance", "attendanceScanQr": "Scan QR", "attendancePinLabel": "Four-digit code", "attendanceCheckin": "Check in", "attendanceMarked": "Attendance marked", "attendanceNotMarked": "Not marked",
+  "attendanceCodeNotYet": "Code entry is not open yet", "attendanceCodeClosed": "Code check-in has closed", "attendanceCodeOff": "Code check-in is disabled", "attendanceUnavailable": "Attendance check-in is unavailable",
+  "attendanceSeconds": "Changes in {seconds} sec.", "@attendanceSeconds": {"placeholders": {"seconds": {"type": "int"}}},
+  "attendanceCameraPermission": "Camera access is unavailable. Allow it in device settings.", "attendanceInvalidQr": "This QR does not belong to the lesson or uses an untrusted address.", "attendanceSending": "Submitting attendance…",
+  "attendancePresent": "Attendance marked successfully", "attendanceLate": "Late attendance recorded", "attendanceAlready": "Attendance was already marked", "attendanceAlreadyTeacher": "Attendance was already marked by the teacher", "attendanceCorrected": "Attendance status corrected",
+  "attendanceBadRequest": "The code or QR is invalid, or the check-in window is closed.", "attendanceUnauthorized": "Please sign in again.", "attendanceForbidden": "You do not have access to attendance check-in.", "attendanceRateLimited": "Too many attempts. Try again later.", "attendanceServerError": "The server is temporarily unavailable.", "attendanceNetworkError": "Could not connect to the server.", "attendanceClose": "Close scanner"
 }

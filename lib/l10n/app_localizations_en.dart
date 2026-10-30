@@ -468,4 +468,89 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get applicationPreview => 'Preview application';
+
+  @override
+  String get attendanceTitle => 'Attendance';
+
+  @override
+  String get attendanceScanQr => 'Scan QR';
+
+  @override
+  String get attendancePinLabel => 'Four-digit code';
+
+  @override
+  String get attendanceCheckin => 'Check in';
+
+  @override
+  String get attendanceMarked => 'Attendance marked';
+
+  @override
+  String get attendanceNotMarked => 'Not marked';
+
+  @override
+  String get attendanceCodeNotYet => 'Code entry is not open yet';
+
+  @override
+  String get attendanceCodeClosed => 'Code check-in has closed';
+
+  @override
+  String get attendanceCodeOff => 'Code check-in is disabled';
+
+  @override
+  String get attendanceUnavailable => 'Attendance check-in is unavailable';
+
+  @override
+  String attendanceSeconds(int seconds) {
+    return 'Changes in $seconds sec.';
+  }
+
+  @override
+  String get attendanceCameraPermission =>
+      'Camera access is unavailable. Allow it in device settings.';
+
+  @override
+  String get attendanceInvalidQr =>
+      'This QR does not belong to the lesson or uses an untrusted address.';
+
+  @override
+  String get attendanceSending => 'Submitting attendance…';
+
+  @override
+  String get attendancePresent => 'Attendance marked successfully';
+
+  @override
+  String get attendanceLate => 'Late attendance recorded';
+
+  @override
+  String get attendanceAlready => 'Attendance was already marked';
+
+  @override
+  String get attendanceAlreadyTeacher =>
+      'Attendance was already marked by the teacher';
+
+  @override
+  String get attendanceCorrected => 'Attendance status corrected';
+
+  @override
+  String get attendanceBadRequest =>
+      'The code or QR is invalid, or the check-in window is closed.';
+
+  @override
+  String get attendanceUnauthorized => 'Please sign in again.';
+
+  @override
+  String get attendanceForbidden =>
+      'You do not have access to attendance check-in.';
+
+  @override
+  String get attendanceRateLimited => 'Too many attempts. Try again later.';
+
+  @override
+  String get attendanceServerError => 'The server is temporarily unavailable.';
+
+  @override
+  String get attendanceNetworkError => 'Could not connect to the server.';
+
+  @override
+  String get attendanceClose => 'Close scanner';
 }

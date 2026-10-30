@@ -81,6 +81,12 @@
   "applicationPartTime": "Сырттай",
   "applicationGrant": "Грант",
   "applicationPaid": "Ақылы оқу",
-  "applicationPreview": "Өтінішті алдын ала қарау"
+  "applicationPreview": "Өтінішті алдын ала қарау",
+  "attendanceTitle": "Қатысу", "attendanceScanQr": "QR сканерлеу", "attendancePinLabel": "Төрт таңбалы код", "attendanceCheckin": "Белгілену", "attendanceMarked": "Қатысу белгіленді", "attendanceNotMarked": "Белгі жоқ",
+  "attendanceCodeNotYet": "Код енгізу әлі ашылған жоқ", "attendanceCodeClosed": "Кодпен тіркелу аяқталды", "attendanceCodeOff": "Кодпен белгілену өшірілген", "attendanceUnavailable": "Қатысуды белгілеу қолжетімсіз",
+  "attendanceSeconds": "Өзгеріске дейін: {seconds} сек.", "@attendanceSeconds": {"placeholders": {"seconds": {"type": "int"}}},
+  "attendanceCameraPermission": "Камераға қолжетімділік жоқ. Құрылғы баптауларында рұқсат беріңіз.", "attendanceInvalidQr": "QR осы сабаққа жатпайды немесе сенімсіз мекенжайдан алынған.", "attendanceSending": "Белгі жіберілуде…",
+  "attendancePresent": "Қатысу сәтті белгіленді", "attendanceLate": "Кешігу белгіленді", "attendanceAlready": "Қатысу бұрын белгіленген", "attendanceAlreadyTeacher": "Қатысуды оқытушы бұрын белгілеген", "attendanceCorrected": "Қатысу мәртебесі түзетілді",
+  "attendanceBadRequest": "Код немесе QR жарамсыз, не тіркелу терезесі жабық.", "attendanceUnauthorized": "Жүйеге қайта кіру қажет.", "attendanceForbidden": "Қатысуды белгілеуге рұқсат жоқ.", "attendanceRateLimited": "Әрекет тым көп. Кейін қайталаңыз.", "attendanceServerError": "Сервер уақытша қолжетімсіз.", "attendanceNetworkError": "Сервермен байланыс жоқ.", "attendanceClose": "Сканерді жабу"
 
 }

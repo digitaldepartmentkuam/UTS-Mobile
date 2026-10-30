@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:flutter_application_1/features/auth/application/auth_controller.dart';
+import 'package:flutter_application_1/features/student/schedule/presentation/schedule_screen.dart';
 
 class StudentHomeScreen extends ConsumerStatefulWidget {
   const StudentHomeScreen({super.key});
@@ -47,62 +48,23 @@ class _StudentHomeScreenState extends ConsumerState<StudentHomeScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Кабинет студента'),
+        title: const Text('Расписание'),
         automaticallyImplyLeading: false,
-      ),
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(24, 24, 24, 96),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 560),
-              child: Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      const Icon(Icons.school_outlined, size: 56),
-                      const SizedBox(height: 20),
-                      Text(
-                        'Здравствуйте, ${user.displayName}',
-                        textAlign: TextAlign.center,
-                        style: Theme.of(context).textTheme.headlineSmall,
-                      ),
-                      if (user.username?.isNotEmpty ?? false) ...[
-                        const SizedBox(height: 12),
-                        Text(
-                          'Логин: ${user.username}',
-                          textAlign: TextAlign.center,
-                        ),
-                      ],
-                      const SizedBox(height: 8),
-                      const Text(
-                        'Тип учётной записи подтверждён сервером: STUDENT',
-                        textAlign: TextAlign.center,
-                      ),
-                      const SizedBox(height: 28),
-                      FilledButton.icon(
-                        key: const Key('student-logout-button'),
-                        onPressed: _loggingOut ? null : _logout,
-                        icon: _loggingOut
-                            ? const SizedBox.square(
-                                dimension: 18,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                ),
-                              )
-                            : const Icon(Icons.logout),
-                        label: const Text('Выйти'),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
+        actions: [
+          IconButton(
+            key: const Key('student-logout-button'),
+            tooltip: 'Выйти',
+            onPressed: _loggingOut ? null : _logout,
+            icon: _loggingOut
+                ? const SizedBox.square(
+                    dimension: 18,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : const Icon(Icons.logout),
           ),
-        ),
+        ],
       ),
+      body: const SafeArea(child: ScheduleScreen()),
     );
   }
 }
