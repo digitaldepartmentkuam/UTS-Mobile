@@ -591,6 +591,18 @@ class AppLocalizationsKk extends AppLocalizations {
   String get studentLesson => 'Сабақ';
 
   @override
+  String get studentUniversityServices => 'Университет сервистері';
+
+  @override
+  String get studentScheduleServiceSubtitle => 'Сабақтар мен оқу апталары';
+
+  @override
+  String get studentMyAttendance => 'Менің қатысуым';
+
+  @override
+  String get studentAttendanceServiceSubtitle => 'Статистика және тарих';
+
+  @override
   String get studentPersonalInfo => 'Жеке ақпарат';
 
   @override

@@ -1,0 +1,1 @@
+enum ScheduleSection { lessons, attendance }

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:flutter_application_1/core/providers/locale_provider.dart';
+import 'package:flutter_application_1/app/app_navigator_observer.dart';
 import 'package:flutter_application_1/core/constants/app_colors.dart';
 import 'package:flutter_application_1/features/auth/application/auth_controller.dart';
 import 'package:flutter_application_1/features/auth/domain/auth_repository.dart';
@@ -41,25 +42,36 @@ class _AuthRepo implements AuthRepository {
 
 class _ScheduleRepo implements ScheduleRepository {
   int gridCalls = 0;
+  int studentCalls = 0;
+  int termCalls = 0;
+  int referenceCalls = 0;
   @override
-  Future<StudentProfile> getStudent() async => const StudentProfile(
-    idEnc: 'student',
-    fullName: 'Test Student',
-    groupIdEnc: 'group',
-    groupName: 'БЖр-32',
-    subgroupIdsEnc: {},
-  );
+  Future<StudentProfile> getStudent() async {
+    studentCalls++;
+    return const StudentProfile(
+      idEnc: 'student',
+      fullName: 'Test Student',
+      groupIdEnc: 'group',
+      groupName: 'БЖр-32',
+      subgroupIdsEnc: {},
+    );
+  }
+
   @override
-  Future<List<AcademicTerm>> getTerms() async => [
-    AcademicTerm(
-      idEnc: 'term',
-      name: '1 семестр',
-      startDate: DateTime(2026, 9, 1),
-      endDate: DateTime(2026, 12, 31),
-      weeksCount: 18,
-      isActive: true,
-    ),
-  ];
+  Future<List<AcademicTerm>> getTerms() async {
+    termCalls++;
+    return [
+      AcademicTerm(
+        idEnc: 'term',
+        name: '1 семестр',
+        startDate: DateTime(2026, 9, 1),
+        endDate: DateTime(2026, 12, 31),
+        weeksCount: 18,
+        isActive: true,
+      ),
+    ];
+  }
+
   @override
   Future<TimetableGrid> getGrid({
     required String termIdEnc,
@@ -82,21 +94,37 @@ class _ScheduleRepo implements ScheduleRepository {
   }
 
   @override
-  Future<Map<String, String>> getGroups() async => {'group': 'БЖр-32'};
+  Future<Map<String, String>> getGroups() async {
+    referenceCalls++;
+    return {'group': 'БЖр-32'};
+  }
+
   @override
-  Future<Map<String, String>> getRooms() async => {};
+  Future<Map<String, String>> getRooms() async {
+    referenceCalls++;
+    return {};
+  }
+
   @override
-  Future<Map<String, String>> getTeachers() async => {};
+  Future<Map<String, String>> getTeachers() async {
+    referenceCalls++;
+    return {};
+  }
+
   @override
   Future<SubjectReferencePage> getSubjectsPage({
     required int pageNumber,
     int pageSize = 2000,
-  }) async => SubjectReferencePage(
-    items: const {},
-    pageNumber: pageNumber,
-    pageSize: pageSize,
-    totalCount: 0,
-  );
+  }) async {
+    referenceCalls++;
+    return SubjectReferencePage(
+      items: const {},
+      pageNumber: pageNumber,
+      pageSize: pageSize,
+      totalCount: 0,
+    );
+  }
+
   @override
   Future<MyAttendanceStatus> getAttendanceStatus(String sessionIdEnc) async =>
       MyAttendanceStatus.fromJson({
@@ -146,13 +174,16 @@ Future<(ProviderContainer, _AuthRepo, _ScheduleRepo, _SummaryRepo)> _pumpShell(
   await tester.pumpWidget(
     UncontrolledProviderScope(
       container: container,
-      child: MaterialApp(
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        routes: {
-          '/student-login': (_) => const Scaffold(key: Key('login-screen')),
-        },
-        home: const StudentShell(),
+      child: Consumer(
+        builder: (context, ref, _) => MaterialApp(
+          locale: ref.watch(localeProvider),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          routes: {
+            '/student-login': (_) => const Scaffold(key: Key('login-screen')),
+          },
+          home: const StudentShell(),
+        ),
       ),
     ),
   );
@@ -161,8 +192,6 @@ Future<(ProviderContainer, _AuthRepo, _ScheduleRepo, _SummaryRepo)> _pumpShell(
 }
 
 void main() {
-  tearDown(() => studentShellActive.value = false);
-
   test('uses the centralized UTS brand color', () {
     expect(AppColors.primary, const Color(0xFF2456B8));
   });
@@ -200,15 +229,18 @@ void main() {
   ) async {
     final (container, _, _, _) = await _pumpShell(tester);
     addTearDown(container.dispose);
-    expect(studentShellActive.value, isTrue);
     expect(find.byType(GlobalSettingsButton), findsNothing);
     await tester.tap(find.byKey(const Key('student-tab-profile')));
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('ҚАЗ'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('ҚАЗ'));
-    await tester.pump();
+    await tester.pumpAndSettle();
     expect(container.read(localeProvider)?.languageCode, 'kk');
+    await tester.tap(find.byKey(const Key('student-tab-home')));
+    await tester.pumpAndSettle();
+    expect(find.text('Университет сервистері'), findsOneWidget);
+    expect(find.text('Менің қатысуым'), findsOneWidget);
   });
 
   testWidgets('attendance mode is lazy and does not reload when toggled', (
@@ -229,6 +261,126 @@ void main() {
     expect(summary.calls, 1);
   });
 
+  testWidgets(
+    'dashboard services reuse schedule state, cache and handle Android back',
+    (tester) async {
+      final (container, _, schedule, summary) = await _pumpShell(tester);
+      addTearDown(container.dispose);
+      final initialGridCalls = schedule.gridCalls;
+      final initialReferenceCalls = schedule.referenceCalls;
+
+      await tester.ensureVisible(
+        find.byKey(const Key('dashboard-schedule-service')),
+      );
+      final dashboardScroll = tester.state<ScrollableState>(
+        find
+            .descendant(
+              of: find.byKey(
+                const PageStorageKey<String>('student-dashboard-scroll'),
+              ),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
+      final dashboardOffset = dashboardScroll.position.pixels;
+      await tester.tap(find.byKey(const Key('dashboard-schedule-service')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('schedule-mode-lessons')), findsOneWidget);
+      expect(
+        tester
+            .widget<SegmentedButton<int>>(
+              find.byKey(const Key('schedule-mode-switch')),
+            )
+            .selected,
+        {0},
+      );
+
+      await tester.tap(find.byKey(const Key('schedule-next-week')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('schedule-day-0')));
+      await tester.pump();
+      await tester.drag(
+        find.byKey(const ValueKey('schedule-content')),
+        const Offset(0, -180),
+      );
+      await tester.pumpAndSettle();
+      final scheduleScroll = tester.state<ScrollableState>(
+        find
+            .descendant(
+              of: find.byKey(const ValueKey('schedule-content')),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
+      final scheduleOffset = scheduleScroll.position.pixels;
+      final selectedWeek = container.read(scheduleProvider).requireValue.week;
+      expect(schedule.gridCalls, initialGridCalls + 1);
+
+      await tester.tap(find.byKey(const Key('student-tab-home')));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(
+        find.byKey(const Key('dashboard-schedule-service')),
+      );
+      await tester.tap(find.byKey(const Key('dashboard-schedule-service')));
+      await tester.pumpAndSettle();
+      expect(container.read(scheduleProvider).requireValue.week, selectedWeek);
+      expect(
+        tester.widget<ScheduleDayStrip>(find.byType(ScheduleDayStrip)).selected,
+        0,
+      );
+      expect(scheduleScroll.position.pixels, closeTo(scheduleOffset, 0.1));
+      expect(schedule.gridCalls, initialGridCalls + 1);
+      expect(schedule.studentCalls, 1);
+      expect(schedule.termCalls, 1);
+      expect(schedule.referenceCalls, initialReferenceCalls);
+
+      await tester.tap(find.byKey(const Key('student-tab-home')));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(
+        find.byKey(const Key('dashboard-attendance-service')),
+      );
+      await tester.tap(find.byKey(const Key('dashboard-attendance-service')));
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .widget<SegmentedButton<int>>(
+              find.byKey(const Key('schedule-mode-switch')),
+            )
+            .selected,
+        {1},
+      );
+      expect(summary.calls, 1);
+
+      await tester.tap(find.byKey(const Key('student-tab-home')));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(
+        find.byKey(const Key('dashboard-attendance-service')),
+      );
+      await tester.tap(find.byKey(const Key('dashboard-attendance-service')));
+      await tester.pumpAndSettle();
+      expect(summary.calls, 1);
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .widget<SegmentedButton<int>>(
+              find.byKey(const Key('schedule-mode-switch')),
+            )
+            .selected,
+        {0},
+      );
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const Key('dashboard-schedule-service')),
+        findsOneWidget,
+      );
+      expect(dashboardScroll.position.pixels, closeTo(dashboardOffset, 0.1));
+      expect(tester.takeException(), isNull);
+    },
+  );
+
   testWidgets('logout confirms, clears providers and opens login', (
     tester,
   ) async {
@@ -245,4 +397,78 @@ void main() {
     expect(auth.logoutCalls, 1);
     expect(find.byKey(const Key('login-screen')), findsOneWidget);
   });
+
+  testWidgets(
+    'destroying StudentShell updates global settings from the active route',
+    (tester) async {
+      final auth = _AuthRepo();
+      final container = ProviderContainer(
+        overrides: [
+          authRepositoryProvider.overrideWithValue(auth),
+          scheduleRepositoryProvider.overrideWithValue(_ScheduleRepo()),
+          attendanceSummaryRepositoryProvider.overrideWithValue(_SummaryRepo()),
+        ],
+      );
+      await container.read(authStateProvider.notifier).checkSession();
+
+      final navigatorKey = GlobalKey<NavigatorState>();
+      final observer = AppNavigatorObserver();
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: MaterialApp(
+            navigatorKey: navigatorKey,
+            navigatorObservers: [observer],
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: const Scaffold(key: Key('welcome-screen')),
+            routes: {
+              studentShellRouteName: (_) => const StudentShell(),
+              '/student-login': (_) => const Scaffold(key: Key('login-screen')),
+            },
+            builder: (context, child) => Stack(
+              children: [
+                ?child,
+                GlobalSettingsOverlay(
+                  navigatorKey: navigatorKey,
+                  navigatorObserver: observer,
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(GlobalSettingsButton), findsOneWidget);
+
+      navigatorKey.currentState!.pushNamed(studentShellRouteName);
+      await tester.pumpAndSettle();
+      expect(find.byType(StudentShell), findsOneWidget);
+      expect(find.byType(GlobalSettingsButton), findsNothing);
+
+      navigatorKey.currentState!.pop();
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('welcome-screen')), findsOneWidget);
+      expect(find.byType(GlobalSettingsButton), findsOneWidget);
+
+      navigatorKey.currentState!.pushNamed(studentShellRouteName);
+      await tester.pumpAndSettle();
+      expect(find.byType(GlobalSettingsButton), findsNothing);
+
+      navigatorKey.currentState!.pushNamedAndRemoveUntil(
+        '/student-login',
+        (_) => false,
+      );
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(find.byType(StudentShell), findsNothing);
+      expect(find.byKey(const Key('login-screen')), findsOneWidget);
+      expect(find.byType(GlobalSettingsButton), findsOneWidget);
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      observer.dispose();
+      container.dispose();
+    },
+  );
 }

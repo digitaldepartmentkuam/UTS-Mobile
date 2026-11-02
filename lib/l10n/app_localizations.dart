@@ -1198,6 +1198,30 @@ abstract class AppLocalizations {
   /// **'Занятие'**
   String get studentLesson;
 
+  /// No description provided for @studentUniversityServices.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сервисы университета'**
+  String get studentUniversityServices;
+
+  /// No description provided for @studentScheduleServiceSubtitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Занятия и учебные недели'**
+  String get studentScheduleServiceSubtitle;
+
+  /// No description provided for @studentMyAttendance.
+  ///
+  /// In ru, this message translates to:
+  /// **'Моя посещаемость'**
+  String get studentMyAttendance;
+
+  /// No description provided for @studentAttendanceServiceSubtitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Статистика и история'**
+  String get studentAttendanceServiceSubtitle;
+
   /// No description provided for @studentPersonalInfo.
   ///
   /// In ru, this message translates to:

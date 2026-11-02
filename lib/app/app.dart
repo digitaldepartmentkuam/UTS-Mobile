@@ -10,13 +10,34 @@ import 'package:flutter_application_1/features/auth/login_screen.dart';
 import 'package:flutter_application_1/l10n/app_localizations.dart';
 import 'package:flutter_application_1/shared/widgets/global_settings_overlay.dart';
 
+import 'app_navigator_observer.dart';
+
 final GlobalKey<NavigatorState> appNavigatorKey = GlobalKey<NavigatorState>();
 
-class UtsApp extends ConsumerWidget {
+class UtsApp extends ConsumerStatefulWidget {
   const UtsApp({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<UtsApp> createState() => _UtsAppState();
+}
+
+class _UtsAppState extends ConsumerState<UtsApp> {
+  late final AppNavigatorObserver _navigatorObserver;
+
+  @override
+  void initState() {
+    super.initState();
+    _navigatorObserver = AppNavigatorObserver();
+  }
+
+  @override
+  void dispose() {
+    _navigatorObserver.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final locale = ref.watch(localeProvider);
 
     return MaterialApp(
@@ -48,6 +69,7 @@ class UtsApp extends ConsumerWidget {
       ),
 
       navigatorKey: appNavigatorKey,
+      navigatorObservers: [_navigatorObserver],
 
       home: const WelcomeScreen(),
       routes: {'/student-login': (_) => const LoginScreen()},
@@ -60,7 +82,10 @@ class UtsApp extends ConsumerWidget {
             children: [
               ?child,
 
-              GlobalSettingsOverlay(navigatorKey: appNavigatorKey),
+              GlobalSettingsOverlay(
+                navigatorKey: appNavigatorKey,
+                navigatorObserver: _navigatorObserver,
+              ),
             ],
           ),
         );

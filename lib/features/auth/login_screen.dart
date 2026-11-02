@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:flutter_application_1/app/app_navigator_observer.dart';
 import 'package:flutter_application_1/features/auth/application/auth_controller.dart';
 import 'package:flutter_application_1/features/auth/presentation/student_home_screen.dart';
 
@@ -46,7 +47,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   void _openStudentHome() {
     Navigator.of(context).pushReplacement(
-      MaterialPageRoute<void>(builder: (_) => const StudentHomeScreen()),
+      MaterialPageRoute<void>(
+        settings: const RouteSettings(name: studentShellRouteName),
+        builder: (_) => const StudentHomeScreen(),
+      ),
     );
   }
 

@@ -1,0 +1,55 @@
+import 'package:flutter/material.dart';
+
+const studentShellRouteName = '/student';
+
+class AppNavigatorObserver extends NavigatorObserver {
+  final ValueNotifier<bool> showGlobalSettings = ValueNotifier<bool>(true);
+
+  Route<dynamic>? _topRoute;
+  bool _updateScheduled = false;
+  bool _disposed = false;
+
+  @override
+  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    _setTopRoute(route);
+  }
+
+  @override
+  void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    _setTopRoute(previousRoute);
+  }
+
+  @override
+  void didRemove(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    if (identical(route, _topRoute)) {
+      _setTopRoute(previousRoute);
+    }
+  }
+
+  @override
+  void didReplace({Route<dynamic>? newRoute, Route<dynamic>? oldRoute}) {
+    if (newRoute != null && identical(oldRoute, _topRoute)) {
+      _setTopRoute(newRoute);
+    }
+  }
+
+  void _setTopRoute(Route<dynamic>? route) {
+    _topRoute = route;
+    if (_updateScheduled) return;
+
+    _updateScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _updateScheduled = false;
+      if (_disposed) return;
+      final shouldShow = _topRoute?.settings.name != studentShellRouteName;
+      if (showGlobalSettings.value != shouldShow) {
+        showGlobalSettings.value = shouldShow;
+      }
+    });
+  }
+
+  void dispose() {
+    _disposed = true;
+    showGlobalSettings.dispose();
+  }
+}

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../attendance/presentation/attendance_summary_screen.dart';
+import '../../shell/presentation/student_shell_navigation.dart';
 import '../application/schedule_controller.dart';
 import '../application/schedule_references_controller.dart';
 import '../domain/schedule_models.dart';
@@ -15,15 +16,35 @@ import 'widgets/schedule_day_strip.dart';
 import 'widgets/schedule_header.dart';
 
 class ScheduleScreen extends ConsumerStatefulWidget {
-  const ScheduleScreen({super.key});
+  const ScheduleScreen({
+    super.key,
+    required this.section,
+    required this.onSectionChanged,
+  });
+
+  final ScheduleSection section;
+  final ValueChanged<ScheduleSection> onSectionChanged;
   @override
   ConsumerState<ScheduleScreen> createState() => _ScheduleScreenState();
 }
 
 class _ScheduleScreenState extends ConsumerState<ScheduleScreen> {
   int _selectedDayIndex = DateTime.now().weekday.clamp(1, 6) - 1;
-  int _mode = 0;
   bool _attendanceOpened = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _attendanceOpened = widget.section == ScheduleSection.attendance;
+  }
+
+  @override
+  void didUpdateWidget(covariant ScheduleScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.section == ScheduleSection.attendance) {
+      _attendanceOpened = true;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -64,17 +85,16 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen> {
                       ),
                     ),
                   ],
-                  selected: {_mode},
-                  onSelectionChanged: (selection) => setState(() {
-                    _mode = selection.first;
-                    _attendanceOpened = _attendanceOpened || _mode == 1;
-                  }),
+                  selected: {widget.section.index},
+                  onSelectionChanged: (selection) => widget.onSectionChanged(
+                    ScheduleSection.values[selection.first],
+                  ),
                 ),
               ),
             ),
             Expanded(
               child: IndexedStack(
-                index: _mode,
+                index: widget.section.index,
                 children: [
                   _content(data, references),
                   if (_attendanceOpened)

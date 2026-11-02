@@ -594,6 +594,18 @@ class AppLocalizationsRu extends AppLocalizations {
   String get studentLesson => 'Занятие';
 
   @override
+  String get studentUniversityServices => 'Сервисы университета';
+
+  @override
+  String get studentScheduleServiceSubtitle => 'Занятия и учебные недели';
+
+  @override
+  String get studentMyAttendance => 'Моя посещаемость';
+
+  @override
+  String get studentAttendanceServiceSubtitle => 'Статистика и история';
+
+  @override
   String get studentPersonalInfo => 'Личная информация';
 
   @override

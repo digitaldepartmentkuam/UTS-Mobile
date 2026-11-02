@@ -1,14 +1,18 @@
 import 'package:flutter/material.dart';
 
+import '../../app/app_navigator_observer.dart';
 import 'global_settings_button.dart';
 import 'quick_settings_sheet.dart';
 
-final studentShellActive = ValueNotifier<bool>(false);
-
 class GlobalSettingsOverlay extends StatefulWidget {
-  const GlobalSettingsOverlay({super.key, required this.navigatorKey});
+  const GlobalSettingsOverlay({
+    super.key,
+    required this.navigatorKey,
+    required this.navigatorObserver,
+  });
 
   final GlobalKey<NavigatorState> navigatorKey;
+  final AppNavigatorObserver navigatorObserver;
 
   @override
   State<GlobalSettingsOverlay> createState() => _GlobalSettingsOverlayState();
@@ -43,14 +47,14 @@ class _GlobalSettingsOverlayState extends State<GlobalSettingsOverlay> {
         }
 
         return ValueListenableBuilder<bool>(
-          valueListenable: studentShellActive,
-          builder: (_, active, _) => active
-              ? const SizedBox.shrink()
-              : Positioned(
+          valueListenable: widget.navigatorObserver.showGlobalSettings,
+          builder: (_, show, _) => show
+              ? Positioned(
                   bottom: media.padding.bottom + 16,
                   right: 16,
                   child: GlobalSettingsButton(onPressed: _openSettings),
-                ),
+                )
+              : const SizedBox.shrink(),
         );
       },
     );

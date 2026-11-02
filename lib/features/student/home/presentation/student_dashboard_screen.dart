@@ -6,10 +6,11 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../auth/application/auth_controller.dart';
 import '../../schedule/application/schedule_controller.dart';
 import '../../schedule/domain/schedule_models.dart';
+import '../../shell/presentation/student_shell_navigation.dart';
 
 class StudentDashboardScreen extends ConsumerWidget {
   const StudentDashboardScreen({super.key, required this.openSchedule});
-  final VoidCallback openSchedule;
+  final ValueChanged<ScheduleSection> openSchedule;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -19,6 +20,7 @@ class StudentDashboardScreen extends ConsumerWidget {
     return Scaffold(
       body: SafeArea(
         child: CustomScrollView(
+          key: const PageStorageKey<String>('student-dashboard-scroll'),
           slivers: [
             SliverToBoxAdapter(
               child: Container(
@@ -63,6 +65,53 @@ class StudentDashboardScreen extends ConsumerWidget {
               ),
             ),
             SliverPadding(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 22),
+              sliver: SliverToBoxAdapter(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.studentUniversityServices,
+                      style: Theme.of(context).textTheme.titleLarge
+                          ?.copyWith(fontWeight: FontWeight.w800),
+                    ),
+                    const SizedBox(height: 12),
+                    LayoutBuilder(
+                      builder: (context, constraints) {
+                        final width = constraints.maxWidth >= 620
+                            ? (constraints.maxWidth - 12) / 2
+                            : constraints.maxWidth;
+                        return Wrap(
+                          spacing: 12,
+                          runSpacing: 12,
+                          children: [
+                            _ServiceCard(
+                              key: const Key('dashboard-schedule-service'),
+                              width: width,
+                              icon: Icons.calendar_month_outlined,
+                              title: l10n.scheduleTitle,
+                              subtitle: l10n.studentScheduleServiceSubtitle,
+                              onTap: () =>
+                                  openSchedule(ScheduleSection.lessons),
+                            ),
+                            _ServiceCard(
+                              key: const Key('dashboard-attendance-service'),
+                              width: width,
+                              icon: Icons.fact_check_outlined,
+                              title: l10n.studentMyAttendance,
+                              subtitle: l10n.studentAttendanceServiceSubtitle,
+                              onTap: () =>
+                                  openSchedule(ScheduleSection.attendance),
+                            ),
+                          ],
+                        );
+                      },
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            SliverPadding(
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
               sliver: SliverToBoxAdapter(
                 child: Row(
@@ -75,7 +124,7 @@ class StudentDashboardScreen extends ConsumerWidget {
                       ),
                     ),
                     TextButton(
-                      onPressed: openSchedule,
+                      onPressed: () => openSchedule(ScheduleSection.lessons),
                       child: Text(l10n.studentOpenSchedule),
                     ),
                   ],
@@ -103,7 +152,7 @@ class StudentDashboardScreen extends ConsumerWidget {
                   itemCount: upcoming.length,
                   itemBuilder: (_, index) => _UpcomingLesson(
                     session: upcoming[index],
-                    onTap: openSchedule,
+                    onTap: () => openSchedule(ScheduleSection.lessons),
                   ),
                 );
               },
@@ -135,6 +184,77 @@ class StudentDashboardScreen extends ConsumerWidget {
               : date;
         });
     return result.take(3).toList(growable: false);
+  }
+}
+
+class _ServiceCard extends StatelessWidget {
+  const _ServiceCard({
+    super.key,
+    required this.width,
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
+
+  final double width;
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return SizedBox(
+      width: width,
+      child: Semantics(
+        button: true,
+        label: '$title. $subtitle',
+        child: Card(
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.all(18),
+              child: Row(
+                children: [
+                  Container(
+                    width: 48,
+                    height: 48,
+                    decoration: BoxDecoration(
+                      color: colors.primaryContainer,
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: Icon(icon, color: colors.onPrimaryContainer),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          title,
+                          style: Theme.of(context).textTheme.titleMedium
+                              ?.copyWith(fontWeight: FontWeight.w700),
+                        ),
+                        const SizedBox(height: 3),
+                        Text(
+                          subtitle,
+                          style: Theme.of(context).textTheme.bodyMedium
+                              ?.copyWith(color: colors.onSurfaceVariant),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Icon(Icons.chevron_right, color: colors.onSurfaceVariant),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }
 

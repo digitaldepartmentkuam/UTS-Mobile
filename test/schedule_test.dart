@@ -14,6 +14,7 @@ import 'package:flutter_application_1/features/student/schedule/domain/attendanc
 import 'package:flutter_application_1/features/student/schedule/domain/schedule_repository.dart';
 import 'package:flutter_application_1/features/student/schedule/domain/schedule_references.dart';
 import 'package:flutter_application_1/features/student/schedule/presentation/schedule_screen.dart';
+import 'package:flutter_application_1/features/student/shell/presentation/student_shell_navigation.dart';
 import 'package:flutter_application_1/l10n/app_localizations.dart';
 
 class _Response {
@@ -400,10 +401,15 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [scheduleRepositoryProvider.overrideWithValue(repository)],
-        child: const MaterialApp(
+        child: MaterialApp(
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          home: Scaffold(body: ScheduleScreen()),
+          home: Scaffold(
+            body: ScheduleScreen(
+              section: ScheduleSection.lessons,
+              onSectionChanged: (_) {},
+            ),
+          ),
         ),
       ),
     );
@@ -420,10 +426,15 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [scheduleRepositoryProvider.overrideWithValue(repository)],
-        child: const MaterialApp(
+        child: MaterialApp(
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          home: Scaffold(body: ScheduleScreen()),
+          home: Scaffold(
+            body: ScheduleScreen(
+              section: ScheduleSection.lessons,
+              onSectionChanged: (_) {},
+            ),
+          ),
         ),
       ),
     );
@@ -442,10 +453,15 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [scheduleRepositoryProvider.overrideWithValue(repository)],
-        child: const MaterialApp(
+        child: MaterialApp(
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          home: Scaffold(body: ScheduleScreen()),
+          home: Scaffold(
+            body: ScheduleScreen(
+              section: ScheduleSection.lessons,
+              onSectionChanged: (_) {},
+            ),
+          ),
         ),
       ),
     );
@@ -457,6 +473,10 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.byType(DraggableScrollableSheet), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.byType(DraggableScrollableSheet), findsNothing);
+    expect(find.byType(ScheduleScreen), findsOneWidget);
   });
 
   test('filters matching subgroup and rejects another subgroup', () {

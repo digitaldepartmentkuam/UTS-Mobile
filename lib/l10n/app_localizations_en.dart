@@ -595,6 +595,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get studentLesson => 'Lesson';
 
   @override
+  String get studentUniversityServices => 'University services';
+
+  @override
+  String get studentScheduleServiceSubtitle => 'Classes and academic weeks';
+
+  @override
+  String get studentMyAttendance => 'My attendance';
+
+  @override
+  String get studentAttendanceServiceSubtitle => 'Statistics and history';
+
+  @override
   String get studentPersonalInfo => 'Personal information';
 
   @override
