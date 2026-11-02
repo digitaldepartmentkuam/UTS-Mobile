@@ -7,6 +7,7 @@ class AuthUser {
     this.lastName,
     this.middleName,
     this.photoUrl,
+    this.phoneNumber,
     this.permissions = const [],
   });
 
@@ -17,6 +18,7 @@ class AuthUser {
   final String? lastName;
   final String? middleName;
   final String? photoUrl;
+  final String? phoneNumber;
   final List<String> permissions;
 
   bool get isStudent => userType.toUpperCase() == 'STUDENT';
@@ -43,9 +45,22 @@ class AuthUser {
       lastName: json['lastName'] as String?,
       middleName: json['middleName'] as String?,
       photoUrl: json['photoUrl'] as String?,
+      phoneNumber: json['phoneNumber'] as String?,
       permissions: permissions is List
           ? permissions.whereType<String>().toList(growable: false)
           : const [],
     );
   }
+
+  AuthUser copyWith({List<String>? permissions}) => AuthUser(
+    userType: userType,
+    username: username,
+    fullName: fullName,
+    firstName: firstName,
+    lastName: lastName,
+    middleName: middleName,
+    photoUrl: photoUrl,
+    phoneNumber: phoneNumber,
+    permissions: permissions ?? this.permissions,
+  );
 }

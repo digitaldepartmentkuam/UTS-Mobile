@@ -1,0 +1,394 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../../l10n/app_localizations.dart';
+import '../../../auth/application/auth_controller.dart';
+import '../../../auth/domain/auth_repository.dart';
+import '../../../auth/domain/auth_user.dart';
+
+final _usernamePattern = RegExp(r'^[A-Za-z0-9._-]+$');
+final _phonePattern = RegExp(r'^\+7\d{10}$');
+
+bool isValidProfileUsername(String value) =>
+    value.length >= 4 && _usernamePattern.hasMatch(value);
+
+bool isValidProfilePhone(String value) => _phonePattern.hasMatch(value);
+
+String phoneForApi(String value) => value.substring(1);
+
+String displayPhone(String? value) {
+  final phone = value?.trim() ?? '';
+  if (phone.isEmpty) return '';
+  return phone.startsWith('+') ? phone : '+$phone';
+}
+
+class ProfileDetailsSheet extends ConsumerStatefulWidget {
+  const ProfileDetailsSheet({super.key, required this.user});
+
+  final AuthUser user;
+
+  @override
+  ConsumerState<ProfileDetailsSheet> createState() =>
+      _ProfileDetailsSheetState();
+}
+
+class _ProfileDetailsSheetState extends ConsumerState<ProfileDetailsSheet> {
+  final _formKey = GlobalKey<FormState>();
+  late final TextEditingController _usernameController;
+  final _phoneController = TextEditingController();
+  bool _submitting = false;
+  AuthProfileUpdateIssue? _issue;
+
+  @override
+  void initState() {
+    super.initState();
+    _usernameController = TextEditingController(text: widget.user.username);
+  }
+
+  @override
+  void dispose() {
+    _usernameController.dispose();
+    _phoneController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    if (_submitting || !(_formKey.currentState?.validate() ?? false)) return;
+    final username = _usernameController.text.trim();
+    final currentUsername = widget.user.username?.trim() ?? '';
+    final phone = _phoneController.text.trim();
+    final currentPhone = displayPhone(widget.user.phoneNumber);
+    final changedUsername = username != currentUsername ? username : null;
+    final changedPhone = phone.isNotEmpty && phone != currentPhone
+        ? phoneForApi(phone)
+        : null;
+    if (changedUsername == null && changedPhone == null) {
+      setState(() => _issue = null);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(AppLocalizations.of(context)!.profileNoChanges),
+          ),
+        );
+      }
+      return;
+    }
+
+    setState(() {
+      _submitting = true;
+      _issue = null;
+    });
+    final result = await ref
+        .read(authStateProvider.notifier)
+        .updateProfile(
+          AuthProfileUpdate(
+            username: changedUsername,
+            phoneNumber: changedPhone,
+          ),
+        );
+    if (!mounted) return;
+    setState(() {
+      _submitting = false;
+      _issue = result.issue;
+    });
+    if (result.isSuccess) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(AppLocalizations.of(context)!.profileDataUpdated),
+        ),
+      );
+      Navigator.pop(context);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return SafeArea(
+      child: SingleChildScrollView(
+        padding: EdgeInsets.fromLTRB(
+          24,
+          8,
+          24,
+          MediaQuery.viewInsetsOf(context).bottom + 24,
+        ),
+        child: Form(
+          key: _formKey,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                l10n.profileEditData,
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+              const SizedBox(height: 20),
+              TextFormField(
+                key: const Key('profile-username-field'),
+                controller: _usernameController,
+                enabled: !_submitting,
+                autocorrect: false,
+                textInputAction: TextInputAction.next,
+                decoration: InputDecoration(
+                  labelText: l10n.profileUsername,
+                  border: const OutlineInputBorder(),
+                ),
+                validator: (value) {
+                  final text = value?.trim() ?? '';
+                  if (text.length < 4) return l10n.profileUsernameTooShort;
+                  if (!_usernamePattern.hasMatch(text)) {
+                    return l10n.profileUsernameInvalid;
+                  }
+                  return null;
+                },
+              ),
+              const SizedBox(height: 16),
+              TextFormField(
+                key: const Key('profile-phone-field'),
+                controller: _phoneController,
+                enabled: !_submitting,
+                keyboardType: TextInputType.phone,
+                maxLength: 12,
+                decoration: InputDecoration(
+                  labelText: l10n.profilePhone,
+                  hintText: displayPhone(widget.user.phoneNumber).isEmpty
+                      ? '+7XXXXXXXXXX'
+                      : displayPhone(widget.user.phoneNumber),
+                  helperText: l10n.profilePhoneEmptyHint,
+                  border: const OutlineInputBorder(),
+                ),
+                validator: (value) {
+                  final text = value?.trim() ?? '';
+                  if (text.isEmpty || isValidProfilePhone(text)) return null;
+                  return l10n.profilePhoneInvalid;
+                },
+              ),
+              if (_issue != null) ...[
+                const SizedBox(height: 8),
+                Text(
+                  profileUpdateErrorText(l10n, _issue!),
+                  key: const Key('profile-update-error'),
+                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+                ),
+              ],
+              const SizedBox(height: 16),
+              FilledButton(
+                key: const Key('profile-data-save'),
+                onPressed: _submitting ? null : _submit,
+                child: _submitting
+                    ? const SizedBox.square(
+                        dimension: 20,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : Text(l10n.profileSave),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class ChangePasswordSheet extends ConsumerStatefulWidget {
+  const ChangePasswordSheet({super.key});
+
+  @override
+  ConsumerState<ChangePasswordSheet> createState() =>
+      _ChangePasswordSheetState();
+}
+
+class _ChangePasswordSheetState extends ConsumerState<ChangePasswordSheet> {
+  final _formKey = GlobalKey<FormState>();
+  final _currentController = TextEditingController();
+  final _newController = TextEditingController();
+  final _confirmController = TextEditingController();
+  bool _showCurrent = false;
+  bool _showNew = false;
+  bool _showConfirm = false;
+  bool _submitting = false;
+  AuthProfileUpdateIssue? _issue;
+
+  @override
+  void dispose() {
+    _clearPasswords();
+    _currentController.dispose();
+    _newController.dispose();
+    _confirmController.dispose();
+    super.dispose();
+  }
+
+  void _clearPasswords() {
+    _currentController.clear();
+    _newController.clear();
+    _confirmController.clear();
+  }
+
+  Future<void> _submit() async {
+    if (_submitting || !(_formKey.currentState?.validate() ?? false)) return;
+    setState(() {
+      _submitting = true;
+      _issue = null;
+    });
+    final result = await ref
+        .read(authStateProvider.notifier)
+        .updateProfile(
+          AuthProfileUpdate(
+            currentPassword: _currentController.text,
+            newPassword: _newController.text,
+          ),
+        );
+    _clearPasswords();
+    if (!mounted) return;
+    setState(() {
+      _submitting = false;
+      _issue = result.issue;
+    });
+    if (result.isSuccess) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(AppLocalizations.of(context)!.profilePasswordChanged),
+        ),
+      );
+      Navigator.pop(context);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return SafeArea(
+      child: SingleChildScrollView(
+        padding: EdgeInsets.fromLTRB(
+          24,
+          8,
+          24,
+          MediaQuery.viewInsetsOf(context).bottom + 24,
+        ),
+        child: Form(
+          key: _formKey,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                l10n.profileChangePassword,
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+              const SizedBox(height: 20),
+              _PasswordField(
+                key: const Key('profile-current-password'),
+                controller: _currentController,
+                label: l10n.profileCurrentPassword,
+                visible: _showCurrent,
+                enabled: !_submitting,
+                onToggle: () => setState(() => _showCurrent = !_showCurrent),
+                validator: (value) => value?.isEmpty ?? true
+                    ? l10n.profileCurrentPasswordRequired
+                    : null,
+              ),
+              const SizedBox(height: 16),
+              _PasswordField(
+                key: const Key('profile-new-password'),
+                controller: _newController,
+                label: l10n.profileNewPassword,
+                visible: _showNew,
+                enabled: !_submitting,
+                onToggle: () => setState(() => _showNew = !_showNew),
+                validator: (value) => (value?.length ?? 0) < 6
+                    ? l10n.profilePasswordTooShort
+                    : null,
+              ),
+              const SizedBox(height: 16),
+              _PasswordField(
+                key: const Key('profile-confirm-password'),
+                controller: _confirmController,
+                label: l10n.profileConfirmPassword,
+                visible: _showConfirm,
+                enabled: !_submitting,
+                onToggle: () => setState(() => _showConfirm = !_showConfirm),
+                validator: (value) => value != _newController.text
+                    ? l10n.profilePasswordsDoNotMatch
+                    : null,
+              ),
+              if (_issue != null) ...[
+                const SizedBox(height: 12),
+                Text(
+                  profileUpdateErrorText(l10n, _issue!),
+                  key: const Key('profile-password-error'),
+                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+                ),
+              ],
+              const SizedBox(height: 20),
+              FilledButton(
+                key: const Key('profile-password-save'),
+                onPressed: _submitting ? null : _submit,
+                child: _submitting
+                    ? const SizedBox.square(
+                        dimension: 20,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : Text(l10n.profileSave),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _PasswordField extends StatelessWidget {
+  const _PasswordField({
+    super.key,
+    required this.controller,
+    required this.label,
+    required this.visible,
+    required this.enabled,
+    required this.onToggle,
+    required this.validator,
+  });
+
+  final TextEditingController controller;
+  final String label;
+  final bool visible;
+  final bool enabled;
+  final VoidCallback onToggle;
+  final FormFieldValidator<String> validator;
+
+  @override
+  Widget build(BuildContext context) => TextFormField(
+    controller: controller,
+    enabled: enabled,
+    obscureText: !visible,
+    autocorrect: false,
+    enableSuggestions: false,
+    validator: validator,
+    decoration: InputDecoration(
+      labelText: label,
+      border: const OutlineInputBorder(),
+      suffixIcon: IconButton(
+        onPressed: enabled ? onToggle : null,
+        icon: Icon(visible ? Icons.visibility_off : Icons.visibility),
+      ),
+    ),
+  );
+}
+
+String profileUpdateErrorText(
+  AppLocalizations l10n,
+  AuthProfileUpdateIssue issue,
+) => switch (issue) {
+  AuthProfileUpdateIssue.invalidCurrentPassword =>
+    l10n.profileInvalidCurrentPassword,
+  AuthProfileUpdateIssue.usernameTaken => l10n.profileUsernameTaken,
+  AuthProfileUpdateIssue.invalidPhone => l10n.profilePhoneInvalid,
+  AuthProfileUpdateIssue.passwordTooShort => l10n.profilePasswordTooShort,
+  AuthProfileUpdateIssue.sessionEnded => l10n.profileSessionEnded,
+  AuthProfileUpdateIssue.forbidden => l10n.profileUpdateForbidden,
+  AuthProfileUpdateIssue.rateLimited => l10n.profileUpdateRateLimited,
+  AuthProfileUpdateIssue.timeout => l10n.profileUpdateTimeout,
+  AuthProfileUpdateIssue.connection => l10n.profileUpdateConnection,
+  AuthProfileUpdateIssue.server => l10n.profileUpdateServer,
+  AuthProfileUpdateIssue.unknown => l10n.profileUpdateFailed,
+};

@@ -723,6 +723,93 @@ class AppLocalizationsRu extends AppLocalizations {
       'Необходимо заменить фотографию профиля';
 
   @override
+  String get profileEditData => 'Редактировать данные';
+
+  @override
+  String get profileUsername => 'Логин';
+
+  @override
+  String get profilePhone => 'Телефон';
+
+  @override
+  String get profilePhoneEmptyHint =>
+      'Оставьте поле пустым, чтобы не менять номер';
+
+  @override
+  String get profileUsernameTooShort =>
+      'Логин должен содержать не менее четырёх символов';
+
+  @override
+  String get profileUsernameInvalid =>
+      'Используйте латинские буквы, цифры, точку, подчёркивание или дефис';
+
+  @override
+  String get profilePhoneInvalid => 'Введите номер в формате +7XXXXXXXXXX';
+
+  @override
+  String get profileNoChanges => 'Изменений нет';
+
+  @override
+  String get profileSave => 'Сохранить';
+
+  @override
+  String get profileDataUpdated => 'Данные профиля обновлены';
+
+  @override
+  String get profileChangePassword => 'Изменить пароль';
+
+  @override
+  String get profileCurrentPassword => 'Текущий пароль';
+
+  @override
+  String get profileNewPassword => 'Новый пароль';
+
+  @override
+  String get profileConfirmPassword => 'Подтверждение нового пароля';
+
+  @override
+  String get profileCurrentPasswordRequired => 'Введите текущий пароль';
+
+  @override
+  String get profilePasswordTooShort =>
+      'Пароль должен содержать не менее шести символов';
+
+  @override
+  String get profilePasswordsDoNotMatch => 'Пароли не совпадают';
+
+  @override
+  String get profilePasswordChanged => 'Пароль изменён';
+
+  @override
+  String get profileInvalidCurrentPassword => 'Неверный текущий пароль';
+
+  @override
+  String get profileUsernameTaken => 'Этот логин уже занят';
+
+  @override
+  String get profileSessionEnded => 'Сессия завершена. Войдите снова.';
+
+  @override
+  String get profileUpdateForbidden => 'Нет доступа к изменению профиля';
+
+  @override
+  String get profileUpdateRateLimited =>
+      'Слишком много попыток. Повторите позже.';
+
+  @override
+  String get profileUpdateTimeout =>
+      'Сервер не ответил вовремя. Повторите попытку.';
+
+  @override
+  String get profileUpdateConnection => 'Нет подключения к серверу UTS';
+
+  @override
+  String get profileUpdateServer => 'Сервер временно недоступен';
+
+  @override
+  String get profileUpdateFailed => 'Не удалось обновить профиль';
+
+  @override
   String get scheduleLessonsTab => 'Занятия';
 
   @override

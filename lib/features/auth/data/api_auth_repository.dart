@@ -50,6 +50,18 @@ class ApiAuthRepository implements AuthRepository {
   }
 
   @override
+  Future<void> updateProfile(AuthProfileUpdate update) async {
+    try {
+      await _client.dio.patch<Map<String, dynamic>>(
+        '/api/auth/profile',
+        data: update.toJson(),
+      );
+    } on DioException catch (error) {
+      throw _mapDioFailure(error);
+    }
+  }
+
+  @override
   Future<void> logout() async {
     try {
       await _client.dio.post<void>('/api/auth/logout');
@@ -77,15 +89,23 @@ class ApiAuthRepository implements AuthRepository {
   AuthFailure _mapDioFailure(DioException error) {
     final status = error.response?.statusCode;
     if (status != null) {
-      return AuthFailure(switch (status) {
-        400 => AuthFailureType.invalidRequest,
-        401 => AuthFailureType.invalidCredentials,
-        403 => AuthFailureType.forbidden,
-        404 => AuthFailureType.routeUnavailable,
-        429 => AuthFailureType.rateLimited,
-        >= 500 => AuthFailureType.server,
-        _ => AuthFailureType.unknown,
-      });
+      final body = error.response?.data;
+      final message = body is Map<String, dynamic>
+          ? body['message'] as String?
+          : null;
+      return AuthFailure(
+        switch (status) {
+          400 => AuthFailureType.invalidRequest,
+          401 => AuthFailureType.invalidCredentials,
+          403 => AuthFailureType.forbidden,
+          404 => AuthFailureType.routeUnavailable,
+          429 => AuthFailureType.rateLimited,
+          >= 500 => AuthFailureType.server,
+          _ => AuthFailureType.unknown,
+        },
+        message: message,
+        statusCode: status,
+      );
     }
 
     return AuthFailure(switch (error.type) {

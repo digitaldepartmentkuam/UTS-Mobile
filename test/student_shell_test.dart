@@ -43,6 +43,9 @@ class _AuthRepo implements AuthRepository {
   }
 
   @override
+  Future<void> updateProfile(AuthProfileUpdate update) async {}
+
+  @override
   Future<void> clearLocalSession() async {}
 }
 
@@ -263,7 +266,10 @@ void main() {
     expect(find.byType(GlobalSettingsButton), findsNothing);
     await tester.tap(find.byKey(const Key('student-tab-profile')));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('ҚАЗ'));
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('profile-language')),
+      300,
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.text('ҚАЗ'));
     await tester.pumpAndSettle();

@@ -722,6 +722,92 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your profile photo must be replaced';
 
   @override
+  String get profileEditData => 'Edit profile data';
+
+  @override
+  String get profileUsername => 'Username';
+
+  @override
+  String get profilePhone => 'Phone';
+
+  @override
+  String get profilePhoneEmptyHint => 'Leave empty to keep the current number';
+
+  @override
+  String get profileUsernameTooShort =>
+      'Username must contain at least four characters';
+
+  @override
+  String get profileUsernameInvalid =>
+      'Use Latin letters, digits, dot, underscore or hyphen';
+
+  @override
+  String get profilePhoneInvalid => 'Enter the number as +7XXXXXXXXXX';
+
+  @override
+  String get profileNoChanges => 'No changes';
+
+  @override
+  String get profileSave => 'Save';
+
+  @override
+  String get profileDataUpdated => 'Profile data updated';
+
+  @override
+  String get profileChangePassword => 'Change password';
+
+  @override
+  String get profileCurrentPassword => 'Current password';
+
+  @override
+  String get profileNewPassword => 'New password';
+
+  @override
+  String get profileConfirmPassword => 'Confirm new password';
+
+  @override
+  String get profileCurrentPasswordRequired => 'Enter your current password';
+
+  @override
+  String get profilePasswordTooShort =>
+      'Password must contain at least six characters';
+
+  @override
+  String get profilePasswordsDoNotMatch => 'Passwords do not match';
+
+  @override
+  String get profilePasswordChanged => 'Password changed';
+
+  @override
+  String get profileInvalidCurrentPassword => 'Current password is incorrect';
+
+  @override
+  String get profileUsernameTaken => 'This username is already taken';
+
+  @override
+  String get profileSessionEnded => 'Your session ended. Sign in again.';
+
+  @override
+  String get profileUpdateForbidden =>
+      'You do not have access to update the profile';
+
+  @override
+  String get profileUpdateRateLimited => 'Too many attempts. Try again later.';
+
+  @override
+  String get profileUpdateTimeout =>
+      'The server did not respond in time. Try again.';
+
+  @override
+  String get profileUpdateConnection => 'Could not connect to the UTS server';
+
+  @override
+  String get profileUpdateServer => 'The server is temporarily unavailable';
+
+  @override
+  String get profileUpdateFailed => 'Could not update the profile';
+
+  @override
   String get scheduleLessonsTab => 'Lessons';
 
   @override

@@ -11,6 +11,7 @@ import '../../../auth/application/auth_controller.dart';
 import '../application/profile_photo_controller.dart';
 import '../data/api_profile_photo_repository.dart';
 import '../domain/profile_photo.dart';
+import 'profile_edit_forms.dart';
 import '../../schedule/application/schedule_controller.dart';
 import '../../schedule/application/schedule_references_controller.dart';
 import '../../attendance/application/attendance_summary_provider.dart';
@@ -108,12 +109,41 @@ class StudentProfileScreen extends ConsumerWidget {
                       : '—',
                 ),
               ),
+              ListTile(
+                leading: const Icon(Icons.alternate_email),
+                title: Text(l10n.profileUsername),
+                subtitle: Text(user?.username ?? '—'),
+              ),
+              ListTile(
+                leading: const Icon(Icons.phone_outlined),
+                title: Text(l10n.profilePhone),
+                subtitle: Text(
+                  displayPhone(user?.phoneNumber).isEmpty
+                      ? '—'
+                      : displayPhone(user?.phoneNumber),
+                ),
+              ),
+              ListTile(
+                key: const Key('profile-edit-data'),
+                leading: const Icon(Icons.edit_outlined),
+                title: Text(l10n.profileEditData),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: user == null
+                    ? null
+                    : () => showModalBottomSheet<void>(
+                        context: context,
+                        isScrollControlled: true,
+                        showDragHandle: true,
+                        builder: (_) => ProfileDetailsSheet(user: user),
+                      ),
+              ),
             ],
           ),
           _Section(
             title: l10n.studentSettings,
             children: [
               ListTile(
+                key: const Key('profile-language'),
                 leading: const Icon(Icons.language),
                 title: Text(l10n.appLanguage),
                 subtitle: SegmentedButton<String>(
@@ -142,6 +172,18 @@ class StudentProfileScreen extends ConsumerWidget {
                 leading: const Icon(Icons.verified_user_outlined),
                 title: Text(l10n.studentServerSession),
                 subtitle: Text(l10n.studentServerSessionDescription),
+              ),
+              ListTile(
+                key: const Key('profile-change-password'),
+                leading: const Icon(Icons.password_outlined),
+                title: Text(l10n.profileChangePassword),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => showModalBottomSheet<void>(
+                  context: context,
+                  isScrollControlled: true,
+                  showDragHandle: true,
+                  builder: (_) => const ChangePasswordSheet(),
+                ),
               ),
             ],
           ),

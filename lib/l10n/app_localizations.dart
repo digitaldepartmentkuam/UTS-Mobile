@@ -1420,6 +1420,168 @@ abstract class AppLocalizations {
   /// **'Необходимо заменить фотографию профиля'**
   String get profilePhotoReplacementRequired;
 
+  /// No description provided for @profileEditData.
+  ///
+  /// In ru, this message translates to:
+  /// **'Редактировать данные'**
+  String get profileEditData;
+
+  /// No description provided for @profileUsername.
+  ///
+  /// In ru, this message translates to:
+  /// **'Логин'**
+  String get profileUsername;
+
+  /// No description provided for @profilePhone.
+  ///
+  /// In ru, this message translates to:
+  /// **'Телефон'**
+  String get profilePhone;
+
+  /// No description provided for @profilePhoneEmptyHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Оставьте поле пустым, чтобы не менять номер'**
+  String get profilePhoneEmptyHint;
+
+  /// No description provided for @profileUsernameTooShort.
+  ///
+  /// In ru, this message translates to:
+  /// **'Логин должен содержать не менее четырёх символов'**
+  String get profileUsernameTooShort;
+
+  /// No description provided for @profileUsernameInvalid.
+  ///
+  /// In ru, this message translates to:
+  /// **'Используйте латинские буквы, цифры, точку, подчёркивание или дефис'**
+  String get profileUsernameInvalid;
+
+  /// No description provided for @profilePhoneInvalid.
+  ///
+  /// In ru, this message translates to:
+  /// **'Введите номер в формате +7XXXXXXXXXX'**
+  String get profilePhoneInvalid;
+
+  /// No description provided for @profileNoChanges.
+  ///
+  /// In ru, this message translates to:
+  /// **'Изменений нет'**
+  String get profileNoChanges;
+
+  /// No description provided for @profileSave.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сохранить'**
+  String get profileSave;
+
+  /// No description provided for @profileDataUpdated.
+  ///
+  /// In ru, this message translates to:
+  /// **'Данные профиля обновлены'**
+  String get profileDataUpdated;
+
+  /// No description provided for @profileChangePassword.
+  ///
+  /// In ru, this message translates to:
+  /// **'Изменить пароль'**
+  String get profileChangePassword;
+
+  /// No description provided for @profileCurrentPassword.
+  ///
+  /// In ru, this message translates to:
+  /// **'Текущий пароль'**
+  String get profileCurrentPassword;
+
+  /// No description provided for @profileNewPassword.
+  ///
+  /// In ru, this message translates to:
+  /// **'Новый пароль'**
+  String get profileNewPassword;
+
+  /// No description provided for @profileConfirmPassword.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подтверждение нового пароля'**
+  String get profileConfirmPassword;
+
+  /// No description provided for @profileCurrentPasswordRequired.
+  ///
+  /// In ru, this message translates to:
+  /// **'Введите текущий пароль'**
+  String get profileCurrentPasswordRequired;
+
+  /// No description provided for @profilePasswordTooShort.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пароль должен содержать не менее шести символов'**
+  String get profilePasswordTooShort;
+
+  /// No description provided for @profilePasswordsDoNotMatch.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пароли не совпадают'**
+  String get profilePasswordsDoNotMatch;
+
+  /// No description provided for @profilePasswordChanged.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пароль изменён'**
+  String get profilePasswordChanged;
+
+  /// No description provided for @profileInvalidCurrentPassword.
+  ///
+  /// In ru, this message translates to:
+  /// **'Неверный текущий пароль'**
+  String get profileInvalidCurrentPassword;
+
+  /// No description provided for @profileUsernameTaken.
+  ///
+  /// In ru, this message translates to:
+  /// **'Этот логин уже занят'**
+  String get profileUsernameTaken;
+
+  /// No description provided for @profileSessionEnded.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сессия завершена. Войдите снова.'**
+  String get profileSessionEnded;
+
+  /// No description provided for @profileUpdateForbidden.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет доступа к изменению профиля'**
+  String get profileUpdateForbidden;
+
+  /// No description provided for @profileUpdateRateLimited.
+  ///
+  /// In ru, this message translates to:
+  /// **'Слишком много попыток. Повторите позже.'**
+  String get profileUpdateRateLimited;
+
+  /// No description provided for @profileUpdateTimeout.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сервер не ответил вовремя. Повторите попытку.'**
+  String get profileUpdateTimeout;
+
+  /// No description provided for @profileUpdateConnection.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет подключения к серверу UTS'**
+  String get profileUpdateConnection;
+
+  /// No description provided for @profileUpdateServer.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сервер временно недоступен'**
+  String get profileUpdateServer;
+
+  /// No description provided for @profileUpdateFailed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось обновить профиль'**
+  String get profileUpdateFailed;
+
   /// No description provided for @scheduleLessonsTab.
   ///
   /// In ru, this message translates to:

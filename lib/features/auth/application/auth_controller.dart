@@ -29,6 +29,28 @@ enum AuthMessage {
   unknown,
 }
 
+enum AuthProfileUpdateIssue {
+  invalidCurrentPassword,
+  usernameTaken,
+  invalidPhone,
+  passwordTooShort,
+  sessionEnded,
+  forbidden,
+  rateLimited,
+  timeout,
+  connection,
+  server,
+  unknown,
+}
+
+class AuthProfileUpdateResult {
+  const AuthProfileUpdateResult.success() : issue = null;
+  const AuthProfileUpdateResult.failure(this.issue);
+
+  final AuthProfileUpdateIssue? issue;
+  bool get isSuccess => issue == null;
+}
+
 class AuthState {
   const AuthState(this.status, {this.user, this.message});
 
@@ -54,6 +76,7 @@ final authStateProvider = NotifierProvider<AuthController, AuthState>(
 );
 
 class AuthController extends Notifier<AuthState> {
+  bool _updatingProfile = false;
   @override
   AuthState build() => const AuthState.checking();
 
@@ -122,11 +145,87 @@ class AuthController extends Notifier<AuthState> {
     try {
       final user = await ref.read(authRepositoryProvider).getCurrentUser();
       if (!user.isStudent) return null;
-      state = AuthState.authenticated(user);
-      return user;
-    } catch (_) {
+      final merged = _preservePermissions(user);
+      state = AuthState.authenticated(merged);
+      return merged;
+    } on AuthFailure catch (failure) {
+      if (failure.type == AuthFailureType.invalidCredentials) {
+        await ref.read(authRepositoryProvider).clearLocalSession();
+        state = const AuthState.unauthenticated();
+      }
       return null;
     }
+  }
+
+  Future<AuthProfileUpdateResult> updateProfile(
+    AuthProfileUpdate update,
+  ) async {
+    if (_updatingProfile || update.toJson().isEmpty) {
+      return const AuthProfileUpdateResult.failure(
+        AuthProfileUpdateIssue.unknown,
+      );
+    }
+    _updatingProfile = true;
+    final repository = ref.read(authRepositoryProvider);
+    try {
+      await repository.updateProfile(update);
+      final refreshed = await repository.getCurrentUser();
+      if (!refreshed.isStudent) {
+        return const AuthProfileUpdateResult.failure(
+          AuthProfileUpdateIssue.unknown,
+        );
+      }
+      state = AuthState.authenticated(_preservePermissions(refreshed));
+      return const AuthProfileUpdateResult.success();
+    } on AuthFailure catch (failure) {
+      if (failure.type == AuthFailureType.invalidCredentials) {
+        await repository.clearLocalSession();
+        state = const AuthState.unauthenticated();
+        return const AuthProfileUpdateResult.failure(
+          AuthProfileUpdateIssue.sessionEnded,
+        );
+      }
+      return AuthProfileUpdateResult.failure(_profileIssueFor(failure));
+    } catch (_) {
+      return const AuthProfileUpdateResult.failure(
+        AuthProfileUpdateIssue.unknown,
+      );
+    } finally {
+      _updatingProfile = false;
+    }
+  }
+
+  AuthUser _preservePermissions(AuthUser refreshed) {
+    final existing = state.user?.permissions ?? const <String>[];
+    return refreshed.permissions.isEmpty && existing.isNotEmpty
+        ? refreshed.copyWith(permissions: existing)
+        : refreshed;
+  }
+
+  AuthProfileUpdateIssue _profileIssueFor(AuthFailure failure) {
+    final message = failure.message?.toLowerCase() ?? '';
+    if (message.contains('old password is incorrect') ||
+        message.contains('current password is required')) {
+      return AuthProfileUpdateIssue.invalidCurrentPassword;
+    }
+    if (message.contains('already taken')) {
+      return AuthProfileUpdateIssue.usernameTaken;
+    }
+    if (message.contains('phone') || message.contains('номер')) {
+      return AuthProfileUpdateIssue.invalidPhone;
+    }
+    if (message.contains('at least') || message.contains('password')) {
+      return AuthProfileUpdateIssue.passwordTooShort;
+    }
+    return switch (failure.type) {
+      AuthFailureType.forbidden => AuthProfileUpdateIssue.forbidden,
+      AuthFailureType.rateLimited => AuthProfileUpdateIssue.rateLimited,
+      AuthFailureType.timeout => AuthProfileUpdateIssue.timeout,
+      AuthFailureType.connection ||
+      AuthFailureType.tls => AuthProfileUpdateIssue.connection,
+      AuthFailureType.server => AuthProfileUpdateIssue.server,
+      _ => AuthProfileUpdateIssue.unknown,
+    };
   }
 
   Future<void> _discardNonStudentSession(AuthRepository repository) async {

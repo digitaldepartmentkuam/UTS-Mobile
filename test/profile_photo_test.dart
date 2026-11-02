@@ -80,6 +80,9 @@ class _AuthRepo implements AuthRepository {
 
   @override
   Future<void> logout() async {}
+
+  @override
+  Future<void> updateProfile(AuthProfileUpdate update) async {}
 }
 
 class _PhotoRepo implements ProfilePhotoRepository {

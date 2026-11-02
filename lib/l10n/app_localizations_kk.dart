@@ -713,6 +713,93 @@ class AppLocalizationsKk extends AppLocalizations {
       'Профиль фотосуретін ауыстыру қажет';
 
   @override
+  String get profileEditData => 'Деректерді өзгерту';
+
+  @override
+  String get profileUsername => 'Логин';
+
+  @override
+  String get profilePhone => 'Телефон';
+
+  @override
+  String get profilePhoneEmptyHint =>
+      'Нөмірді өзгертпеу үшін өрісті бос қалдырыңыз';
+
+  @override
+  String get profileUsernameTooShort =>
+      'Логин кемінде төрт таңбадан тұруы керек';
+
+  @override
+  String get profileUsernameInvalid =>
+      'Латын әріптерін, сандарды, нүктені, астыңғы сызықты немесе дефисті пайдаланыңыз';
+
+  @override
+  String get profilePhoneInvalid => 'Нөмірді +7XXXXXXXXXX форматында енгізіңіз';
+
+  @override
+  String get profileNoChanges => 'Өзгерістер жоқ';
+
+  @override
+  String get profileSave => 'Сақтау';
+
+  @override
+  String get profileDataUpdated => 'Профиль деректері жаңартылды';
+
+  @override
+  String get profileChangePassword => 'Құпиясөзді өзгерту';
+
+  @override
+  String get profileCurrentPassword => 'Ағымдағы құпиясөз';
+
+  @override
+  String get profileNewPassword => 'Жаңа құпиясөз';
+
+  @override
+  String get profileConfirmPassword => 'Жаңа құпиясөзді растау';
+
+  @override
+  String get profileCurrentPasswordRequired => 'Ағымдағы құпиясөзді енгізіңіз';
+
+  @override
+  String get profilePasswordTooShort =>
+      'Құпиясөз кемінде алты таңбадан тұруы керек';
+
+  @override
+  String get profilePasswordsDoNotMatch => 'Құпиясөздер сәйкес келмейді';
+
+  @override
+  String get profilePasswordChanged => 'Құпиясөз өзгертілді';
+
+  @override
+  String get profileInvalidCurrentPassword => 'Ағымдағы құпиясөз қате';
+
+  @override
+  String get profileUsernameTaken => 'Бұл логин бос емес';
+
+  @override
+  String get profileSessionEnded => 'Сессия аяқталды. Қайта кіріңіз.';
+
+  @override
+  String get profileUpdateForbidden => 'Профильді өзгертуге рұқсат жоқ';
+
+  @override
+  String get profileUpdateRateLimited =>
+      'Әрекет тым көп. Кейінірек қайталаңыз.';
+
+  @override
+  String get profileUpdateTimeout =>
+      'Сервер уақытында жауап бермеді. Қайталап көріңіз.';
+
+  @override
+  String get profileUpdateConnection => 'UTS серверіне қосылу мүмкін емес';
+
+  @override
+  String get profileUpdateServer => 'Сервер уақытша қолжетімсіз';
+
+  @override
+  String get profileUpdateFailed => 'Профильді жаңарту мүмкін болмады';
+
+  @override
   String get scheduleLessonsTab => 'Сабақтар';
 
   @override

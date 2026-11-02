@@ -31,6 +31,9 @@ class _FakeAuthRepository implements AuthRepository {
   AuthUser meResult = _student;
   AuthFailure? loginFailure;
   AuthFailure? meFailure;
+  AuthFailure? updateFailure;
+  AuthProfileUpdate? lastUpdate;
+  int updateCalls = 0;
   Completer<AuthUser>? loginCompleter;
   int loginCalls = 0;
   int logoutCalls = 0;
@@ -64,6 +67,13 @@ class _FakeAuthRepository implements AuthRepository {
   Future<void> logout() async {
     logoutCalls++;
     session = false;
+  }
+
+  @override
+  Future<void> updateProfile(AuthProfileUpdate update) async {
+    updateCalls++;
+    lastUpdate = update;
+    if (updateFailure case final failure?) throw failure;
   }
 }
 
@@ -196,6 +206,37 @@ void main() {
         ),
       );
     });
+
+    test(
+      'PATCHes only supplied profile fields and never confirmPassword',
+      () async {
+        final client = ApiClient(sessionStore: MemorySessionCookieStore());
+        final adapter = _QueueAdapter([
+          const _ResponseSpec(200, {'data': {}}),
+        ]);
+        client.dio.httpClientAdapter = adapter;
+
+        await ApiAuthRepository(client).updateProfile(
+          const AuthProfileUpdate(
+            phoneNumber: '77001234567',
+            currentPassword: 'current-secret',
+            newPassword: 'new-secret',
+          ),
+        );
+
+        expect(adapter.requests.single.method, 'PATCH');
+        expect(adapter.requests.single.path, '/api/auth/profile');
+        expect(adapter.requests.single.data, {
+          'phoneNumber': '77001234567',
+          'currentPassword': 'current-secret',
+          'newPassword': 'new-secret',
+        });
+        expect(
+          (adapter.requests.single.data as Map<String, dynamic>),
+          isNot(contains('confirmPassword')),
+        );
+      },
+    );
   });
 
   group('AuthController', () {
@@ -317,6 +358,129 @@ void main() {
         AuthStatus.unauthenticated,
       );
       expect(repository.logoutCalls, 1);
+    });
+
+    test(
+      'updates profile through /me and preserves existing permissions',
+      () async {
+        final repository = _FakeAuthRepository()
+          ..session = true
+          ..meResult = const AuthUser(
+            userType: 'STUDENT',
+            username: 'old-login',
+            permissions: ['student.read'],
+          );
+        final container = _container(repository);
+        addTearDown(container.dispose);
+        await container.read(authStateProvider.notifier).checkSession();
+        repository.meResult = const AuthUser(
+          userType: 'STUDENT',
+          username: 'new-login',
+          phoneNumber: '77001234567',
+        );
+
+        final result = await container
+            .read(authStateProvider.notifier)
+            .updateProfile(const AuthProfileUpdate(username: 'new-login'));
+
+        expect(result.isSuccess, isTrue);
+        expect(repository.updateCalls, 1);
+        expect(container.read(authStateProvider).user?.username, 'new-login');
+        expect(container.read(authStateProvider).user?.permissions, [
+          'student.read',
+        ]);
+      },
+    );
+
+    test('categorizes wrong password and occupied username safely', () async {
+      final repository = _FakeAuthRepository()..session = true;
+      final container = _container(repository);
+      addTearDown(container.dispose);
+      await container.read(authStateProvider.notifier).checkSession();
+      repository.updateFailure = const AuthFailure(
+        AuthFailureType.invalidRequest,
+        message: 'Old password is incorrect',
+        statusCode: 400,
+      );
+      final passwordResult = await container
+          .read(authStateProvider.notifier)
+          .updateProfile(
+            const AuthProfileUpdate(
+              currentPassword: 'hidden',
+              newPassword: 'hidden-new',
+            ),
+          );
+      expect(
+        passwordResult.issue,
+        AuthProfileUpdateIssue.invalidCurrentPassword,
+      );
+
+      repository.updateFailure = const AuthFailure(
+        AuthFailureType.invalidRequest,
+        message: "Login 'taken' is already taken",
+        statusCode: 400,
+      );
+      final usernameResult = await container
+          .read(authStateProvider.notifier)
+          .updateProfile(const AuthProfileUpdate(username: 'taken'));
+      expect(usernameResult.issue, AuthProfileUpdateIssue.usernameTaken);
+    });
+
+    test('does not print profile update secrets', () async {
+      final repository = _FakeAuthRepository()..session = true;
+      final container = _container(repository);
+      addTearDown(container.dispose);
+      await container.read(authStateProvider.notifier).checkSession();
+      final printed = <String>[];
+
+      await runZoned(
+        () => container
+            .read(authStateProvider.notifier)
+            .updateProfile(
+              const AuthProfileUpdate(
+                currentPassword: 'private-current-value',
+                newPassword: 'private-new-value',
+              ),
+            ),
+        zoneSpecification: ZoneSpecification(
+          print: (_, _, _, message) => printed.add(message),
+        ),
+      );
+
+      expect(printed.join(), isNot(contains('private-current-value')));
+      expect(printed.join(), isNot(contains('private-new-value')));
+    });
+
+    test('clears an ended session and permits a later sign-in', () async {
+      final repository = _FakeAuthRepository()..session = true;
+      final container = _container(repository);
+      addTearDown(container.dispose);
+      await container.read(authStateProvider.notifier).checkSession();
+      repository.updateFailure = const AuthFailure(
+        AuthFailureType.invalidCredentials,
+        statusCode: 401,
+      );
+
+      final result = await container
+          .read(authStateProvider.notifier)
+          .updateProfile(const AuthProfileUpdate(username: 'new-login'));
+
+      expect(result.issue, AuthProfileUpdateIssue.sessionEnded);
+      expect(
+        container.read(authStateProvider).status,
+        AuthStatus.unauthenticated,
+      );
+      expect(repository.clearCalls, 1);
+
+      repository.updateFailure = null;
+      final user = await container
+          .read(authStateProvider.notifier)
+          .login('student-test', 'new-password');
+      expect(user, isNotNull);
+      expect(
+        container.read(authStateProvider).status,
+        AuthStatus.authenticated,
+      );
     });
 
     testWidgets('protected screen redirects an unauthenticated user', (
