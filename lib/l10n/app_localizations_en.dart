@@ -674,6 +674,54 @@ class AppLocalizationsEn extends AppLocalizations {
   String get studentLogoutConfirm => 'Sign out of the student account?';
 
   @override
+  String get profilePhotoChange => 'Change photo';
+
+  @override
+  String get profilePhotoChooseGallery => 'Choose from gallery';
+
+  @override
+  String get profilePhotoTakePhoto => 'Take a photo';
+
+  @override
+  String get profilePhotoDelete => 'Delete photo';
+
+  @override
+  String get profilePhotoDeleteConfirm => 'Delete your profile photo?';
+
+  @override
+  String get profilePhotoUpdated => 'Photo updated';
+
+  @override
+  String get profilePhotoDeleted => 'Photo deleted';
+
+  @override
+  String get profilePhotoUploadFailed => 'Could not upload the photo';
+
+  @override
+  String get profilePhotoRejected => 'Photo rejected';
+
+  @override
+  String get profilePhotoRejectionReason => 'Rejection reason';
+
+  @override
+  String get profilePhotoInvalidFile => 'Choose a JPEG, PNG or WebP image.';
+
+  @override
+  String get profilePhotoTooLarge => 'The photo file is too large.';
+
+  @override
+  String get profilePhotoNoAccess =>
+      'You do not have access to change the photo.';
+
+  @override
+  String get profilePhotoTimeout =>
+      'Photo verification took too long. Try again.';
+
+  @override
+  String get profilePhotoReplacementRequired =>
+      'Your profile photo must be replaced';
+
+  @override
   String get scheduleLessonsTab => 'Lessons';
 
   @override

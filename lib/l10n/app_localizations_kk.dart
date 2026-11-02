@@ -665,6 +665,54 @@ class AppLocalizationsKk extends AppLocalizations {
   String get studentLogoutConfirm => 'Студенттік кабинеттен шығу керек пе?';
 
   @override
+  String get profilePhotoChange => 'Фотосуретті өзгерту';
+
+  @override
+  String get profilePhotoChooseGallery => 'Галереядан таңдау';
+
+  @override
+  String get profilePhotoTakePhoto => 'Фотосурет түсіру';
+
+  @override
+  String get profilePhotoDelete => 'Фотосуретті жою';
+
+  @override
+  String get profilePhotoDeleteConfirm => 'Профиль фотосуретін жою керек пе?';
+
+  @override
+  String get profilePhotoUpdated => 'Фотосурет жаңартылды';
+
+  @override
+  String get profilePhotoDeleted => 'Фотосурет жойылды';
+
+  @override
+  String get profilePhotoUploadFailed => 'Фотосуретті жүктеу мүмкін болмады';
+
+  @override
+  String get profilePhotoRejected => 'Фотосурет қабылданбады';
+
+  @override
+  String get profilePhotoRejectionReason => 'Қабылдамау себебі';
+
+  @override
+  String get profilePhotoInvalidFile =>
+      'JPEG, PNG немесе WebP кескінін таңдаңыз.';
+
+  @override
+  String get profilePhotoTooLarge => 'Фотосурет файлы тым үлкен.';
+
+  @override
+  String get profilePhotoNoAccess => 'Фотосуретті өзгертуге рұқсат жоқ.';
+
+  @override
+  String get profilePhotoTimeout =>
+      'Фотосуретті тексеру тым ұзаққа созылды. Қайталап көріңіз.';
+
+  @override
+  String get profilePhotoReplacementRequired =>
+      'Профиль фотосуретін ауыстыру қажет';
+
+  @override
   String get scheduleLessonsTab => 'Сабақтар';
 
   @override

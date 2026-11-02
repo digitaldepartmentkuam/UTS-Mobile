@@ -3,7 +3,9 @@
 <plist version="1.0">
 <dict>
 	<key>NSCameraUsageDescription</key>
-	<string>Камера используется для сканирования QR-кода посещаемости.</string>
+	<string>Камера используется для фотографии профиля и сканирования QR-кода посещаемости.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Галерея используется для выбора фотографии профиля.</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>

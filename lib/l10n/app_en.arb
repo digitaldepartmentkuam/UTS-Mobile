@@ -95,5 +95,22 @@
   "studentHomeTab": "Home", "studentProfile": "Profile", "studentGreeting": "Hello", "studentUpcomingLessons": "Upcoming lessons", "studentOpenSchedule": "Open schedule", "studentScheduleUnavailable": "Schedule is temporarily unavailable", "studentNoUpcomingLessons": "No upcoming lessons", "studentLesson": "Lesson",
   "studentUniversityServices": "University services", "studentScheduleServiceSubtitle": "Classes and academic weeks", "studentMyAttendance": "My attendance", "studentAttendanceServiceSubtitle": "Statistics and history",
   "studentPersonalInfo": "Personal information", "studentFullName": "Full name", "studentGroup": "Study group", "studentSettings": "Settings", "studentSecurity": "Security", "studentServerSession": "Server authorization", "studentServerSessionDescription": "Access is confirmed by a secure server session", "studentLogout": "Sign out", "studentLogoutConfirm": "Sign out of the student account?",
+  
+  "profilePhotoChange": "Change photo", 
+  "profilePhotoChooseGallery": "Choose from gallery", 
+  "profilePhotoTakePhoto": "Take a photo", 
+  "profilePhotoDelete": "Delete photo", 
+  "profilePhotoDeleteConfirm": "Delete your profile photo?", 
+  "profilePhotoUpdated": "Photo updated", 
+  "profilePhotoDeleted": "Photo deleted", 
+  "profilePhotoUploadFailed": "Could not upload the photo", 
+  "profilePhotoRejected": "Photo rejected", 
+  "profilePhotoRejectionReason": "Rejection reason", 
+  "profilePhotoInvalidFile": "Choose a JPEG, PNG or WebP image.", 
+  "profilePhotoTooLarge": "The photo file is too large.", 
+  "profilePhotoNoAccess": "You do not have access to change the photo.", 
+  "profilePhotoTimeout": "Photo verification took too long. Try again.", 
+  "profilePhotoReplacementRequired": "Your profile photo must be replaced",
+  
   "scheduleLessonsTab": "Lessons", "attendanceOverall": "Overall statistics", "attendanceRate": "Attendance", "attendanceRateWithExcused": "Including excused", "attendanceMarkedCount": "Marks", "attendancePresentCount": "Present", "attendanceLateCount": "Late", "attendanceAbsentCount": "Absent", "attendanceExcusedCount": "Excused", "attendanceMadeUpCount": "Made up", "attendanceBySubject": "By subject", "attendanceHistory": "History", "attendanceNoSubjectStats": "No subject statistics yet", "attendanceNoHistory": "Absence history is empty", "attendanceUnknownSubject": "Subject name unavailable", "attendanceReferencesPartial": "Some subject names are temporarily unavailable.", "attendanceEmptyTitle": "No statistics yet", "attendanceEmptyMessage": "Attendance will appear here after marks are recorded.", "attendanceSummaryUnauthorized": "Your session expired. Sign in again.", "attendanceSummaryForbidden": "You do not have access to attendance statistics.", "attendanceSummaryInvalid": "The server returned invalid data.", "attendanceSummaryNetwork": "Could not load statistics. Check your connection.", "attendanceStatusAbsent": "Absent", "attendanceStatusLate": "Late", "attendanceStatusExcused": "Excused", "attendanceStatusPresent": "Present", "attendanceStatusUnknown": "Unknown status", "attendanceMadeUp": "Made up", "attendanceWeek": "Week {week}", "@attendanceWeek": {"placeholders": {"week": {"type": "int"}}}
 }

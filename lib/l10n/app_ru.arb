@@ -114,6 +114,23 @@
   "studentHomeTab": "Главная", "studentProfile": "Профиль", "studentGreeting": "Здравствуйте", "studentUpcomingLessons": "Ближайшие занятия", "studentOpenSchedule": "Открыть расписание", "studentScheduleUnavailable": "Расписание временно недоступно", "studentNoUpcomingLessons": "Ближайших занятий нет", "studentLesson": "Занятие",
   "studentUniversityServices": "Сервисы университета", "studentScheduleServiceSubtitle": "Занятия и учебные недели", "studentMyAttendance": "Моя посещаемость", "studentAttendanceServiceSubtitle": "Статистика и история",
   "studentPersonalInfo": "Личная информация", "studentFullName": "ФИО", "studentGroup": "Учебная группа", "studentSettings": "Настройки", "studentSecurity": "Безопасность", "studentServerSession": "Серверная авторизация", "studentServerSessionDescription": "Доступ подтверждается защищённой серверной сессией", "studentLogout": "Выйти", "studentLogoutConfirm": "Выйти из студенческого кабинета?",
+  
+  "profilePhotoChange": "Изменить фотографию", 
+  "profilePhotoChooseGallery": "Выбрать из галереи", 
+  "profilePhotoTakePhoto": "Сделать фотографию", 
+  "profilePhotoDelete": "Удалить фотографию", 
+  "profilePhotoDeleteConfirm": "Удалить фотографию профиля?", 
+  "profilePhotoUpdated": "Фотография обновлена", 
+  "profilePhotoDeleted": "Фотография удалена", 
+  "profilePhotoUploadFailed": "Не удалось загрузить фотографию", 
+  "profilePhotoRejected": "Фотография отклонена", 
+  "profilePhotoRejectionReason": "Причина отклонения", 
+  "profilePhotoInvalidFile": "Выберите изображение JPEG, PNG или WebP.", 
+  "profilePhotoTooLarge": "Файл фотографии слишком большой.", 
+  "profilePhotoNoAccess": "Нет доступа к изменению фотографии.", 
+  "profilePhotoTimeout": "Проверка фотографии заняла слишком много времени. Повторите попытку.", 
+  "profilePhotoReplacementRequired": "Необходимо заменить фотографию профиля",
+  
   "scheduleLessonsTab": "Занятия", "attendanceOverall": "Общая статистика", "attendanceRate": "Посещаемость", "attendanceRateWithExcused": "С уважительными причинами", "attendanceMarkedCount": "Отметок", "attendancePresentCount": "Присутствовал", "attendanceLateCount": "Опоздал", "attendanceAbsentCount": "Отсутствовал", "attendanceExcusedCount": "Уважительно", "attendanceMadeUpCount": "Отработано", "attendanceBySubject": "По дисциплинам", "attendanceHistory": "История", "attendanceNoSubjectStats": "Статистики по дисциплинам пока нет", "attendanceNoHistory": "История пропусков пуста", "attendanceUnknownSubject": "Название дисциплины недоступно", "attendanceReferencesPartial": "Часть названий дисциплин временно недоступна.", "attendanceEmptyTitle": "Статистики пока нет", "attendanceEmptyMessage": "После появления отметок здесь отобразится посещаемость.", "attendanceSummaryUnauthorized": "Сессия истекла. Войдите снова.", "attendanceSummaryForbidden": "Нет доступа к статистике посещаемости.", "attendanceSummaryInvalid": "Сервер вернул некорректные данные.", "attendanceSummaryNetwork": "Не удалось загрузить статистику. Проверьте подключение.", "attendanceStatusAbsent": "Отсутствовал", "attendanceStatusLate": "Опоздал", "attendanceStatusExcused": "Уважительная причина", "attendanceStatusPresent": "Присутствовал", "attendanceStatusUnknown": "Неизвестный статус", "attendanceMadeUp": "Отработано", "attendanceWeek": "{week}-я неделя", "@attendanceWeek": {"placeholders": {"week": {"type": "int"}}}
 
 }

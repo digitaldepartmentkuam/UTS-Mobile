@@ -6,6 +6,7 @@ class AuthUser {
     this.firstName,
     this.lastName,
     this.middleName,
+    this.photoUrl,
     this.permissions = const [],
   });
 
@@ -15,6 +16,7 @@ class AuthUser {
   final String? firstName;
   final String? lastName;
   final String? middleName;
+  final String? photoUrl;
   final List<String> permissions;
 
   bool get isStudent => userType.toUpperCase() == 'STUDENT';
@@ -40,6 +42,7 @@ class AuthUser {
       firstName: json['firstName'] as String?,
       lastName: json['lastName'] as String?,
       middleName: json['middleName'] as String?,
+      photoUrl: json['photoUrl'] as String?,
       permissions: permissions is List
           ? permissions.whereType<String>().toList(growable: false)
           : const [],

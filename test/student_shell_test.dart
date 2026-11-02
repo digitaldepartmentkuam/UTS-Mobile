@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -12,6 +14,9 @@ import 'package:flutter_application_1/features/student/attendance/application/at
 import 'package:flutter_application_1/features/student/attendance/domain/attendance_summary.dart';
 import 'package:flutter_application_1/features/student/attendance/domain/attendance_summary_repository.dart';
 import 'package:flutter_application_1/features/student/schedule/application/schedule_controller.dart';
+import 'package:flutter_application_1/features/student/profile/application/profile_photo_controller.dart';
+import 'package:flutter_application_1/features/student/profile/domain/profile_photo.dart';
+import 'package:flutter_application_1/features/student/profile/domain/profile_photo_repository.dart';
 import 'package:flutter_application_1/features/student/schedule/domain/attendance_models.dart';
 import 'package:flutter_application_1/features/student/schedule/domain/schedule_models.dart';
 import 'package:flutter_application_1/features/student/schedule/domain/schedule_references.dart';
@@ -158,6 +163,18 @@ class _SummaryRepo implements AttendanceSummaryRepository {
   }
 }
 
+class _PhotoRepo implements ProfilePhotoRepository {
+  @override
+  Future<void> delete() async {}
+  @override
+  Future<Uint8List> getPhoto(String fileName) async => Uint8List(0);
+  @override
+  Future<ProfilePhotoRequirement> getState() async =>
+      const ProfilePhotoRequirement(replacementRequired: false);
+  @override
+  Future<void> upload(ProfilePhotoFile file) async {}
+}
+
 Future<(ProviderContainer, _AuthRepo, _ScheduleRepo, _SummaryRepo)> _pumpShell(
   WidgetTester tester,
 ) async {
@@ -169,6 +186,7 @@ Future<(ProviderContainer, _AuthRepo, _ScheduleRepo, _SummaryRepo)> _pumpShell(
       authRepositoryProvider.overrideWithValue(auth),
       scheduleRepositoryProvider.overrideWithValue(schedule),
       attendanceSummaryRepositoryProvider.overrideWithValue(summary),
+      profilePhotoRepositoryProvider.overrideWithValue(_PhotoRepo()),
     ],
   );
   await container.read(authStateProvider.notifier).checkSession();
@@ -442,6 +460,7 @@ void main() {
           authRepositoryProvider.overrideWithValue(auth),
           scheduleRepositoryProvider.overrideWithValue(_ScheduleRepo()),
           attendanceSummaryRepositoryProvider.overrideWithValue(_SummaryRepo()),
+          profilePhotoRepositoryProvider.overrideWithValue(_PhotoRepo()),
         ],
       );
       await container.read(authStateProvider.notifier).checkSession();

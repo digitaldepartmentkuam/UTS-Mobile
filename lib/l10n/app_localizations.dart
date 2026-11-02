@@ -1330,6 +1330,96 @@ abstract class AppLocalizations {
   /// **'Выйти из студенческого кабинета?'**
   String get studentLogoutConfirm;
 
+  /// No description provided for @profilePhotoChange.
+  ///
+  /// In ru, this message translates to:
+  /// **'Изменить фотографию'**
+  String get profilePhotoChange;
+
+  /// No description provided for @profilePhotoChooseGallery.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выбрать из галереи'**
+  String get profilePhotoChooseGallery;
+
+  /// No description provided for @profilePhotoTakePhoto.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сделать фотографию'**
+  String get profilePhotoTakePhoto;
+
+  /// No description provided for @profilePhotoDelete.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить фотографию'**
+  String get profilePhotoDelete;
+
+  /// No description provided for @profilePhotoDeleteConfirm.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить фотографию профиля?'**
+  String get profilePhotoDeleteConfirm;
+
+  /// No description provided for @profilePhotoUpdated.
+  ///
+  /// In ru, this message translates to:
+  /// **'Фотография обновлена'**
+  String get profilePhotoUpdated;
+
+  /// No description provided for @profilePhotoDeleted.
+  ///
+  /// In ru, this message translates to:
+  /// **'Фотография удалена'**
+  String get profilePhotoDeleted;
+
+  /// No description provided for @profilePhotoUploadFailed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось загрузить фотографию'**
+  String get profilePhotoUploadFailed;
+
+  /// No description provided for @profilePhotoRejected.
+  ///
+  /// In ru, this message translates to:
+  /// **'Фотография отклонена'**
+  String get profilePhotoRejected;
+
+  /// No description provided for @profilePhotoRejectionReason.
+  ///
+  /// In ru, this message translates to:
+  /// **'Причина отклонения'**
+  String get profilePhotoRejectionReason;
+
+  /// No description provided for @profilePhotoInvalidFile.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выберите изображение JPEG, PNG или WebP.'**
+  String get profilePhotoInvalidFile;
+
+  /// No description provided for @profilePhotoTooLarge.
+  ///
+  /// In ru, this message translates to:
+  /// **'Файл фотографии слишком большой.'**
+  String get profilePhotoTooLarge;
+
+  /// No description provided for @profilePhotoNoAccess.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет доступа к изменению фотографии.'**
+  String get profilePhotoNoAccess;
+
+  /// No description provided for @profilePhotoTimeout.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверка фотографии заняла слишком много времени. Повторите попытку.'**
+  String get profilePhotoTimeout;
+
+  /// No description provided for @profilePhotoReplacementRequired.
+  ///
+  /// In ru, this message translates to:
+  /// **'Необходимо заменить фотографию профиля'**
+  String get profilePhotoReplacementRequired;
+
   /// No description provided for @scheduleLessonsTab.
   ///
   /// In ru, this message translates to:

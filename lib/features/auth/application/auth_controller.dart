@@ -117,6 +117,18 @@ class AuthController extends Notifier<AuthState> {
     }
   }
 
+  Future<AuthUser?> refreshCurrentUser() async {
+    if (state.status != AuthStatus.authenticated) return null;
+    try {
+      final user = await ref.read(authRepositoryProvider).getCurrentUser();
+      if (!user.isStudent) return null;
+      state = AuthState.authenticated(user);
+      return user;
+    } catch (_) {
+      return null;
+    }
+  }
+
   Future<void> _discardNonStudentSession(AuthRepository repository) async {
     try {
       await repository.logout();

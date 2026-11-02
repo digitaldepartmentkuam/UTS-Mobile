@@ -1,10 +1,16 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/providers/locale_provider.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../auth/application/auth_controller.dart';
+import '../application/profile_photo_controller.dart';
+import '../data/api_profile_photo_repository.dart';
+import '../domain/profile_photo.dart';
 import '../../schedule/application/schedule_controller.dart';
 import '../../schedule/application/schedule_references_controller.dart';
 import '../../attendance/application/attendance_summary_provider.dart';
@@ -17,6 +23,12 @@ class StudentProfileScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     final user = ref.watch(authStateProvider).user;
+    final photoFileName = profilePhotoFileName(user?.photoUrl);
+    final photo = photoFileName == null
+        ? null
+        : ref.watch(profilePhotoBytesProvider(photoFileName));
+    final photoAction = ref.watch(profilePhotoControllerProvider);
+    final photoRequirement = ref.watch(profilePhotoRequirementProvider);
     final student = ref.watch(scheduleProvider).value?.student;
     final locale =
         ref.watch(localeProvider)?.languageCode ??
@@ -31,12 +43,30 @@ class StudentProfileScreen extends ConsumerWidget {
               padding: const EdgeInsets.all(20),
               child: Column(
                 children: [
-                  const CircleAvatar(
-                    radius: 34,
-                    backgroundColor: AppColors.primaryContainer,
-                    foregroundColor: AppColors.primary,
-                    child: Icon(Icons.person_outline, size: 36),
+                  _ProfileAvatar(
+                    photo: photo,
+                    initials: _initials(user?.displayName),
+                    isBusy: photoAction.isBusy,
+                    onEdit: photoAction.isBusy
+                        ? null
+                        : () => _showPhotoActions(
+                            context,
+                            ref,
+                            hasPhoto: photoFileName != null,
+                          ),
                   ),
+                  if (photoRequirement.value?.replacementRequired == true) ...[
+                    const SizedBox(height: 12),
+                    MaterialBanner(
+                      content: Text(
+                        photoRequirement.value?.reason?.trim().isNotEmpty ==
+                                true
+                            ? '${l10n.profilePhotoReplacementRequired}: ${photoRequirement.value!.reason}'
+                            : l10n.profilePhotoReplacementRequired,
+                      ),
+                      actions: const [SizedBox.shrink()],
+                    ),
+                  ],
                   const SizedBox(height: 12),
                   Text(
                     student?.fullName.trim().isNotEmpty == true
@@ -130,6 +160,168 @@ class StudentProfileScreen extends ConsumerWidget {
     );
   }
 
+  String _initials(String? name) {
+    final parts = (name ?? '')
+        .trim()
+        .split(RegExp(r'\s+'))
+        .where((part) => part.isNotEmpty)
+        .take(2)
+        .toList();
+    return parts.map((part) => part.characters.first.toUpperCase()).join();
+  }
+
+  Future<void> _showPhotoActions(
+    BuildContext context,
+    WidgetRef ref, {
+    required bool hasPhoto,
+  }) async {
+    final l10n = AppLocalizations.of(context)!;
+    await showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheetContext) => SafeArea(
+        child: Wrap(
+          children: [
+            ListTile(
+              key: const Key('profile-photo-gallery'),
+              leading: const Icon(Icons.photo_library_outlined),
+              title: Text(l10n.profilePhotoChooseGallery),
+              onTap: () {
+                Navigator.pop(sheetContext);
+                _pickAndUpload(context, ref, ImageSource.gallery);
+              },
+            ),
+            ListTile(
+              key: const Key('profile-photo-camera'),
+              leading: const Icon(Icons.photo_camera_outlined),
+              title: Text(l10n.profilePhotoTakePhoto),
+              onTap: () {
+                Navigator.pop(sheetContext);
+                _pickAndUpload(context, ref, ImageSource.camera);
+              },
+            ),
+            if (hasPhoto)
+              ListTile(
+                key: const Key('profile-photo-delete'),
+                leading: Icon(
+                  Icons.delete_outline,
+                  color: Theme.of(context).colorScheme.error,
+                ),
+                title: Text(
+                  l10n.profilePhotoDelete,
+                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+                ),
+                onTap: () {
+                  Navigator.pop(sheetContext);
+                  _confirmPhotoDelete(context, ref);
+                },
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _pickAndUpload(
+    BuildContext context,
+    WidgetRef ref,
+    ImageSource source,
+  ) async {
+    try {
+      final file = await ref.read(profileImagePickerProvider).pick(source);
+      if (file == null || !context.mounted) return;
+      final success = await ref
+          .read(profilePhotoControllerProvider.notifier)
+          .upload(file);
+      if (!context.mounted) return;
+      if (success) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(AppLocalizations.of(context)!.profilePhotoUpdated),
+          ),
+        );
+      } else {
+        await _showPhotoFailure(
+          context,
+          ref.read(profilePhotoControllerProvider).failure,
+        );
+      }
+    } catch (_) {
+      if (context.mounted) await _showPhotoFailure(context, null);
+    }
+  }
+
+  Future<void> _confirmPhotoDelete(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context)!;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(l10n.profilePhotoDelete),
+        content: Text(l10n.profilePhotoDeleteConfirm),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: Text(l10n.calendarClose),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: Text(l10n.profilePhotoDelete),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !context.mounted) return;
+    final success = await ref
+        .read(profilePhotoControllerProvider.notifier)
+        .delete();
+    if (!context.mounted) return;
+    if (success) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(l10n.profilePhotoDeleted)));
+    } else {
+      await _showPhotoFailure(
+        context,
+        ref.read(profilePhotoControllerProvider).failure,
+      );
+    }
+  }
+
+  Future<void> _showPhotoFailure(
+    BuildContext context,
+    ProfilePhotoFailure? failure,
+  ) {
+    final l10n = AppLocalizations.of(context)!;
+    final rejected = failure?.type == ProfilePhotoFailureType.rejectedByAi;
+    final reason = failure?.aiReason?.trim();
+    final message = rejected
+        ? reason?.isNotEmpty == true
+              ? '${l10n.profilePhotoRejectionReason}: $reason'
+              : l10n.profilePhotoRejected
+        : switch (failure?.type) {
+            ProfilePhotoFailureType.tooLarge => l10n.profilePhotoTooLarge,
+            ProfilePhotoFailureType.invalidFile => l10n.profilePhotoInvalidFile,
+            ProfilePhotoFailureType.unauthorized ||
+            ProfilePhotoFailureType.forbidden => l10n.profilePhotoNoAccess,
+            ProfilePhotoFailureType.timeout => l10n.profilePhotoTimeout,
+            _ => failure?.message ?? l10n.profilePhotoUploadFailed,
+          };
+    return showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(
+          rejected ? l10n.profilePhotoRejected : l10n.profilePhotoUploadFailed,
+        ),
+        content: Text(message),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: Text(l10n.calendarClose),
+          ),
+        ],
+      ),
+    );
+  }
+
   Future<void> _confirmLogout(BuildContext context, WidgetRef ref) async {
     final l10n = AppLocalizations.of(context)!;
     final confirmed = await showDialog<bool>(
@@ -157,6 +349,98 @@ class StudentProfileScreen extends ConsumerWidget {
     ref.invalidate(myAttendanceSummaryProvider);
     if (context.mounted) onLoggedOut();
   }
+}
+
+class _ProfileAvatar extends StatelessWidget {
+  const _ProfileAvatar({
+    required this.photo,
+    required this.initials,
+    required this.isBusy,
+    required this.onEdit,
+  });
+
+  final AsyncValue<Uint8List>? photo;
+  final String initials;
+  final bool isBusy;
+  final VoidCallback? onEdit;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    image: true,
+    label: AppLocalizations.of(context)!.profilePhotoChange,
+    child: SizedBox.square(
+      dimension: 92,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Positioned.fill(
+            child: CircleAvatar(
+              key: const Key('profile-photo-avatar'),
+              backgroundColor: AppColors.primaryContainer,
+              foregroundColor: AppColors.primary,
+              child: ClipOval(
+                child:
+                    photo?.when(
+                      data: (bytes) => bytes.isEmpty
+                          ? _AvatarFallback(initials: initials)
+                          : Image.memory(
+                              bytes,
+                              width: 92,
+                              height: 92,
+                              fit: BoxFit.cover,
+                              gaplessPlayback: true,
+                              errorBuilder: (_, _, _) =>
+                                  _AvatarFallback(initials: initials),
+                            ),
+                      loading: () => _AvatarFallback(initials: initials),
+                      error: (_, _) => _AvatarFallback(initials: initials),
+                    ) ??
+                    _AvatarFallback(initials: initials),
+              ),
+            ),
+          ),
+          Positioned(
+            right: -2,
+            bottom: -2,
+            child: IconButton.filled(
+              key: const Key('profile-photo-edit'),
+              tooltip: AppLocalizations.of(context)!.profilePhotoChange,
+              onPressed: onEdit,
+              icon: const Icon(Icons.photo_camera_outlined, size: 20),
+            ),
+          ),
+          if (isBusy)
+            const Positioned.fill(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: Colors.black38,
+                  shape: BoxShape.circle,
+                ),
+                child: Center(child: CircularProgressIndicator(strokeWidth: 3)),
+              ),
+            ),
+        ],
+      ),
+    ),
+  );
+}
+
+class _AvatarFallback extends StatelessWidget {
+  const _AvatarFallback({required this.initials});
+  final String initials;
+
+  @override
+  Widget build(BuildContext context) => Center(
+    child: initials.isEmpty
+        ? const Icon(Icons.person_outline, size: 44)
+        : Text(
+            initials,
+            style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+              color: AppColors.primary,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+  );
 }
 
 class _Section extends StatelessWidget {

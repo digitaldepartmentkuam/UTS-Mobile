@@ -675,6 +675,54 @@ class AppLocalizationsRu extends AppLocalizations {
   String get studentLogoutConfirm => 'Выйти из студенческого кабинета?';
 
   @override
+  String get profilePhotoChange => 'Изменить фотографию';
+
+  @override
+  String get profilePhotoChooseGallery => 'Выбрать из галереи';
+
+  @override
+  String get profilePhotoTakePhoto => 'Сделать фотографию';
+
+  @override
+  String get profilePhotoDelete => 'Удалить фотографию';
+
+  @override
+  String get profilePhotoDeleteConfirm => 'Удалить фотографию профиля?';
+
+  @override
+  String get profilePhotoUpdated => 'Фотография обновлена';
+
+  @override
+  String get profilePhotoDeleted => 'Фотография удалена';
+
+  @override
+  String get profilePhotoUploadFailed => 'Не удалось загрузить фотографию';
+
+  @override
+  String get profilePhotoRejected => 'Фотография отклонена';
+
+  @override
+  String get profilePhotoRejectionReason => 'Причина отклонения';
+
+  @override
+  String get profilePhotoInvalidFile =>
+      'Выберите изображение JPEG, PNG или WebP.';
+
+  @override
+  String get profilePhotoTooLarge => 'Файл фотографии слишком большой.';
+
+  @override
+  String get profilePhotoNoAccess => 'Нет доступа к изменению фотографии.';
+
+  @override
+  String get profilePhotoTimeout =>
+      'Проверка фотографии заняла слишком много времени. Повторите попытку.';
+
+  @override
+  String get profilePhotoReplacementRequired =>
+      'Необходимо заменить фотографию профиля';
+
+  @override
   String get scheduleLessonsTab => 'Занятия';
 
   @override
