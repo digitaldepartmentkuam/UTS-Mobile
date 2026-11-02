@@ -567,6 +567,40 @@ class AppLocalizationsKk extends AppLocalizations {
   String get scheduleNoLessons => 'Сабақ жоқ';
 
   @override
+  String get scheduleViewByDay => 'Күндер бойынша';
+
+  @override
+  String get scheduleViewWeekList => 'Тізіммен';
+
+  @override
+  String get scheduleNoLessonsWeek => 'Апта бойы сабақ жоқ';
+
+  @override
+  String get scheduleNoLessonsWeekMessage =>
+      'Таңдалған оқу аптасында сабақ жоқ.';
+
+  @override
+  String get scheduleSemester => 'Семестр';
+
+  @override
+  String scheduleAcademicWeek(int week) {
+    return '$week-оқу аптасы';
+  }
+
+  @override
+  String scheduleLessonCount(int count) {
+    return '$count сабақ';
+  }
+
+  @override
+  String get scheduleInvalidWeekTitle =>
+      'Аптаның бос екенін растау мүмкін болмады';
+
+  @override
+  String get scheduleInvalidWeekMessage =>
+      'Кестенің кейбір күндері немесе топтары туралы деректер қате.';
+
+  @override
   String get studentHomeTab => 'Басты бет';
 
   @override

@@ -1150,6 +1150,60 @@ abstract class AppLocalizations {
   /// **'Занятий нет'**
   String get scheduleNoLessons;
 
+  /// No description provided for @scheduleViewByDay.
+  ///
+  /// In ru, this message translates to:
+  /// **'По дням'**
+  String get scheduleViewByDay;
+
+  /// No description provided for @scheduleViewWeekList.
+  ///
+  /// In ru, this message translates to:
+  /// **'Списком'**
+  String get scheduleViewWeekList;
+
+  /// No description provided for @scheduleNoLessonsWeek.
+  ///
+  /// In ru, this message translates to:
+  /// **'Занятий за неделю нет'**
+  String get scheduleNoLessonsWeek;
+
+  /// No description provided for @scheduleNoLessonsWeekMessage.
+  ///
+  /// In ru, this message translates to:
+  /// **'На выбранной учебной неделе занятий нет.'**
+  String get scheduleNoLessonsWeekMessage;
+
+  /// No description provided for @scheduleSemester.
+  ///
+  /// In ru, this message translates to:
+  /// **'Семестр'**
+  String get scheduleSemester;
+
+  /// No description provided for @scheduleAcademicWeek.
+  ///
+  /// In ru, this message translates to:
+  /// **'{week}-я учебная неделя'**
+  String scheduleAcademicWeek(int week);
+
+  /// No description provided for @scheduleLessonCount.
+  ///
+  /// In ru, this message translates to:
+  /// **'{count, plural, one{{count} занятие} few{{count} занятия} many{{count} занятий} other{{count} занятия}}'**
+  String scheduleLessonCount(int count);
+
+  /// No description provided for @scheduleInvalidWeekTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось подтвердить пустую неделю'**
+  String get scheduleInvalidWeekTitle;
+
+  /// No description provided for @scheduleInvalidWeekMessage.
+  ///
+  /// In ru, this message translates to:
+  /// **'Часть расписания содержит некорректные данные о датах или группах.'**
+  String get scheduleInvalidWeekMessage;
+
   /// No description provided for @studentHomeTab.
   ///
   /// In ru, this message translates to:

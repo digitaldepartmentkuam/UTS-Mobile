@@ -570,6 +570,45 @@ class AppLocalizationsEn extends AppLocalizations {
   String get scheduleNoLessons => 'No lessons';
 
   @override
+  String get scheduleViewByDay => 'By day';
+
+  @override
+  String get scheduleViewWeekList => 'List';
+
+  @override
+  String get scheduleNoLessonsWeek => 'No lessons this week';
+
+  @override
+  String get scheduleNoLessonsWeekMessage =>
+      'There are no lessons in the selected academic week.';
+
+  @override
+  String get scheduleSemester => 'Semester';
+
+  @override
+  String scheduleAcademicWeek(int week) {
+    return 'Academic week $week';
+  }
+
+  @override
+  String scheduleLessonCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count lessons',
+      one: '$count lesson',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get scheduleInvalidWeekTitle => 'Could not confirm an empty week';
+
+  @override
+  String get scheduleInvalidWeekMessage =>
+      'Some schedule dates or group assignments contain invalid data.';
+
+  @override
   String get studentHomeTab => 'Home';
 
   @override

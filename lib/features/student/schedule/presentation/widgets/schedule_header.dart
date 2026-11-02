@@ -13,6 +13,8 @@ class ScheduleHeader extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+    final colors = Theme.of(context).colorScheme;
     final currentWeek = academicWeek(data.term, DateTime.now());
     final range = data.dates.isEmpty
         ? '—'
@@ -26,38 +28,47 @@ class ScheduleHeader extends ConsumerWidget {
       child: SafeArea(
         bottom: false,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 16, 20, 22),
+          padding: const EdgeInsets.fromLTRB(20, 10, 20, 16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                AppLocalizations.of(context)!.scheduleTitle,
-                style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                  color: Colors.white,
+                l10n.scheduleTitle,
+                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                  color: colors.onPrimary,
                   fontWeight: FontWeight.w700,
                 ),
               ),
-              const SizedBox(height: 4),
+              const SizedBox(height: 2),
               Text(
                 data.student.groupName.isEmpty
                     ? 'Учебная группа'
                     : data.student.groupName,
-                style: const TextStyle(color: Color(0xFFDDE8FF), fontSize: 15),
+                style: TextStyle(
+                  color: colors.onPrimary.withValues(alpha: .82),
+                ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 12),
+              Text(
+                l10n.scheduleSemester,
+                style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                  color: colors.onPrimary,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: 5),
               DropdownButtonFormField<String>(
                 key: const Key('schedule-term-selector'),
                 initialValue: data.term.idEnc,
-                dropdownColor: Colors.white,
+                isExpanded: true,
+                dropdownColor: colors.surface,
                 iconEnabledColor: AppColors.primary,
                 decoration: InputDecoration(
-                  labelText: 'Семестр',
-                  labelStyle: const TextStyle(color: AppColors.primaryText),
                   filled: true,
-                  fillColor: Colors.white,
+                  fillColor: colors.surface,
                   contentPadding: const EdgeInsets.symmetric(
                     horizontal: 16,
-                    vertical: 10,
+                    vertical: 8,
                   ),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(14),
@@ -85,7 +96,7 @@ class ScheduleHeader extends ConsumerWidget {
                         }
                       },
               ),
-              const SizedBox(height: 18),
+              const SizedBox(height: 12),
               Row(
                 children: [
                   _NavButton(
@@ -99,9 +110,9 @@ class ScheduleHeader extends ConsumerWidget {
                     child: Column(
                       children: [
                         Text(
-                          '${data.week}-я учебная неделя',
-                          style: const TextStyle(
-                            color: Colors.white,
+                          l10n.scheduleAcademicWeek(data.week),
+                          style: TextStyle(
+                            color: colors.onPrimary,
                             fontWeight: FontWeight.w700,
                             fontSize: 17,
                           ),
@@ -109,8 +120,8 @@ class ScheduleHeader extends ConsumerWidget {
                         const SizedBox(height: 3),
                         Text(
                           range,
-                          style: const TextStyle(
-                            color: Color(0xFFDDE8FF),
+                          style: TextStyle(
+                            color: colors.onPrimary.withValues(alpha: .82),
                             fontSize: 13,
                           ),
                         ),
@@ -138,11 +149,11 @@ class ScheduleHeader extends ConsumerWidget {
                         : () => ref
                               .read(scheduleProvider.notifier)
                               .goToCurrentWeek(),
-                    style: TextButton.styleFrom(foregroundColor: Colors.white),
-                    icon: const Icon(Icons.today_outlined, size: 18),
-                    label: Text(
-                      AppLocalizations.of(context)!.scheduleCurrentWeek,
+                    style: TextButton.styleFrom(
+                      foregroundColor: colors.onPrimary,
                     ),
+                    icon: const Icon(Icons.today_outlined, size: 18),
+                    label: Text(l10n.scheduleCurrentWeek),
                   ),
                 ),
               ],

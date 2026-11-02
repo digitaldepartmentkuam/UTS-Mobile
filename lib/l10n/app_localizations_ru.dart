@@ -570,6 +570,47 @@ class AppLocalizationsRu extends AppLocalizations {
   String get scheduleNoLessons => 'Занятий нет';
 
   @override
+  String get scheduleViewByDay => 'По дням';
+
+  @override
+  String get scheduleViewWeekList => 'Списком';
+
+  @override
+  String get scheduleNoLessonsWeek => 'Занятий за неделю нет';
+
+  @override
+  String get scheduleNoLessonsWeekMessage =>
+      'На выбранной учебной неделе занятий нет.';
+
+  @override
+  String get scheduleSemester => 'Семестр';
+
+  @override
+  String scheduleAcademicWeek(int week) {
+    return '$week-я учебная неделя';
+  }
+
+  @override
+  String scheduleLessonCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count занятия',
+      many: '$count занятий',
+      few: '$count занятия',
+      one: '$count занятие',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get scheduleInvalidWeekTitle => 'Не удалось подтвердить пустую неделю';
+
+  @override
+  String get scheduleInvalidWeekMessage =>
+      'Часть расписания содержит некорректные данные о датах или группах.';
+
+  @override
   String get studentHomeTab => 'Главная';
 
   @override

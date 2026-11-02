@@ -10,10 +10,12 @@ import '../application/schedule_references_controller.dart';
 import '../domain/schedule_models.dart';
 import '../domain/schedule_references.dart';
 import '../domain/schedule_repository.dart';
+import 'schedule_view_mode.dart';
 import 'widgets/lesson_card.dart';
 import 'widgets/lesson_details_sheet.dart';
 import 'widgets/schedule_day_strip.dart';
 import 'widgets/schedule_header.dart';
+import 'widgets/schedule_week_list.dart';
 
 class ScheduleScreen extends ConsumerStatefulWidget {
   const ScheduleScreen({
@@ -30,6 +32,7 @@ class ScheduleScreen extends ConsumerStatefulWidget {
 
 class _ScheduleScreenState extends ConsumerState<ScheduleScreen> {
   int _selectedDayIndex = DateTime.now().weekday.clamp(1, 6) - 1;
+  ScheduleViewMode _viewMode = ScheduleViewMode.day;
   bool _attendanceOpened = false;
 
   @override
@@ -124,6 +127,14 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen> {
               .where((session) => _sameDay(session.date, selectedDate))
               .toList()
             ..sort((a, b) => a.slot.startTime.compareTo(b.slot.startTime)));
+    final weekGroups = groupSessionsByServerDates(data.dates, data.sessions);
+    final hasUnmatchedSessions = data.sessions.any(
+      (session) => !sessionMatchesServerDate(session, data.dates),
+    );
+    final hasInvalidData =
+        data.invalidDateCount > 0 ||
+        data.undeterminedCount > 0 ||
+        hasUnmatchedSessions;
     return RefreshIndicator(
       onRefresh: () => ref.refresh(scheduleProvider.future),
       child: CustomScrollView(
@@ -147,50 +158,107 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen> {
               ),
             ),
           SliverToBoxAdapter(
-            child: ScheduleDayStrip(
-              dates: data.dates,
-              selected: safeIndex,
-              hasLessons: (date) =>
-                  data.sessions.any((session) => _sameDay(session.date, date)),
-              onChanged: (day) => setState(() => _selectedDayIndex = day),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 14, 16, 2),
+              child: SegmentedButton<ScheduleViewMode>(
+                key: const Key('schedule-view-mode-switch'),
+                showSelectedIcon: false,
+                segments: [
+                  ButtonSegment(
+                    value: ScheduleViewMode.day,
+                    icon: const Icon(Icons.view_day_outlined),
+                    label: Text(
+                      key: const Key('schedule-view-day'),
+                      AppLocalizations.of(context)!.scheduleViewByDay,
+                    ),
+                  ),
+                  ButtonSegment(
+                    value: ScheduleViewMode.weekList,
+                    icon: const Icon(Icons.view_list_outlined),
+                    label: Text(
+                      key: const Key('schedule-view-week-list'),
+                      AppLocalizations.of(context)!.scheduleViewWeekList,
+                    ),
+                  ),
+                ],
+                selected: {_viewMode},
+                onSelectionChanged: (selection) =>
+                    setState(() => _viewMode = selection.first),
+              ),
             ),
           ),
-          if (data.dates.length < 6)
-            const SliverFillRemaining(
-              hasScrollBody: false,
-              child: _EmptyState(
-                icon: Icons.event_busy_outlined,
-                title: 'Даты недели недоступны',
-                message: 'Сервер вернул неполную календарную сетку.',
+          if (_viewMode == ScheduleViewMode.day) ...[
+            SliverToBoxAdapter(
+              child: ScheduleDayStrip(
+                dates: data.dates,
+                selected: safeIndex,
+                hasLessons: (date) => data.sessions.any(
+                  (session) => _sameDay(session.date, date),
+                ),
+                onChanged: (day) => setState(() => _selectedDayIndex = day),
               ),
-            )
-          else if (lessons.isEmpty &&
-              (data.invalidDateCount > 0 || data.undeterminedCount > 0))
-            const SliverFillRemaining(
-              hasScrollBody: false,
-              child: _EmptyState(
-                icon: Icons.warning_amber_rounded,
-                title: 'Не удалось подтвердить пустой день',
-                message: 'Часть расписания содержит некорректные данные о датах или группах.',
+            ),
+            if (data.dates.length < 6)
+              const SliverFillRemaining(
+                hasScrollBody: false,
+                child: _EmptyState(
+                  icon: Icons.event_busy_outlined,
+                  title: 'Даты недели недоступны',
+                  message: 'Сервер вернул неполную календарную сетку.',
+                ),
+              )
+            else if (lessons.isEmpty && hasInvalidData)
+              const SliverFillRemaining(
+                hasScrollBody: false,
+                child: _EmptyState(
+                  icon: Icons.warning_amber_rounded,
+                  title: 'Не удалось подтвердить пустой день',
+                  message: 'Часть расписания содержит некорректные данные о датах или группах.',
+                ),
+              )
+            else if (lessons.isEmpty)
+              SliverFillRemaining(
+                hasScrollBody: false,
+                child: _EmptyState(
+                  icon: Icons.free_breakfast_outlined,
+                  title: AppLocalizations.of(context)!.scheduleNoLessons,
+                  message: 'На выбранный день расписание свободно.',
+                ),
+              )
+            else
+              SliverList.builder(
+                itemCount: lessons.length,
+                itemBuilder: (_, index) => LessonCard(
+                  session: lessons[index],
+                  references: references,
+                  onTap: () => _showDetails(lessons[index]),
+                ),
               ),
-            )
-          else if (lessons.isEmpty)
+          ] else if (weekGroups.isEmpty && hasInvalidData)
             SliverFillRemaining(
               hasScrollBody: false,
               child: _EmptyState(
-                icon: Icons.free_breakfast_outlined,
-                title: AppLocalizations.of(context)!.scheduleNoLessons,
-                message: 'На выбранный день расписание свободно.',
+                icon: Icons.warning_amber_rounded,
+                title: AppLocalizations.of(context)!.scheduleInvalidWeekTitle,
+                message: AppLocalizations.of(context)!
+                    .scheduleInvalidWeekMessage,
+              ),
+            )
+          else if (weekGroups.isEmpty)
+            SliverFillRemaining(
+              hasScrollBody: false,
+              child: _EmptyState(
+                icon: Icons.event_busy_outlined,
+                title: AppLocalizations.of(context)!.scheduleNoLessonsWeek,
+                message: AppLocalizations.of(context)!
+                    .scheduleNoLessonsWeekMessage,
               ),
             )
           else
-            SliverList.builder(
-              itemCount: lessons.length,
-              itemBuilder: (_, index) => LessonCard(
-                session: lessons[index],
-                references: references,
-                onTap: () => _showDetails(lessons[index]),
-              ),
+            ScheduleWeekListSliver(
+              groups: weekGroups,
+              references: references,
+              onLessonTap: _showDetails,
             ),
           const SliverPadding(padding: EdgeInsets.only(bottom: 96)),
         ],

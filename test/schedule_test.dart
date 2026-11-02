@@ -14,6 +14,8 @@ import 'package:flutter_application_1/features/student/schedule/domain/attendanc
 import 'package:flutter_application_1/features/student/schedule/domain/schedule_repository.dart';
 import 'package:flutter_application_1/features/student/schedule/domain/schedule_references.dart';
 import 'package:flutter_application_1/features/student/schedule/presentation/schedule_screen.dart';
+import 'package:flutter_application_1/features/student/schedule/presentation/schedule_view_mode.dart';
+import 'package:flutter_application_1/features/student/schedule/presentation/widgets/schedule_week_list.dart';
 import 'package:flutter_application_1/features/student/shell/presentation/student_shell_navigation.dart';
 import 'package:flutter_application_1/l10n/app_localizations.dart';
 
@@ -91,6 +93,9 @@ class _FailingRepository implements ScheduleRepository {
 }
 
 class _ReferencesRepository implements ScheduleRepository {
+  _ReferencesRepository({this.sessions});
+
+  final List<Map<String, dynamic>>? sessions;
   int subjectCalls = 0;
   int roomCalls = 0;
   int teacherCalls = 0;
@@ -161,7 +166,7 @@ class _ReferencesRepository implements ScheduleRepository {
         '2026-10-30',
         '2026-10-31',
       ],
-      'sessions': [_classDto()],
+      'sessions': sessions ?? [_classDto()],
     });
   }
 
@@ -208,6 +213,8 @@ Dio _dio(_Adapter adapter) =>
 Map<String, dynamic> _classDto({
   String id = 'session',
   String date = '2026-10-26',
+  String startTime = '09:00',
+  String endTime = '09:50',
   int state = 0,
   List<Map<String, dynamic>>? groups,
   List<Map<String, dynamic>>? teachers,
@@ -219,8 +226,8 @@ Map<String, dynamic> _classDto({
   'dayOfWeek': 1,
   'date': date,
   'slotNo': 1,
-  'timeStart': '09:00',
-  'timeEnd': '09:50',
+  'timeStart': startTime,
+  'timeEnd': endTime,
   'roomID_Enc': 'room',
   'publishStatus': 1,
   'state': state,
@@ -479,6 +486,162 @@ void main() {
     expect(find.byType(ScheduleScreen), findsOneWidget);
   });
 
+  testWidgets('switches day and week-list views without another grid request', (
+    tester,
+  ) async {
+    tester.binding.platformDispatcher.localeTestValue = const Locale('ru');
+    addTearDown(tester.binding.platformDispatcher.clearLocaleTestValue);
+    final repository = _ReferencesRepository(
+      sessions: [
+        _classDto(id: 'late', startTime: '13:00', endTime: '13:50'),
+        _classDto(id: 'early', startTime: '08:00', endTime: '08:50'),
+        _classDto(id: 'cancelled', startTime: '10:00', state: 1),
+        _classDto(id: 'moved', date: '2026-10-27', state: 2),
+      ],
+    );
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [scheduleRepositoryProvider.overrideWithValue(repository)],
+        child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: ScheduleScreen(
+              section: ScheduleSection.lessons,
+              onSectionChanged: (_) {},
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final initialGridCalls = repository.gridCalls;
+
+    await tester.tap(find.byKey(const Key('schedule-view-week-list')));
+    await tester.pumpAndSettle();
+
+    expect(repository.gridCalls, initialGridCalls);
+    expect(
+      tester
+          .widget<SegmentedButton<ScheduleViewMode>>(
+            find.byKey(const Key('schedule-view-mode-switch')),
+          )
+          .selected,
+      {ScheduleViewMode.weekList},
+    );
+    final l10n = AppLocalizations.of(
+      tester.element(find.byType(ScheduleScreen)),
+    )!;
+    expect(find.text(l10n.scheduleLessonCount(3)), findsOneWidget);
+    expect(find.text('Отменено'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('lesson-card-moved')),
+      250,
+      scrollable: find
+          .descendant(
+            of: find.byKey(const ValueKey('schedule-content')),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    expect(find.text(l10n.scheduleLessonCount(1)), findsOneWidget);
+    expect(find.text('Перенесено'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('lesson-card-moved')));
+    await tester.pumpAndSettle();
+    expect(find.byType(DraggableScrollableSheet), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+
+    await tester.drag(
+      find.byKey(const ValueKey('schedule-content')),
+      const Offset(0, 1200),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('schedule-view-day')));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('lesson-card-early')),
+      -250,
+      scrollable: find
+          .descendant(
+            of: find.byKey(const ValueKey('schedule-content')),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    await tester.tap(find.byKey(const Key('lesson-card-early')));
+    await tester.pumpAndSettle();
+    expect(find.byType(DraggableScrollableSheet), findsOneWidget);
+  });
+
+  testWidgets('shows a distinct empty-week state in list view', (tester) async {
+    tester.binding.platformDispatcher.localeTestValue = const Locale('ru');
+    addTearDown(tester.binding.platformDispatcher.clearLocaleTestValue);
+    final repository = _ReferencesRepository(sessions: const []);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [scheduleRepositoryProvider.overrideWithValue(repository)],
+        child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: ScheduleScreen(
+              section: ScheduleSection.lessons,
+              onSectionChanged: (_) {},
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('schedule-view-week-list')));
+    await tester.pumpAndSettle();
+    await tester.drag(
+      find.byKey(const ValueKey('schedule-content')),
+      const Offset(0, -300),
+    );
+    await tester.pumpAndSettle();
+    final l10n = AppLocalizations.of(
+      tester.element(find.byType(ScheduleScreen)),
+    )!;
+    expect(find.text(l10n.scheduleNoLessonsWeek), findsOneWidget);
+    expect(find.text(l10n.scheduleNoLessonsWeekMessage), findsOneWidget);
+  });
+
+  testWidgets('schedule controls fit a narrow screen with large text', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 720);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final repository = _ReferencesRepository();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [scheduleRepositoryProvider.overrideWithValue(repository)],
+        child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: MediaQuery(
+            data: const MediaQueryData(
+              size: Size(320, 720),
+              textScaler: TextScaler.linear(1.8),
+            ),
+            child: Scaffold(
+              body: ScheduleScreen(
+                section: ScheduleSection.lessons,
+                onSectionChanged: (_) {},
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+  });
+
   test('filters matching subgroup and rejects another subgroup', () {
     final mine = TimetableSession.tryFromJson(
       _classDto(
@@ -595,6 +758,36 @@ void main() {
     });
     expect(grid.sessions, isEmpty);
     expect(grid.invalidDateCount, 0);
+  });
+
+  test('groups by full server dates and sorts each day by start time', () {
+    final sessions = [
+      TimetableSession.tryFromJson(_classDto(id: 'late', startTime: '12:00'))!,
+      TimetableSession.tryFromJson(
+        _classDto(id: 'moved', date: '2026-10-27', state: 2),
+      )!,
+      TimetableSession.tryFromJson(
+        _classDto(id: 'early', startTime: '08:00', state: 1),
+      )!,
+      TimetableSession.tryFromJson(
+        _classDto(id: 'outside', date: '2026-11-02'),
+      )!,
+    ];
+    final groups = groupSessionsByServerDates([
+      DateTime(2026, 10, 26),
+      DateTime(2026, 10, 27),
+    ], sessions);
+
+    expect(groups.map((group) => group.date.day), [26, 27]);
+    expect(groups.first.sessions.map((session) => session.idEnc), [
+      'early',
+      'late',
+    ]);
+    expect(groups.last.sessions.single.state, TimetableSessionState.moved);
+    expect(
+      sessionMatchesServerDate(sessions.last, [DateTime(2026, 10, 26)]),
+      isFalse,
+    );
   });
 
   test('invalid dates are counted and never converted to year 2000', () {

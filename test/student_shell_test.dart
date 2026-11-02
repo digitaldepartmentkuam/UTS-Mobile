@@ -17,6 +17,7 @@ import 'package:flutter_application_1/features/student/schedule/domain/schedule_
 import 'package:flutter_application_1/features/student/schedule/domain/schedule_references.dart';
 import 'package:flutter_application_1/features/student/schedule/domain/schedule_repository.dart';
 import 'package:flutter_application_1/features/student/schedule/presentation/widgets/schedule_day_strip.dart';
+import 'package:flutter_application_1/features/student/schedule/presentation/schedule_view_mode.dart';
 import 'package:flutter_application_1/features/student/shell/presentation/student_shell.dart';
 import 'package:flutter_application_1/l10n/app_localizations.dart';
 import 'package:flutter_application_1/shared/widgets/global_settings_button.dart';
@@ -211,6 +212,8 @@ void main() {
       tester.widget<ScheduleDayStrip>(find.byType(ScheduleDayStrip)).selected,
       0,
     );
+    await tester.tap(find.byKey(const Key('schedule-view-week-list')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('student-tab-profile')));
     await tester.pumpAndSettle();
     expect(find.text('Test Student'), findsWidgets);
@@ -218,6 +221,16 @@ void main() {
     await tester.tap(find.byKey(const Key('student-tab-schedule')));
     await tester.pump();
     expect(repository.gridCalls, initialCalls);
+    expect(
+      tester
+          .widget<SegmentedButton<ScheduleViewMode>>(
+            find.byKey(const Key('schedule-view-mode-switch')),
+          )
+          .selected,
+      {ScheduleViewMode.weekList},
+    );
+    await tester.tap(find.byKey(const Key('schedule-view-day')));
+    await tester.pump();
     expect(
       tester.widget<ScheduleDayStrip>(find.byType(ScheduleDayStrip)).selected,
       0,
@@ -386,6 +399,10 @@ void main() {
   ) async {
     final (container, auth, _, _) = await _pumpShell(tester);
     addTearDown(container.dispose);
+    await tester.tap(find.byKey(const Key('student-tab-schedule')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('schedule-view-week-list')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('student-tab-profile')));
     await tester.pumpAndSettle();
     await tester.drag(find.byType(ListView).last, const Offset(0, -600));
@@ -396,6 +413,24 @@ void main() {
     await tester.pumpAndSettle();
     expect(auth.logoutCalls, 1);
     expect(find.byKey(const Key('login-screen')), findsOneWidget);
+
+    await container.read(authStateProvider.notifier).checkSession();
+    tester
+        .state<NavigatorState>(find.byType(Navigator))
+        .pushReplacement(
+          MaterialPageRoute<void>(builder: (_) => const StudentShell()),
+        );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('student-tab-schedule')));
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .widget<SegmentedButton<ScheduleViewMode>>(
+            find.byKey(const Key('schedule-view-mode-switch')),
+          )
+          .selected,
+      {ScheduleViewMode.day},
+    );
   });
 
   testWidgets(
