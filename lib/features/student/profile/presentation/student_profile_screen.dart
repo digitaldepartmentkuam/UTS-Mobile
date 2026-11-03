@@ -13,8 +13,6 @@ import '../data/api_profile_photo_repository.dart';
 import '../domain/profile_photo.dart';
 import 'profile_edit_forms.dart';
 import '../../schedule/application/schedule_controller.dart';
-import '../../schedule/application/schedule_references_controller.dart';
-import '../../attendance/application/attendance_summary_provider.dart';
 
 class StudentProfileScreen extends ConsumerWidget {
   const StudentProfileScreen({super.key, required this.onLoggedOut});
@@ -385,10 +383,6 @@ class StudentProfileScreen extends ConsumerWidget {
     );
     if (confirmed != true || !context.mounted) return;
     await ref.read(authStateProvider.notifier).logout();
-    ref.invalidate(scheduleProvider);
-    ref.invalidate(scheduleReferencesProvider);
-    ref.invalidate(attendanceActionProvider);
-    ref.invalidate(myAttendanceSummaryProvider);
     if (context.mounted) onLoggedOut();
   }
 }

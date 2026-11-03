@@ -1,6 +1,7 @@
 enum AuthFailureType {
   invalidRequest,
   invalidCredentials,
+  sessionExpired,
   forbidden,
   routeUnavailable,
   rateLimited,

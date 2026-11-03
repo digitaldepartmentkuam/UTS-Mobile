@@ -160,6 +160,30 @@ abstract class AppLocalizations {
   /// **'Повторить'**
   String get retry;
 
+  /// No description provided for @authCheckingSession.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверка серверной сессии…'**
+  String get authCheckingSession;
+
+  /// No description provided for @authProfileSyncing.
+  ///
+  /// In ru, this message translates to:
+  /// **'Получаем данные профиля…'**
+  String get authProfileSyncing;
+
+  /// No description provided for @authProfileSyncUnavailable.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вход выполнен, но данные профиля временно недоступны.'**
+  String get authProfileSyncUnavailable;
+
+  /// No description provided for @authCancelLogin.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отменить вход'**
+  String get authCancelLogin;
+
   /// No description provided for @settingsTitle.
   ///
   /// In ru, this message translates to:
@@ -1581,6 +1605,18 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Не удалось обновить профиль'**
   String get profileUpdateFailed;
+
+  /// No description provided for @profileUpdateSavedPendingSync.
+  ///
+  /// In ru, this message translates to:
+  /// **'Изменение сохранено, но обновить профиль сейчас не удалось.'**
+  String get profileUpdateSavedPendingSync;
+
+  /// No description provided for @profileRetrySync.
+  ///
+  /// In ru, this message translates to:
+  /// **'Повторить обновление'**
+  String get profileRetrySync;
 
   /// No description provided for @scheduleLessonsTab.
   ///

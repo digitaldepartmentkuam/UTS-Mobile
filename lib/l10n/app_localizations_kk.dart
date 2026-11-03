@@ -40,6 +40,19 @@ class AppLocalizationsKk extends AppLocalizations {
   String get retry => 'Қайталау';
 
   @override
+  String get authCheckingSession => 'Серверлік сессия тексерілуде…';
+
+  @override
+  String get authProfileSyncing => 'Профиль деректері жүктелуде…';
+
+  @override
+  String get authProfileSyncUnavailable =>
+      'Кіру орындалды, бірақ профиль деректері уақытша қолжетімсіз.';
+
+  @override
+  String get authCancelLogin => 'Кіруден бас тарту';
+
+  @override
   String get settingsTitle => 'Баптаулар';
 
   @override
@@ -798,6 +811,13 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get profileUpdateFailed => 'Профильді жаңарту мүмкін болмады';
+
+  @override
+  String get profileUpdateSavedPendingSync =>
+      'Өзгеріс сақталды, бірақ профильді қазір жаңарту мүмкін болмады.';
+
+  @override
+  String get profileRetrySync => 'Жаңартуды қайталау';
 
   @override
   String get scheduleLessonsTab => 'Сабақтар';

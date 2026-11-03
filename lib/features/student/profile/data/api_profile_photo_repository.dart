@@ -2,6 +2,8 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 
+import '../../../../core/network/session_coordinator.dart';
+
 import '../domain/profile_photo.dart';
 import '../domain/profile_photo_repository.dart';
 
@@ -22,7 +24,12 @@ class ApiProfilePhotoRepository implements ProfilePhotoRepository {
     try {
       final response = await _dio.get<List<int>>(
         '/api/profile/photo/${Uri.encodeComponent(safeName)}',
-        options: Options(responseType: ResponseType.bytes),
+        options: Options(
+          responseType: ResponseType.bytes,
+          extra: const {
+            sessionPolicyExtraKey: SessionRequestPolicy.protected,
+          },
+        ),
       );
       return Uint8List.fromList(response.data ?? const []);
     } on DioException catch (error) {
@@ -51,6 +58,9 @@ class ApiProfilePhotoRepository implements ProfilePhotoRepository {
           ),
         }),
         options: Options(
+          extra: const {
+            sessionPolicyExtraKey: SessionRequestPolicy.protected,
+          },
           sendTimeout: const Duration(seconds: 60),
           receiveTimeout: const Duration(seconds: 60),
         ),
@@ -63,7 +73,10 @@ class ApiProfilePhotoRepository implements ProfilePhotoRepository {
   @override
   Future<void> delete() async {
     try {
-      await _dio.delete<void>('/api/profile/photo');
+      await _dio.delete<void>(
+        '/api/profile/photo',
+        options: protectedSessionOptions,
+      );
     } on DioException catch (error) {
       throw _failureFor(error);
     }
@@ -74,6 +87,7 @@ class ApiProfilePhotoRepository implements ProfilePhotoRepository {
     try {
       final response = await _dio.get<Map<String, dynamic>>(
         '/api/profile/photo/state',
+        options: protectedSessionOptions,
       );
       final data = response.data?['data'];
       final map = data is Map<String, dynamic>

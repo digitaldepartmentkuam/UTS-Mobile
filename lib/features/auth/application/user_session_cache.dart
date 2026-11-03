@@ -1,0 +1,17 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../student/attendance/application/attendance_summary_provider.dart';
+import '../../student/profile/application/profile_photo_controller.dart';
+import '../../student/schedule/application/schedule_controller.dart';
+import '../../student/schedule/application/schedule_references_controller.dart';
+
+void invalidateUserSessionCache(Ref ref) {
+  ref.invalidate(scheduleProvider);
+  ref.invalidate(scheduleReferencesProvider);
+  ref.invalidate(attendanceStatusProvider);
+  ref.invalidate(attendanceActionProvider);
+  ref.invalidate(myAttendanceSummaryProvider);
+  ref.invalidate(profilePhotoBytesProvider);
+  ref.invalidate(profilePhotoRequirementProvider);
+  ref.invalidate(profilePhotoControllerProvider);
+}

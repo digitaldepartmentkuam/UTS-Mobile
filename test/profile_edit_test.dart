@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:flutter_application_1/features/auth/application/auth_controller.dart';
+import 'package:flutter_application_1/features/auth/domain/auth_failure.dart';
 import 'package:flutter_application_1/features/auth/domain/auth_repository.dart';
 import 'package:flutter_application_1/features/auth/domain/auth_user.dart';
 import 'package:flutter_application_1/features/student/profile/presentation/profile_edit_forms.dart';
@@ -15,12 +16,18 @@ class _AuthRepo implements AuthRepository {
     phoneNumber: '77001234567',
   );
   int updateCalls = 0;
+  int meCalls = 0;
+  AuthFailure? meFailure;
   AuthProfileUpdate? lastUpdate;
 
   @override
   Future<void> clearLocalSession() async {}
   @override
-  Future<AuthUser> getCurrentUser() async => user;
+  Future<AuthUser> getCurrentUser() async {
+    meCalls++;
+    if (meFailure case final failure?) throw failure;
+    return user;
+  }
   @override
   Future<bool> hasSession() async => true;
   @override
@@ -170,5 +177,54 @@ void main() {
       'newPassword': 'new-secret',
     });
     expect(repository.lastUpdate?.toJson(), isNot(contains('confirmPassword')));
+  });
+
+  testWidgets('clears passwords and retries only profile synchronization', (
+    tester,
+  ) async {
+    final (container, repository) = await _pumpPassword(tester);
+    addTearDown(container.dispose);
+    repository
+      ..meCalls = 0
+      ..meFailure = const AuthFailure(AuthFailureType.timeout);
+
+    await tester.enterText(
+      find.byKey(const Key('profile-current-password')),
+      'current-secret',
+    );
+    await tester.enterText(
+      find.byKey(const Key('profile-new-password')),
+      'new-secret',
+    );
+    await tester.enterText(
+      find.byKey(const Key('profile-confirm-password')),
+      'new-secret',
+    );
+    await tester.tap(find.byKey(const Key('profile-password-save')));
+    await tester.pumpAndSettle();
+
+    expect(repository.updateCalls, 1);
+    expect(repository.meCalls, 1);
+    expect(find.byKey(const Key('profile-password-sync-pending')), findsOneWidget);
+    for (final key in [
+      'profile-current-password',
+      'profile-new-password',
+      'profile-confirm-password',
+    ]) {
+      final field = tester.widget<TextFormField>(
+        find.descendant(
+          of: find.byKey(Key(key)),
+          matching: find.byType(TextFormField),
+        ),
+      );
+      expect(field.controller?.text, isEmpty);
+    }
+
+    repository.meFailure = null;
+    await tester.tap(find.byKey(const Key('profile-password-save')));
+    await tester.pumpAndSettle();
+
+    expect(repository.updateCalls, 1);
+    expect(repository.meCalls, 2);
   });
 }

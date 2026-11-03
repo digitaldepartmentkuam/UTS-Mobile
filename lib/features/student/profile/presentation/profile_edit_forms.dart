@@ -37,6 +37,7 @@ class _ProfileDetailsSheetState extends ConsumerState<ProfileDetailsSheet> {
   late final TextEditingController _usernameController;
   final _phoneController = TextEditingController();
   bool _submitting = false;
+  bool _syncPending = false;
   AuthProfileUpdateIssue? _issue;
 
   @override
@@ -89,6 +90,29 @@ class _ProfileDetailsSheetState extends ConsumerState<ProfileDetailsSheet> {
     if (!mounted) return;
     setState(() {
       _submitting = false;
+      _syncPending = result.syncPending;
+      _issue = result.issue;
+    });
+    if (result.isSuccess) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(AppLocalizations.of(context)!.profileDataUpdated),
+        ),
+      );
+      Navigator.pop(context);
+    }
+  }
+
+  Future<void> _retrySync() async {
+    if (_submitting) return;
+    setState(() => _submitting = true);
+    final result = await ref
+        .read(authStateProvider.notifier)
+        .retryProfileSync();
+    if (!mounted) return;
+    setState(() {
+      _submitting = false;
+      _syncPending = result.syncPending;
       _issue = result.issue;
     });
     if (result.isSuccess) {
@@ -171,16 +195,29 @@ class _ProfileDetailsSheetState extends ConsumerState<ProfileDetailsSheet> {
                   style: TextStyle(color: Theme.of(context).colorScheme.error),
                 ),
               ],
+              if (_syncPending) ...[
+                const SizedBox(height: 8),
+                Text(
+                  l10n.profileUpdateSavedPendingSync,
+                  key: const Key('profile-sync-pending'),
+                ),
+              ],
               const SizedBox(height: 16),
               FilledButton(
                 key: const Key('profile-data-save'),
-                onPressed: _submitting ? null : _submit,
+                onPressed: _submitting
+                    ? null
+                    : _syncPending
+                    ? _retrySync
+                    : _submit,
                 child: _submitting
                     ? const SizedBox.square(
                         dimension: 20,
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
-                    : Text(l10n.profileSave),
+                    : Text(
+                        _syncPending ? l10n.profileRetrySync : l10n.profileSave,
+                      ),
               ),
             ],
           ),
@@ -207,6 +244,7 @@ class _ChangePasswordSheetState extends ConsumerState<ChangePasswordSheet> {
   bool _showNew = false;
   bool _showConfirm = false;
   bool _submitting = false;
+  bool _syncPending = false;
   AuthProfileUpdateIssue? _issue;
 
   @override
@@ -242,6 +280,29 @@ class _ChangePasswordSheetState extends ConsumerState<ChangePasswordSheet> {
     if (!mounted) return;
     setState(() {
       _submitting = false;
+      _syncPending = result.syncPending;
+      _issue = result.issue;
+    });
+    if (result.isSuccess) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(AppLocalizations.of(context)!.profilePasswordChanged),
+        ),
+      );
+      Navigator.pop(context);
+    }
+  }
+
+  Future<void> _retrySync() async {
+    if (_submitting) return;
+    setState(() => _submitting = true);
+    final result = await ref
+        .read(authStateProvider.notifier)
+        .retryProfileSync();
+    if (!mounted) return;
+    setState(() {
+      _submitting = false;
+      _syncPending = result.syncPending;
       _issue = result.issue;
     });
     if (result.isSuccess) {
@@ -319,16 +380,29 @@ class _ChangePasswordSheetState extends ConsumerState<ChangePasswordSheet> {
                   style: TextStyle(color: Theme.of(context).colorScheme.error),
                 ),
               ],
+              if (_syncPending) ...[
+                const SizedBox(height: 12),
+                Text(
+                  l10n.profileUpdateSavedPendingSync,
+                  key: const Key('profile-password-sync-pending'),
+                ),
+              ],
               const SizedBox(height: 20),
               FilledButton(
                 key: const Key('profile-password-save'),
-                onPressed: _submitting ? null : _submit,
+                onPressed: _submitting
+                    ? null
+                    : _syncPending
+                    ? _retrySync
+                    : _submit,
                 child: _submitting
                     ? const SizedBox.square(
                         dimension: 20,
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
-                    : Text(l10n.profileSave),
+                    : Text(
+                        _syncPending ? l10n.profileRetrySync : l10n.profileSave,
+                      ),
               ),
             ],
           ),

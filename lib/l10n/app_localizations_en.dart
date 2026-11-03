@@ -40,6 +40,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get retry => 'Retry';
 
   @override
+  String get authCheckingSession => 'Checking the server session…';
+
+  @override
+  String get authProfileSyncing => 'Loading profile data…';
+
+  @override
+  String get authProfileSyncUnavailable =>
+      'You are signed in, but profile data is temporarily unavailable.';
+
+  @override
+  String get authCancelLogin => 'Cancel sign-in';
+
+  @override
   String get settingsTitle => 'Settings';
 
   @override
@@ -806,6 +819,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profileUpdateFailed => 'Could not update the profile';
+
+  @override
+  String get profileUpdateSavedPendingSync =>
+      'Your change was saved, but the profile could not be refreshed yet.';
+
+  @override
+  String get profileRetrySync => 'Retry refresh';
 
   @override
   String get scheduleLessonsTab => 'Lessons';

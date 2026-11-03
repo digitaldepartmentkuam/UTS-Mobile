@@ -425,6 +425,38 @@ void main() {
     },
   );
 
+  test('drops the image cache when the same user signs in again', () async {
+    final user = const AuthUser(
+      userType: 'STUDENT',
+      username: 'same-user',
+      photoUrl: '/photos/avatar.jpg',
+    );
+    final auth = _AuthRepo(user);
+    final photos = _PhotoRepo();
+    final container = ProviderContainer(
+      overrides: [
+        authRepositoryProvider.overrideWithValue(auth),
+        profilePhotoRepositoryProvider.overrideWithValue(photos),
+      ],
+    );
+    addTearDown(container.dispose);
+    await container.read(authStateProvider.notifier).checkSession();
+    final subscription = container.listen(
+      profilePhotoBytesProvider('avatar.jpg'),
+      (_, _) {},
+      fireImmediately: true,
+    );
+    await container.read(profilePhotoBytesProvider('avatar.jpg').future);
+    subscription.close();
+
+    await container.read(authStateProvider.notifier).logout();
+    auth.user = user;
+    await container.read(authStateProvider.notifier).checkSession();
+    await container.read(profilePhotoBytesProvider('avatar.jpg').future);
+
+    expect(photos.getCalls, 2);
+  });
+
   testWidgets('shows fallback, confirms deletion and displays AI reason', (
     tester,
   ) async {

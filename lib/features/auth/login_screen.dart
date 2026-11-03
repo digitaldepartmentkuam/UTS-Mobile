@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_application_1/app/app_navigator_observer.dart';
 import 'package:flutter_application_1/features/auth/application/auth_controller.dart';
 import 'package:flutter_application_1/features/auth/presentation/student_home_screen.dart';
+import 'package:flutter_application_1/l10n/app_localizations.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
@@ -45,6 +46,17 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     _openStudentHome();
   }
 
+  Future<void> _retryProfileSync() async {
+    final user = await ref
+        .read(authStateProvider.notifier)
+        .retryLoginProfileSync();
+    if (mounted && user != null) _openStudentHome();
+  }
+
+  Future<void> _cancelProfileSync() async {
+    await ref.read(authStateProvider.notifier).logout();
+  }
+
   void _openStudentHome() {
     Navigator.of(context).pushReplacement(
       MaterialPageRoute<void>(
@@ -84,7 +96,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     });
 
     final authState = ref.watch(authStateProvider);
-    final loading = authState.status == AuthStatus.loggingIn;
+    final l10n = AppLocalizations.of(context)!;
+    final loading = authState.status == AuthStatus.loggingIn ||
+        authState.status == AuthStatus.syncingProfile;
+    final profileSyncFailed =
+        authState.status == AuthStatus.profileSyncFailed;
 
     return Scaffold(
       appBar: AppBar(title: const Text('Вход в UTS')),
@@ -94,13 +110,41 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             padding: const EdgeInsets.fromLTRB(24, 24, 24, 96),
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 480),
-              child: authState.status == AuthStatus.checkingSession
-                  ? const Column(
+              child: authState.status == AuthStatus.checkingSession ||
+                      authState.status == AuthStatus.syncingProfile
+                  ? Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        CircularProgressIndicator(),
-                        SizedBox(height: 16),
-                        Text('Проверка серверной сессии…'),
+                        const CircularProgressIndicator(),
+                        const SizedBox(height: 16),
+                        Text(authState.status == AuthStatus.syncingProfile
+                            ? l10n.authProfileSyncing
+                            : l10n.authCheckingSession),
+                      ],
+                    )
+                  : profileSyncFailed
+                  ? Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        const Icon(Icons.sync_problem_outlined, size: 64),
+                        const SizedBox(height: 16),
+                        Text(
+                          l10n.authProfileSyncUnavailable,
+                          textAlign: TextAlign.center,
+                        ),
+                        const SizedBox(height: 24),
+                        FilledButton(
+                          key: const Key('auth-profile-sync-retry'),
+                          onPressed: _retryProfileSync,
+                          child: Text(l10n.retry),
+                        ),
+                        const SizedBox(height: 8),
+                        TextButton(
+                          key: const Key('auth-profile-sync-cancel'),
+                          onPressed: _cancelProfileSync,
+                          child: Text(l10n.authCancelLogin),
+                        ),
                       ],
                     )
                   : Form(

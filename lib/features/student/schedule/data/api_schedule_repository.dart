@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:dio/dio.dart';
 
+import '../../../../core/network/session_coordinator.dart';
+
 import '../domain/schedule_models.dart';
 import '../domain/schedule_repository.dart';
 import '../domain/schedule_references.dart';
@@ -28,7 +30,14 @@ class ApiScheduleRepository implements ScheduleRepository {
   @override
   Future<StudentProfile> getStudent() async {
     try {
-      return StudentProfile.fromJson(_data(await _dio.get('/api/student/me')));
+      return StudentProfile.fromJson(
+        _data(
+          await _dio.get<Map<String, dynamic>>(
+            '/api/student/me',
+            options: protectedSessionOptions,
+          ),
+        ),
+      );
     } on DioException catch (e) {
       throw ScheduleFailure(e.response?.statusCode, e);
     }
@@ -39,6 +48,7 @@ class ApiScheduleRepository implements ScheduleRepository {
     try {
       final response = await _dio.get<Map<String, dynamic>>(
         '/api/timetable/terms/all',
+        options: protectedSessionOptions,
       );
       final value = response.data?['data'];
       final list = value is List
@@ -70,6 +80,7 @@ class ApiScheduleRepository implements ScheduleRepository {
           'week': week,
           'publishedOnly': true,
         },
+        options: protectedSessionOptions,
       );
       final grid = TimetableGrid.fromJson(_data(response));
       if (kDebugMode) {
@@ -98,6 +109,7 @@ class ApiScheduleRepository implements ScheduleRepository {
       final response = await _dio.get<Map<String, dynamic>>(
         '/api/attendance/myStatus',
         queryParameters: {'sessionIdEnc': sessionIdEnc},
+        options: protectedSessionOptions,
       );
       final value = response.data?['data'];
       if (value is! Map<String, dynamic>) {
@@ -129,7 +141,11 @@ class ApiScheduleRepository implements ScheduleRepository {
 
   Future<CheckinResult> _checkin(String path, Map<String, String> body) async {
     try {
-      final response = await _dio.post<Map<String, dynamic>>(path, data: body);
+      final response = await _dio.post<Map<String, dynamic>>(
+        path,
+        data: body,
+        options: protectedSessionOptions,
+      );
       final value = response.data?['data'];
       if (value is! Map<String, dynamic>) {
         throw const AttendanceFailure(statusCode: null);
@@ -173,6 +189,7 @@ class ApiScheduleRepository implements ScheduleRepository {
           'pageSize': pageSize,
           'sortBy': 'SubjectName',
         },
+        options: protectedSessionOptions,
       );
       final data = response.data?['data'];
       final container = data is Map<String, dynamic>
@@ -203,7 +220,10 @@ class ApiScheduleRepository implements ScheduleRepository {
   @override
   Future<Map<String, String>> getRooms() async {
     try {
-      final response = await _dio.get<Map<String, dynamic>>('/api/room/all');
+      final response = await _dio.get<Map<String, dynamic>>(
+        '/api/room/all',
+        options: protectedSessionOptions,
+      );
       return _mapReferences(
         _rows(response.data?['data']),
         idField: 'roomID_Enc',
@@ -219,6 +239,7 @@ class ApiScheduleRepository implements ScheduleRepository {
     try {
       final response = await _dio.get<Map<String, dynamic>>(
         '/api/studentgroups/curatorCandidates',
+        options: protectedSessionOptions,
       );
       return _mapReferences(
         _rows(response.data?['data']),
@@ -239,6 +260,7 @@ class ApiScheduleRepository implements ScheduleRepository {
     try {
       final response = await _dio.get<Map<String, dynamic>>(
         '/api/student/groups',
+        options: protectedSessionOptions,
       );
       return _mapReferences(
         _rows(response.data?['data']),

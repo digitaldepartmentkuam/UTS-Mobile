@@ -5,11 +5,13 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/core/providers/api_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:flutter_application_1/core/network/api_client.dart';
 import 'package:flutter_application_1/core/network/session_cookie_store.dart';
+import 'package:flutter_application_1/core/network/session_coordinator.dart';
 import 'package:flutter_application_1/features/auth/application/auth_controller.dart';
 import 'package:flutter_application_1/features/auth/data/api_auth_repository.dart';
 import 'package:flutter_application_1/features/auth/domain/auth_failure.dart';
@@ -17,6 +19,7 @@ import 'package:flutter_application_1/features/auth/domain/auth_repository.dart'
 import 'package:flutter_application_1/features/auth/domain/auth_user.dart';
 import 'package:flutter_application_1/features/auth/login_screen.dart';
 import 'package:flutter_application_1/features/auth/presentation/student_home_screen.dart';
+import 'package:flutter_application_1/l10n/app_localizations.dart';
 
 const _student = AuthUser(
   userType: 'STUDENT',
@@ -34,6 +37,8 @@ class _FakeAuthRepository implements AuthRepository {
   AuthFailure? updateFailure;
   AuthProfileUpdate? lastUpdate;
   int updateCalls = 0;
+  int meCalls = 0;
+  Completer<AuthUser>? meCompleter;
   Completer<AuthUser>? loginCompleter;
   int loginCalls = 0;
   int logoutCalls = 0;
@@ -47,7 +52,9 @@ class _FakeAuthRepository implements AuthRepository {
 
   @override
   Future<AuthUser> getCurrentUser() async {
+    meCalls++;
     if (meFailure case final failure?) throw failure;
+    if (meCompleter case final completer?) return completer.future;
     return meResult;
   }
 
@@ -111,6 +118,43 @@ class _QueueAdapter implements HttpClientAdapter {
   void close({bool force = false}) {}
 }
 
+class _DeferredSessionCookieStore implements SessionCookieStore {
+  final readStarted = Completer<void>();
+  final readResult = Completer<List<Cookie>>();
+  int readCalls = 0;
+
+  @override
+  Future<List<Cookie>> read() {
+    readCalls++;
+    if (!readStarted.isCompleted) readStarted.complete();
+    return readResult.future;
+  }
+
+  @override
+  Future<void> write(List<Cookie> cookies) async {}
+
+  @override
+  Future<void> clear() async {}
+}
+
+class _DeferredAdapter implements HttpClientAdapter {
+  final response = Completer<ResponseBody>();
+  final started = Completer<void>();
+
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) {
+    if (!started.isCompleted) started.complete();
+    return response.future;
+  }
+
+  @override
+  void close({bool force = false}) {}
+}
+
 ProviderContainer _container(_FakeAuthRepository repository) {
   return ProviderContainer(
     overrides: [authRepositoryProvider.overrideWithValue(repository)],
@@ -118,6 +162,223 @@ ProviderContainer _container(_FakeAuthRepository repository) {
 }
 
 void main() {
+  group('session generations', () {
+    test('login 401 does not publish a global expiration event', () async {
+      final coordinator = SessionCoordinator();
+      addTearDown(coordinator.dispose);
+      final client = ApiClient(
+        sessionStore: MemorySessionCookieStore(),
+        coordinator: coordinator,
+      );
+      client.dio.httpClientAdapter = _QueueAdapter([
+        const _ResponseSpec(401, {'status': 401}),
+      ]);
+      var expirationCount = 0;
+      final subscription = coordinator.expiredSessions.listen(
+        (_) => expirationCount++,
+      );
+      addTearDown(subscription.cancel);
+
+      await expectLater(
+        ApiAuthRepository(client).login('student-test', 'wrong-password'),
+        throwsA(isA<AuthFailure>()),
+      );
+
+      expect(expirationCount, 0);
+    });
+
+    test('parallel protected 401 responses publish one expiration', () async {
+      final coordinator = SessionCoordinator();
+      addTearDown(coordinator.dispose);
+      final client = ApiClient(
+        sessionStore: MemorySessionCookieStore(),
+        coordinator: coordinator,
+      );
+      client.dio.httpClientAdapter = _QueueAdapter([
+        const _ResponseSpec(401, {'status': 401}),
+        const _ResponseSpec(401, {'status': 401}),
+      ]);
+      final events = <SessionExpiredEvent>[];
+      final subscription = coordinator.expiredSessions.listen(events.add);
+      addTearDown(subscription.cancel);
+      Future<void> ignoreFailure(Future<Object?> request) async {
+        try {
+          await request;
+        } catch (_) {}
+      }
+
+      await Future.wait([
+        ignoreFailure(
+          client.dio.get<void>('/first', options: protectedSessionOptions),
+        ),
+        ignoreFailure(
+          client.dio.get<void>('/second', options: protectedSessionOptions),
+        ),
+      ]);
+
+      expect(events, hasLength(1));
+      expect(events.single.generation, coordinator.generation);
+    });
+
+    test('protected POST, PATCH and DELETE publish expiration events', () async {
+      for (final method in ['POST', 'PATCH', 'DELETE']) {
+        final coordinator = SessionCoordinator();
+        final client = ApiClient(
+          sessionStore: MemorySessionCookieStore(),
+          coordinator: coordinator,
+        );
+        client.dio.httpClientAdapter = _QueueAdapter([
+          const _ResponseSpec(401, {'status': 401}),
+        ]);
+        final events = <SessionExpiredEvent>[];
+        final subscription = coordinator.expiredSessions.listen(events.add);
+
+        try {
+          await client.dio.request<void>(
+            '/protected',
+            options: Options(
+              method: method,
+              extra: const {
+                sessionPolicyExtraKey: SessionRequestPolicy.protected,
+              },
+            ),
+          );
+        } catch (_) {}
+
+        expect(events, hasLength(1), reason: method);
+        await subscription.cancel();
+        await coordinator.dispose();
+      }
+    });
+
+    test('protected HTTP 403 does not expire the session', () async {
+      final coordinator = SessionCoordinator();
+      addTearDown(coordinator.dispose);
+      final client = ApiClient(
+        sessionStore: MemorySessionCookieStore(),
+        coordinator: coordinator,
+      );
+      client.dio.httpClientAdapter = _QueueAdapter([
+        const _ResponseSpec(403, {'status': 403}),
+      ]);
+      final events = <SessionExpiredEvent>[];
+      final subscription = coordinator.expiredSessions.listen(events.add);
+      addTearDown(subscription.cancel);
+
+      try {
+        await client.dio.get<void>(
+          '/protected',
+          options: protectedSessionOptions,
+        );
+      } catch (_) {}
+
+      expect(events, isEmpty);
+      expect(coordinator.generation, 0);
+    });
+
+    test('a stale successful response is rejected after logout', () async {
+      final coordinator = SessionCoordinator();
+      addTearDown(coordinator.dispose);
+      final store = MemorySessionCookieStore();
+      final client = ApiClient(sessionStore: store, coordinator: coordinator);
+      final adapter = _DeferredAdapter();
+      client.dio.httpClientAdapter = adapter;
+
+      final oldRequest = client.dio.get<void>(
+        '/old-request',
+        options: protectedSessionOptions,
+      );
+      await adapter.started.future;
+      await client.clearSession();
+      adapter.response.complete(
+        ResponseBody.fromString(
+          '{}',
+          200,
+          headers: {
+            Headers.contentTypeHeader: [Headers.jsonContentType],
+            'set-cookie': ['access_token=stale; HttpOnly; Secure; Path=/'],
+          },
+        ),
+      );
+
+      await expectLater(
+        oldRequest,
+        throwsA(
+          isA<DioException>().having(
+            (error) => error.type,
+            'type',
+            DioExceptionType.cancel,
+          ),
+        ),
+      );
+      expect(store.cookies, isEmpty);
+    });
+
+    test('a stale 401 cannot expire the next generation', () async {
+      final coordinator = SessionCoordinator();
+      addTearDown(coordinator.dispose);
+      final oldClient = ApiClient(
+        sessionStore: MemorySessionCookieStore(),
+        coordinator: coordinator,
+      );
+      final adapter = _DeferredAdapter();
+      oldClient.dio.httpClientAdapter = adapter;
+      final events = <SessionExpiredEvent>[];
+      final subscription = coordinator.expiredSessions.listen(events.add);
+      addTearDown(subscription.cancel);
+
+      final oldRequest = oldClient.dio.get<void>(
+        '/old-request',
+        options: protectedSessionOptions,
+      );
+      await adapter.started.future;
+      await oldClient.clearSession();
+      final newClient = ApiClient(
+        sessionStore: MemorySessionCookieStore(),
+        coordinator: coordinator,
+      );
+      expect(newClient.generation, 1);
+      adapter.response.complete(
+        ResponseBody.fromString(
+          '{}',
+          401,
+          headers: {
+            Headers.contentTypeHeader: [Headers.jsonContentType],
+          },
+        ),
+      );
+
+      await expectLater(oldRequest, throwsA(isA<DioException>()));
+      expect(events, isEmpty);
+      expect(coordinator.generation, 1);
+    });
+
+    test('serializes storage and fences operations from an old generation', () async {
+      final coordinator = SessionCoordinator();
+      addTearDown(coordinator.dispose);
+      final gate = Completer<void>();
+      final operations = <String>[];
+
+      final oldWrite = coordinator.runStorage<void>(0, () async {
+        operations.add('old-write-start');
+        await gate.future;
+        operations.add('old-write-end');
+      });
+      await Future<void>.delayed(Duration.zero);
+      final nextGeneration = coordinator.advance(0)!;
+      final clear = coordinator.runStorage<void>(nextGeneration, () async {
+        operations.add('clear');
+      });
+      final staleWrite = coordinator.runStorage<void>(0, () async {
+        operations.add('stale-write');
+      });
+      gate.complete();
+
+      await Future.wait([oldWrite, clear, staleWrite]);
+      expect(operations, ['old-write-start', 'old-write-end', 'clear']);
+    });
+  });
+
   group('ApiAuthRepository', () {
     test('logs in with confirmed JSON shape and keeps server cookie', () async {
       final client = ApiClient(sessionStore: MemorySessionCookieStore());
@@ -207,6 +468,90 @@ void main() {
       );
     });
 
+    test('maps a rejected /me request to an expired session', () async {
+      final client = ApiClient(sessionStore: MemorySessionCookieStore());
+      client.dio.httpClientAdapter = _QueueAdapter([
+        const _ResponseSpec(401, {'status': 401}),
+      ]);
+
+      expect(
+        ApiAuthRepository(client).getCurrentUser,
+        throwsA(
+          isA<AuthFailure>().having(
+            (failure) => failure.type,
+            'type',
+            AuthFailureType.sessionExpired,
+          ),
+        ),
+      );
+    });
+
+    test('maps a rejected profile PATCH to an expired session', () async {
+      final client = ApiClient(sessionStore: MemorySessionCookieStore());
+      client.dio.httpClientAdapter = _QueueAdapter([
+        const _ResponseSpec(401, {'status': 401}),
+      ]);
+
+      expect(
+        () => ApiAuthRepository(
+          client,
+        ).updateProfile(const AuthProfileUpdate(username: 'new-login')),
+        throwsA(
+          isA<AuthFailure>().having(
+            (failure) => failure.type,
+            'type',
+            AuthFailureType.sessionExpired,
+          ),
+        ),
+      );
+    });
+
+    test('treats logout 401 as a completed local logout', () async {
+      final store = MemorySessionCookieStore()
+        ..cookies = [Cookie('access_token', 'expired-session')];
+      final client = ApiClient(sessionStore: store);
+      client.dio.httpClientAdapter = _QueueAdapter([
+        const _ResponseSpec(401, {'status': 401}),
+      ]);
+      final repository = ApiAuthRepository(client);
+      expect(await repository.hasSession(), isTrue);
+
+      await repository.logout();
+
+      expect(await repository.hasSession(), isFalse);
+      expect(store.cookies, isEmpty);
+    });
+
+    test('keeps HTTP 403 forbidden for login and authenticated calls', () async {
+      final client = ApiClient(sessionStore: MemorySessionCookieStore());
+      client.dio.httpClientAdapter = _QueueAdapter([
+        const _ResponseSpec(403, {'status': 403}),
+        const _ResponseSpec(403, {'status': 403}),
+      ]);
+      final repository = ApiAuthRepository(client);
+
+      await expectLater(
+        repository.login('student-test', 'not-a-real-password'),
+        throwsA(
+          isA<AuthFailure>().having(
+            (failure) => failure.type,
+            'type',
+            AuthFailureType.forbidden,
+          ),
+        ),
+      );
+      await expectLater(
+        repository.getCurrentUser(),
+        throwsA(
+          isA<AuthFailure>().having(
+            (failure) => failure.type,
+            'type',
+            AuthFailureType.forbidden,
+          ),
+        ),
+      );
+    });
+
     test(
       'PATCHes only supplied profile fields and never confirmPassword',
       () async {
@@ -240,6 +585,25 @@ void main() {
   });
 
   group('AuthController', () {
+    test('protected expiration clears the session only once', () async {
+      final repository = _FakeAuthRepository()..session = true;
+      final container = _container(repository);
+      addTearDown(container.dispose);
+      await container.read(authStateProvider.notifier).checkSession();
+      final coordinator = container.read(sessionCoordinatorProvider);
+
+      coordinator.reportUnauthorized(coordinator.generation);
+      coordinator.reportUnauthorized(coordinator.generation);
+      await Future<void>.delayed(Duration.zero);
+      await Future<void>.delayed(Duration.zero);
+
+      expect(repository.clearCalls, 1);
+      expect(
+        container.read(authStateProvider).status,
+        AuthStatus.unauthenticated,
+      );
+    });
+
     test('accepts a student login', () async {
       final repository = _FakeAuthRepository();
       final container = _container(repository);
@@ -253,6 +617,172 @@ void main() {
         container.read(authStateProvider).status,
         AuthStatus.authenticated,
       );
+      expect(repository.loginCalls, 1);
+      expect(repository.meCalls, 1);
+    });
+
+    test('publishes the complete /me user instead of the login DTO', () async {
+      final repository = _FakeAuthRepository()
+        ..loginResult = const AuthUser(userType: 'STUDENT')
+        ..meResult = const AuthUser(
+          userType: 'STUDENT',
+          username: 'complete-login',
+          fullName: 'Complete Student',
+          permissions: ['student.read'],
+        );
+      final container = _container(repository);
+      addTearDown(container.dispose);
+
+      final user = await container
+          .read(authStateProvider.notifier)
+          .login('typed-login', 'secret');
+
+      expect(user?.username, 'complete-login');
+      expect(user?.permissions, ['student.read']);
+      expect(container.read(authStateProvider).user, same(user));
+      expect(repository.loginCalls, 1);
+      expect(repository.meCalls, 1);
+    });
+
+    test('login 401 never requests /me', () async {
+      final repository = _FakeAuthRepository()
+        ..loginFailure = const AuthFailure(
+          AuthFailureType.invalidCredentials,
+          statusCode: 401,
+        );
+      final container = _container(repository);
+      addTearDown(container.dispose);
+
+      await container
+          .read(authStateProvider.notifier)
+          .login('student-test', 'wrong');
+
+      expect(repository.meCalls, 0);
+      expect(container.read(authStateProvider).message,
+          AuthMessage.invalidCredentials);
+    });
+
+    test('temporary /me failures keep the logged-in session', () async {
+      for (final type in [
+        AuthFailureType.timeout,
+        AuthFailureType.server,
+        AuthFailureType.invalidResponse,
+      ]) {
+        final repository = _FakeAuthRepository()
+          ..meFailure = AuthFailure(type);
+        final container = _container(repository);
+
+        await container
+            .read(authStateProvider.notifier)
+            .login('student-test', 'secret');
+
+        expect(container.read(authStateProvider).status,
+            AuthStatus.profileSyncFailed,
+            reason: '$type');
+        expect(repository.session, isTrue, reason: '$type');
+        expect(repository.clearCalls, 0, reason: '$type');
+        expect(repository.loginCalls, 1, reason: '$type');
+        container.dispose();
+      }
+    });
+
+    test('retry after /me failure performs only profile GET', () async {
+      final repository = _FakeAuthRepository()
+        ..meFailure = const AuthFailure(AuthFailureType.timeout);
+      final container = _container(repository);
+      addTearDown(container.dispose);
+      final controller = container.read(authStateProvider.notifier);
+      await controller.login('student-test', 'secret');
+      repository
+        ..meFailure = null
+        ..meResult = const AuthUser(
+          userType: 'STUDENT',
+          username: 'synced-login',
+        );
+
+      final user = await controller.retryLoginProfileSync();
+
+      expect(user?.username, 'synced-login');
+      expect(repository.loginCalls, 1);
+      expect(repository.meCalls, 2);
+      expect(container.read(authStateProvider).status,
+          AuthStatus.authenticated);
+    });
+
+    test('a /me 401 ends the new login session', () async {
+      final repository = _FakeAuthRepository()
+        ..meFailure = const AuthFailure(
+          AuthFailureType.sessionExpired,
+          statusCode: 401,
+        );
+      final container = _container(repository);
+      addTearDown(container.dispose);
+
+      await container
+          .read(authStateProvider.notifier)
+          .login('student-test', 'secret');
+
+      expect(container.read(authStateProvider).status,
+          AuthStatus.unauthenticated);
+      expect(repository.clearCalls, 1);
+    });
+
+    test('rejects a non-student returned by /me', () async {
+      final repository = _FakeAuthRepository()..meResult = _staff;
+      final container = _container(repository);
+      addTearDown(container.dispose);
+
+      await container
+          .read(authStateProvider.notifier)
+          .login('student-test', 'secret');
+
+      expect(container.read(authStateProvider).message, AuthMessage.notStudent);
+      expect(repository.logoutCalls, 1);
+    });
+
+    test('stale login profile cannot replace a newer session', () async {
+      final oldProfile = Completer<AuthUser>();
+      final repository = _FakeAuthRepository()..meCompleter = oldProfile;
+      final container = _container(repository);
+      addTearDown(container.dispose);
+      final controller = container.read(authStateProvider.notifier);
+      final firstLogin = controller.login('student-a', 'secret-a');
+      await Future<void>.delayed(Duration.zero);
+
+      await controller.logout();
+      final coordinator = container.read(sessionCoordinatorProvider);
+      coordinator.advance(coordinator.generation);
+      repository
+        ..meCompleter = null
+        ..meResult = const AuthUser(
+          userType: 'STUDENT',
+          username: 'student-b',
+        );
+      final secondUser = await controller.login('student-b', 'secret-b');
+      oldProfile.complete(
+        const AuthUser(userType: 'STUDENT', username: 'student-a'),
+      );
+      await firstLogin;
+
+      expect(secondUser?.username, 'student-b');
+      expect(container.read(authStateProvider).user?.username, 'student-b');
+      expect(repository.loginCalls, 2);
+    });
+
+    test('cancelling failed profile sync safely ends the session', () async {
+      final repository = _FakeAuthRepository()
+        ..meFailure = const AuthFailure(AuthFailureType.server);
+      final container = _container(repository);
+      addTearDown(container.dispose);
+      final controller = container.read(authStateProvider.notifier);
+      await controller.login('student-test', 'secret');
+
+      await controller.logout();
+
+      expect(container.read(authStateProvider).status,
+          AuthStatus.unauthenticated);
+      expect(repository.logoutCalls, 1);
+      expect(repository.session, isFalse);
     });
 
     test('rejects another user type and logs out its server session', () async {
@@ -277,6 +807,25 @@ void main() {
           .login('student-test', 'not-a-real-password');
 
       expect(container.read(authStateProvider).message, AuthMessage.connection);
+    });
+
+    test('keeps the invalid credentials message for a rejected login', () async {
+      final repository = _FakeAuthRepository()
+        ..loginFailure = const AuthFailure(
+          AuthFailureType.invalidCredentials,
+          statusCode: 401,
+        );
+      final container = _container(repository);
+      addTearDown(container.dispose);
+
+      await container
+          .read(authStateProvider.notifier)
+          .login('student-test', 'wrong-password');
+
+      expect(
+        container.read(authStateProvider).message,
+        AuthMessage.invalidCredentials,
+      );
     });
 
     test(
@@ -329,10 +878,24 @@ void main() {
       expect(repository.session, isTrue);
     });
 
+    test('keeps saved session after a timeout during restore', () async {
+      final repository = _FakeAuthRepository()
+        ..session = true
+        ..meFailure = const AuthFailure(AuthFailureType.timeout);
+      final container = _container(repository);
+      addTearDown(container.dispose);
+
+      await container.read(authStateProvider.notifier).checkSession();
+
+      expect(container.read(authStateProvider).message, AuthMessage.timeout);
+      expect(repository.clearCalls, 0);
+      expect(repository.session, isTrue);
+    });
+
     test('clears an expired session reported by /me', () async {
       final repository = _FakeAuthRepository()
         ..session = true
-        ..meFailure = const AuthFailure(AuthFailureType.invalidCredentials);
+        ..meFailure = const AuthFailure(AuthFailureType.sessionExpired);
       final container = _container(repository);
       addTearDown(container.dispose);
 
@@ -391,6 +954,125 @@ void main() {
         ]);
       },
     );
+
+    test('reports a saved change when profile refresh is unavailable', () async {
+      for (final failureType in [
+        AuthFailureType.timeout,
+        AuthFailureType.server,
+      ]) {
+        final repository = _FakeAuthRepository()
+          ..session = true
+          ..meResult = const AuthUser(
+            userType: 'STUDENT',
+            username: 'old-login',
+          );
+        final container = _container(repository);
+        await container.read(authStateProvider.notifier).checkSession();
+        repository
+          ..meCalls = 0
+          ..meFailure = AuthFailure(failureType);
+
+        final result = await container
+            .read(authStateProvider.notifier)
+            .updateProfile(const AuthProfileUpdate(username: 'new-login'));
+
+        expect(result.syncPending, isTrue, reason: '$failureType');
+        expect(result.isSaved, isTrue, reason: '$failureType');
+        expect(result.isSuccess, isFalse, reason: '$failureType');
+        expect(repository.updateCalls, 1, reason: '$failureType');
+        expect(repository.meCalls, 1, reason: '$failureType');
+        expect(container.read(authStateProvider).user?.username, 'old-login');
+        container.dispose();
+      }
+    });
+
+    test('ends the session when refresh returns 401 after a saved PATCH', () async {
+      final repository = _FakeAuthRepository()..session = true;
+      final container = _container(repository);
+      addTearDown(container.dispose);
+      await container.read(authStateProvider.notifier).checkSession();
+      repository.meFailure = const AuthFailure(
+        AuthFailureType.sessionExpired,
+        statusCode: 401,
+      );
+
+      final result = await container
+          .read(authStateProvider.notifier)
+          .updateProfile(const AuthProfileUpdate(username: 'new-login'));
+
+      expect(result.issue, AuthProfileUpdateIssue.sessionEnded);
+      expect(result.syncPending, isFalse);
+      expect(repository.updateCalls, 1);
+      expect(repository.clearCalls, 1);
+      expect(container.read(authStateProvider).status, AuthStatus.unauthenticated);
+    });
+
+    test('retry after a saved PATCH performs only GET /me', () async {
+      final repository = _FakeAuthRepository()
+        ..session = true
+        ..meResult = const AuthUser(
+          userType: 'STUDENT',
+          username: 'old-login',
+        );
+      final container = _container(repository);
+      addTearDown(container.dispose);
+      await container.read(authStateProvider.notifier).checkSession();
+      repository
+        ..meCalls = 0
+        ..meFailure = const AuthFailure(AuthFailureType.timeout);
+
+      final firstResult = await container
+          .read(authStateProvider.notifier)
+          .updateProfile(
+            const AuthProfileUpdate(
+              currentPassword: 'current-secret',
+              newPassword: 'new-secret',
+            ),
+          );
+      expect(firstResult.syncPending, isTrue);
+
+      repository
+        ..meFailure = null
+        ..meResult = const AuthUser(
+          userType: 'STUDENT',
+          username: 'refreshed-login',
+        );
+      final retryResult = await container
+          .read(authStateProvider.notifier)
+          .retryProfileSync();
+
+      expect(retryResult.isSuccess, isTrue);
+      expect(repository.updateCalls, 1);
+      expect(repository.meCalls, 2);
+      expect(container.read(authStateProvider).user?.username, 'refreshed-login');
+    });
+
+    test('ignores a stale profile refresh from an old generation', () async {
+      final repository = _FakeAuthRepository()
+        ..session = true
+        ..meResult = const AuthUser(
+          userType: 'STUDENT',
+          username: 'old-login',
+        );
+      final container = _container(repository);
+      addTearDown(container.dispose);
+      await container.read(authStateProvider.notifier).checkSession();
+      repository.meCompleter = Completer<AuthUser>();
+
+      final update = container
+          .read(authStateProvider.notifier)
+          .updateProfile(const AuthProfileUpdate(username: 'stale-login'));
+      await Future<void>.delayed(Duration.zero);
+      final coordinator = container.read(sessionCoordinatorProvider);
+      expect(coordinator.advance(coordinator.generation), isNotNull);
+      repository.meCompleter!.complete(
+        const AuthUser(userType: 'STUDENT', username: 'stale-login'),
+      );
+
+      final result = await update;
+      expect(result.syncPending, isTrue);
+      expect(container.read(authStateProvider).user?.username, 'old-login');
+    });
 
     test('categorizes wrong password and occupied username safely', () async {
       final repository = _FakeAuthRepository()..session = true;
@@ -457,7 +1139,7 @@ void main() {
       addTearDown(container.dispose);
       await container.read(authStateProvider.notifier).checkSession();
       repository.updateFailure = const AuthFailure(
-        AuthFailureType.invalidCredentials,
+        AuthFailureType.sessionExpired,
         statusCode: 401,
       );
 
@@ -493,6 +1175,8 @@ void main() {
         UncontrolledProviderScope(
           container: container,
           child: MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
             routes: {'/student-login': (_) => const LoginScreen()},
             home: const StudentHomeScreen(),
           ),
@@ -508,6 +1192,45 @@ void main() {
   });
 
   group('secure session restoration contract', () {
+    test('shares an in-flight cookie restoration between callers', () async {
+      final store = _DeferredSessionCookieStore();
+      final client = ApiClient(sessionStore: store);
+
+      final firstRestore = client.hasSessionCookie();
+      final secondRestore = client.hasSessionCookie();
+
+      await store.readStarted.future;
+      expect(store.readCalls, 1);
+
+      store.readResult.complete([
+        Cookie('access_token', 'concurrent-test-value')
+          ..path = '/'
+          ..secure = true
+          ..httpOnly = true
+          ..expires = DateTime.now().add(const Duration(hours: 1)),
+      ]);
+
+      expect(
+        await Future.wait([firstRestore, secondRestore]),
+        everyElement(isTrue),
+      );
+      final restoredCookies = await client.cookieJar.loadForRequest(
+        Uri.parse(client.dio.options.baseUrl),
+      );
+      expect(
+        restoredCookies,
+        contains(
+          isA<Cookie>()
+              .having((cookie) => cookie.name, 'name', 'access_token')
+              .having(
+                (cookie) => cookie.value,
+                'value',
+                'concurrent-test-value',
+              ),
+        ),
+      );
+    });
+
     test('restores a non-expired cookie into a new ApiClient', () async {
       final store = MemorySessionCookieStore();
       await store.write([

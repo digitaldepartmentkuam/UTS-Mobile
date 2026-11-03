@@ -1,5 +1,7 @@
 import 'package:dio/dio.dart';
 
+import '../../../../core/network/session_coordinator.dart';
+
 import '../domain/attendance_summary.dart';
 import '../domain/attendance_summary_repository.dart';
 
@@ -13,6 +15,7 @@ class ApiAttendanceSummaryRepository implements AttendanceSummaryRepository {
       final response = await _dio.get<Map<String, dynamic>>(
         '/api/attendance/mySummary',
         queryParameters: {'termIdEnc': termIdEnc},
+        options: protectedSessionOptions,
       );
       final data = response.data?['data'];
       if (data is! Map<String, dynamic>) {

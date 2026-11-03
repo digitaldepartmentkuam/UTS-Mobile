@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 
 import 'package:flutter_application_1/core/network/api_client.dart';
+import 'package:flutter_application_1/core/network/session_coordinator.dart';
 import 'package:flutter_application_1/features/auth/domain/auth_failure.dart';
 import 'package:flutter_application_1/features/auth/domain/auth_repository.dart';
 import 'package:flutter_application_1/features/auth/domain/auth_user.dart';
@@ -19,13 +20,14 @@ class ApiAuthRepository implements AuthRepository {
       final response = await _client.dio.post<Map<String, dynamic>>(
         '/api/auth/login',
         data: {'username': username, 'password': password},
+        options: sessionOptions(SessionRequestPolicy.login),
       );
       final body = response.data;
       final data = body?['data'];
       final user = data is Map<String, dynamic> ? data['user'] : null;
       return _parseUser(user);
     } on DioException catch (error) {
-      throw _mapDioFailure(error);
+      throw _mapLoginFailure(error);
     } on AuthFailure {
       rethrow;
     } catch (_) {
@@ -38,10 +40,11 @@ class ApiAuthRepository implements AuthRepository {
     try {
       final response = await _client.dio.get<Map<String, dynamic>>(
         '/api/auth/me',
+        options: protectedSessionOptions,
       );
       return _parseUser(response.data?['data']);
     } on DioException catch (error) {
-      throw _mapDioFailure(error);
+      throw _mapAuthenticatedFailure(error);
     } on AuthFailure {
       rethrow;
     } catch (_) {
@@ -55,25 +58,32 @@ class ApiAuthRepository implements AuthRepository {
       await _client.dio.patch<Map<String, dynamic>>(
         '/api/auth/profile',
         data: update.toJson(),
+        options: protectedSessionOptions,
       );
     } on DioException catch (error) {
-      throw _mapDioFailure(error);
+      throw _mapAuthenticatedFailure(error);
     }
   }
 
   @override
   Future<void> logout() async {
     try {
-      await _client.dio.post<void>('/api/auth/logout');
+      await _client.dio.post<void>(
+        '/api/auth/logout',
+        options: sessionOptions(SessionRequestPolicy.logout),
+      );
     } on DioException catch (error) {
-      throw _mapDioFailure(error);
+      final failure = _mapAuthenticatedFailure(error);
+      if (failure.type != AuthFailureType.sessionExpired) throw failure;
     } finally {
       await clearLocalSession();
     }
   }
 
   @override
-  Future<void> clearLocalSession() => _client.clearSession();
+  Future<void> clearLocalSession() async {
+    await _client.clearSession();
+  }
 
   AuthUser _parseUser(Object? value) {
     if (value is! Map<String, dynamic>) {
@@ -86,7 +96,20 @@ class ApiAuthRepository implements AuthRepository {
     return user;
   }
 
-  AuthFailure _mapDioFailure(DioException error) {
+  AuthFailure _mapLoginFailure(DioException error) => _mapDioFailure(
+    error,
+    unauthorizedType: AuthFailureType.invalidCredentials,
+  );
+
+  AuthFailure _mapAuthenticatedFailure(DioException error) => _mapDioFailure(
+    error,
+    unauthorizedType: AuthFailureType.sessionExpired,
+  );
+
+  AuthFailure _mapDioFailure(
+    DioException error, {
+    required AuthFailureType unauthorizedType,
+  }) {
     final status = error.response?.statusCode;
     if (status != null) {
       final body = error.response?.data;
@@ -96,7 +119,7 @@ class ApiAuthRepository implements AuthRepository {
       return AuthFailure(
         switch (status) {
           400 => AuthFailureType.invalidRequest,
-          401 => AuthFailureType.invalidCredentials,
+          401 => unauthorizedType,
           403 => AuthFailureType.forbidden,
           404 => AuthFailureType.routeUnavailable,
           429 => AuthFailureType.rateLimited,

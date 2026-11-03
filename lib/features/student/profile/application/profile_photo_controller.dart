@@ -1,10 +1,10 @@
 import 'dart:typed_data';
 
+import 'package:flutter_application_1/features/auth/application/auth_controller.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../../../core/providers/api_providers.dart';
-import '../../../auth/application/auth_controller.dart';
 import '../data/api_profile_photo_repository.dart';
 import '../domain/profile_photo.dart';
 import '../domain/profile_photo_repository.dart';
@@ -42,15 +42,7 @@ final profilePhotoControllerProvider =
 
 class ProfilePhotoController extends Notifier<ProfilePhotoActionState> {
   @override
-  ProfilePhotoActionState build() {
-    ref.listen(authStateProvider, (previous, next) {
-      if (previous?.user?.username != next.user?.username ||
-          next.status != AuthStatus.authenticated) {
-        state = const ProfilePhotoActionState();
-      }
-    });
-    return const ProfilePhotoActionState();
-  }
+  ProfilePhotoActionState build() => const ProfilePhotoActionState();
 
   Future<bool> upload(ProfilePhotoFile file) async {
     if (state.isBusy) return false;

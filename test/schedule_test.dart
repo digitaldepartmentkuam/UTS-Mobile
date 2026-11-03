@@ -491,6 +491,7 @@ void main() {
   ) async {
     tester.binding.platformDispatcher.localeTestValue = const Locale('ru');
     addTearDown(tester.binding.platformDispatcher.clearLocaleTestValue);
+
     final repository = _ReferencesRepository(
       sessions: [
         _classDto(id: 'late', startTime: '13:00', endTime: '13:50'),
@@ -499,6 +500,7 @@ void main() {
         _classDto(id: 'moved', date: '2026-10-27', state: 2),
       ],
     );
+
     await tester.pumpWidget(
       ProviderScope(
         overrides: [scheduleRepositoryProvider.overrideWithValue(repository)],
@@ -514,13 +516,35 @@ void main() {
         ),
       ),
     );
+
     await tester.pumpAndSettle();
+
     final initialGridCalls = repository.gridCalls;
 
+    final contentFinder = find.byKey(const ValueKey('schedule-content'));
+
+    // Получаем контроллер основного CustomScrollView.
+    ScrollController scrollController() {
+      final scrollable = find
+          .descendant(of: contentFinder, matching: find.byType(Scrollable))
+          .first;
+
+      return tester
+          .state<ScrollableState>(scrollable)
+          .position
+          .context
+          .storageContext
+          .findAncestorStateOfType<ScrollableState>()!
+          .widget
+          .controller!;
+    }
+
+    // Переключаемся на недельный список.
     await tester.tap(find.byKey(const Key('schedule-view-week-list')));
     await tester.pumpAndSettle();
 
     expect(repository.gridCalls, initialGridCalls);
+
     expect(
       tester
           .widget<SegmentedButton<ScheduleViewMode>>(
@@ -529,50 +553,106 @@ void main() {
           .selected,
       {ScheduleViewMode.weekList},
     );
+
     final l10n = AppLocalizations.of(
       tester.element(find.byType(ScheduleScreen)),
     )!;
+
     expect(find.text(l10n.scheduleLessonCount(3)), findsOneWidget);
+
     expect(find.text('Отменено'), findsOneWidget);
 
-    await tester.scrollUntilVisible(
-      find.byKey(const Key('lesson-card-moved')),
-      250,
-      scrollable: find
-          .descendant(
-            of: find.byKey(const ValueKey('schedule-content')),
-            matching: find.byType(Scrollable),
-          )
-          .first,
-    );
+    // Прокручиваем недельный список вниз,
+    // пока не появится занятие вторника.
+    final movedFinder = find.byKey(const Key('lesson-card-moved'));
+
+    final weekScrollable = find
+        .descendant(of: contentFinder, matching: find.byType(Scrollable))
+        .first;
+
+    for (var i = 0; i < 12 && movedFinder.evaluate().isEmpty; i++) {
+      await tester.drag(weekScrollable, const Offset(0, -180));
+      await tester.pumpAndSettle();
+    }
+
+    expect(movedFinder, findsOneWidget);
     expect(find.text(l10n.scheduleLessonCount(1)), findsOneWidget);
     expect(find.text('Перенесено'), findsOneWidget);
-    await tester.tap(find.byKey(const Key('lesson-card-moved')));
+
+    await tester.ensureVisible(movedFinder);
     await tester.pumpAndSettle();
+
+    await tester.tap(movedFinder);
+    await tester.pumpAndSettle();
+
     expect(find.byType(DraggableScrollableSheet), findsOneWidget);
+
+    // Закрываем подробности.
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
 
-    await tester.drag(
-      find.byKey(const ValueKey('schedule-content')),
-      const Offset(0, 1200),
-    );
+    expect(find.byType(DraggableScrollableSheet), findsNothing);
+
+    // Возвращаем прокрутку к началу.
+    final scrollableState = tester.state<ScrollableState>(weekScrollable);
+
+    scrollableState.position.jumpTo(0);
     await tester.pumpAndSettle();
+
+    // Переключаемся обратно на режим по дням.
     await tester.tap(find.byKey(const Key('schedule-view-day')));
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(
-      find.byKey(const Key('lesson-card-early')),
-      -250,
-      scrollable: find
-          .descendant(
-            of: find.byKey(const ValueKey('schedule-content')),
-            matching: find.byType(Scrollable),
+
+    expect(
+      tester
+          .widget<SegmentedButton<ScheduleViewMode>>(
+            find.byKey(const Key('schedule-view-mode-switch')),
           )
-          .first,
+          .selected,
+      {ScheduleViewMode.day},
     );
-    await tester.tap(find.byKey(const Key('lesson-card-early')));
+
+    // Выбираем понедельник.
+    final mondayFinder = find.byKey(const Key('schedule-day-0'));
+
+    await tester.ensureVisible(mondayFinder);
     await tester.pumpAndSettle();
+
+    await tester.tap(mondayFinder);
+    await tester.pumpAndSettle();
+
+    // После переключения снова возвращаемся
+    // к началу основного списка.
+    final dayScrollable = find
+        .descendant(of: contentFinder, matching: find.byType(Scrollable))
+        .first;
+
+    tester.state<ScrollableState>(dayScrollable).position.jumpTo(0);
+
+    await tester.pumpAndSettle();
+
+    // Прокручиваем вниз, пока карточка
+    // раннего занятия не появится в дереве.
+    final earlyFinder = find.byKey(const Key('lesson-card-early'));
+
+    for (var i = 0; i < 12 && earlyFinder.evaluate().isEmpty; i++) {
+      await tester.drag(dayScrollable, const Offset(0, -120));
+      await tester.pumpAndSettle();
+    }
+
+    expect(earlyFinder, findsOneWidget);
+
+    await tester.ensureVisible(earlyFinder);
+    await tester.pumpAndSettle();
+
+    await tester.tap(earlyFinder);
+    await tester.pumpAndSettle();
+
     expect(find.byType(DraggableScrollableSheet), findsOneWidget);
+
+    // Смена режимов не должна повторно
+    // загружать расписание.
+    expect(repository.gridCalls, initialGridCalls);
   });
 
   testWidgets('shows a distinct empty-week state in list view', (tester) async {

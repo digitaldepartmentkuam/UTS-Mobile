@@ -40,6 +40,19 @@ class AppLocalizationsRu extends AppLocalizations {
   String get retry => 'Повторить';
 
   @override
+  String get authCheckingSession => 'Проверка серверной сессии…';
+
+  @override
+  String get authProfileSyncing => 'Получаем данные профиля…';
+
+  @override
+  String get authProfileSyncUnavailable =>
+      'Вход выполнен, но данные профиля временно недоступны.';
+
+  @override
+  String get authCancelLogin => 'Отменить вход';
+
+  @override
   String get settingsTitle => 'Настройки';
 
   @override
@@ -808,6 +821,13 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get profileUpdateFailed => 'Не удалось обновить профиль';
+
+  @override
+  String get profileUpdateSavedPendingSync =>
+      'Изменение сохранено, но обновить профиль сейчас не удалось.';
+
+  @override
+  String get profileRetrySync => 'Повторить обновление';
 
   @override
   String get scheduleLessonsTab => 'Занятия';
