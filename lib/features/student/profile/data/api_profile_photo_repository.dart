@@ -2,18 +2,24 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 
+import '../../../../core/network/api_handler.dart';
 import '../../../../core/network/session_coordinator.dart';
 
 import '../domain/profile_photo.dart';
 import '../domain/profile_photo_repository.dart';
 
+/// Dio-реализация binary/multipart операций фотографии профиля.
+///
+/// ApiHandler выполняет raw binary/multipart HTTP, а ограничения файлов,
+/// verdict модерации и typed failures остаются в репозитории.
 class ApiProfilePhotoRepository implements ProfilePhotoRepository {
-  ApiProfilePhotoRepository(this._dio);
+  ApiProfilePhotoRepository(Dio dio) : this.withHandler(ApiHandler(dio));
+  ApiProfilePhotoRepository.withHandler(this._handler);
 
   static const maxUploadBytes = 10 * 1024 * 1024;
   static const _allowedMimeTypes = {'image/jpeg', 'image/png', 'image/webp'};
 
-  final Dio _dio;
+  final ApiHandler _handler;
 
   @override
   Future<Uint8List> getPhoto(String fileName) async {
@@ -22,8 +28,9 @@ class ApiProfilePhotoRepository implements ProfilePhotoRepository {
       throw const ProfilePhotoFailure(ProfilePhotoFailureType.invalidFile);
     }
     try {
-      final response = await _dio.get<List<int>>(
+      final response = await _handler.request<List<int>>(
         '/api/profile/photo/${Uri.encodeComponent(safeName)}',
+        method: 'GET',
         options: Options(
           responseType: ResponseType.bytes,
           extra: const {
@@ -32,7 +39,7 @@ class ApiProfilePhotoRepository implements ProfilePhotoRepository {
         ),
       );
       return Uint8List.fromList(response.data ?? const []);
-    } on DioException catch (error) {
+    } on ApiTransportException catch (error) {
       throw _failureFor(error);
     }
   }
@@ -48,8 +55,9 @@ class ApiProfilePhotoRepository implements ProfilePhotoRepository {
       throw const ProfilePhotoFailure(ProfilePhotoFailureType.tooLarge);
     }
     try {
-      await _dio.post<Map<String, dynamic>>(
+      await _handler.request<Map<String, dynamic>>(
         '/api/profile/photo',
+        method: 'POST',
         data: FormData.fromMap({
           'file': MultipartFile.fromBytes(
             file.bytes,
@@ -65,7 +73,7 @@ class ApiProfilePhotoRepository implements ProfilePhotoRepository {
           receiveTimeout: const Duration(seconds: 60),
         ),
       );
-    } on DioException catch (error) {
+    } on ApiTransportException catch (error) {
       throw _failureFor(error);
     }
   }
@@ -73,11 +81,12 @@ class ApiProfilePhotoRepository implements ProfilePhotoRepository {
   @override
   Future<void> delete() async {
     try {
-      await _dio.delete<void>(
+      await _handler.request<void>(
         '/api/profile/photo',
+        method: 'DELETE',
         options: protectedSessionOptions,
       );
-    } on DioException catch (error) {
+    } on ApiTransportException catch (error) {
       throw _failureFor(error);
     }
   }
@@ -85,8 +94,9 @@ class ApiProfilePhotoRepository implements ProfilePhotoRepository {
   @override
   Future<ProfilePhotoRequirement> getState() async {
     try {
-      final response = await _dio.get<Map<String, dynamic>>(
+      final response = await _handler.request<Map<String, dynamic>>(
         '/api/profile/photo/state',
+        method: 'GET',
         options: protectedSessionOptions,
       );
       final data = response.data?['data'];
@@ -99,7 +109,7 @@ class ApiProfilePhotoRepository implements ProfilePhotoRepository {
             map['replacementRequired'] == true,
         reason: (map['photoChangeReason'] ?? map['reason']) as String?,
       );
-    } on DioException catch (error) {
+    } on ApiTransportException catch (error) {
       throw _failureFor(error);
     }
   }
@@ -138,28 +148,25 @@ class ApiProfilePhotoRepository implements ProfilePhotoRepository {
         _ => false,
       };
 
-  ProfilePhotoFailure _failureFor(DioException error) {
-    final body = error.response?.data;
+  ProfilePhotoFailure _failureFor(ApiTransportException error) {
+    final body = error.responseData;
     final map = body is Map<String, dynamic> ? body : null;
     final data = map?['data'];
     final details = data is Map<String, dynamic> ? data : null;
-    if (error.response?.statusCode == 400 && details?['refusedByAi'] == true) {
+    if (error.statusCode == 400 && details?['refusedByAi'] == true) {
       return ProfilePhotoFailure(
         ProfilePhotoFailureType.rejectedByAi,
         message: map?['message'] as String?,
         aiReason: details?['aiReason'] as String?,
       );
     }
-    return ProfilePhotoFailure(switch (error.response?.statusCode) {
+    return ProfilePhotoFailure(switch (error.statusCode) {
       400 => ProfilePhotoFailureType.invalidFile,
       401 => ProfilePhotoFailureType.unauthorized,
       403 => ProfilePhotoFailureType.forbidden,
       413 => ProfilePhotoFailureType.tooLarge,
       final status? when status >= 500 => ProfilePhotoFailureType.server,
-      _
-          when error.type == DioExceptionType.connectionTimeout ||
-              error.type == DioExceptionType.sendTimeout ||
-              error.type == DioExceptionType.receiveTimeout =>
+      _ when error.kind == ApiTransportFailureKind.timeout =>
         ProfilePhotoFailureType.timeout,
       _ => ProfilePhotoFailureType.unknown,
     }, message: map?['message'] as String?);

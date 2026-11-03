@@ -6,6 +6,11 @@ import 'package:flutter_application_1/core/config/app_config.dart';
 import 'package:flutter_application_1/core/network/session_cookie_store.dart';
 import 'package:flutter_application_1/core/network/session_coordinator.dart';
 
+/// Владеет настроенным Dio, CookieJar и сохранением серверной сессии.
+///
+/// Каждый экземпляр привязан к одному поколению [SessionCoordinator]. Его
+/// interceptor-ы отклоняют устаревшие ответы и передают protected HTTP 401 в
+/// централизованный поток завершения сессии.
 class ApiClient {
   late final Dio dio;
   final CookieJar cookieJar;

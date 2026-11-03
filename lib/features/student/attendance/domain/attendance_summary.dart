@@ -1,3 +1,4 @@
+/// Нормализованный status записи истории посещаемости.
 enum AttendanceRecordStatus {
   present(1),
   late(2),
@@ -17,6 +18,7 @@ enum AttendanceRecordStatus {
   }
 }
 
+/// Агрегированная посещаемость по одной дисциплине.
 class SubjectAttendanceSummary {
   const SubjectAttendanceSummary({
     required this.subjectIdEnc,
@@ -59,6 +61,7 @@ class SubjectAttendanceSummary {
   }
 }
 
+/// Одна серверная запись истории посещаемости.
 class AttendanceHistoryRecord {
   const AttendanceHistoryRecord({
     required this.date,
@@ -98,6 +101,7 @@ class AttendanceHistoryRecord {
   }
 }
 
+/// Полная сводка текущего студента за подтверждённый учебный период.
 class MyAttendanceSummary {
   const MyAttendanceSummary({
     required this.termIdEnc,

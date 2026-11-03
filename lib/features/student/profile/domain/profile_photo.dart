@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+/// Контекстная классификация ошибок photo API.
 enum ProfilePhotoFailureType {
   invalidFile,
   tooLarge,
@@ -11,6 +12,7 @@ enum ProfilePhotoFailureType {
   unknown,
 }
 
+/// Typed failure операции с фотографией профиля.
 class ProfilePhotoFailure implements Exception {
   const ProfilePhotoFailure(this.type, {this.message, this.aiReason});
 
@@ -19,6 +21,7 @@ class ProfilePhotoFailure implements Exception {
   final String? aiReason;
 }
 
+/// Проверенный локальный файл, подготовленный к multipart upload.
 class ProfilePhotoFile {
   const ProfilePhotoFile({
     required this.bytes,
@@ -31,6 +34,7 @@ class ProfilePhotoFile {
   final String mimeType;
 }
 
+/// Серверное требование заменить фотографию и безопасная причина модерации.
 class ProfilePhotoRequirement {
   const ProfilePhotoRequirement({
     required this.replacementRequired,

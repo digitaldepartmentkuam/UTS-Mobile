@@ -1,0 +1,291 @@
+import 'package:dio/dio.dart';
+
+import 'api_client.dart';
+
+/// Общая классификация сбоев, возникающих до получения корректного API-ответа.
+enum ApiTransportFailureKind {
+  timeout,
+  connection,
+  tls,
+  cancelled,
+  invalidResponse,
+  http,
+  unknown,
+}
+
+/// Инфраструктурная ошибка HTTP-вызова с сохранением исходного контекста Dio.
+///
+/// Репозитории должны преобразовывать её в собственные feature-specific ошибки.
+/// В частности, значение [statusCode] нельзя интерпретировать одинаково для
+/// login, protected-запросов и logout.
+class ApiTransportException implements Exception {
+  const ApiTransportException({
+    required this.kind,
+    this.statusCode,
+    this.message,
+    this.responseData,
+    this.source,
+  });
+
+  final ApiTransportFailureKind kind;
+  final int? statusCode;
+  final String? message;
+
+  /// Неизменённое тело HTTP-ошибки для feature-specific parsing.
+  final Object? responseData;
+  final DioException? source;
+}
+
+/// Серверный отказ внутри корректного JSON envelope.
+///
+/// Такой отказ отличается от HTTP/transport failure: сервер мог вернуть HTTP
+/// 200, но явно указать `success: false`.
+class ApiEnvelopeException implements Exception {
+  const ApiEnvelopeException({
+    this.statusCode,
+    this.message,
+    this.errors,
+    this.requestId,
+  });
+
+  final int? statusCode;
+  final String? message;
+  final Object? errors;
+  final String? requestId;
+}
+
+/// Проверенный результат стандартного UTS JSON envelope.
+class ApiEnvelope<T> {
+  const ApiEnvelope({
+    required this.data,
+    required this.statusCode,
+    this.message,
+    this.requestId,
+  });
+
+  final T data;
+  final int statusCode;
+  final String? message;
+  final String? requestId;
+}
+
+/// Выполняет инфраструктурную часть запросов через существующий [Dio].
+///
+/// Handler не создаёт Dio, не управляет cookie или поколениями сессий и не
+/// выполняет retry. Переданные [Options] проходят через interceptor-ы
+/// [ApiClient], поэтому `SessionRequestPolicy` и generation fencing сохраняются.
+class ApiHandler {
+  const ApiHandler(this._dio);
+
+  final Dio _dio;
+
+  /// Выполняет запрос без навязывания JSON envelope.
+  ///
+  /// Используется также для binary response и endpoint-ов без body. [data]
+  /// допускает JSON и [FormData]. Отменённые stale-запросы возвращаются как
+  /// [ApiTransportFailureKind.cancelled], а не скрываются.
+  Future<Response<T>> request<T>(
+    String path, {
+    required String method,
+    Object? data,
+    Map<String, dynamic>? queryParameters,
+    Options? options,
+    CancelToken? cancelToken,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    try {
+      return await _dio.request<T>(
+        path,
+        data: data,
+        queryParameters: queryParameters,
+        options: (options ?? Options()).copyWith(method: method),
+        cancelToken: cancelToken,
+        onSendProgress: onSendProgress,
+        onReceiveProgress: onReceiveProgress,
+      );
+    } on DioException catch (error) {
+      throw _transportFailure(error);
+    }
+  }
+
+  /// Выполняет GET и разбирает стандартный UTS envelope.
+  Future<ApiEnvelope<T>> getData<T>(
+    String path, {
+    required T Function(Object? data) decode,
+    Map<String, dynamic>? queryParameters,
+    Options? options,
+    CancelToken? cancelToken,
+    bool allowNullData = false,
+  }) => _requestData(
+    path,
+    method: 'GET',
+    decode: decode,
+    queryParameters: queryParameters,
+    options: options,
+    cancelToken: cancelToken,
+    allowNullData: allowNullData,
+  );
+
+  /// Выполняет POST и разбирает стандартный UTS envelope без auto-retry.
+  Future<ApiEnvelope<T>> postData<T>(
+    String path, {
+    required T Function(Object? data) decode,
+    Object? data,
+    Map<String, dynamic>? queryParameters,
+    Options? options,
+    CancelToken? cancelToken,
+    bool allowNullData = false,
+  }) => _requestData(
+    path,
+    method: 'POST',
+    decode: decode,
+    data: data,
+    queryParameters: queryParameters,
+    options: options,
+    cancelToken: cancelToken,
+    allowNullData: allowNullData,
+  );
+
+  /// Выполняет PATCH и разбирает стандартный UTS envelope без auto-retry.
+  Future<ApiEnvelope<T>> patchData<T>(
+    String path, {
+    required T Function(Object? data) decode,
+    Object? data,
+    Map<String, dynamic>? queryParameters,
+    Options? options,
+    CancelToken? cancelToken,
+    bool allowNullData = false,
+  }) => _requestData(
+    path,
+    method: 'PATCH',
+    decode: decode,
+    data: data,
+    queryParameters: queryParameters,
+    options: options,
+    cancelToken: cancelToken,
+    allowNullData: allowNullData,
+  );
+
+  /// Выполняет DELETE и разбирает стандартный UTS envelope без auto-retry.
+  Future<ApiEnvelope<T>> deleteData<T>(
+    String path, {
+    required T Function(Object? data) decode,
+    Object? data,
+    Map<String, dynamic>? queryParameters,
+    Options? options,
+    CancelToken? cancelToken,
+    bool allowNullData = false,
+  }) => _requestData(
+    path,
+    method: 'DELETE',
+    decode: decode,
+    data: data,
+    queryParameters: queryParameters,
+    options: options,
+    cancelToken: cancelToken,
+    allowNullData: allowNullData,
+  );
+
+  Future<ApiEnvelope<T>> _requestData<T>(
+    String path, {
+    required String method,
+    required T Function(Object? data) decode,
+    Object? data,
+    Map<String, dynamic>? queryParameters,
+    Options? options,
+    CancelToken? cancelToken,
+    required bool allowNullData,
+  }) async {
+    final response = await request<Object?>(
+      path,
+      method: method,
+      data: data,
+      queryParameters: queryParameters,
+      options: options,
+      cancelToken: cancelToken,
+    );
+    if (response.statusCode == 204 && allowNullData) {
+      return ApiEnvelope(
+        data: _decode(decode, null),
+        statusCode: response.statusCode!,
+      );
+    }
+    final body = response.data;
+    if (body is! Map) throw _invalidResponse();
+    final envelope = Map<String, dynamic>.from(body);
+    final success = envelope['success'];
+    if (success is! bool) throw _invalidResponse();
+    final envelopeStatus = envelope['status'];
+    final status = envelopeStatus is int
+        ? envelopeStatus
+        : response.statusCode ?? 0;
+    if (!success) {
+      throw ApiEnvelopeException(
+        statusCode: status,
+        message: _string(envelope['message']),
+        errors: envelope['errors'],
+        requestId: _string(envelope['requestId']),
+      );
+    }
+    final value = envelope['data'];
+    if (value == null && !allowNullData) throw _invalidResponse();
+    return ApiEnvelope(
+      data: _decode(decode, value),
+      statusCode: status,
+      message: _string(envelope['message']),
+      requestId: _string(envelope['requestId']),
+    );
+  }
+
+  T _decode<T>(T Function(Object? data) decode, Object? value) {
+    try {
+      return decode(value);
+    } on ApiTransportException {
+      rethrow;
+    } catch (_) {
+      throw _invalidResponse();
+    }
+  }
+
+  ApiTransportException _invalidResponse() =>
+      const ApiTransportException(kind: ApiTransportFailureKind.invalidResponse);
+
+  ApiTransportException _transportFailure(DioException error) {
+    final status = error.response?.statusCode;
+    final responseData = error.response?.data;
+    final message = responseData is Map
+        ? _string(responseData['message'])
+        : null;
+    return ApiTransportException(
+      kind: error.error is FormatException
+          ? ApiTransportFailureKind.invalidResponse
+          : status != null
+          ? ApiTransportFailureKind.http
+          : switch (error.type) {
+              DioExceptionType.connectionTimeout ||
+              DioExceptionType.sendTimeout ||
+              DioExceptionType.receiveTimeout => ApiTransportFailureKind.timeout,
+              DioExceptionType.badCertificate => ApiTransportFailureKind.tls,
+              DioExceptionType.cancel => ApiTransportFailureKind.cancelled,
+              DioExceptionType.connectionError => _isTls(error)
+                  ? ApiTransportFailureKind.tls
+                  : ApiTransportFailureKind.connection,
+              _ => ApiTransportFailureKind.unknown,
+            },
+      statusCode: status,
+      message: message,
+      responseData: responseData,
+      source: error,
+    );
+  }
+
+  bool _isTls(DioException error) {
+    final text = '${error.error}'.toLowerCase();
+    return text.contains('certificate') ||
+        text.contains('handshake') ||
+        text.contains('tls');
+  }
+
+  String? _string(Object? value) => value is String ? value : null;
+}

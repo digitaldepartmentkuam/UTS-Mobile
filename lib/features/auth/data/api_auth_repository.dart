@@ -1,15 +1,16 @@
-import 'package:dio/dio.dart';
-
 import 'package:flutter_application_1/core/network/api_client.dart';
+import 'package:flutter_application_1/core/network/api_handler.dart';
 import 'package:flutter_application_1/core/network/session_coordinator.dart';
 import 'package:flutter_application_1/features/auth/domain/auth_failure.dart';
 import 'package:flutter_application_1/features/auth/domain/auth_repository.dart';
 import 'package:flutter_application_1/features/auth/domain/auth_user.dart';
 
 class ApiAuthRepository implements AuthRepository {
-  ApiAuthRepository(this._client);
+  ApiAuthRepository(this._client, [ApiHandler? handler])
+    : _handler = handler ?? ApiHandler(_client.dio);
 
   final ApiClient _client;
+  final ApiHandler _handler;
 
   @override
   Future<bool> hasSession() => _client.hasSessionCookie();
@@ -17,8 +18,9 @@ class ApiAuthRepository implements AuthRepository {
   @override
   Future<AuthUser> login(String username, String password) async {
     try {
-      final response = await _client.dio.post<Map<String, dynamic>>(
+      final response = await _handler.request<Map<String, dynamic>>(
         '/api/auth/login',
+        method: 'POST',
         data: {'username': username, 'password': password},
         options: sessionOptions(SessionRequestPolicy.login),
       );
@@ -26,7 +28,7 @@ class ApiAuthRepository implements AuthRepository {
       final data = body?['data'];
       final user = data is Map<String, dynamic> ? data['user'] : null;
       return _parseUser(user);
-    } on DioException catch (error) {
+    } on ApiTransportException catch (error) {
       throw _mapLoginFailure(error);
     } on AuthFailure {
       rethrow;
@@ -38,12 +40,13 @@ class ApiAuthRepository implements AuthRepository {
   @override
   Future<AuthUser> getCurrentUser() async {
     try {
-      final response = await _client.dio.get<Map<String, dynamic>>(
+      final response = await _handler.request<Map<String, dynamic>>(
         '/api/auth/me',
+        method: 'GET',
         options: protectedSessionOptions,
       );
       return _parseUser(response.data?['data']);
-    } on DioException catch (error) {
+    } on ApiTransportException catch (error) {
       throw _mapAuthenticatedFailure(error);
     } on AuthFailure {
       rethrow;
@@ -55,12 +58,13 @@ class ApiAuthRepository implements AuthRepository {
   @override
   Future<void> updateProfile(AuthProfileUpdate update) async {
     try {
-      await _client.dio.patch<Map<String, dynamic>>(
+      await _handler.request<Map<String, dynamic>>(
         '/api/auth/profile',
+        method: 'PATCH',
         data: update.toJson(),
         options: protectedSessionOptions,
       );
-    } on DioException catch (error) {
+    } on ApiTransportException catch (error) {
       throw _mapAuthenticatedFailure(error);
     }
   }
@@ -68,11 +72,12 @@ class ApiAuthRepository implements AuthRepository {
   @override
   Future<void> logout() async {
     try {
-      await _client.dio.post<void>(
+      await _handler.request<void>(
         '/api/auth/logout',
+        method: 'POST',
         options: sessionOptions(SessionRequestPolicy.logout),
       );
-    } on DioException catch (error) {
+    } on ApiTransportException catch (error) {
       final failure = _mapAuthenticatedFailure(error);
       if (failure.type != AuthFailureType.sessionExpired) throw failure;
     } finally {
@@ -96,23 +101,24 @@ class ApiAuthRepository implements AuthRepository {
     return user;
   }
 
-  AuthFailure _mapLoginFailure(DioException error) => _mapDioFailure(
+  AuthFailure _mapLoginFailure(ApiTransportException error) => _mapFailure(
     error,
     unauthorizedType: AuthFailureType.invalidCredentials,
   );
 
-  AuthFailure _mapAuthenticatedFailure(DioException error) => _mapDioFailure(
-    error,
-    unauthorizedType: AuthFailureType.sessionExpired,
-  );
+  AuthFailure _mapAuthenticatedFailure(ApiTransportException error) =>
+      _mapFailure(
+        error,
+        unauthorizedType: AuthFailureType.sessionExpired,
+      );
 
-  AuthFailure _mapDioFailure(
-    DioException error, {
+  AuthFailure _mapFailure(
+    ApiTransportException error, {
     required AuthFailureType unauthorizedType,
   }) {
-    final status = error.response?.statusCode;
+    final status = error.statusCode;
     if (status != null) {
-      final body = error.response?.data;
+      final body = error.responseData;
       final message = body is Map<String, dynamic>
           ? body['message'] as String?
           : null;
@@ -131,21 +137,13 @@ class ApiAuthRepository implements AuthRepository {
       );
     }
 
-    return AuthFailure(switch (error.type) {
-      DioExceptionType.connectionTimeout ||
-      DioExceptionType.sendTimeout ||
-      DioExceptionType.receiveTimeout => AuthFailureType.timeout,
-      DioExceptionType.connectionError =>
-        _isTlsError(error) ? AuthFailureType.tls : AuthFailureType.connection,
-      DioExceptionType.badCertificate => AuthFailureType.tls,
+    return AuthFailure(switch (error.kind) {
+      ApiTransportFailureKind.timeout => AuthFailureType.timeout,
+      ApiTransportFailureKind.connection => AuthFailureType.connection,
+      ApiTransportFailureKind.tls => AuthFailureType.tls,
+      ApiTransportFailureKind.invalidResponse =>
+        AuthFailureType.invalidResponse,
       _ => AuthFailureType.unknown,
     });
-  }
-
-  bool _isTlsError(DioException error) {
-    final text = '${error.error}'.toLowerCase();
-    return text.contains('certificate') ||
-        text.contains('handshake') ||
-        text.contains('tls');
   }
 }

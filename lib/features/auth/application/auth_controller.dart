@@ -64,6 +64,10 @@ class AuthProfileUpdateResult {
   bool get isSaved => issue == null;
 }
 
+/// Состояние проверки, входа, синхронизации профиля или активной сессии.
+///
+/// [authenticated] публикуется только после подтверждения полного student
+/// profile через `/api/auth/me`.
 class AuthState {
   const AuthState(this.status, {this.user, this.message});
 
@@ -84,13 +88,21 @@ class AuthState {
 }
 
 final authRepositoryProvider = Provider<AuthRepository>((ref) {
-  return ApiAuthRepository(ref.watch(apiClientProvider));
+  return ApiAuthRepository(
+    ref.watch(apiClientProvider),
+    ref.watch(apiHandlerProvider),
+  );
 });
 
 final authStateProvider = NotifierProvider<AuthController, AuthState>(
   AuthController.new,
 );
 
+/// Управляет авторизацией и переходами состояния пользовательской сессии.
+///
+/// Контроллер не хранит пароль и делегирует cookie/generation fencing сетевой
+/// инфраструктуре. Временная ошибка синхронизации профиля сохраняет сессию и
+/// допускает повтор только GET `/api/auth/me`.
 class AuthController extends Notifier<AuthState> {
   bool _updatingProfile = false;
   int? _syncingLoginProfileGeneration;

@@ -1,5 +1,6 @@
 import 'auth_user.dart';
 
+/// Разрешённые изменения профиля, отправляемые только для заданных полей.
 class AuthProfileUpdate {
   const AuthProfileUpdate({
     this.username,
@@ -23,6 +24,10 @@ class AuthProfileUpdate {
   }
 }
 
+/// Контракт серверной авторизации и профиля текущего пользователя.
+///
+/// Реализация обязана сохранять различие между login 401 и protected 401 и не
+/// должна обходить session policies существующего ApiClient.
 abstract interface class AuthRepository {
   Future<bool> hasSession();
   Future<AuthUser> login(String username, String password);

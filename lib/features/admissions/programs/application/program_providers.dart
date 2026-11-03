@@ -9,7 +9,9 @@ import 'package:flutter_application_1/features/admissions/programs/domain/progra
 
 final programRepositoryProvider = Provider<ProgramRepository>((ref) {
   return switch (DataSourceConfig.current) {
-    DataSource.api => ApiProgramRepository(ref.watch(dioProvider)),
+    DataSource.api => ApiProgramRepository.withHandler(
+      ref.watch(apiHandlerProvider),
+    ),
     DataSource.mock => MockProgramRepository(),
   };
 });

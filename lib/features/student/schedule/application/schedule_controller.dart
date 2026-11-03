@@ -9,7 +9,7 @@ import '../domain/attendance_models.dart';
 import '../../attendance/application/attendance_summary_provider.dart';
 
 final scheduleRepositoryProvider = Provider<ScheduleRepository>((ref) {
-  return ApiScheduleRepository(ref.watch(dioProvider));
+  return ApiScheduleRepository.withHandler(ref.watch(apiHandlerProvider));
 });
 
 final scheduleProvider =
@@ -18,6 +18,7 @@ final scheduleProvider =
       retry: (_, _) => null,
     );
 
+/// Снимок расписания, выбранной недели и доступных фильтров UI.
 class ScheduleState {
   const ScheduleState({
     required this.student,
@@ -57,6 +58,10 @@ class ScheduleState {
       );
 }
 
+/// Загружает расписание студента и управляет навигацией по учебным неделям.
+///
+/// Расчёт отображаемых дней остаётся в application layer; HTTP и parsing
+/// делегируются [ScheduleRepository].
 class ScheduleController extends AsyncNotifier<ScheduleState> {
   @override
   Future<ScheduleState> build() => _loadInitial();
@@ -189,6 +194,7 @@ final attendanceActionProvider =
       Map<String, AsyncValue<CheckinResult?>>
     >(AttendanceActionController.new);
 
+/// Выполняет QR/PIN check-in и защищает UI от параллельной отправки.
 class AttendanceActionController
     extends Notifier<Map<String, AsyncValue<CheckinResult?>>> {
   @override

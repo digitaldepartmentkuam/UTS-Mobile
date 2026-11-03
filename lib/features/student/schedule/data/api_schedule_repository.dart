@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:dio/dio.dart';
 
+import '../../../../core/network/api_handler.dart';
 import '../../../../core/network/session_coordinator.dart';
 
 import '../domain/schedule_models.dart';
@@ -8,9 +9,14 @@ import '../domain/schedule_repository.dart';
 import '../domain/schedule_references.dart';
 import '../domain/attendance_models.dart';
 
+/// Dio-реализация расписания и check-in с endpoint-specific parsing.
+///
+/// Выполнение HTTP унифицировано через ApiHandler, а parsing verdict и
+/// feature-specific failures остаются в этом репозитории.
 class ApiScheduleRepository implements ScheduleRepository {
-  ApiScheduleRepository(this._dio);
-  final Dio _dio;
+  ApiScheduleRepository(Dio dio) : this.withHandler(ApiHandler(dio));
+  ApiScheduleRepository.withHandler(this._handler);
+  final ApiHandler _handler;
 
   Map<String, dynamic> _data(Response<Map<String, dynamic>> response) {
     final value = response.data?['data'];
@@ -32,22 +38,24 @@ class ApiScheduleRepository implements ScheduleRepository {
     try {
       return StudentProfile.fromJson(
         _data(
-          await _dio.get<Map<String, dynamic>>(
+          await _handler.request<Map<String, dynamic>>(
             '/api/student/me',
+            method: 'GET',
             options: protectedSessionOptions,
           ),
         ),
       );
-    } on DioException catch (e) {
-      throw ScheduleFailure(e.response?.statusCode, e);
+    } on ApiTransportException catch (e) {
+      throw ScheduleFailure(e.statusCode, e);
     }
   }
 
   @override
   Future<List<AcademicTerm>> getTerms() async {
     try {
-      final response = await _dio.get<Map<String, dynamic>>(
+      final response = await _handler.request<Map<String, dynamic>>(
         '/api/timetable/terms/all',
+        method: 'GET',
         options: protectedSessionOptions,
       );
       final value = response.data?['data'];
@@ -60,8 +68,8 @@ class ApiScheduleRepository implements ScheduleRepository {
           .whereType<Map<String, dynamic>>()
           .map(AcademicTerm.fromJson)
           .toList();
-    } on DioException catch (e) {
-      throw ScheduleFailure(e.response?.statusCode, e);
+    } on ApiTransportException catch (e) {
+      throw ScheduleFailure(e.statusCode, e);
     }
   }
 
@@ -72,8 +80,9 @@ class ApiScheduleRepository implements ScheduleRepository {
     required int week,
   }) async {
     try {
-      final response = await _dio.get<Map<String, dynamic>>(
+      final response = await _handler.request<Map<String, dynamic>>(
         '/api/timetable/grid/byGroup',
+        method: 'GET',
         queryParameters: {
           'termIdEnc': termIdEnc,
           'idEnc': groupIdEnc,
@@ -91,13 +100,13 @@ class ApiScheduleRepository implements ScheduleRepository {
         );
       }
       return grid;
-    } on DioException catch (e) {
+    } on ApiTransportException catch (e) {
       if (kDebugMode) {
         debugPrint(
-          '[schedule] gridStatus=${e.response?.statusCode ?? 'network-error'}',
+          '[schedule] gridStatus=${e.statusCode ?? 'network-error'}',
         );
       }
-      throw ScheduleFailure(e.response?.statusCode, e);
+      throw ScheduleFailure(e.statusCode, e);
     } on FormatException catch (e) {
       throw ScheduleFailure(null, e);
     }
@@ -106,8 +115,9 @@ class ApiScheduleRepository implements ScheduleRepository {
   @override
   Future<MyAttendanceStatus> getAttendanceStatus(String sessionIdEnc) async {
     try {
-      final response = await _dio.get<Map<String, dynamic>>(
+      final response = await _handler.request<Map<String, dynamic>>(
         '/api/attendance/myStatus',
+        method: 'GET',
         queryParameters: {'sessionIdEnc': sessionIdEnc},
         options: protectedSessionOptions,
       );
@@ -116,7 +126,7 @@ class ApiScheduleRepository implements ScheduleRepository {
         throw const AttendanceFailure(statusCode: null);
       }
       return MyAttendanceStatus.fromJson(value);
-    } on DioException catch (e) {
+    } on ApiTransportException catch (e) {
       throw _attendanceFailure(e);
     }
   }
@@ -141,8 +151,9 @@ class ApiScheduleRepository implements ScheduleRepository {
 
   Future<CheckinResult> _checkin(String path, Map<String, String> body) async {
     try {
-      final response = await _dio.post<Map<String, dynamic>>(
+      final response = await _handler.request<Map<String, dynamic>>(
         path,
+        method: 'POST',
         data: body,
         options: protectedSessionOptions,
       );
@@ -158,17 +169,17 @@ class ApiScheduleRepository implements ScheduleRepository {
         );
       }
       return result;
-    } on DioException catch (e) {
+    } on ApiTransportException catch (e) {
       throw _attendanceFailure(e);
     }
   }
 
-  AttendanceFailure _attendanceFailure(DioException error) {
-    final body = error.response?.data;
+  AttendanceFailure _attendanceFailure(ApiTransportException error) {
+    final body = error.responseData;
     final map = body is Map<String, dynamic> ? body : const <String, dynamic>{};
     final details = map['details'];
     return AttendanceFailure(
-      statusCode: error.response?.statusCode,
+      statusCode: error.statusCode,
       serverCode: details is Map<String, dynamic>
           ? details['code']?.toString()
           : null,
@@ -182,8 +193,9 @@ class ApiScheduleRepository implements ScheduleRepository {
     int pageSize = 2000,
   }) async {
     try {
-      final response = await _dio.get<Map<String, dynamic>>(
+      final response = await _handler.request<Map<String, dynamic>>(
         '/api/subject/all',
+        method: 'GET',
         queryParameters: {
           'pageNumber': pageNumber,
           'pageSize': pageSize,
@@ -212,16 +224,17 @@ class ApiScheduleRepository implements ScheduleRepository {
         pageSize: (container['pageSize'] as num?)?.toInt() ?? pageSize,
         totalCount: (container['totalCount'] as num?)?.toInt(),
       );
-    } on DioException catch (e) {
-      throw ScheduleFailure(e.response?.statusCode, e);
+    } on ApiTransportException catch (e) {
+      throw ScheduleFailure(e.statusCode, e);
     }
   }
 
   @override
   Future<Map<String, String>> getRooms() async {
     try {
-      final response = await _dio.get<Map<String, dynamic>>(
+      final response = await _handler.request<Map<String, dynamic>>(
         '/api/room/all',
+        method: 'GET',
         options: protectedSessionOptions,
       );
       return _mapReferences(
@@ -229,16 +242,17 @@ class ApiScheduleRepository implements ScheduleRepository {
         idField: 'roomID_Enc',
         nameFor: (row) => row['roomNumber']?.toString(),
       );
-    } on DioException catch (e) {
-      throw ScheduleFailure(e.response?.statusCode, e);
+    } on ApiTransportException catch (e) {
+      throw ScheduleFailure(e.statusCode, e);
     }
   }
 
   @override
   Future<Map<String, String>> getTeachers() async {
     try {
-      final response = await _dio.get<Map<String, dynamic>>(
+      final response = await _handler.request<Map<String, dynamic>>(
         '/api/studentgroups/curatorCandidates',
+        method: 'GET',
         options: protectedSessionOptions,
       );
       return _mapReferences(
@@ -250,16 +264,17 @@ class ApiScheduleRepository implements ScheduleRepository {
           return '${row['lastName'] ?? ''} ${row['firstName'] ?? ''}'.trim();
         },
       );
-    } on DioException catch (e) {
-      throw ScheduleFailure(e.response?.statusCode, e);
+    } on ApiTransportException catch (e) {
+      throw ScheduleFailure(e.statusCode, e);
     }
   }
 
   @override
   Future<Map<String, String>> getGroups() async {
     try {
-      final response = await _dio.get<Map<String, dynamic>>(
+      final response = await _handler.request<Map<String, dynamic>>(
         '/api/student/groups',
+        method: 'GET',
         options: protectedSessionOptions,
       );
       return _mapReferences(
@@ -267,8 +282,8 @@ class ApiScheduleRepository implements ScheduleRepository {
         idField: 'groupID_Enc',
         nameFor: (row) => row['groupName'] as String?,
       );
-    } on DioException catch (e) {
-      throw ScheduleFailure(e.response?.statusCode, e);
+    } on ApiTransportException catch (e) {
+      throw ScheduleFailure(e.statusCode, e);
     }
   }
 

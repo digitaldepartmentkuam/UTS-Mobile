@@ -1,3 +1,4 @@
+/// Состояние доступности PIN/QR check-in для занятия.
 enum AttendanceCodeState {
   open,
   notYet,
@@ -14,6 +15,7 @@ enum AttendanceCodeState {
   };
 }
 
+/// Нормализованный бизнес-результат попытки отметки посещаемости.
 enum CheckinVerdict {
   present,
   late,
@@ -32,6 +34,7 @@ enum CheckinVerdict {
   };
 }
 
+/// Текущий attendance status студента для конкретного занятия.
 class MyAttendanceStatus {
   const MyAttendanceStatus({
     required this.marked,
@@ -71,6 +74,7 @@ class MyAttendanceStatus {
       );
 }
 
+/// Подтверждённый сервером результат QR/PIN check-in.
 class CheckinResult {
   const CheckinResult({
     required this.status,
@@ -87,6 +91,7 @@ class CheckinResult {
   );
 }
 
+/// Контекстная ошибка attendance endpoint.
 class AttendanceFailure implements Exception {
   const AttendanceFailure({
     required this.statusCode,
@@ -98,6 +103,7 @@ class AttendanceFailure implements Exception {
   final String? safeMessage;
 }
 
+/// Проверенный payload доверенной QR-ссылки без выполнения HTTP-запроса.
 class AttendanceQrPayload {
   const AttendanceQrPayload({required this.sessionIdEnc, required this.token});
   final String sessionIdEnc;
@@ -127,6 +133,7 @@ class AttendanceQrPayload {
   }
 }
 
+/// Не допускает повторную отправку одного QR token в коротком интервале.
 class QrSubmissionGate {
   final Set<String> _seen = {};
   bool accept(String raw) => _seen.add(raw);

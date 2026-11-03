@@ -27,9 +27,10 @@ class _OfficialPdfScreenState extends ConsumerState<OfficialPdfScreen> {
 
   Future<void> _validate() async {
     final response = await ref
-        .read(dioProvider)
-        .get<List<int>>(
+        .read(apiHandlerProvider)
+        .request<List<int>>(
           widget.url.toString(),
+          method: 'GET',
           options: Options(
             responseType: ResponseType.bytes,
             receiveTimeout: const Duration(seconds: 20),

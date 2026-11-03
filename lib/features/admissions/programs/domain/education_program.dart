@@ -1,3 +1,4 @@
+/// Нормализованная запись образовательной программы admissions API.
 class EducationProgram {
   final String id;
   final String code;

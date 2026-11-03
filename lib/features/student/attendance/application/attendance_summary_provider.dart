@@ -7,7 +7,9 @@ import '../domain/attendance_summary_repository.dart';
 
 final attendanceSummaryRepositoryProvider =
     Provider<AttendanceSummaryRepository>((ref) {
-      return ApiAttendanceSummaryRepository(ref.watch(dioProvider));
+      return ApiAttendanceSummaryRepository.withHandler(
+        ref.watch(apiHandlerProvider),
+      );
     });
 
 final myAttendanceSummaryProvider =

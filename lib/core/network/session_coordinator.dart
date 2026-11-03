@@ -5,6 +5,7 @@ import 'package:dio/dio.dart';
 const sessionPolicyExtraKey = 'uts.session.policy';
 const sessionGenerationExtraKey = 'uts.session.generation';
 
+/// Контекст запроса, определяющий допустимую семантику HTTP 401.
 enum SessionRequestPolicy { public, login, protected, logout }
 
 final protectedSessionOptions = Options(
@@ -15,12 +16,17 @@ Options sessionOptions(SessionRequestPolicy policy) => Options(
   extra: {sessionPolicyExtraKey: policy},
 );
 
+/// Однократное уведомление об истечении конкретного поколения сессии.
 class SessionExpiredEvent {
   const SessionExpiredEvent(this.generation);
 
   final int generation;
 }
 
+/// Координирует жизненный цикл пользовательских сессий через поколения.
+///
+/// Поколение монотонно увеличивается при очистке сессии. Запросы, storage
+/// operations и HTTP 401 от старых поколений не могут повлиять на новое.
 class SessionCoordinator {
   int _generation = 0;
   final _expired = StreamController<SessionExpiredEvent>.broadcast(sync: true);

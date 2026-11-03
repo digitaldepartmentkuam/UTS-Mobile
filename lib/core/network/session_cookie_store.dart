@@ -3,12 +3,16 @@ import 'dart:io';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
+/// Хранилище только сериализованных session cookie между запусками приложения.
 abstract interface class SessionCookieStore {
   Future<List<Cookie>> read();
   Future<void> write(List<Cookie> cookies);
   Future<void> clear();
 }
 
+/// Сохраняет session cookie в платформенном secure storage.
+///
+/// Повреждённые и истёкшие записи не восстанавливаются.
 class SecureSessionCookieStore implements SessionCookieStore {
   SecureSessionCookieStore({FlutterSecureStorage? storage})
     : _storage =
@@ -85,6 +89,7 @@ class SecureSessionCookieStore implements SessionCookieStore {
   }
 }
 
+/// In-memory реализация для unit-тестов без доступа к secure storage.
 class MemorySessionCookieStore implements SessionCookieStore {
   List<Cookie> cookies = const [];
 

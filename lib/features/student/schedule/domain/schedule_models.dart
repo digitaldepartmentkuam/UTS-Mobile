@@ -1,3 +1,4 @@
+/// Нормализованный тип занятия для отображения и фильтрации.
 enum LessonType {
   unknown(-1, 'Тип не указан'),
   lecture(0, 'Лекция'),
@@ -34,6 +35,7 @@ enum TimetableSessionState {
   }
 }
 
+/// Минимальные данные студента, необходимые расписанию.
 class StudentProfile {
   const StudentProfile({
     required this.idEnc,
@@ -59,6 +61,7 @@ class StudentProfile {
   );
 }
 
+/// Учебный период с серверными идентификаторами и календарными границами.
 class AcademicTerm {
   const AcademicTerm({
     required this.idEnc,
@@ -102,6 +105,7 @@ class AcademicTerm {
   }
 }
 
+/// Временной слот учебного дня.
 class LessonSlot {
   const LessonSlot({
     required this.number,
@@ -153,6 +157,7 @@ class SessionGroup {
   );
 }
 
+/// Одно занятие расписания с группой, преподавателем и аудиторией.
 class TimetableSession {
   const TimetableSession({
     required this.idEnc,
@@ -233,6 +238,7 @@ class TimetableSession {
   }
 }
 
+/// Серверная сетка занятий для выбранного периода.
 class TimetableGrid {
   const TimetableGrid({
     required this.weekNo,
@@ -279,6 +285,7 @@ class TimetableGrid {
   }
 }
 
+/// Результат применения локальных фильтров к загруженному расписанию.
 class ScheduleFilterResult {
   const ScheduleFilterResult({
     required this.sessions,

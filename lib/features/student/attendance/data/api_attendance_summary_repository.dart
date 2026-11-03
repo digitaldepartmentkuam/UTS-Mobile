@@ -1,19 +1,27 @@
 import 'package:dio/dio.dart';
 
+import '../../../../core/network/api_handler.dart';
 import '../../../../core/network/session_coordinator.dart';
 
 import '../domain/attendance_summary.dart';
 import '../domain/attendance_summary_repository.dart';
 
+/// Protected ApiHandler-репозиторий сводки посещаемости.
+///
+/// Проверяет соответствие `termIdEnc` и сохраняет различие между 401, 403 и
+/// повреждённым ответом.
 class ApiAttendanceSummaryRepository implements AttendanceSummaryRepository {
-  const ApiAttendanceSummaryRepository(this._dio);
-  final Dio _dio;
+  ApiAttendanceSummaryRepository(Dio dio)
+    : this.withHandler(ApiHandler(dio));
+  const ApiAttendanceSummaryRepository.withHandler(this._handler);
+  final ApiHandler _handler;
 
   @override
   Future<MyAttendanceSummary> getMySummary(String termIdEnc) async {
     try {
-      final response = await _dio.get<Map<String, dynamic>>(
+      final response = await _handler.request<Map<String, dynamic>>(
         '/api/attendance/mySummary',
+        method: 'GET',
         queryParameters: {'termIdEnc': termIdEnc},
         options: protectedSessionOptions,
       );
@@ -26,8 +34,8 @@ class ApiAttendanceSummaryRepository implements AttendanceSummaryRepository {
         throw const FormatException('Unexpected term');
       }
       return summary;
-    } on DioException catch (error) {
-      final status = error.response?.statusCode;
+    } on ApiTransportException catch (error) {
+      final status = error.statusCode;
       throw AttendanceSummaryFailure(
         statusCode: status,
         kind: switch (status) {

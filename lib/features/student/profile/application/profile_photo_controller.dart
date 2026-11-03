@@ -10,7 +10,7 @@ import '../domain/profile_photo.dart';
 import '../domain/profile_photo_repository.dart';
 
 final profilePhotoRepositoryProvider = Provider<ProfilePhotoRepository>((ref) {
-  return ApiProfilePhotoRepository(ref.watch(dioProvider));
+  return ApiProfilePhotoRepository.withHandler(ref.watch(apiHandlerProvider));
 });
 
 final profilePhotoBytesProvider = FutureProvider.autoDispose
@@ -40,6 +40,10 @@ final profilePhotoControllerProvider =
       ProfilePhotoController.new,
     );
 
+/// Координирует выбор файла и одну активную операцию изменения фотографии.
+///
+/// После успешной мутации синхронизирует AuthUser, не сохраняя содержимое
+/// изображения в Riverpod state.
 class ProfilePhotoController extends Notifier<ProfilePhotoActionState> {
   @override
   ProfilePhotoActionState build() => const ProfilePhotoActionState();
