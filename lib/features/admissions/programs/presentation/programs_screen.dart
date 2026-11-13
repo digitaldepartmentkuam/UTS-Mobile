@@ -1,9 +1,11 @@
+
 import 'package:flutter/material.dart';
-import 'package:flutter_application_1/core/constants/app_colors.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:flutter_application_1/core/constants/app_colors.dart';
 import 'package:flutter_application_1/features/admissions/programs/application/program_providers.dart';
 import 'package:flutter_application_1/features/admissions/programs/domain/education_program.dart';
+import 'package:flutter_application_1/features/admissions/programs/domain/programs_page.dart';
 
 import 'program_details_screen.dart';
 
@@ -11,14 +13,17 @@ class ProgramsScreen extends ConsumerStatefulWidget {
   const ProgramsScreen({super.key});
 
   @override
-  ConsumerState<ProgramsScreen> createState() => _ProgramsScreenState();
+  ConsumerState<ProgramsScreen> createState() =>
+      _ProgramsScreenState();
 }
 
 class _ProgramsScreenState extends ConsumerState<ProgramsScreen> {
-  final TextEditingController _searchController = TextEditingController();
+  final TextEditingController _searchController =
+      TextEditingController();
 
   String _searchQuery = '';
-  String _selectedCategory = 'Все направления';
+  String _selectedLevel = 'all';
+  int _page = 1;
 
   @override
   void dispose() {
@@ -26,7 +31,22 @@ class _ProgramsScreenState extends ConsumerState<ProgramsScreen> {
     super.dispose();
   }
 
-  List<EducationProgram> _filterPrograms(List<EducationProgram> programs) {
+  void _retryLoading() {
+    ref.invalidate(programsProvider(_page));
+  }
+
+  Future<void> _refresh() async {
+    ref.invalidate(programsProvider(_page));
+    try {
+      await ref.read(programsProvider(_page).future);
+    } catch (_) {
+      // Ошибка отображается через AsyncValue.
+    }
+  }
+
+  List<EducationProgram> _filter(
+    List<EducationProgram> programs,
+  ) {
     final query = _searchQuery.toLowerCase();
 
     return programs.where((program) {
@@ -34,21 +54,17 @@ class _ProgramsScreenState extends ConsumerState<ProgramsScreen> {
           program.name.toLowerCase().contains(query) ||
           program.code.toLowerCase().contains(query);
 
-      final matchesCategory =
-          _selectedCategory == 'Все направления' ||
-          program.category == _selectedCategory;
+      final matchesLevel =
+          _selectedLevel == 'all' ||
+          program.educationLevel.toLowerCase() == _selectedLevel;
 
-      return matchesSearch && matchesCategory;
-    }).toList();
-  }
-
-  void _retryLoading() {
-    ref.invalidate(programsProvider);
+      return matchesSearch && matchesLevel;
+    }).toList(growable: false);
   }
 
   @override
   Widget build(BuildContext context) {
-    final programsAsync = ref.watch(programsProvider);
+    final programsAsync = ref.watch(programsProvider(_page));
 
     return Scaffold(
       appBar: AppBar(
@@ -62,26 +78,35 @@ class _ProgramsScreenState extends ConsumerState<ProgramsScreen> {
         ],
       ),
       body: programsAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, stackTrace) => _buildError(),
-        data: (programs) => _buildContent(programs),
+        loading: () => const Center(
+          child: CircularProgressIndicator(),
+        ),
+        error: (error, stack) => _buildError(error),
+        data: _buildContent,
       ),
     );
   }
 
-  Widget _buildError() {
+  Widget _buildError(Object error) {
     return Center(
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.wifi_off_rounded, size: 56, color: Colors.grey),
+            const Icon(
+              Icons.wifi_off_rounded,
+              size: 56,
+              color: Colors.grey,
+            ),
             const SizedBox(height: 16),
             const Text(
               'Не удалось загрузить программы',
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+              ),
             ),
             const SizedBox(height: 8),
             const Text(
@@ -101,22 +126,15 @@ class _ProgramsScreenState extends ConsumerState<ProgramsScreen> {
     );
   }
 
-  Widget _buildContent(List<EducationProgram> programs) {
-    final categories = [
-      'Все направления',
-      ...programs.map((p) => p.category).toSet(),
-    ];
-
-    final filtered = _filterPrograms(programs);
+  Widget _buildContent(ProgramsPage data) {
+    final filtered = _filter(data.items);
 
     return LayoutBuilder(
       builder: (context, constraints) {
         final isWide = constraints.maxWidth >= 600;
 
         return RefreshIndicator(
-          onRefresh: () {
-            return ref.refresh(programsProvider.future);
-          },
+          onRefresh: _refresh,
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.all(16),
@@ -129,7 +147,10 @@ class _ProgramsScreenState extends ConsumerState<ProgramsScreen> {
                     children: [
                       const Row(
                         children: [
-                          Icon(Icons.school_outlined, color: AppColors.primary),
+                          Icon(
+                            Icons.school_outlined,
+                            color: AppColors.primary,
+                          ),
                           SizedBox(width: 10),
                           Expanded(
                             child: Text(
@@ -150,18 +171,18 @@ class _ProgramsScreenState extends ConsumerState<ProgramsScreen> {
                         decoration: InputDecoration(
                           hintText: 'Поиск по названию или коду',
                           prefixIcon: const Icon(Icons.search),
-                          suffixIcon: _searchQuery.isNotEmpty
-                              ? IconButton(
+                          suffixIcon: _searchQuery.isEmpty
+                              ? null
+                              : IconButton(
                                   tooltip: 'Очистить поиск',
-                                  icon: const Icon(Icons.close),
                                   onPressed: () {
                                     _searchController.clear();
                                     setState(() {
                                       _searchQuery = '';
                                     });
                                   },
-                                )
-                              : null,
+                                  icon: const Icon(Icons.close),
+                                ),
                           border: const OutlineInputBorder(),
                         ),
                         onChanged: (value) {
@@ -174,29 +195,36 @@ class _ProgramsScreenState extends ConsumerState<ProgramsScreen> {
                       const SizedBox(height: 16),
 
                       DropdownButtonFormField<String>(
-                        key: ValueKey(_selectedCategory),
-                        initialValue: categories.contains(_selectedCategory)
-                            ? _selectedCategory
-                            : 'Все направления',
+                        key: ValueKey(_selectedLevel),
+                        initialValue: _selectedLevel,
                         isExpanded: true,
                         decoration: const InputDecoration(
-                          labelText: 'Направление обучения',
+                          labelText: 'Уровень образования',
                           border: OutlineInputBorder(),
                         ),
-                        items: categories.map((category) {
-                          return DropdownMenuItem<String>(
-                            value: category,
-                            child: Text(
-                              category,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          );
-                        }).toList(),
+                        items: const [
+                          DropdownMenuItem(
+                            value: 'all',
+                            child: Text('Все уровни'),
+                          ),
+                          DropdownMenuItem(
+                            value: 'bachelor',
+                            child: Text('Бакалавриат'),
+                          ),
+                          DropdownMenuItem(
+                            value: 'master',
+                            child: Text('Магистратура'),
+                          ),
+                          DropdownMenuItem(
+                            value: 'doctorate',
+                            child: Text('Докторантура'),
+                          ),
+                        ],
                         onChanged: (value) {
                           if (value == null) return;
 
                           setState(() {
-                            _selectedCategory = value;
+                            _selectedLevel = value;
                           });
                         },
                       ),
@@ -204,9 +232,18 @@ class _ProgramsScreenState extends ConsumerState<ProgramsScreen> {
                       const SizedBox(height: 24),
 
                       Text(
-                        'Найдено программ: ${filtered.length}',
-                        style: Theme.of(context).textTheme.titleMedium
+                        'Программ на странице: ${filtered.length}',
+                        style: Theme.of(context)
+                            .textTheme
+                            .titleMedium
                             ?.copyWith(fontWeight: FontWeight.bold),
+                      ),
+
+                      const SizedBox(height: 6),
+
+                      Text(
+                        'Всего программ: ${data.totalCount}',
+                        style: const TextStyle(color: Colors.grey),
                       ),
 
                       const SizedBox(height: 16),
@@ -224,18 +261,66 @@ class _ProgramsScreenState extends ConsumerState<ProgramsScreen> {
                       else
                         GridView.builder(
                           shrinkWrap: true,
-                          physics: const NeverScrollableScrollPhysics(),
+                          physics:
+                              const NeverScrollableScrollPhysics(),
                           itemCount: filtered.length,
                           gridDelegate:
                               SliverGridDelegateWithFixedCrossAxisCount(
-                                crossAxisCount: isWide ? 2 : 1,
-                                mainAxisSpacing: 12,
-                                crossAxisSpacing: 12,
-                                mainAxisExtent: 160,
-                              ),
+                            crossAxisCount: isWide ? 2 : 1,
+                            mainAxisSpacing: 12,
+                            crossAxisSpacing: 12,
+                            mainAxisExtent: 160,
+                          ),
                           itemBuilder: (context, index) {
-                            return _ProgramCard(program: filtered[index]);
+                            return _ProgramCard(
+                              program: filtered[index],
+                            );
                           },
+                        ),
+
+                      const SizedBox(height: 24),
+
+                      Row(
+                        mainAxisAlignment:
+                            MainAxisAlignment.spaceBetween,
+                        children: [
+                          OutlinedButton.icon(
+                            onPressed: _page > 1
+                                ? () {
+                                    setState(() {
+                                      _page--;
+                                    });
+                                  }
+                                : null,
+                            icon: const Icon(Icons.chevron_left),
+                            label: const Text('Назад'),
+                          ),
+                          Text('Страница ${data.pageNumber}'),
+                          OutlinedButton.icon(
+                            onPressed: data.hasMore
+                                ? () {
+                                    setState(() {
+                                      _page++;
+                                    });
+                                  }
+                                : null,
+                            icon: const Icon(Icons.chevron_right),
+                            label: const Text('Далее'),
+                          ),
+                        ],
+                      ),
+
+                      const SizedBox(height: 16),
+
+                      if (_searchQuery.isNotEmpty ||
+                          _selectedLevel != 'all')
+                        const Text(
+                          'Поиск и фильтр применяются '
+                          'только к текущей странице.',
+                          style: TextStyle(
+                            color: Colors.grey,
+                            fontSize: 12,
+                          ),
                         ),
                     ],
                   ),
@@ -261,10 +346,11 @@ class _ProgramCard extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: () {
-          Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (_) => ProgramDetailsScreen(program: program),
+          Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => ProgramDetailsScreen(
+                programId: program.id,
+              ),
             ),
           );
         },
@@ -286,7 +372,9 @@ class _ProgramCard extends StatelessWidget {
               const SizedBox(height: 10),
 
               Text(
-                program.name,
+                program.name.isEmpty
+                    ? 'Без названия'
+                    : program.name,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
@@ -300,17 +388,20 @@ class _ProgramCard extends StatelessWidget {
               Row(
                 children: [
                   const Icon(
-                    Icons.account_balance_outlined,
+                    Icons.school_outlined,
                     size: 16,
                     color: Colors.grey,
                   ),
                   const SizedBox(width: 6),
                   Expanded(
                     child: Text(
-                      program.category,
+                      program.educationLevelName,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 12, color: Colors.grey),
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: Colors.grey,
+                      ),
                     ),
                   ),
                 ],

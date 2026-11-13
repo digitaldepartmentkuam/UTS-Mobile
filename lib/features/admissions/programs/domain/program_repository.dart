@@ -1,6 +1,13 @@
-import 'package:flutter_application_1/features/admissions/programs/domain/education_program.dart';
 
-/// Источник публичного каталога образовательных программ.
+import 'education_program.dart';
+import 'programs_page.dart';
+
 abstract class ProgramRepository {
-  Future<List<EducationProgram>> getPrograms();
+  Future<ProgramsPage> getPrograms({
+    String? academicYearId,
+    int page = 1,
+    int pageSize = 20,
+  });
+
+  Future<EducationProgram> getProgram(String id);
 }

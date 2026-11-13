@@ -57,11 +57,7 @@ class _ThrowingAdapter implements HttpClientAdapter {
     RequestOptions options,
     Stream<Uint8List>? requestStream,
     Future<void>? cancelFuture,
-  ) => throw DioException(
-    requestOptions: options,
-    type: type,
-    error: error,
-  );
+  ) => throw DioException(requestOptions: options, type: type, error: error);
 
   @override
   void close({bool force = false}) {}
@@ -119,7 +115,9 @@ Map<String, Object?> _ok(Object? data) => {
 void main() {
   group('ApiHandler envelope requests', () {
     test('GET preserves query parameters and decodes data', () async {
-      final adapter = _QueueAdapter([_Spec(200, _ok({'value': 7}))]);
+      final adapter = _QueueAdapter([
+        _Spec(200, _ok({'value': 7})),
+      ]);
       final result = await ApiHandler(_dio(adapter)).getData<int>(
         '/items',
         queryParameters: {'page': 2},
@@ -133,10 +131,11 @@ void main() {
 
     test('POST, PATCH and DELETE preserve method and body once', () async {
       for (final method in ['POST', 'PATCH', 'DELETE']) {
-        final adapter = _QueueAdapter([_Spec(200, _ok({'saved': true}))]);
+        final adapter = _QueueAdapter([
+          _Spec(200, _ok({'saved': true})),
+        ]);
         final handler = ApiHandler(_dio(adapter));
-        final decode = (Object? value) =>
-            (value as Map<String, dynamic>)['saved'] as bool;
+        bool decode(Object? value) => (value as Map<String, dynamic>)['saved'] as bool;
         if (method == 'POST') {
           await handler.postData('/value', data: {'id': 1}, decode: decode);
         } else if (method == 'PATCH') {
@@ -175,18 +174,20 @@ void main() {
       );
     });
 
-    test('supports null data and HTTP 204 only when explicitly allowed', () async {
-      for (final spec in [_Spec(200, _ok(null)), const _Spec(204, null)]) {
-        final result = await ApiHandler(
-          _dio(_QueueAdapter([spec])),
-        ).getData<Object?>(
-          '/empty',
-          allowNullData: true,
-          decode: (value) => value,
-        );
-        expect(result.data, isNull);
-      }
-    });
+    test(
+      'supports null data and HTTP 204 only when explicitly allowed',
+      () async {
+        for (final spec in [_Spec(200, _ok(null)), const _Spec(204, null)]) {
+          final result = await ApiHandler(_dio(_QueueAdapter([spec])))
+              .getData<Object?>(
+                '/empty',
+                allowNullData: true,
+                decode: (value) => value,
+              );
+          expect(result.data, isNull);
+        }
+      },
+    );
 
     test('rejects malformed JSON envelope', () async {
       final handler = ApiHandler(_dio(_QueueAdapter([const _Spec(200, [])])));
@@ -232,13 +233,13 @@ void main() {
           handler.getData<Object?>('/value', decode: (value) => value),
           throwsA(
             isA<ApiTransportException>()
-                .having((error) => error.kind, 'kind', ApiTransportFailureKind.http)
-                .having((error) => error.statusCode, 'statusCode', status)
                 .having(
-                  (error) => error.message,
-                  'message',
-                  'failure-$status',
+                  (error) => error.kind,
+                  'kind',
+                  ApiTransportFailureKind.http,
                 )
+                .having((error) => error.statusCode, 'statusCode', status)
+                .having((error) => error.message, 'message', 'failure-$status')
                 .having(
                   (error) => error.responseData,
                   'responseData',
@@ -296,17 +297,25 @@ void main() {
       expect(adapter.requests.single.extra['policy'], 'kept');
     });
 
-    test('returns binary responses without applying envelope parsing', () async {
-      final response = await ApiHandler(
-        _dio(_QueueAdapter([const _Spec(200, [1, 2, 3])])),
-      ).request<List<int>>(
-        '/photo',
-        method: 'GET',
-        options: Options(responseType: ResponseType.bytes),
-      );
+    test(
+      'returns binary responses without applying envelope parsing',
+      () async {
+        final response =
+            await ApiHandler(
+              _dio(
+                _QueueAdapter([
+                  const _Spec(200, [1, 2, 3]),
+                ]),
+              ),
+            ).request<List<int>>(
+              '/photo',
+              method: 'GET',
+              options: Options(responseType: ResponseType.bytes),
+            );
 
-      expect(response.data, [1, 2, 3]);
-    });
+        expect(response.data, [1, 2, 3]);
+      },
+    );
 
     test('keeps SessionRequestPolicy in request options', () async {
       final adapter = _QueueAdapter([const _Spec(204, null)]);
@@ -331,9 +340,8 @@ void main() {
       );
       final adapter = _DeferredAdapter();
       client.dio.httpClientAdapter = adapter;
-      final request = ApiHandler(
-        client.dio,
-      ).request<Object?>('/old', method: 'GET');
+      final request = ApiHandler(client.dio)
+          .request<Object?>('/old', method: 'GET');
       await adapter.started.future;
       await client.clearSession();
       adapter.response.complete(
@@ -359,29 +367,111 @@ void main() {
     });
   });
 
-  group('ApiProgramRepository pilot integration', () {
-    test('decodes the same successful program contract through ApiHandler', () async {
+  group('ApiProgramRepository integration', () {
+    test('decodes paginated programs through ApiHandler', () async {
       final adapter = _QueueAdapter([
         _Spec(
           200,
-          _ok([
-            {
-              'code': '6B001',
-              'name': 'Test program',
-              'departmentName': 'Faculty',
-              'languageTrack': 'EN',
-              'hasSpecializations': true,
-            },
-          ]),
+          _ok({
+            'items': [
+              {
+                'id_Enc': 'encoded-program-1',
+                'courseID_Enc': 'encoded-course-1',
+                'courseCode': '6B001',
+                'courseName': 'Test program',
+                'courseLanguageTrack': 'EN',
+                'parentCourseID_Enc': null,
+                'academicYearID_Enc': 'encoded-year-1',
+                'academicYear': '2026-2027',
+                'educationLevel': 'bachelor',
+                'profileSubjects': 'Math, Informatics',
+                'examType': 'ent',
+                'minScorePaid': 50,
+                'minScoreGrant': 65,
+              },
+            ],
+            'totalCount': 1,
+            'pageNumber': 1,
+            'pageSize': 20,
+          }),
         ),
       ]);
 
-      final programs = await ApiProgramRepository(_dio(adapter)).getPrograms();
+      final repository = ApiProgramRepository(_dio(adapter));
 
-      expect(programs, hasLength(1));
-      expect(programs.single.code, '6B001');
-      expect(programs.single.departmentName, 'Faculty');
-      expect(adapter.requests.single.path, '/api/admissions/programs');
+      final result = await repository.getPrograms();
+
+      // Проверяем пагинацию.
+      expect(result.totalCount, 1);
+      expect(result.pageNumber, 1);
+      expect(result.pageSize, 20);
+      expect(result.hasMore, isFalse);
+
+      // Проверяем список.
+      expect(result.items, hasLength(1));
+
+      final program = result.items.single;
+
+      // Проверяем идентификаторы.
+      expect(program.id, 'encoded-program-1');
+      expect(program.courseId, 'encoded-course-1');
+      expect(program.academicYearId, 'encoded-year-1');
+
+      // Проверяем образовательную программу.
+      expect(program.code, '6B001');
+      expect(program.name, 'Test program');
+      expect(program.educationLevel, 'bachelor');
+      expect(program.educationLevelName, 'Бакалавриат');
+      expect(program.languageTrack, 'EN');
+      expect(program.academicYear, '2026-2027');
+
+      // Проверяем условия поступления.
+      expect(program.profileSubjects, 'Math, Informatics');
+      expect(program.examType, 'ent');
+      expect(program.minScorePaid, 50);
+      expect(program.minScoreGrant, 65);
+
+      // Проверяем маршрут.
+      expect(adapter.requests.single.path, '/api/admissions/public/programs');
+
+      // Проверяем параметры пагинации.
+      expect(adapter.requests.single.queryParameters['page'], 1);
+      expect(adapter.requests.single.queryParameters['pageSize'], 20);
+    });
+
+    test('loads program details by encoded ID', () async {
+      final adapter = _QueueAdapter([
+        _Spec(
+          200,
+          _ok({
+            'id_Enc': 'encoded-program-1',
+            'courseID_Enc': 'encoded-course-1',
+            'courseCode': '6B001',
+            'courseName': 'Test program',
+            'courseLanguageTrack': 'EN',
+            'academicYearID_Enc': 'encoded-year-1',
+            'academicYear': '2026-2027',
+            'educationLevel': 'bachelor',
+            'profileSubjects': 'Math, Informatics',
+            'examType': 'ent',
+            'minScorePaid': 50,
+            'minScoreGrant': 65,
+          }),
+        ),
+      ]);
+
+      final repository = ApiProgramRepository(_dio(adapter));
+
+      final program = await repository.getProgram('encoded-program-1');
+
+      expect(program.id, 'encoded-program-1');
+      expect(program.code, '6B001');
+      expect(program.name, 'Test program');
+
+      expect(
+        adapter.requests.single.path,
+        '/api/admissions/public/programs/encoded-program-1',
+      );
     });
   });
 }

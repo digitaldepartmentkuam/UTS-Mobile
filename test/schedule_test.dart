@@ -523,22 +523,6 @@ void main() {
 
     final contentFinder = find.byKey(const ValueKey('schedule-content'));
 
-    // Получаем контроллер основного CustomScrollView.
-    ScrollController scrollController() {
-      final scrollable = find
-          .descendant(of: contentFinder, matching: find.byType(Scrollable))
-          .first;
-
-      return tester
-          .state<ScrollableState>(scrollable)
-          .position
-          .context
-          .storageContext
-          .findAncestorStateOfType<ScrollableState>()!
-          .widget
-          .controller!;
-    }
-
     // Переключаемся на недельный список.
     await tester.tap(find.byKey(const Key('schedule-view-week-list')));
     await tester.pumpAndSettle();
