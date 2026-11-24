@@ -54,6 +54,7 @@
   "calendarNoUpcoming": "Ближайших событий нет",
   "calendarLocation": "Место",
   "calendarClose": "Закрыть",
+  "mobileSessionsTitle": "Активные мобильные сеансы", "mobileSessionsRetry": "Повторить", "mobileSessionsEmpty": "Активных сеансов нет", "mobileSessionsLogoutOthers": "Выйти на других устройствах", "mobileSessionsLogoutAll": "Выйти на всех устройствах", "mobileSessionsPassword": "Текущий пароль", "mobileSessionsConfirm": "Подтвердить", "mobileSessionsCurrent": "Это устройство", "mobileSessionsRevoke": "Завершить сеанс", "mobileSessionsActionFailed": "Не удалось обновить сеансы",
   "calendarTypeDocuments": "Приём документов",
   "calendarTypeExam": "Вступительные испытания",
   "calendarTypeConsultation": "Консультация",

@@ -1,4 +1,3 @@
-
 import '../domain/education_program.dart';
 import '../domain/program_repository.dart';
 import '../domain/programs_page.dart';
@@ -55,15 +54,11 @@ class MockProgramRepository implements ProgramRepository {
       throw ArgumentError('Invalid pagination');
     }
 
-    await Future<void>.delayed(
-      const Duration(milliseconds: 300),
-    );
+    await Future<void>.delayed(const Duration(milliseconds: 300));
 
     final filtered = academicYearId == null
         ? _programs
-        : _programs
-            .where((p) => p.academicYearId == academicYearId)
-            .toList();
+        : _programs.where((p) => p.academicYearId == academicYearId).toList();
 
     final start = (page - 1) * pageSize;
 
@@ -81,9 +76,7 @@ class MockProgramRepository implements ProgramRepository {
 
   @override
   Future<EducationProgram> getProgram(String id) async {
-    await Future<void>.delayed(
-      const Duration(milliseconds: 200),
-    );
+    await Future<void>.delayed(const Duration(milliseconds: 200));
 
     for (final program in _programs) {
       if (program.id == id) {

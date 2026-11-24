@@ -102,9 +102,7 @@ class ApiScheduleRepository implements ScheduleRepository {
       return grid;
     } on ApiTransportException catch (e) {
       if (kDebugMode) {
-        debugPrint(
-          '[schedule] gridStatus=${e.statusCode ?? 'network-error'}',
-        );
+        debugPrint('[schedule] gridStatus=${e.statusCode ?? 'network-error'}');
       }
       throw ScheduleFailure(e.statusCode, e);
     } on FormatException catch (e) {

@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -13,13 +12,11 @@ class ProgramsScreen extends ConsumerStatefulWidget {
   const ProgramsScreen({super.key});
 
   @override
-  ConsumerState<ProgramsScreen> createState() =>
-      _ProgramsScreenState();
+  ConsumerState<ProgramsScreen> createState() => _ProgramsScreenState();
 }
 
 class _ProgramsScreenState extends ConsumerState<ProgramsScreen> {
-  final TextEditingController _searchController =
-      TextEditingController();
+  final TextEditingController _searchController = TextEditingController();
 
   String _searchQuery = '';
   String _selectedLevel = 'all';
@@ -44,22 +41,22 @@ class _ProgramsScreenState extends ConsumerState<ProgramsScreen> {
     }
   }
 
-  List<EducationProgram> _filter(
-    List<EducationProgram> programs,
-  ) {
+  List<EducationProgram> _filter(List<EducationProgram> programs) {
     final query = _searchQuery.toLowerCase();
 
-    return programs.where((program) {
-      final matchesSearch =
-          program.name.toLowerCase().contains(query) ||
-          program.code.toLowerCase().contains(query);
+    return programs
+        .where((program) {
+          final matchesSearch =
+              program.name.toLowerCase().contains(query) ||
+              program.code.toLowerCase().contains(query);
 
-      final matchesLevel =
-          _selectedLevel == 'all' ||
-          program.educationLevel.toLowerCase() == _selectedLevel;
+          final matchesLevel =
+              _selectedLevel == 'all' ||
+              program.educationLevel.toLowerCase() == _selectedLevel;
 
-      return matchesSearch && matchesLevel;
-    }).toList(growable: false);
+          return matchesSearch && matchesLevel;
+        })
+        .toList(growable: false);
   }
 
   @override
@@ -78,9 +75,7 @@ class _ProgramsScreenState extends ConsumerState<ProgramsScreen> {
         ],
       ),
       body: programsAsync.when(
-        loading: () => const Center(
-          child: CircularProgressIndicator(),
-        ),
+        loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, stack) => _buildError(error),
         data: _buildContent,
       ),
@@ -94,19 +89,12 @@ class _ProgramsScreenState extends ConsumerState<ProgramsScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(
-              Icons.wifi_off_rounded,
-              size: 56,
-              color: Colors.grey,
-            ),
+            const Icon(Icons.wifi_off_rounded, size: 56, color: Colors.grey),
             const SizedBox(height: 16),
             const Text(
               'Не удалось загрузить программы',
               textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-              ),
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
             const Text(
@@ -147,10 +135,7 @@ class _ProgramsScreenState extends ConsumerState<ProgramsScreen> {
                     children: [
                       const Row(
                         children: [
-                          Icon(
-                            Icons.school_outlined,
-                            color: AppColors.primary,
-                          ),
+                          Icon(Icons.school_outlined, color: AppColors.primary),
                           SizedBox(width: 10),
                           Expanded(
                             child: Text(
@@ -233,9 +218,7 @@ class _ProgramsScreenState extends ConsumerState<ProgramsScreen> {
 
                       Text(
                         'Программ на странице: ${filtered.length}',
-                        style: Theme.of(context)
-                            .textTheme
-                            .titleMedium
+                        style: Theme.of(context).textTheme.titleMedium
                             ?.copyWith(fontWeight: FontWeight.bold),
                       ),
 
@@ -261,28 +244,24 @@ class _ProgramsScreenState extends ConsumerState<ProgramsScreen> {
                       else
                         GridView.builder(
                           shrinkWrap: true,
-                          physics:
-                              const NeverScrollableScrollPhysics(),
+                          physics: const NeverScrollableScrollPhysics(),
                           itemCount: filtered.length,
                           gridDelegate:
                               SliverGridDelegateWithFixedCrossAxisCount(
-                            crossAxisCount: isWide ? 2 : 1,
-                            mainAxisSpacing: 12,
-                            crossAxisSpacing: 12,
-                            mainAxisExtent: 160,
-                          ),
+                                crossAxisCount: isWide ? 2 : 1,
+                                mainAxisSpacing: 12,
+                                crossAxisSpacing: 12,
+                                mainAxisExtent: 160,
+                              ),
                           itemBuilder: (context, index) {
-                            return _ProgramCard(
-                              program: filtered[index],
-                            );
+                            return _ProgramCard(program: filtered[index]);
                           },
                         ),
 
                       const SizedBox(height: 24),
 
                       Row(
-                        mainAxisAlignment:
-                            MainAxisAlignment.spaceBetween,
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           OutlinedButton.icon(
                             onPressed: _page > 1
@@ -312,15 +291,11 @@ class _ProgramsScreenState extends ConsumerState<ProgramsScreen> {
 
                       const SizedBox(height: 16),
 
-                      if (_searchQuery.isNotEmpty ||
-                          _selectedLevel != 'all')
+                      if (_searchQuery.isNotEmpty || _selectedLevel != 'all')
                         const Text(
                           'Поиск и фильтр применяются '
                           'только к текущей странице.',
-                          style: TextStyle(
-                            color: Colors.grey,
-                            fontSize: 12,
-                          ),
+                          style: TextStyle(color: Colors.grey, fontSize: 12),
                         ),
                     ],
                   ),
@@ -348,9 +323,7 @@ class _ProgramCard extends StatelessWidget {
         onTap: () {
           Navigator.of(context).push(
             MaterialPageRoute<void>(
-              builder: (_) => ProgramDetailsScreen(
-                programId: program.id,
-              ),
+              builder: (_) => ProgramDetailsScreen(programId: program.id),
             ),
           );
         },
@@ -372,9 +345,7 @@ class _ProgramCard extends StatelessWidget {
               const SizedBox(height: 10),
 
               Text(
-                program.name.isEmpty
-                    ? 'Без названия'
-                    : program.name,
+                program.name.isEmpty ? 'Без названия' : program.name,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
@@ -398,10 +369,7 @@ class _ProgramCard extends StatelessWidget {
                       program.educationLevelName,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: Colors.grey,
-                      ),
+                      style: const TextStyle(fontSize: 12, color: Colors.grey),
                     ),
                   ),
                 ],

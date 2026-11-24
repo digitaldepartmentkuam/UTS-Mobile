@@ -248,8 +248,9 @@ class ApiHandler {
     }
   }
 
-  ApiTransportException _invalidResponse() =>
-      const ApiTransportException(kind: ApiTransportFailureKind.invalidResponse);
+  ApiTransportException _invalidResponse() => const ApiTransportException(
+    kind: ApiTransportFailureKind.invalidResponse,
+  );
 
   ApiTransportException _transportFailure(DioException error) {
     final status = error.response?.statusCode;
@@ -265,12 +266,14 @@ class ApiHandler {
           : switch (error.type) {
               DioExceptionType.connectionTimeout ||
               DioExceptionType.sendTimeout ||
-              DioExceptionType.receiveTimeout => ApiTransportFailureKind.timeout,
+              DioExceptionType.receiveTimeout =>
+                ApiTransportFailureKind.timeout,
               DioExceptionType.badCertificate => ApiTransportFailureKind.tls,
               DioExceptionType.cancel => ApiTransportFailureKind.cancelled,
-              DioExceptionType.connectionError => _isTls(error)
-                  ? ApiTransportFailureKind.tls
-                  : ApiTransportFailureKind.connection,
+              DioExceptionType.connectionError =>
+                _isTls(error)
+                    ? ApiTransportFailureKind.tls
+                    : ApiTransportFailureKind.connection,
               _ => ApiTransportFailureKind.unknown,
             },
       statusCode: status,

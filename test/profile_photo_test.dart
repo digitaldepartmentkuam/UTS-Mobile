@@ -10,6 +10,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:flutter_application_1/features/auth/application/auth_controller.dart';
 import 'package:flutter_application_1/features/auth/domain/auth_repository.dart';
 import 'package:flutter_application_1/features/auth/domain/auth_user.dart';
+import 'package:flutter_application_1/features/auth/domain/mobile_session.dart';
 import 'package:flutter_application_1/features/student/attendance/domain/attendance_summary.dart';
 import 'package:flutter_application_1/features/student/attendance/domain/attendance_summary_repository.dart';
 import 'package:flutter_application_1/features/student/attendance/application/attendance_summary_provider.dart';
@@ -73,7 +74,7 @@ class _AuthRepo implements AuthRepository {
   }
 
   @override
-  Future<bool> hasSession() async => true;
+  Future<AuthUser?> restoreSession() async => user;
 
   @override
   Future<AuthUser> login(String username, String password) async => user;
@@ -83,6 +84,14 @@ class _AuthRepo implements AuthRepository {
 
   @override
   Future<void> updateProfile(AuthProfileUpdate update) async {}
+  @override
+  Future<List<MobileSession>> getMobileSessions() async => const [];
+  @override
+  Future<void> revokeMobileSession(String sessionIdEnc) async {}
+  @override
+  Future<void> logoutAll(String currentPassword) async {}
+  @override
+  Future<void> logoutOthers(String currentPassword) async {}
 }
 
 class _PhotoRepo implements ProfilePhotoRepository {

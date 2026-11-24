@@ -54,6 +54,7 @@
   "calendarNoUpcoming": "There are no upcoming events",
   "calendarLocation": "Location",
   "calendarClose": "Close",
+  "mobileSessionsTitle": "Active mobile sessions", "mobileSessionsRetry": "Try again", "mobileSessionsEmpty": "No active sessions", "mobileSessionsLogoutOthers": "Sign out on other devices", "mobileSessionsLogoutAll": "Sign out on all devices", "mobileSessionsPassword": "Current password", "mobileSessionsConfirm": "Confirm", "mobileSessionsCurrent": "This device", "mobileSessionsRevoke": "Revoke session", "mobileSessionsActionFailed": "Could not update sessions",
   "calendarTypeDocuments": "Document submission",
   "calendarTypeExam": "Entrance assessments",
   "calendarTypeConsultation": "Consultation",

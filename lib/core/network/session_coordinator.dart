@@ -12,9 +12,8 @@ final protectedSessionOptions = Options(
   extra: const {sessionPolicyExtraKey: SessionRequestPolicy.protected},
 );
 
-Options sessionOptions(SessionRequestPolicy policy) => Options(
-  extra: {sessionPolicyExtraKey: policy},
-);
+Options sessionOptions(SessionRequestPolicy policy) =>
+    Options(extra: {sessionPolicyExtraKey: policy});
 
 /// Однократное уведомление об истечении конкретного поколения сессии.
 class SessionExpiredEvent {
@@ -50,10 +49,7 @@ class SessionCoordinator {
     return _generation;
   }
 
-  Future<T?> runStorage<T>(
-    int generation,
-    Future<T> Function() operation,
-  ) {
+  Future<T?> runStorage<T>(int generation, Future<T> Function() operation) {
     final completer = Completer<T?>();
     _storageTail = _storageTail.catchError((_) {}).then((_) async {
       if (!isCurrent(generation)) {

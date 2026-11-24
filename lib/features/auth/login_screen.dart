@@ -97,10 +97,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
     final authState = ref.watch(authStateProvider);
     final l10n = AppLocalizations.of(context)!;
-    final loading = authState.status == AuthStatus.loggingIn ||
+    final loading =
+        authState.status == AuthStatus.loggingIn ||
         authState.status == AuthStatus.syncingProfile;
-    final profileSyncFailed =
-        authState.status == AuthStatus.profileSyncFailed;
+    final profileSyncFailed = authState.status == AuthStatus.profileSyncFailed;
 
     return Scaffold(
       appBar: AppBar(title: const Text('Вход в UTS')),
@@ -110,16 +110,19 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             padding: const EdgeInsets.fromLTRB(24, 24, 24, 96),
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 480),
-              child: authState.status == AuthStatus.checkingSession ||
+              child:
+                  authState.status == AuthStatus.checkingSession ||
                       authState.status == AuthStatus.syncingProfile
                   ? Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         const CircularProgressIndicator(),
                         const SizedBox(height: 16),
-                        Text(authState.status == AuthStatus.syncingProfile
-                            ? l10n.authProfileSyncing
-                            : l10n.authCheckingSession),
+                        Text(
+                          authState.status == AuthStatus.syncingProfile
+                              ? l10n.authProfileSyncing
+                              : l10n.authCheckingSession,
+                        ),
                       ],
                     )
                   : profileSyncFailed

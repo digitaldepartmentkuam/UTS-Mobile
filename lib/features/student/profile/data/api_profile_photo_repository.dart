@@ -33,9 +33,7 @@ class ApiProfilePhotoRepository implements ProfilePhotoRepository {
         method: 'GET',
         options: Options(
           responseType: ResponseType.bytes,
-          extra: const {
-            sessionPolicyExtraKey: SessionRequestPolicy.protected,
-          },
+          extra: const {sessionPolicyExtraKey: SessionRequestPolicy.protected},
         ),
       );
       return Uint8List.fromList(response.data ?? const []);
@@ -66,9 +64,7 @@ class ApiProfilePhotoRepository implements ProfilePhotoRepository {
           ),
         }),
         options: Options(
-          extra: const {
-            sessionPolicyExtraKey: SessionRequestPolicy.protected,
-          },
+          extra: const {sessionPolicyExtraKey: SessionRequestPolicy.protected},
           sendTimeout: const Duration(seconds: 60),
           receiveTimeout: const Duration(seconds: 60),
         ),

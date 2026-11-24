@@ -6,6 +6,7 @@ import 'package:flutter_application_1/features/auth/application/auth_controller.
 import 'package:flutter_application_1/features/auth/domain/auth_failure.dart';
 import 'package:flutter_application_1/features/auth/domain/auth_repository.dart';
 import 'package:flutter_application_1/features/auth/domain/auth_user.dart';
+import 'package:flutter_application_1/features/auth/domain/mobile_session.dart';
 import 'package:flutter_application_1/features/student/profile/presentation/profile_edit_forms.dart';
 import 'package:flutter_application_1/l10n/app_localizations.dart';
 
@@ -29,7 +30,7 @@ class _AuthRepo implements AuthRepository {
     return user;
   }
   @override
-  Future<bool> hasSession() async => true;
+  Future<AuthUser?> restoreSession() async => user;
   @override
   Future<AuthUser> login(String username, String password) async => user;
   @override
@@ -39,6 +40,14 @@ class _AuthRepo implements AuthRepository {
     updateCalls++;
     lastUpdate = update;
   }
+  @override
+  Future<List<MobileSession>> getMobileSessions() async => const [];
+  @override
+  Future<void> revokeMobileSession(String sessionIdEnc) async {}
+  @override
+  Future<void> logoutAll(String currentPassword) async {}
+  @override
+  Future<void> logoutOthers(String currentPassword) async {}
 }
 
 Future<(ProviderContainer, _AuthRepo)> _pumpDetails(WidgetTester tester) async {

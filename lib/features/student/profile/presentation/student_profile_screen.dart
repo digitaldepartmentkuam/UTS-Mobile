@@ -12,6 +12,7 @@ import '../application/profile_photo_controller.dart';
 import '../data/api_profile_photo_repository.dart';
 import '../domain/profile_photo.dart';
 import 'profile_edit_forms.dart';
+import 'mobile_sessions_screen.dart';
 import '../../schedule/application/schedule_controller.dart';
 
 class StudentProfileScreen extends ConsumerWidget {
@@ -23,15 +24,12 @@ class StudentProfileScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context)!;
     final user = ref.watch(authStateProvider).user;
     final photoFileName = profilePhotoFileName(user?.photoUrl);
-    final photo = photoFileName == null
-        ? null
-        : ref.watch(profilePhotoBytesProvider(photoFileName));
+    final photo = photoFileName == null ? null : ref.watch(profilePhotoBytesProvider(photoFileName));
     final photoAction = ref.watch(profilePhotoControllerProvider);
     final photoRequirement = ref.watch(profilePhotoRequirementProvider);
     final student = ref.watch(scheduleProvider).value?.student;
-    final locale =
-        ref.watch(localeProvider)?.languageCode ??
-        Localizations.localeOf(context).languageCode;
+    final locale = ref.watch(localeProvider)?.languageCode ?? Localizations.localeOf(context).languageCode;
+
     return Scaffold(
       appBar: AppBar(title: Text(l10n.studentProfile)),
       body: ListView(
@@ -58,8 +56,7 @@ class StudentProfileScreen extends ConsumerWidget {
                     const SizedBox(height: 12),
                     MaterialBanner(
                       content: Text(
-                        photoRequirement.value?.reason?.trim().isNotEmpty ==
-                                true
+                        photoRequirement.value?.reason?.trim().isNotEmpty == true
                             ? '${l10n.profilePhotoReplacementRequired}: ${photoRequirement.value!.reason}'
                             : l10n.profilePhotoReplacementRequired,
                       ),
@@ -170,6 +167,12 @@ class StudentProfileScreen extends ConsumerWidget {
                 leading: const Icon(Icons.verified_user_outlined),
                 title: Text(l10n.studentServerSession),
                 subtitle: Text(l10n.studentServerSessionDescription),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const MobileSessionsScreen(),
+                  ),
+                ),
               ),
               ListTile(
                 key: const Key('profile-change-password'),

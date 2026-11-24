@@ -170,6 +170,36 @@ class AppLocalizationsRu extends AppLocalizations {
   String get calendarClose => 'Закрыть';
 
   @override
+  String get mobileSessionsTitle => 'Активные мобильные сеансы';
+
+  @override
+  String get mobileSessionsRetry => 'Повторить';
+
+  @override
+  String get mobileSessionsEmpty => 'Активных сеансов нет';
+
+  @override
+  String get mobileSessionsLogoutOthers => 'Выйти на других устройствах';
+
+  @override
+  String get mobileSessionsLogoutAll => 'Выйти на всех устройствах';
+
+  @override
+  String get mobileSessionsPassword => 'Текущий пароль';
+
+  @override
+  String get mobileSessionsConfirm => 'Подтвердить';
+
+  @override
+  String get mobileSessionsCurrent => 'Это устройство';
+
+  @override
+  String get mobileSessionsRevoke => 'Завершить сеанс';
+
+  @override
+  String get mobileSessionsActionFailed => 'Не удалось обновить сеансы';
+
+  @override
   String get calendarTypeDocuments => 'Приём документов';
 
   @override
