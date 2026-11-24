@@ -1851,6 +1851,330 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'{week}-я неделя'**
   String attendanceWeek(int week);
+
+  /// No description provided for @notificationsTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Уведомления'**
+  String get notificationsTitle;
+
+  /// No description provided for @notificationsEmpty.
+  ///
+  /// In ru, this message translates to:
+  /// **'Уведомлений пока нет'**
+  String get notificationsEmpty;
+
+  /// No description provided for @notificationsEmptyUnread.
+  ///
+  /// In ru, this message translates to:
+  /// **'Непрочитанных уведомлений нет'**
+  String get notificationsEmptyUnread;
+
+  /// No description provided for @notificationsEmptyConfirm.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет уведомлений, требующих ознакомления'**
+  String get notificationsEmptyConfirm;
+
+  /// No description provided for @notificationsLoadError.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось загрузить уведомления'**
+  String get notificationsLoadError;
+
+  /// No description provided for @notificationsRetry.
+  ///
+  /// In ru, this message translates to:
+  /// **'Повторить'**
+  String get notificationsRetry;
+
+  /// No description provided for @notificationsFilterAll.
+  ///
+  /// In ru, this message translates to:
+  /// **'Все'**
+  String get notificationsFilterAll;
+
+  /// No description provided for @notificationsFilterUnread.
+  ///
+  /// In ru, this message translates to:
+  /// **'Непрочитанные'**
+  String get notificationsFilterUnread;
+
+  /// No description provided for @notificationsFilterConfirm.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нужно ознакомиться'**
+  String get notificationsFilterConfirm;
+
+  /// No description provided for @notificationsAllSections.
+  ///
+  /// In ru, this message translates to:
+  /// **'Все разделы'**
+  String get notificationsAllSections;
+
+  /// No description provided for @notificationsMarkAllRead.
+  ///
+  /// In ru, this message translates to:
+  /// **'Прочитать все'**
+  String get notificationsMarkAllRead;
+
+  /// No description provided for @notificationsConfirm.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ознакомлен(а)'**
+  String get notificationsConfirm;
+
+  /// No description provided for @notificationsConfirmed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вы ознакомлены'**
+  String get notificationsConfirmed;
+
+  /// No description provided for @notificationsConfirmFailed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось подтвердить. Повторите попытку.'**
+  String get notificationsConfirmFailed;
+
+  /// No description provided for @notificationsEmergency.
+  ///
+  /// In ru, this message translates to:
+  /// **'Экстренное'**
+  String get notificationsEmergency;
+
+  /// No description provided for @notificationsCollapsed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Похожих: {count}'**
+  String notificationsCollapsed(int count);
+
+  /// No description provided for @notificationsFrom.
+  ///
+  /// In ru, this message translates to:
+  /// **'От: {sender}'**
+  String notificationsFrom(String sender);
+
+  /// No description provided for @notificationsOpen.
+  ///
+  /// In ru, this message translates to:
+  /// **'Открыть'**
+  String get notificationsOpen;
+
+  /// No description provided for @notificationsSettings.
+  ///
+  /// In ru, this message translates to:
+  /// **'Настройки уведомлений'**
+  String get notificationsSettings;
+
+  /// No description provided for @notificationsSettingsSubtitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Разделы, push, тихие часы'**
+  String get notificationsSettingsSubtitle;
+
+  /// No description provided for @notificationsUnreadBadge.
+  ///
+  /// In ru, this message translates to:
+  /// **'Непрочитанных: {count}'**
+  String notificationsUnreadBadge(int count);
+
+  /// No description provided for @notificationSettingsSections.
+  ///
+  /// In ru, this message translates to:
+  /// **'Разделы'**
+  String get notificationSettingsSections;
+
+  /// No description provided for @notificationSettingsSectionsHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отключённый раздел не присылает уведомлений. Важное и то, что касается вашей учётной записи, отключить нельзя.'**
+  String get notificationSettingsSectionsHint;
+
+  /// No description provided for @notificationSettingsPush.
+  ///
+  /// In ru, this message translates to:
+  /// **'Push-уведомления'**
+  String get notificationSettingsPush;
+
+  /// No description provided for @notificationSettingsPushHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Уведомления придут на этот телефон, даже когда приложение закрыто.'**
+  String get notificationSettingsPushHint;
+
+  /// No description provided for @notificationSettingsThisDevice.
+  ///
+  /// In ru, this message translates to:
+  /// **'На этом устройстве'**
+  String get notificationSettingsThisDevice;
+
+  /// No description provided for @notificationSettingsCheck.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверить'**
+  String get notificationSettingsCheck;
+
+  /// No description provided for @notificationSettingsDevices.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подключено устройств: {count}'**
+  String notificationSettingsDevices(int count);
+
+  /// No description provided for @notificationSettingsPushInstant.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сразу'**
+  String get notificationSettingsPushInstant;
+
+  /// No description provided for @notificationSettingsPushDigest.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вечерней сводкой, в {hour}'**
+  String notificationSettingsPushDigest(String hour);
+
+  /// No description provided for @notificationSettingsPushOff.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не присылать push'**
+  String get notificationSettingsPushOff;
+
+  /// No description provided for @notificationSettingsQuietHours.
+  ///
+  /// In ru, this message translates to:
+  /// **'Тихие часы'**
+  String get notificationSettingsQuietHours;
+
+  /// No description provided for @notificationSettingsQuietHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'В это время push не приходят, а утром придёт одна сводка. Экстренные уведомления приходят всегда.'**
+  String get notificationSettingsQuietHint;
+
+  /// No description provided for @notificationSettingsQuietFrom.
+  ///
+  /// In ru, this message translates to:
+  /// **'С'**
+  String get notificationSettingsQuietFrom;
+
+  /// No description provided for @notificationSettingsQuietTo.
+  ///
+  /// In ru, this message translates to:
+  /// **'До'**
+  String get notificationSettingsQuietTo;
+
+  /// No description provided for @notificationSettingsPermissionDenied.
+  ///
+  /// In ru, this message translates to:
+  /// **'Уведомления запрещены в настройках телефона. Разрешите их для приложения, чтобы получать push.'**
+  String get notificationSettingsPermissionDenied;
+
+  /// No description provided for @notificationSettingsUnavailable.
+  ///
+  /// In ru, this message translates to:
+  /// **'Push-уведомления на этом устройстве недоступны. Список уведомлений работает как обычно.'**
+  String get notificationSettingsUnavailable;
+
+  /// No description provided for @notificationSettingsTestSent.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверочное уведомление отправлено'**
+  String get notificationSettingsTestSent;
+
+  /// No description provided for @notificationSettingsTestFailed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ни одно устройство не приняло push'**
+  String get notificationSettingsTestFailed;
+
+  /// No description provided for @notificationSettingsSaveFailed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось сохранить настройки'**
+  String get notificationSettingsSaveFailed;
+
+  /// No description provided for @notificationSettingsLoadFailed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось загрузить настройки'**
+  String get notificationSettingsLoadFailed;
+
+  /// No description provided for @notificationCategoryAnnouncements.
+  ///
+  /// In ru, this message translates to:
+  /// **'Объявления'**
+  String get notificationCategoryAnnouncements;
+
+  /// No description provided for @notificationCategoryEvents.
+  ///
+  /// In ru, this message translates to:
+  /// **'Мероприятия'**
+  String get notificationCategoryEvents;
+
+  /// No description provided for @notificationCategoryClubs.
+  ///
+  /// In ru, this message translates to:
+  /// **'Кружки'**
+  String get notificationCategoryClubs;
+
+  /// No description provided for @notificationCategoryTesting.
+  ///
+  /// In ru, this message translates to:
+  /// **'Тесты'**
+  String get notificationCategoryTesting;
+
+  /// No description provided for @notificationCategoryTasks.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отработки'**
+  String get notificationCategoryTasks;
+
+  /// No description provided for @notificationCategoryVlectures.
+  ///
+  /// In ru, this message translates to:
+  /// **'Видеолекции'**
+  String get notificationCategoryVlectures;
+
+  /// No description provided for @notificationCategorySyllabus.
+  ///
+  /// In ru, this message translates to:
+  /// **'Силлабусы'**
+  String get notificationCategorySyllabus;
+
+  /// No description provided for @notificationCategoryTimetable.
+  ///
+  /// In ru, this message translates to:
+  /// **'Расписание'**
+  String get notificationCategoryTimetable;
+
+  /// No description provided for @notificationCategoryKpi.
+  ///
+  /// In ru, this message translates to:
+  /// **'KPI'**
+  String get notificationCategoryKpi;
+
+  /// No description provided for @notificationCategoryAccount.
+  ///
+  /// In ru, this message translates to:
+  /// **'Учётная запись'**
+  String get notificationCategoryAccount;
+
+  /// No description provided for @notificationCategoryBanners.
+  ///
+  /// In ru, this message translates to:
+  /// **'Баннеры'**
+  String get notificationCategoryBanners;
+
+  /// No description provided for @notificationCategoryStudents.
+  ///
+  /// In ru, this message translates to:
+  /// **'Студенты'**
+  String get notificationCategoryStudents;
+
+  /// No description provided for @notificationCategoryActivity.
+  ///
+  /// In ru, this message translates to:
+  /// **'Активность'**
+  String get notificationCategoryActivity;
 }
 
 class _AppLocalizationsDelegate

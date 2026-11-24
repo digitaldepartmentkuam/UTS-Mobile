@@ -1,0 +1,37 @@
+# UTS-Mobile: working notes for Claude
+
+## Branch and git rules (feature/notification-mobile)
+- Work on `feature/notification-mobile` only. It was cut from `feature/mobile-auth` and has **no upstream**.
+- Do **not** push, pull, fetch, merge, rebase, open PRs or run any other GitHub/remote action unless the user explicitly asks.
+  When asked to push, use only `git push -u origin feature/notification-mobile`. Never force-push; never touch `main`, `master` or any other branch.
+- Do not commit unless the user asks.
+- Never commit secrets: `google-services.json`, `GoogleService-Info.plist` and Firebase service-account JSON stay out of git (see `.gitignore`).
+
+## Mobile notifications: design (agreed with the user)
+The server (UTS-MS `UTS.MS-Notifications`, same branch name) owns the inbox, the preferences and the delivery engine.
+The app is only a client of it. **Do not duplicate server rules in the app** (muting, quiet hours, digest, emergency override are enforced server-side).
+
+Flow:
+1. A backend service reports an event; notifications-api stores one inbox row per recipient (unless the section is muted).
+2. The dispatcher delivers it live to the web bell and as a push, per the account's preferences.
+3. New: the app registers its Firebase (FCM) token for the signed-in account (`/api/notifications/push/device`); the server pushes to it through FCM for **both Android and iOS** (iOS goes FCM → APNs; APNs key is uploaded to Firebase once).
+4. The app shows an inbox (read / read-all / confirm / badge) and a settings screen that mirrors the web one (13 sections, push mode, quiet hours), all via `/api/notifications` and `/api/notifications/prefs`.
+
+Rules for app code (`lib/features/notifications`, domain/data/application/presentation):
+- All HTTP goes through the shared `ApiHandler`. No new Dio/cookie logic.
+- Language: the app's Kazakh code is `kk`, the server expects `kz`. Always map when sending `lang`.
+- "Account" section is unmutable (server returns it in `Unmutable`). Never allow muting it.
+- Push tap only **navigates**. Never trust push content: re-fetch from the server; actions (read/confirm) always go through the API.
+- Links are web paths (`/home/...`). Open a screen only for known paths; unknown paths may open in the browser **only if the host is `uts.kuam.kz`** (`AppConfig.apiBaseUrl` host); otherwise ignore.
+- Firebase must be optional at runtime: if the platform config files are missing, the app must still start and every other feature must work (notifications simply stay off).
+- On logout: unregister the device token **before** the session ends, then clear the notification caches (`invalidateUserSessionCache`).
+- Add every new user-facing string to `app_ru.arb`, `app_kk.arb`, `app_en.arb`; run `flutter gen-l10n`.
+- Do not change schedule, attendance, profile or auth behaviour beyond the minimal hooks (logout, dashboard/profile entry points).
+
+## Checks
+`dart format lib test`, `flutter gen-l10n`, `flutter analyze`, `flutter test`.
+
+## Security notes
+- Endpoints are scoped to the caller; the app cannot send notifications.
+- Lock-screen text shows the notice title/body (same as web push).
+- Known gap: a remote sign-out from another device does not remove this phone's token until FCM rejects it or another user signs in on it.

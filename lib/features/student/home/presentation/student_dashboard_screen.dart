@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../auth/application/auth_controller.dart';
+import '../../../notifications/presentation/notification_bell.dart';
 import '../../schedule/application/schedule_controller.dart';
 import '../../schedule/domain/schedule_models.dart';
 import '../../shell/presentation/student_shell_navigation.dart';
@@ -33,12 +34,29 @@ class StudentDashboardScreen extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      l10n.studentGreeting,
-                      style: TextStyle(
-                        color: Theme.of(context).colorScheme.onPrimary
-                            .withValues(alpha: .75),
-                      ),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            l10n.studentGreeting,
+                            style: TextStyle(
+                              color: Theme.of(context).colorScheme.onPrimary
+                                  .withValues(alpha: .75),
+                            ),
+                          ),
+                        ),
+                        // The bell is taller than the greeting line; let it overflow instead of growing the card.
+                        SizedBox(
+                          height: 20,
+                          width: 48,
+                          child: OverflowBox(
+                            maxHeight: 48,
+                            child: NotificationBell(
+                              color: Theme.of(context).colorScheme.onPrimary,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                     const SizedBox(height: 6),
                     Text(

@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -941,4 +940,185 @@ class AppLocalizationsKk extends AppLocalizations {
   String attendanceWeek(int week) {
     return '$week-апта';
   }
+
+  @override
+  String get notificationsTitle => 'Хабарламалар';
+
+  @override
+  String get notificationsEmpty => 'Әзірге хабарламалар жоқ';
+
+  @override
+  String get notificationsEmptyUnread => 'Оқылмаған хабарламалар жоқ';
+
+  @override
+  String get notificationsEmptyConfirm =>
+      'Танысуды қажет ететін хабарламалар жоқ';
+
+  @override
+  String get notificationsLoadError => 'Хабарламаларды жүктеу мүмкін болмады';
+
+  @override
+  String get notificationsRetry => 'Қайталау';
+
+  @override
+  String get notificationsFilterAll => 'Барлығы';
+
+  @override
+  String get notificationsFilterUnread => 'Оқылмаған';
+
+  @override
+  String get notificationsFilterConfirm => 'Танысу керек';
+
+  @override
+  String get notificationsAllSections => 'Барлық бөлімдер';
+
+  @override
+  String get notificationsMarkAllRead => 'Барлығын оқу';
+
+  @override
+  String get notificationsConfirm => 'Таныстым';
+
+  @override
+  String get notificationsConfirmed => 'Сіз таныстыңыз';
+
+  @override
+  String get notificationsConfirmFailed =>
+      'Растау мүмкін болмады. Қайталап көріңіз.';
+
+  @override
+  String get notificationsEmergency => 'Шұғыл';
+
+  @override
+  String notificationsCollapsed(int count) {
+    return 'Ұқсастары: $count';
+  }
+
+  @override
+  String notificationsFrom(String sender) {
+    return 'Кімнен: $sender';
+  }
+
+  @override
+  String get notificationsOpen => 'Ашу';
+
+  @override
+  String get notificationsSettings => 'Хабарлама параметрлері';
+
+  @override
+  String get notificationsSettingsSubtitle => 'Бөлімдер, push, тыныш сағаттар';
+
+  @override
+  String notificationsUnreadBadge(int count) {
+    return 'Оқылмаған: $count';
+  }
+
+  @override
+  String get notificationSettingsSections => 'Бөлімдер';
+
+  @override
+  String get notificationSettingsSectionsHint =>
+      'Өшірілген бөлім хабарлама жібермейді. Маңызды хабарламаларды және есептік жазбаңызға қатысты хабарламаларды өшіру мүмкін емес.';
+
+  @override
+  String get notificationSettingsPush => 'Push-хабарламалар';
+
+  @override
+  String get notificationSettingsPushHint =>
+      'Хабарламалар қолданба жабық болса да осы телефонға келеді.';
+
+  @override
+  String get notificationSettingsThisDevice => 'Осы құрылғыда';
+
+  @override
+  String get notificationSettingsCheck => 'Тексеру';
+
+  @override
+  String notificationSettingsDevices(int count) {
+    return 'Қосылған құрылғылар: $count';
+  }
+
+  @override
+  String get notificationSettingsPushInstant => 'Бірден';
+
+  @override
+  String notificationSettingsPushDigest(String hour) {
+    return 'Кешкі жиынтықпен, $hour';
+  }
+
+  @override
+  String get notificationSettingsPushOff => 'Push жібермеу';
+
+  @override
+  String get notificationSettingsQuietHours => 'Тыныш сағаттар';
+
+  @override
+  String get notificationSettingsQuietHint =>
+      'Бұл уақытта push келмейді, таңертең бір жиынтық келеді. Шұғыл хабарламалар әрдайым келеді.';
+
+  @override
+  String get notificationSettingsQuietFrom => 'Бастап';
+
+  @override
+  String get notificationSettingsQuietTo => 'Дейін';
+
+  @override
+  String get notificationSettingsPermissionDenied =>
+      'Хабарламаларға телефон параметрлерінде тыйым салынған. Push алу үшін оларды қолданбаға рұқсат етіңіз.';
+
+  @override
+  String get notificationSettingsUnavailable =>
+      'Бұл құрылғыда push-хабарламалар қолжетімсіз. Хабарламалар тізімі әдеттегідей жұмыс істейді.';
+
+  @override
+  String get notificationSettingsTestSent => 'Тексеру хабарламасы жіберілді';
+
+  @override
+  String get notificationSettingsTestFailed => 'Ешбір құрылғы push қабылдамады';
+
+  @override
+  String get notificationSettingsSaveFailed =>
+      'Параметрлерді сақтау мүмкін болмады';
+
+  @override
+  String get notificationSettingsLoadFailed =>
+      'Параметрлерді жүктеу мүмкін болмады';
+
+  @override
+  String get notificationCategoryAnnouncements => 'Хабарландырулар';
+
+  @override
+  String get notificationCategoryEvents => 'Іс-шаралар';
+
+  @override
+  String get notificationCategoryClubs => 'Үйірмелер';
+
+  @override
+  String get notificationCategoryTesting => 'Тесттер';
+
+  @override
+  String get notificationCategoryTasks => 'Пысықтаулар';
+
+  @override
+  String get notificationCategoryVlectures => 'Бейнедәрістер';
+
+  @override
+  String get notificationCategorySyllabus => 'Силлабустар';
+
+  @override
+  String get notificationCategoryTimetable => 'Сабақ кестесі';
+
+  @override
+  String get notificationCategoryKpi => 'KPI';
+
+  @override
+  String get notificationCategoryAccount => 'Есептік жазба';
+
+  @override
+  String get notificationCategoryBanners => 'Баннерлер';
+
+  @override
+  String get notificationCategoryStudents => 'Студенттер';
+
+  @override
+  String get notificationCategoryActivity => 'Белсенділік';
 }

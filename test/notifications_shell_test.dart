@@ -1,0 +1,386 @@
+import 'dart:typed_data';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'package:flutter_application_1/core/providers/api_providers.dart';
+import 'package:flutter_application_1/features/auth/application/auth_controller.dart';
+import 'package:flutter_application_1/features/auth/domain/auth_repository.dart';
+import 'package:flutter_application_1/features/auth/domain/auth_user.dart';
+import 'package:flutter_application_1/features/auth/domain/mobile_session.dart';
+import 'package:flutter_application_1/features/notifications/application/notifications_providers.dart';
+import 'package:flutter_application_1/features/notifications/application/push_controller.dart';
+import 'package:flutter_application_1/features/notifications/domain/push_gateway.dart';
+import 'package:flutter_application_1/features/notifications/presentation/notifications_screen.dart';
+import 'package:flutter_application_1/features/student/attendance/application/attendance_summary_provider.dart';
+import 'package:flutter_application_1/features/student/attendance/domain/attendance_summary.dart';
+import 'package:flutter_application_1/features/student/attendance/domain/attendance_summary_repository.dart';
+import 'package:flutter_application_1/features/student/profile/application/profile_photo_controller.dart';
+import 'package:flutter_application_1/features/student/profile/domain/profile_photo.dart';
+import 'package:flutter_application_1/features/student/profile/domain/profile_photo_repository.dart';
+import 'package:flutter_application_1/features/student/schedule/application/schedule_controller.dart';
+import 'package:flutter_application_1/features/student/schedule/domain/attendance_models.dart';
+import 'package:flutter_application_1/features/student/schedule/domain/schedule_models.dart';
+import 'package:flutter_application_1/features/student/schedule/domain/schedule_references.dart';
+import 'package:flutter_application_1/features/student/schedule/domain/schedule_repository.dart';
+import 'package:flutter_application_1/features/student/shell/presentation/student_shell.dart';
+import 'package:flutter_application_1/l10n/app_localizations.dart';
+
+import 'support/notifications_fakes.dart';
+
+/// Order of the calls that matter for logout.
+final _events = <String>[];
+
+class _Auth implements AuthRepository {
+  int logoutCalls = 0;
+  @override
+  Future<AuthUser?> restoreSession() => getCurrentUser();
+  @override
+  Future<AuthUser> getCurrentUser() async =>
+      const AuthUser(userType: 'STUDENT', fullName: 'Test Student');
+  @override
+  Future<AuthUser> login(String username, String password) => getCurrentUser();
+  @override
+  Future<void> logout() async {
+    _events.add('auth.logout');
+    logoutCalls++;
+  }
+
+  @override
+  Future<void> updateProfile(AuthProfileUpdate update) async {}
+  @override
+  Future<void> clearLocalSession() async {}
+  @override
+  Future<List<MobileSession>> getMobileSessions() async => const [];
+  @override
+  Future<void> revokeMobileSession(String sessionIdEnc) async {}
+  @override
+  Future<void> logoutAll(String currentPassword) async {}
+  @override
+  Future<void> logoutOthers(String currentPassword) async {}
+}
+
+class _Schedule implements ScheduleRepository {
+  @override
+  Future<StudentProfile> getStudent() async => const StudentProfile(
+    idEnc: 'student',
+    fullName: 'Test Student',
+    groupIdEnc: 'group',
+    groupName: 'БЖр-32',
+    subgroupIdsEnc: {},
+  );
+  @override
+  Future<List<AcademicTerm>> getTerms() async => [
+    AcademicTerm(
+      idEnc: 'term',
+      name: '1 семестр',
+      startDate: DateTime(2026, 9, 1),
+      endDate: DateTime(2026, 12, 31),
+      weeksCount: 18,
+      isActive: true,
+    ),
+  ];
+  @override
+  Future<TimetableGrid> getGrid({
+    required String termIdEnc,
+    required String groupIdEnc,
+    required int week,
+  }) async => TimetableGrid.fromJson({
+    'weekNo': week,
+    'dates': [
+      '2026-10-26',
+      '2026-10-27',
+      '2026-10-28',
+      '2026-10-29',
+      '2026-10-30',
+      '2026-10-31',
+    ],
+    'sessions': const [],
+  });
+  @override
+  Future<Map<String, String>> getGroups() async => {'group': 'БЖр-32'};
+  @override
+  Future<Map<String, String>> getRooms() async => {};
+  @override
+  Future<Map<String, String>> getTeachers() async => {};
+  @override
+  Future<SubjectReferencePage> getSubjectsPage({
+    required int pageNumber,
+    int pageSize = 2000,
+  }) async => SubjectReferencePage(
+    items: const {},
+    pageNumber: pageNumber,
+    pageSize: pageSize,
+    totalCount: 0,
+  );
+  @override
+  Future<MyAttendanceStatus> getAttendanceStatus(String sessionIdEnc) async =>
+      MyAttendanceStatus.fromJson({
+        'marked': false,
+        'codeState': 'off',
+        'codeWindowMin': 0,
+      });
+  @override
+  Future<CheckinResult> checkinWithPin({
+    required String sessionIdEnc,
+    required String code,
+  }) => throw UnimplementedError();
+  @override
+  Future<CheckinResult> checkinWithQr({
+    required String sessionIdEnc,
+    required String token,
+  }) => throw UnimplementedError();
+}
+
+class _Summary implements AttendanceSummaryRepository {
+  @override
+  Future<MyAttendanceSummary> getMySummary(String termIdEnc) async =>
+      MyAttendanceSummary.fromJson({
+        'termID_Enc': termIdEnc,
+        'subjects': const [],
+        'absences': const [],
+      });
+}
+
+class _Photo implements ProfilePhotoRepository {
+  @override
+  Future<void> delete() async {}
+  @override
+  Future<Uint8List> getPhoto(String fileName) async => Uint8List(0);
+  @override
+  Future<ProfilePhotoRequirement> getState() async =>
+      const ProfilePhotoRequirement(replacementRequired: false);
+  @override
+  Future<void> upload(ProfilePhotoFile file) async {}
+}
+
+/// Records removeDevice in the shared order list.
+class _OrderedRepo extends FakeNotificationsRepository {
+  _OrderedRepo({super.items});
+  @override
+  Future<void> removeDevice(String token) {
+    _events.add('removeDevice');
+    return super.removeDevice(token);
+  }
+}
+
+Future<(ProviderContainer, _Auth, _OrderedRepo, FakePushGateway)> _pumpShell(
+  WidgetTester tester, {
+  FakePushGateway? gateway,
+  _OrderedRepo? repo,
+}) async {
+  _events.clear();
+  final auth = _Auth();
+  final notifications = repo ?? _OrderedRepo(items: [sampleNotification('a')]);
+  final push = gateway ?? FakePushGateway();
+  final container = ProviderContainer(
+    overrides: [
+      authRepositoryProvider.overrideWithValue(auth),
+      scheduleRepositoryProvider.overrideWithValue(_Schedule()),
+      attendanceSummaryRepositoryProvider.overrideWithValue(_Summary()),
+      profilePhotoRepositoryProvider.overrideWithValue(_Photo()),
+      notificationsRepositoryProvider.overrideWithValue(notifications),
+      pushGatewayProvider.overrideWithValue(push),
+      deviceIdentityProvider.overrideWithValue(FakeDeviceIdentity()),
+      mobileDeviceInfoProvider.overrideWithValue(FakeDeviceInfo()),
+    ],
+  );
+  addTearDown(container.dispose);
+  await container.read(authStateProvider.notifier).checkSession();
+  await tester.pumpWidget(
+    UncontrolledProviderScope(
+      container: container,
+      child: MaterialApp(
+        locale: const Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        routes: {
+          '/student-login': (_) => const Scaffold(key: Key('login-screen')),
+        },
+        home: const StudentShell(),
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+  return (container, auth, notifications, push);
+}
+
+int _tab(WidgetTester tester) => tester
+    .widget<NavigationBar>(find.byKey(const Key('student-navigation-bar')))
+    .selectedIndex;
+
+void main() {
+  setUp(() => SharedPreferences.setMockInitialValues({}));
+
+  testWidgets('once signed in, the shell registers this phone for push', (
+    tester,
+  ) async {
+    final (container, _, repo, gateway) = await _pumpShell(tester);
+
+    expect(gateway.initializeCalls, 1);
+    expect(repo.registered.single.token, 'fcm-token-1');
+    expect(container.read(pushControllerProvider), PushStatus.on);
+  });
+
+  testWidgets(
+    'without Firebase the shell works normally and registers nothing',
+    (tester) async {
+      final (container, _, repo, _) = await _pumpShell(
+        tester,
+        gateway: FakePushGateway(available: false),
+      );
+
+      expect(container.read(pushControllerProvider), PushStatus.unavailable);
+      expect(repo.registered, isEmpty);
+      expect(find.byKey(const Key('student-navigation-bar')), findsOneWidget);
+      expect(find.byKey(const Key('notification-bell')), findsOneWidget);
+    },
+  );
+
+  testWidgets('the dashboard bell shows the unread count and opens the inbox', (
+    tester,
+  ) async {
+    await _pumpShell(tester);
+
+    expect(find.text('1'), findsWidgets);
+    await tester.tap(find.byKey(const Key('notification-bell')));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(NotificationsScreen), findsOneWidget);
+    expect(find.text('Занятие отменено'), findsOneWidget);
+  });
+
+  testWidgets(
+    'a push while the app is open shows a banner whose action opens the schedule',
+    (tester) async {
+      final (_, _, _, gateway) = await _pumpShell(tester);
+      expect(_tab(tester), 0);
+
+      gateway.foreground.add(
+        const PushMessage(
+          title: 'Class cancelled',
+          body: 'Physics',
+          link: '/home/timetable/my',
+        ),
+      );
+      await tester.pumpAndSettle(); // let the banner finish sliding in
+
+      expect(find.byKey(const Key('incoming-push-banner')), findsOneWidget);
+      expect(find.text('Class cancelled'), findsOneWidget);
+      await tester.tap(find.text('Open'));
+      await tester.pumpAndSettle();
+
+      expect(_tab(tester), 1);
+    },
+  );
+
+  testWidgets(
+    'tapping a background push with a timetable link opens the schedule tab',
+    (tester) async {
+      final (_, _, _, gateway) = await _pumpShell(tester);
+
+      gateway.opened.add(
+        const PushMessage(
+          title: 'T',
+          body: 'B',
+          link: '/home/timetable/student?s=1',
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(_tab(tester), 1);
+    },
+  );
+
+  testWidgets(
+    'tapping a push without a screen opens the inbox, and only once',
+    (tester) async {
+      final (_, _, _, gateway) = await _pumpShell(tester);
+
+      gateway.opened.add(
+        const PushMessage(title: 'T', body: 'B', link: '/home/tasks/my'),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(NotificationsScreen), findsOneWidget);
+
+      gateway.opened.add(
+        const PushMessage(
+          title: 'T',
+          body: 'B',
+          link: '/home/events/event?e=1',
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(NotificationsScreen), findsOneWidget);
+
+      // Back returns to the shell, not to another inbox.
+      final navigator = tester.state<NavigatorState>(
+        find.byType(Navigator).first,
+      );
+      navigator.pop();
+      await tester.pumpAndSettle();
+      expect(find.byType(NotificationsScreen), findsNothing);
+      expect(find.byKey(const Key('student-navigation-bar')), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'a push that launched the app opens the schedule once the shell is up',
+    (tester) async {
+      final (_, _, _, _) = await _pumpShell(
+        tester,
+        gateway: FakePushGateway(
+          initial: const PushMessage(
+            title: 'T',
+            body: 'B',
+            link: '/home/timetable/my',
+          ),
+        ),
+      );
+
+      expect(_tab(tester), 1);
+    },
+  );
+
+  testWidgets(
+    'tapping a timetable notice in the inbox returns to the shell on the schedule tab',
+    (tester) async {
+      await _pumpShell(tester);
+      await tester.tap(find.byKey(const Key('notification-bell')));
+      await tester.pumpAndSettle();
+      expect(find.byType(NotificationsScreen), findsOneWidget);
+
+      await tester.tap(find.text('Занятие отменено'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(NotificationsScreen), findsNothing);
+      expect(_tab(tester), 1);
+    },
+  );
+
+  testWidgets(
+    'logging out removes this phone from push BEFORE the session ends',
+    (tester) async {
+      final (container, auth, repo, gateway) = await _pumpShell(tester);
+      await tester.tap(find.byKey(const Key('student-tab-profile')));
+      await tester.pumpAndSettle();
+      await tester.drag(find.byType(ListView).last, const Offset(0, -600));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('profile-logout-button')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, 'Sign out'));
+      await tester.pumpAndSettle();
+
+      expect(_events, ['removeDevice', 'auth.logout']);
+      expect(repo.removed, ['fcm-token-1']);
+      expect(gateway.deleteTokenCalls, 1);
+      expect(auth.logoutCalls, 1);
+      expect(find.byKey(const Key('login-screen')), findsOneWidget);
+      // The next sign-in on this phone starts from a clean slate.
+      expect(container.read(pushControllerProvider), PushStatus.off);
+      expect(container.read(notificationNavigationProvider), isNull);
+    },
+  );
+}

@@ -1,0 +1,352 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'package:flutter_application_1/core/constants/app_storage_keys.dart';
+import 'package:flutter_application_1/core/providers/api_providers.dart';
+import 'package:flutter_application_1/features/notifications/application/notifications_providers.dart';
+import 'package:flutter_application_1/features/notifications/application/push_controller.dart';
+import 'package:flutter_application_1/features/notifications/domain/notification_link.dart';
+import 'package:flutter_application_1/features/notifications/domain/push_gateway.dart';
+
+import 'support/notifications_fakes.dart';
+
+ProviderContainer _container(
+  FakePushGateway gateway,
+  FakeNotificationsRepository repo,
+) {
+  final container = ProviderContainer(
+    overrides: [
+      pushGatewayProvider.overrideWithValue(gateway),
+      notificationsRepositoryProvider.overrideWithValue(repo),
+      deviceIdentityProvider.overrideWithValue(FakeDeviceIdentity()),
+      mobileDeviceInfoProvider.overrideWithValue(FakeDeviceInfo()),
+    ],
+  );
+  addTearDown(container.dispose);
+  return container;
+}
+
+void main() {
+  setUp(() => SharedPreferences.setMockInitialValues({}));
+
+  test('Firebase not configured: push stays off and nothing is sent', () async {
+    final gateway = FakePushGateway(available: false);
+    final repo = FakeNotificationsRepository();
+    final c = _container(gateway, repo);
+
+    await c.read(pushControllerProvider.notifier).start();
+
+    expect(c.read(pushControllerProvider), PushStatus.unavailable);
+    expect(repo.registered, isEmpty);
+    expect(gateway.requestPermissionCalls, 0);
+  });
+
+  test(
+    'permission already granted: registers this phone for the account',
+    () async {
+      final gateway = FakePushGateway();
+      final repo = FakeNotificationsRepository();
+      final c = _container(gateway, repo);
+
+      await c.read(pushControllerProvider.notifier).start();
+
+      expect(c.read(pushControllerProvider), PushStatus.on);
+      expect(repo.registered.single.token, 'fcm-token-1');
+      expect(repo.registered.single.platform, 'android');
+      expect(repo.registered.single.deviceKey, hasLength(43));
+      expect(repo.registered.single.appVersion, '1.0.0+1');
+      expect(gateway.requestPermissionCalls, 0);
+    },
+  );
+
+  test(
+    'first launch asks for permission once and registers when allowed',
+    () async {
+      final gateway = FakePushGateway(
+        permissionState: PushPermission.notDetermined,
+        promptResult: PushPermission.granted,
+      );
+      final repo = FakeNotificationsRepository();
+      final c = _container(gateway, repo);
+
+      await c.read(pushControllerProvider.notifier).start();
+
+      expect(gateway.requestPermissionCalls, 1);
+      expect(c.read(pushControllerProvider), PushStatus.on);
+      expect(repo.registered, hasLength(1));
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getBool(AppStorageKeys.pushEnabled), isTrue);
+    },
+  );
+
+  test(
+    'a refused system prompt leaves push denied and registers nothing',
+    () async {
+      final gateway = FakePushGateway(
+        permissionState: PushPermission.notDetermined,
+        promptResult: PushPermission.denied,
+      );
+      final repo = FakeNotificationsRepository();
+      final c = _container(gateway, repo);
+
+      await c.read(pushControllerProvider.notifier).start();
+
+      expect(c.read(pushControllerProvider), PushStatus.denied);
+      expect(repo.registered, isEmpty);
+    },
+  );
+
+  test(
+    'permission denied in system settings: no prompt, no registration',
+    () async {
+      final gateway = FakePushGateway(permissionState: PushPermission.denied);
+      final repo = FakeNotificationsRepository();
+      final c = _container(gateway, repo);
+
+      await c.read(pushControllerProvider.notifier).start();
+
+      expect(c.read(pushControllerProvider), PushStatus.denied);
+      expect(gateway.requestPermissionCalls, 0);
+      expect(repo.registered, isEmpty);
+    },
+  );
+
+  test(
+    'the user switched push off earlier: it stays off without asking',
+    () async {
+      SharedPreferences.setMockInitialValues({
+        AppStorageKeys.pushEnabled: false,
+      });
+      final gateway = FakePushGateway(
+        permissionState: PushPermission.notDetermined,
+      );
+      final repo = FakeNotificationsRepository();
+      final c = _container(gateway, repo);
+
+      await c.read(pushControllerProvider.notifier).start();
+
+      expect(c.read(pushControllerProvider), PushStatus.off);
+      expect(gateway.requestPermissionCalls, 0);
+      expect(repo.registered, isEmpty);
+    },
+  );
+
+  test('starting twice registers once', () async {
+    final gateway = FakePushGateway();
+    final repo = FakeNotificationsRepository();
+    final c = _container(gateway, repo);
+    final push = c.read(pushControllerProvider.notifier);
+
+    await push.start();
+    await push.start();
+
+    expect(repo.registered, hasLength(1));
+    expect(gateway.initializeCalls, 1);
+  });
+
+  test(
+    'a failing registration never breaks the app and is retried on refresh',
+    () async {
+      final gateway = FakePushGateway();
+      final repo = FakeNotificationsRepository()..failRegister = true;
+      final c = _container(gateway, repo);
+
+      await c.read(pushControllerProvider.notifier).start();
+      expect(repo.registered, isEmpty);
+
+      repo.failRegister = false;
+      gateway.refresh.add('fcm-token-2');
+      await Future<void>.delayed(Duration.zero);
+      await Future<void>.delayed(Duration.zero);
+
+      expect(repo.registered.single.token, 'fcm-token-2');
+    },
+  );
+
+  test('a rotated token is registered', () async {
+    final gateway = FakePushGateway();
+    final repo = FakeNotificationsRepository();
+    final c = _container(gateway, repo);
+    await c.read(pushControllerProvider.notifier).start();
+
+    gateway.refresh.add('rotated');
+    await Future<void>.delayed(Duration.zero);
+    await Future<void>.delayed(Duration.zero);
+
+    expect(repo.registered.map((r) => r.token), ['fcm-token-1', 'rotated']);
+  });
+
+  test('a push while the app is open is surfaced as a banner', () async {
+    final gateway = FakePushGateway();
+    final c = _container(gateway, FakeNotificationsRepository());
+    await c.read(pushControllerProvider.notifier).start();
+
+    gateway.foreground.add(
+      const PushMessage(title: 'T', body: 'B', link: '/home/timetable/my'),
+    );
+    await Future<void>.delayed(Duration.zero);
+
+    final shown = c.read(incomingPushProvider);
+    expect(shown?.title, 'T');
+    expect(shown?.body, 'B');
+  });
+
+  test(
+    'tapping a push asks the shell to navigate (schedule / inbox)',
+    () async {
+      final gateway = FakePushGateway();
+      final c = _container(gateway, FakeNotificationsRepository());
+      await c.read(pushControllerProvider.notifier).start();
+
+      gateway.opened.add(
+        const PushMessage(
+          title: 'T',
+          body: 'B',
+          link: '/home/timetable/student?s=1',
+        ),
+      );
+      await Future<void>.delayed(Duration.zero);
+      expect(c.read(notificationNavigationProvider), isA<ScheduleTarget>());
+
+      c.read(notificationNavigationProvider.notifier).clear();
+      gateway.opened.add(
+        const PushMessage(title: 'T', body: 'B', link: '/home/tasks/my'),
+      );
+      await Future<void>.delayed(Duration.zero);
+      expect(c.read(notificationNavigationProvider), isA<InboxTarget>());
+
+      c.read(notificationNavigationProvider.notifier).clear();
+      gateway.opened.add(
+        const PushMessage(
+          title: 'T',
+          body: 'B',
+          link: 'https://evil.example/x',
+        ),
+      );
+      await Future<void>.delayed(Duration.zero);
+      expect(c.read(notificationNavigationProvider), isA<InboxTarget>());
+    },
+  );
+
+  test(
+    'launching the app from a push navigates once the shell is up',
+    () async {
+      final gateway = FakePushGateway(
+        initial: const PushMessage(
+          title: 'T',
+          body: 'B',
+          link: '/home/timetable/my',
+        ),
+      );
+      final c = _container(gateway, FakeNotificationsRepository());
+
+      await c.read(pushControllerProvider.notifier).start();
+
+      expect(c.read(notificationNavigationProvider), isA<ScheduleTarget>());
+    },
+  );
+
+  test(
+    'switching push off removes this phone on the server and on the device',
+    () async {
+      final gateway = FakePushGateway();
+      final repo = FakeNotificationsRepository();
+      final c = _container(gateway, repo);
+      final push = c.read(pushControllerProvider.notifier);
+      await push.start();
+
+      await push.disable();
+
+      expect(c.read(pushControllerProvider), PushStatus.off);
+      expect(repo.removed, ['fcm-token-1']);
+      expect(gateway.deleteTokenCalls, 1);
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getBool(AppStorageKeys.pushEnabled), isFalse);
+    },
+  );
+
+  test(
+    'switching push back on asks again and registers a fresh token',
+    () async {
+      final gateway = FakePushGateway();
+      final repo = FakeNotificationsRepository();
+      final c = _container(gateway, repo);
+      final push = c.read(pushControllerProvider.notifier);
+      await push.start();
+      await push.disable();
+      gateway.currentToken = 'fcm-token-new';
+
+      final status = await push.enable();
+
+      expect(status, PushStatus.on);
+      expect(repo.registered.last.token, 'fcm-token-new');
+    },
+  );
+
+  test('enable reports denied when the system refuses', () async {
+    final gateway = FakePushGateway(permissionState: PushPermission.denied);
+    final repo = FakeNotificationsRepository();
+    final c = _container(gateway, repo);
+
+    final status = await c.read(pushControllerProvider.notifier).enable();
+
+    expect(status, PushStatus.denied);
+    expect(repo.registered, isEmpty);
+  });
+
+  test(
+    'logout removes the token while the session is valid, then a new login re-registers',
+    () async {
+      final gateway = FakePushGateway();
+      final repo = FakeNotificationsRepository();
+      final c = _container(gateway, repo);
+      final push = c.read(pushControllerProvider.notifier);
+      await push.start();
+
+      await push.prepareForLogout();
+
+      expect(repo.removed, ['fcm-token-1']);
+      expect(gateway.deleteTokenCalls, 1);
+      expect(c.read(pushControllerProvider), PushStatus.off);
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.containsKey(AppStorageKeys.pushEnabled), isFalse);
+
+      // The next person to sign in on this phone starts clean and gets their own registration.
+      gateway.currentToken = 'fcm-token-for-next-user';
+      await push.start();
+      expect(repo.registered.last.token, 'fcm-token-for-next-user');
+      expect(c.read(pushControllerProvider), PushStatus.on);
+    },
+  );
+
+  test(
+    'logout proceeds and still kills the device token if the server is unreachable',
+    () async {
+      final gateway = FakePushGateway();
+      final repo = FakeNotificationsRepository();
+      final c = _container(gateway, repo);
+      final push = c.read(pushControllerProvider.notifier);
+      await push.start();
+      repo.failRemove = true;
+
+      await push.prepareForLogout();
+
+      expect(gateway.deleteTokenCalls, 1);
+      expect(c.read(pushControllerProvider), PushStatus.off);
+    },
+  );
+
+  test('logout does nothing when push is unavailable', () async {
+    final gateway = FakePushGateway(available: false);
+    final repo = FakeNotificationsRepository();
+    final c = _container(gateway, repo);
+    final push = c.read(pushControllerProvider.notifier);
+    await push.start();
+
+    await push.prepareForLogout();
+
+    expect(repo.calls, isEmpty);
+    expect(gateway.deleteTokenCalls, 0);
+  });
+}

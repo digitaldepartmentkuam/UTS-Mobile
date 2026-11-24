@@ -1,11 +1,32 @@
 package com.example.flutter_application_1
 
+import android.app.NotificationChannel
+import android.app.NotificationManager
 import android.os.Build
+import android.os.Bundle
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        createNotificationChannels()
+    }
+
+    // Channels the server's pushes address by id: normal ones, and urgent ones (heads-up). Created on
+    // every start (idempotent), always before a push can arrive because the token exists only after launch.
+    private fun createNotificationChannels() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
+        val manager = getSystemService(NotificationManager::class.java) ?: return
+        manager.createNotificationChannel(
+            NotificationChannel("uts_default", getString(R.string.channel_default), NotificationManager.IMPORTANCE_DEFAULT)
+        )
+        manager.createNotificationChannel(
+            NotificationChannel("uts_urgent", getString(R.string.channel_urgent), NotificationManager.IMPORTANCE_HIGH)
+        )
+    }
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "uts.mobile/device_info")
