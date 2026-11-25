@@ -50,7 +50,8 @@ dependencies:
   firebase_core: ^5.2.0
   firebase_messaging: ^17.1.0
   # Only used to open the system settings page when notifications are blocked for the app.
-  permission_handler: ^13.0.2
+  # Keep ^12: 13.x requires every app that uses it to compile against Android API 37.
+  permission_handler: ^12.0.1
 
 dev_dependencies:
   flutter_test:

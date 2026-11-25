@@ -47,6 +47,8 @@ Rules for app code (`lib/features/notifications`, domain/data/application/presen
 
 ## Checks
 `dart format lib test`, `flutter gen-l10n`, `flutter analyze`, `flutter test`.
+After adding or upgrading a dependency with native code, also run `flutter build apk --debug`: a plugin can raise the required
+Android compileSdk / AGP and break the build while Dart analysis and tests stay green (this happened with permission_handler 13).
 
 ## Security notes
 - Endpoints are scoped to the caller; the app cannot send notifications.
