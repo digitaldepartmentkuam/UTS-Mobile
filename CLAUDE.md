@@ -16,6 +16,12 @@
   After pushing, confirm they are unchanged and that `refs/heads/feature/notification-mobile` exists.
 - Commit only files that belong to the change (never other people's uncommitted work, never secrets); stage them by name, not `git add -A`.
 
+## App id
+- Android `applicationId`/`namespace` (`android/app/build.gradle.kts`, Kotlin package `kz.kuam.uts.mobile`) and the iOS bundle id
+  (`PRODUCT_BUNDLE_IDENTIFIER`, tests `kz.kuam.uts.mobile.RunnerTests`) are **`kz.kuam.uts.mobile`**. Keep them identical.
+- Firebase apps (Android and iOS), the Apple App ID and the Play Console app must be registered with exactly this id.
+  It must not change after the first store upload. (macOS/Linux still carry the Flutter template ids; they are not part of the mobile app.)
+
 ## Mobile notifications: design (agreed with the user)
 The server (UTS-MS `UTS.MS-Notifications`, same branch name) owns the inbox, the preferences and the delivery engine.
 The app is only a client of it. **Do not duplicate server rules in the app** (muting, quiet hours, digest, emergency override are enforced server-side).

@@ -1,4 +1,4 @@
-package com.example.flutter_application_1
+package kz.kuam.uts.mobile
 
 import android.app.NotificationChannel
 import android.app.NotificationManager
