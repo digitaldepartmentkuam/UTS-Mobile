@@ -178,5 +178,6 @@
   "notificationCategoryAccount": "Account",
   "notificationCategoryBanners": "Banners",
   "notificationCategoryStudents": "Students",
-  "notificationCategoryActivity": "Activity"
+  "notificationCategoryActivity": "Activity",
+  "notificationSettingsOpenSettings": "Open settings"
 }

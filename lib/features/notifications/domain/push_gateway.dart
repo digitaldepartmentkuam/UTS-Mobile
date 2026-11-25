@@ -40,6 +40,10 @@ abstract interface class PushGateway {
   /// Удаляет токен на устройстве: старый токен перестаёт принимать push.
   Future<void> deleteToken();
 
+  /// Открывает системные настройки приложения (когда уведомления запрещены).
+  /// `false`, если открыть не удалось.
+  Future<bool> openSystemSettings();
+
   /// Платформа для регистрации на сервере: `android` или `ios`.
   String get platform;
 

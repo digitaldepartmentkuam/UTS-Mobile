@@ -91,8 +91,12 @@ class PushController extends Notifier<PushStatus> {
         return;
       }
       _listen();
-      final initial = await _gateway.initialMessage();
-      if (initial != null) _handleOpened(initial);
+      try {
+        final initial = await _gateway.initialMessage();
+        if (initial != null) _handleOpened(initial);
+      } catch (_) {
+        // Opening from a push is a convenience; it must not stop the phone from registering.
+      }
 
       final enabled = await _storedEnabled();
       if (enabled == false) {
@@ -131,6 +135,30 @@ class PushController extends Notifier<PushStatus> {
       state = PushStatus.off;
     }
     return state;
+  }
+
+  /// Открывает системные настройки приложения, чтобы разрешить уведомления.
+  Future<bool> openSettings() => _gateway.openSystemSettings();
+
+  /// Вернулись из системных настроек: подхватывает изменившееся разрешение.
+  ///
+  /// Разрешили, а push не был выключен пользователем → включаем и регистрируем
+  /// телефон. Запретили в настройках → показываем «запрещено».
+  Future<void> refreshPermission() async {
+    if (!_started || state == PushStatus.unavailable) return;
+    try {
+      final permission = await _gateway.permission();
+      if (permission == PushPermission.granted && state == PushStatus.denied) {
+        await _storeEnabled(true);
+        _listen();
+        await _activate();
+      } else if (permission == PushPermission.denied &&
+          state == PushStatus.on) {
+        state = PushStatus.denied;
+      }
+    } catch (_) {
+      // Keep the current state.
+    }
   }
 
   /// Выключает push на этом телефоне и снимает его токен на сервере.

@@ -484,9 +484,8 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Проверочное уведомление отправлено'), findsOneWidget);
 
-      ScaffoldMessenger.of(
-        tester.element(find.byType(Scaffold).first),
-      ).clearSnackBars();
+      ScaffoldMessenger.of(tester.element(find.byType(Scaffold).first))
+          .clearSnackBars();
       repo.testPushDelivered = false;
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('notification-test-push')));
@@ -548,6 +547,97 @@ void main() {
         isFalse,
       );
     });
+
+    testWidgets(
+      'a blocked permission offers a button that opens the system settings',
+      (tester) async {
+        final repo = FakeNotificationsRepository();
+        final gateway = FakePushGateway(permissionState: PushPermission.denied);
+        await _pump(
+          tester,
+          const NotificationSettingsScreen(),
+          repo: repo,
+          gateway: gateway,
+          startPush: true,
+        );
+
+        await tester.scrollUntilVisible(
+          find.byKey(const Key('notification-open-settings')),
+          200,
+          scrollable: find.byType(Scrollable).first,
+        );
+        await tester.tap(find.byKey(const Key('notification-open-settings')));
+        await tester.pumpAndSettle();
+
+        expect(gateway.openSettingsCalls, 1);
+      },
+    );
+
+    testWidgets('no settings button while push is on or unavailable', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        const NotificationSettingsScreen(),
+        repo: FakeNotificationsRepository(),
+        startPush: true,
+      );
+      expect(
+        find.byKey(
+          const Key('notification-open-settings'),
+          skipOffstage: false,
+        ),
+        findsNothing,
+      );
+    });
+
+    testWidgets(
+      'coming back from the system settings with notifications allowed switches push on',
+      (tester) async {
+        final repo = FakeNotificationsRepository(
+          prefs: defaultPrefs(devices: 0),
+        );
+        final gateway = FakePushGateway(permissionState: PushPermission.denied);
+        await _pump(
+          tester,
+          const NotificationSettingsScreen(),
+          repo: repo,
+          gateway: gateway,
+          startPush: true,
+        );
+        await tester.scrollUntilVisible(
+          find.byKey(const Key('notification-device-switch')),
+          200,
+          scrollable: find.byType(Scrollable).first,
+        );
+        expect(
+          tester
+              .widget<SwitchListTile>(
+                find.byKey(const Key('notification-device-switch')),
+              )
+              .value,
+          isFalse,
+        );
+
+        // The user allows notifications in the system settings and returns to the app.
+        gateway.permissionState = PushPermission.granted;
+        tester.binding.handleAppLifecycleStateChanged(
+          AppLifecycleState.resumed,
+        );
+        await tester.pumpAndSettle();
+
+        expect(
+          tester
+              .widget<SwitchListTile>(
+                find.byKey(const Key('notification-device-switch')),
+              )
+              .value,
+          isTrue,
+        );
+        expect(find.byKey(const Key('notification-push-denied')), findsNothing);
+        expect(repo.registered.single.token, 'fcm-token-1');
+      },
+    );
 
     testWidgets('settings load failure offers a retry', (tester) async {
       final repo = FakeNotificationsRepository()..failPrefs = true;

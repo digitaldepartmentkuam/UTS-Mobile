@@ -22,9 +22,13 @@ class FakePushGateway implements PushGateway {
   String? currentToken;
   PushMessage? initial;
 
+  /// Simulates Firebase failing on the early lookups (the real gateway turns timeouts into these).
+  bool initialMessageThrows = false;
+
   int initializeCalls = 0;
   int requestPermissionCalls = 0;
   int deleteTokenCalls = 0;
+  int openSettingsCalls = 0;
 
   final refresh = StreamController<String>.broadcast();
   final foreground = StreamController<PushMessage>.broadcast();
@@ -68,7 +72,16 @@ class FakePushGateway implements PushGateway {
   Stream<PushMessage> get openedMessages => opened.stream;
 
   @override
-  Future<PushMessage?> initialMessage() async => initial;
+  Future<PushMessage?> initialMessage() async {
+    if (initialMessageThrows) throw TimeoutException('slow Firebase');
+    return initial;
+  }
+
+  @override
+  Future<bool> openSystemSettings() async {
+    openSettingsCalls++;
+    return true;
+  }
 }
 
 NotificationPrefs defaultPrefs({

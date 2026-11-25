@@ -177,11 +177,38 @@ class _Body extends ConsumerWidget {
 }
 
 /// «На этом устройстве» + «Проверить»: включает push на этом телефоне.
-class _DeviceSwitch extends ConsumerWidget {
+class _DeviceSwitch extends ConsumerStatefulWidget {
   const _DeviceSwitch();
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_DeviceSwitch> createState() => _DeviceSwitchState();
+}
+
+class _DeviceSwitchState extends ConsumerState<_DeviceSwitch>
+    with WidgetsBindingObserver {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  /// Back from the system settings: the permission may have changed there.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed) return;
+    ref.read(pushControllerProvider.notifier).refreshPermission().then((_) {
+      if (mounted) ref.read(notificationPrefsProvider.notifier).refresh();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final status = ref.watch(pushControllerProvider);
     final push = ref.read(pushControllerProvider.notifier);
@@ -216,9 +243,9 @@ class _DeviceSwitch extends ConsumerWidget {
             child: Text(l10n.notificationSettingsCheck),
           ),
         ),
-        if (status == PushStatus.denied)
+        if (status == PushStatus.denied) ...[
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
             child: Text(
               l10n.notificationSettingsPermissionDenied,
               key: const Key('notification-push-denied'),
@@ -227,6 +254,19 @@ class _DeviceSwitch extends ConsumerWidget {
               ),
             ),
           ),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              child: TextButton.icon(
+                key: const Key('notification-open-settings'),
+                onPressed: push.openSettings,
+                icon: const Icon(Icons.settings_outlined, size: 18),
+                label: Text(l10n.notificationSettingsOpenSettings),
+              ),
+            ),
+          ),
+        ],
       ],
     );
   }
@@ -315,9 +355,8 @@ class _Hint extends StatelessWidget {
     padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
     child: Text(
       text,
-      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-        color: Theme.of(context).colorScheme.onSurfaceVariant,
-      ),
+      style: Theme.of(context).textTheme.bodySmall
+          ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
     ),
   );
 }

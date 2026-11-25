@@ -295,47 +295,146 @@ void main() {
     expect(repo.registered, isEmpty);
   });
 
+  test('logout removes the token while the session is valid, then a new login re-registers', () async {
+    final gateway = FakePushGateway();
+    final repo = FakeNotificationsRepository();
+    final c = _container(gateway, repo);
+    final push = c.read(pushControllerProvider.notifier);
+    await push.start();
+
+    await push.prepareForLogout();
+
+    expect(repo.removed, ['fcm-token-1']);
+    expect(gateway.deleteTokenCalls, 1);
+    expect(c.read(pushControllerProvider), PushStatus.off);
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.containsKey(AppStorageKeys.pushEnabled), isFalse);
+
+    // The next person to sign in on this phone starts clean and gets their own registration.
+    gateway.currentToken = 'fcm-token-for-next-user';
+    await push.start();
+    expect(repo.registered.last.token, 'fcm-token-for-next-user');
+    expect(c.read(pushControllerProvider), PushStatus.on);
+  });
+
+  test('logout proceeds and still kills the device token if the server is unreachable', () async {
+    final gateway = FakePushGateway();
+    final repo = FakeNotificationsRepository();
+    final c = _container(gateway, repo);
+    final push = c.read(pushControllerProvider.notifier);
+    await push.start();
+    repo.failRemove = true;
+
+    await push.prepareForLogout();
+
+    expect(gateway.deleteTokenCalls, 1);
+    expect(c.read(pushControllerProvider), PushStatus.off);
+  });
+
+  test('a failing early lookup (initial message) does not stop the phone from registering', () async {
+    final gateway = FakePushGateway()..initialMessageThrows = true;
+    final repo = FakeNotificationsRepository();
+    final c = _container(gateway, repo);
+
+    await c.read(pushControllerProvider.notifier).start();
+
+    expect(c.read(pushControllerProvider), PushStatus.on);
+    expect(repo.registered.single.token, 'fcm-token-1');
+  });
+
   test(
-    'logout removes the token while the session is valid, then a new login re-registers',
+    'no token available (timeout) leaves the app working and registers nothing',
     () async {
-      final gateway = FakePushGateway();
+      final gateway = FakePushGateway(currentToken: null);
       final repo = FakeNotificationsRepository();
       final c = _container(gateway, repo);
-      final push = c.read(pushControllerProvider.notifier);
-      await push.start();
 
-      await push.prepareForLogout();
+      await c.read(pushControllerProvider.notifier).start();
 
-      expect(repo.removed, ['fcm-token-1']);
-      expect(gateway.deleteTokenCalls, 1);
-      expect(c.read(pushControllerProvider), PushStatus.off);
-      final prefs = await SharedPreferences.getInstance();
-      expect(prefs.containsKey(AppStorageKeys.pushEnabled), isFalse);
-
-      // The next person to sign in on this phone starts clean and gets their own registration.
-      gateway.currentToken = 'fcm-token-for-next-user';
-      await push.start();
-      expect(repo.registered.last.token, 'fcm-token-for-next-user');
+      expect(repo.registered, isEmpty);
       expect(c.read(pushControllerProvider), PushStatus.on);
     },
   );
 
-  test(
-    'logout proceeds and still kills the device token if the server is unreachable',
-    () async {
+  group('permission changed in the system settings', () {
+    test('opening the settings is delegated to the gateway', () async {
+      final gateway = FakePushGateway(permissionState: PushPermission.denied);
+      final c = _container(gateway, FakeNotificationsRepository());
+      await c.read(pushControllerProvider.notifier).start();
+
+      expect(
+        await c.read(pushControllerProvider.notifier).openSettings(),
+        isTrue,
+      );
+      expect(gateway.openSettingsCalls, 1);
+    });
+
+    test(
+      'allowing notifications there turns push on and registers the phone',
+      () async {
+        final gateway = FakePushGateway(permissionState: PushPermission.denied);
+        final repo = FakeNotificationsRepository();
+        final c = _container(gateway, repo);
+        final push = c.read(pushControllerProvider.notifier);
+        await push.start();
+        expect(c.read(pushControllerProvider), PushStatus.denied);
+
+        gateway.permissionState = PushPermission.granted;
+        await push.refreshPermission();
+
+        expect(c.read(pushControllerProvider), PushStatus.on);
+        expect(repo.registered.single.token, 'fcm-token-1');
+        final prefs = await SharedPreferences.getInstance();
+        expect(prefs.getBool(AppStorageKeys.pushEnabled), isTrue);
+      },
+    );
+
+    test('blocking notifications there marks push as denied', () async {
+      final gateway = FakePushGateway();
+      final c = _container(gateway, FakeNotificationsRepository());
+      final push = c.read(pushControllerProvider.notifier);
+      await push.start();
+      expect(c.read(pushControllerProvider), PushStatus.on);
+
+      gateway.permissionState = PushPermission.denied;
+      await push.refreshPermission();
+
+      expect(c.read(pushControllerProvider), PushStatus.denied);
+    });
+
+    test('a user who switched push off in the app is not switched back on by the system setting', () async {
       final gateway = FakePushGateway();
       final repo = FakeNotificationsRepository();
       final c = _container(gateway, repo);
       final push = c.read(pushControllerProvider.notifier);
       await push.start();
-      repo.failRemove = true;
+      await push.disable();
+      final registeredBefore = repo.registered.length;
 
-      await push.prepareForLogout();
+      await push
+          .refreshPermission(); // permission is granted, but the user chose off
 
-      expect(gateway.deleteTokenCalls, 1);
       expect(c.read(pushControllerProvider), PushStatus.off);
-    },
-  );
+      expect(repo.registered.length, registeredBefore);
+    });
+
+    test(
+      'refresh does nothing before start or when Firebase is unavailable',
+      () async {
+        final gateway = FakePushGateway(available: false);
+        final repo = FakeNotificationsRepository();
+        final c = _container(gateway, repo);
+        final push = c.read(pushControllerProvider.notifier);
+
+        await push.refreshPermission(); // not started
+        await push.start();
+        await push.refreshPermission(); // unavailable
+
+        expect(repo.calls, isEmpty);
+        expect(c.read(pushControllerProvider), PushStatus.unavailable);
+      },
+    );
+  });
 
   test('logout does nothing when push is unavailable', () async {
     final gateway = FakePushGateway(available: false);

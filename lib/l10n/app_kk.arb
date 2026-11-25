@@ -178,5 +178,6 @@
   "notificationCategoryAccount": "Есептік жазба",
   "notificationCategoryBanners": "Баннерлер",
   "notificationCategoryStudents": "Студенттер",
-  "notificationCategoryActivity": "Белсенділік"
+  "notificationCategoryActivity": "Белсенділік",
+  "notificationSettingsOpenSettings": "Параметрлерді ашу"
 }

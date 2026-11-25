@@ -2175,6 +2175,12 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Активность'**
   String get notificationCategoryActivity;
+
+  /// No description provided for @notificationSettingsOpenSettings.
+  ///
+  /// In ru, this message translates to:
+  /// **'Открыть настройки'**
+  String get notificationSettingsOpenSettings;
 }
 
 class _AppLocalizationsDelegate

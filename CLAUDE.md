@@ -1,11 +1,20 @@
 # UTS-Mobile: working notes for Claude
 
 ## Branch and git rules (feature/notification-mobile)
-- Work on `feature/notification-mobile` only. It was cut from `feature/mobile-auth` and has **no upstream**.
-- Do **not** push, pull, fetch, merge, rebase, open PRs or run any other GitHub/remote action unless the user explicitly asks.
-  When asked to push, use only `git push -u origin feature/notification-mobile`. Never force-push; never touch `main`, `master` or any other branch.
+- Work on `feature/notification-mobile` only. It was cut from `feature/mobile-auth` (not from `main`/`master`).
+- Do **not** pull, fetch, merge, rebase, open PRs or run any other GitHub/remote action unless the user explicitly asks. Pushing has its own rules below.
 - Do not commit unless the user asks.
 - Never commit secrets: `google-services.json`, `GoogleService-Info.plist` and Firebase service-account JSON stay out of git (see `.gitignore`).
+
+### Pushing (only when the user explicitly asks)
+- Push **only** this branch, with an explicit name and upstream: `git push -u origin feature/notification-mobile`.
+  Never a bare `git push` / `git push origin`, and never `--all`, `--mirror`, `--tags`, `--force` or `--force-with-lease`.
+- **Never** push to, merge into, rebase onto, reset or otherwise modify `main`, `master` or any other existing branch, local or remote.
+  Never delete a remote branch. Do not open or merge a pull request unless the user asks.
+- Before pushing, confirm: `git branch --show-current` is `feature/notification-mobile`, `git remote -v` points at the expected repository,
+  and record the remote `main`/`master` commits (`git ls-remote origin refs/heads/main refs/heads/master`).
+  After pushing, confirm they are unchanged and that `refs/heads/feature/notification-mobile` exists.
+- Commit only files that belong to the change (never other people's uncommitted work, never secrets); stage them by name, not `git add -A`.
 
 ## Mobile notifications: design (agreed with the user)
 The server (UTS-MS `UTS.MS-Notifications`, same branch name) owns the inbox, the preferences and the delivery engine.
@@ -24,6 +33,8 @@ Rules for app code (`lib/features/notifications`, domain/data/application/presen
 - Push tap only **navigates**. Never trust push content: re-fetch from the server; actions (read/confirm) always go through the API.
 - Links are web paths (`/home/...`). Open a screen only for known paths; unknown paths may open in the browser **only if the host is `uts.kuam.kz`** (`AppConfig.apiBaseUrl` host); otherwise ignore.
 - Firebase must be optional at runtime: if the platform config files are missing, the app must still start and every other feature must work (notifications simply stay off).
+- Every Firebase call is time-bounded (`FirebasePushGateway`): a hanging call must never block the app. On a timeout push stays off.
+- When notifications are blocked in the system settings, offer «Открыть настройки» and re-check the permission when the app resumes (`PushController.refreshPermission`).
 - On logout: unregister the device token **before** the session ends, then clear the notification caches (`invalidateUserSessionCache`).
 - Add every new user-facing string to `app_ru.arb`, `app_kk.arb`, `app_en.arb`; run `flutter gen-l10n`.
 - Do not change schedule, attendance, profile or auth behaviour beyond the minimal hooks (logout, dashboard/profile entry points).

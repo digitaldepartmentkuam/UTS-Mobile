@@ -197,5 +197,6 @@
   "notificationCategoryAccount": "Учётная запись",
   "notificationCategoryBanners": "Баннеры",
   "notificationCategoryStudents": "Студенты",
-  "notificationCategoryActivity": "Активность"
+  "notificationCategoryActivity": "Активность",
+  "notificationSettingsOpenSettings": "Открыть настройки"
 }
