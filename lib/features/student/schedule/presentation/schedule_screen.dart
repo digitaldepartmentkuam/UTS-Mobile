@@ -32,7 +32,7 @@ class ScheduleScreen extends ConsumerStatefulWidget {
 
 class _ScheduleScreenState extends ConsumerState<ScheduleScreen> {
   int _selectedDayIndex = DateTime.now().weekday.clamp(1, 6) - 1;
-  ScheduleViewMode _viewMode = ScheduleViewMode.day;
+  ScheduleViewMode _viewMode = ScheduleViewMode.weekList;
   bool _attendanceOpened = false;
 
   @override

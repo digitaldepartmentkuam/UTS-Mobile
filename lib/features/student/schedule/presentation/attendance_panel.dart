@@ -1,14 +1,12 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../core/constants/app_colors.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../application/schedule_controller.dart';
 import '../domain/attendance_models.dart';
-import 'attendance_qr_scanner.dart';
 
 class AttendancePanel extends ConsumerStatefulWidget {
   const AttendancePanel({super.key, required this.sessionId});
@@ -19,30 +17,10 @@ class AttendancePanel extends ConsumerStatefulWidget {
 
 class _AttendancePanelState extends ConsumerState<AttendancePanel> {
   final _pin = TextEditingController();
-  Timer? _timer;
-  int? _seconds;
-
   @override
   void dispose() {
-    _timer?.cancel();
     _pin.dispose();
     super.dispose();
-  }
-
-  void _startCountdown(int? seconds) {
-    if (seconds == null || seconds == _seconds) return;
-    _timer?.cancel();
-    _seconds = seconds;
-    if (seconds <= 0) return;
-    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
-      if (!mounted) return;
-      final next = (_seconds ?? 1) - 1;
-      setState(() => _seconds = next);
-      if (next <= 0) {
-        timer.cancel();
-        ref.invalidate(attendanceStatusProvider(widget.sessionId));
-      }
-    });
   }
 
   Future<void> _submitPin() async {
@@ -54,21 +32,6 @@ class _AttendancePanelState extends ConsumerState<AttendancePanel> {
     _pin.clear();
   }
 
-  Future<void> _scanQr() async {
-    await Navigator.of(context).push<void>(
-      MaterialPageRoute(
-        builder: (_) => AttendanceQrScanner(
-          sessionId: widget.sessionId,
-          onToken: (token) async =>
-              await ref
-                  .read(attendanceActionProvider.notifier)
-                  .submitQr(widget.sessionId, token) !=
-              null,
-        ),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -76,9 +39,6 @@ class _AttendancePanelState extends ConsumerState<AttendancePanel> {
     final action = ref.watch(attendanceActionProvider)[widget.sessionId];
     final sending = action?.isLoading == true;
     final current = status.value;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _startCountdown(current?.codeSecondsToChange);
-    });
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -90,14 +50,15 @@ class _AttendancePanelState extends ConsumerState<AttendancePanel> {
             children: [
               Text(
                 value.marked ? l10n.attendanceMarked : l10n.attendanceNotMarked,
+                style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: AppColors.primary),
               ),
               if (value.markedAt != null)
                 Text(
                   DateFormat('dd.MM.yyyy HH:mm')
                       .format(value.markedAt!.toLocal()),
                 ),
-              Text(_codeStateText(value, l10n)),
-              if ((_seconds ?? 0) > 0) Text(l10n.attendanceSeconds(_seconds!)),
+              const SizedBox(height: 5),
+              Text(_codeStateText(value, l10n), style: const TextStyle(fontSize: 12, color: Color(0x99111111))),
             ],
           ),
         ),
@@ -113,7 +74,10 @@ class _AttendancePanelState extends ConsumerState<AttendancePanel> {
           ],
           decoration: InputDecoration(
             labelText: l10n.attendancePinLabel,
-            border: const OutlineInputBorder(),
+            prefixIcon: const Icon(Icons.pin_outlined, color: AppColors.primary),
+            filled: true,
+            fillColor: Colors.white.withValues(alpha: .7),
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
           ),
           onChanged: (_) => setState(() {}),
         ),
@@ -132,11 +96,6 @@ class _AttendancePanelState extends ConsumerState<AttendancePanel> {
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
               : Text(l10n.attendanceCheckin),
-        ),
-        OutlinedButton.icon(
-          onPressed: sending ? null : _scanQr,
-          icon: const Icon(Icons.qr_code_scanner),
-          label: Text(l10n.attendanceScanQr),
         ),
         if (action case AsyncData(value: final result?))
           Text(_verdictText(result.verdict, l10n)),

@@ -13,8 +13,13 @@ import '../../schedule/presentation/widgets/lesson_details_sheet.dart';
 import '../../shell/presentation/student_shell_navigation.dart';
 
 class StudentDashboardScreen extends ConsumerWidget {
-  const StudentDashboardScreen({super.key, required this.openSchedule});
+  const StudentDashboardScreen({
+    super.key,
+    required this.openSchedule,
+    required this.openSyllabus,
+  });
   final ValueChanged<ScheduleSection> openSchedule;
+  final VoidCallback openSyllabus;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -63,6 +68,14 @@ class StudentDashboardScreen extends ConsumerWidget {
                               subtitle: l10n.studentAttendanceServiceSubtitle,
                               onTap: () =>
                                   openSchedule(ScheduleSection.attendance),
+                            ),
+                            _ServiceCard(
+                              key: const Key('dashboard-syllabus-service'),
+                              width: width,
+                              icon: Icons.menu_book_outlined,
+                              title: 'УМКД',
+                              subtitle: 'Силлабусы дисциплин',
+                              onTap: openSyllabus,
                             ),
                             _AddServiceCard(
                               key: const Key('dashboard-add-service'),

@@ -127,10 +127,13 @@ class _AttendanceQrScannerState extends State<AttendanceQrScanner> {
             Align(
               alignment: Alignment.bottomCenter,
               child: SafeArea(
-                child: Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Text(l10n.attendanceInvalidQr),
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: 100),
+                  child: Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Text(l10n.attendanceInvalidQr),
+                    ),
                   ),
                 ),
               ),

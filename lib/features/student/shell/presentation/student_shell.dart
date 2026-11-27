@@ -6,6 +6,7 @@ import '../../../auth/application/auth_controller.dart';
 import '../../home/presentation/student_dashboard_screen.dart';
 import '../../profile/presentation/student_profile_screen.dart';
 import '../../schedule/presentation/schedule_screen.dart';
+import '../../syllabus/presentation/syllabus_screen.dart';
 import 'floating_glass_dock.dart';
 import 'student_shell_navigation.dart';
 
@@ -16,42 +17,95 @@ class StudentShell extends ConsumerStatefulWidget {
 }
 
 class _StudentShellState extends ConsumerState<StudentShell> {
+  final GlobalKey<NavigatorState> _moduleNavigatorKey = GlobalKey<NavigatorState>();
+  final ValueNotifier<int> _moduleVersion = ValueNotifier<int>(0);
+
+  void _refreshModule() => _moduleVersion.value++;
+
+  @override
+  void dispose() {
+    _moduleVersion.dispose();
+    super.dispose();
+  }
   int _index = 0;
   ScheduleSection _scheduleSection = ScheduleSection.lessons;
   bool _redirecting = false;
+  bool _dockVisible = true;
+  double _lastScrollPixels = 0;
 
   void _openSchedule(ScheduleSection section) {
+    _moduleNavigatorKey.currentState?.popUntil((route) => route.isFirst);
     setState(() {
       _scheduleSection = section;
       _index = 1;
+      _dockVisible = true;
     });
+    _refreshModule();
+  }
+
+  void _openSyllabus() {
+    _moduleNavigatorKey.currentState?.popUntil((route) => route.isFirst);
+    setState(() {
+      _index = 3;
+      _dockVisible = true;
+    });
+    _refreshModule();
   }
 
   void _selectTab(int index) {
-    setState(() => _index = index);
+    _moduleNavigatorKey.currentState?.popUntil((route) => route.isFirst);
+    setState(() {
+      _index = index;
+      _dockVisible = true;
+    });
+    _refreshModule();
+  }
+
+  bool _onScroll(ScrollNotification notification) {
+    if (notification.depth != 0 || notification.metrics.axis != Axis.vertical) {
+      return false;
+    }
+    if (notification is ScrollStartNotification) {
+      _lastScrollPixels = notification.metrics.pixels;
+    } else if (notification is ScrollUpdateNotification) {
+      final delta = notification.metrics.pixels - _lastScrollPixels;
+      _lastScrollPixels = notification.metrics.pixels;
+      final atTop = notification.metrics.pixels <= 8;
+      final visible = atTop ? true : delta < -2 ? true : delta > 2 ? false : _dockVisible;
+      if (visible != _dockVisible) setState(() => _dockVisible = visible);
+    }
+    return false;
   }
 
   void _handleBack(bool didPop, Object? result) {
     if (didPop) return;
+    final navigator = _moduleNavigatorKey.currentState;
+    if (navigator != null && navigator.canPop()) {
+      navigator.pop();
+      return;
+    }
     if (_index == 1 && _scheduleSection == ScheduleSection.attendance) {
       setState(() => _scheduleSection = ScheduleSection.lessons);
+      _refreshModule();
     } else if (_index != 0) {
-      setState(() => _index = 0);
+      setState(() {
+        _index = 0;
+        _dockVisible = true;
+      });
+      _refreshModule();
     }
   }
 
   void _openLogin() {
     if (_redirecting || !mounted) return;
     _redirecting = true;
-    Navigator.of(context)
-        .pushNamedAndRemoveUntil('/student-login', (_) => false);
+    Navigator.of(context).pushNamedAndRemoveUntil('/student-login', (_) => false);
   }
 
   @override
   Widget build(BuildContext context) {
     ref.listen<AuthState>(authStateProvider, (previous, next) {
-      if (next.status == AuthStatus.unauthenticated ||
-          next.status == AuthStatus.error) {
+      if (next.status == AuthStatus.unauthenticated || next.status == AuthStatus.error) {
         WidgetsBinding.instance.addPostFrameCallback((_) => _openLogin());
       }
     });
@@ -60,8 +114,7 @@ class _StudentShellState extends ConsumerState<StudentShell> {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
     final l10n = AppLocalizations.of(context)!;
-    final handlesBack =
-        _index != 0 || _scheduleSection == ScheduleSection.attendance;
+    final handlesBack = _index != 0 || _scheduleSection == ScheduleSection.attendance;
     return PopScope<Object?>(
       canPop: !handlesBack,
       onPopInvokedWithResult: _handleBack,
@@ -74,21 +127,33 @@ class _StudentShellState extends ConsumerState<StudentShell> {
             return Stack(
               children: [
                 Positioned.fill(
-                  child: Padding(
-                    padding: EdgeInsets.only(
-                      bottom: mobile ? bottomInset + 96 : 0,
-                    ),
-                    child: IndexedStack(
-                      index: _index,
-                      children: [
-                        StudentDashboardScreen(openSchedule: _openSchedule),
-                        ScheduleScreen(
-                          section: _scheduleSection,
-                          onSectionChanged: (section) =>
-                              setState(() => _scheduleSection = section),
+                  child: NotificationListener<ScrollNotification>(
+                    onNotification: _onScroll,
+                    child: Navigator(
+                      key: _moduleNavigatorKey,
+                      onGenerateRoute: (_) => MaterialPageRoute<void>(
+                        builder: (_) => ValueListenableBuilder<int>(
+                          valueListenable: _moduleVersion,
+                          builder: (context, _, child) => IndexedStack(
+                        index: _index,
+                        children: [
+                          StudentDashboardScreen(
+                            openSchedule: _openSchedule,
+                            openSyllabus: _openSyllabus,
+                          ),
+                          ScheduleScreen(
+                            section: _scheduleSection,
+                            onSectionChanged: (section) {
+                              setState(() => _scheduleSection = section);
+                              _refreshModule();
+                            },
+                          ),
+                          StudentProfileScreen(onLoggedOut: _openLogin),
+                          const SyllabusScreen(),
+                        ],
+                          ),
                         ),
-                        StudentProfileScreen(onLoggedOut: _openLogin),
-                      ],
+                      ),
                     ),
                   ),
                 ),
@@ -97,19 +162,27 @@ class _StudentShellState extends ConsumerState<StudentShell> {
                     bottom: bottomInset + 10,
                     left: 24,
                     right: 24,
-                    child: Center(
-                      heightFactor: 1,
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 480),
-                        child: FloatingGlassDock(
-                          key: const Key('student-navigation-bar'),
-                          labels: [
-                            l10n.studentHomeTab,
-                            l10n.scheduleTitle,
-                            l10n.studentProfile,
-                          ],
-                          selectedIndex: _index,
-                          onSelected: _selectTab,
+                    child: IgnorePointer(
+                      ignoring: !_dockVisible,
+                      child: AnimatedSlide(
+                        offset: _dockVisible ? Offset.zero : const Offset(0, 1.5),
+                        duration: const Duration(milliseconds: 260),
+                        curve: Curves.easeOutCubic,
+                        child: AnimatedOpacity(
+                          opacity: _dockVisible ? 1 : 0,
+                          duration: const Duration(milliseconds: 180),
+                          child: Center(
+                            heightFactor: 1,
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(maxWidth: 480),
+                              child: FloatingGlassDock(
+                                key: const Key('student-navigation-bar'),
+                                labels: [l10n.studentHomeTab, l10n.scheduleTitle, l10n.studentProfile],
+                                selectedIndex: _index == 3 ? 0 : _index,
+                                onSelected: _selectTab,
+                              ),
+                            ),
+                          ),
                         ),
                       ),
                     ),
