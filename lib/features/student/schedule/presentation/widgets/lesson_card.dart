@@ -1,122 +1,182 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 
 import '../../../../../core/constants/app_colors.dart';
+import '../../../../../l10n/app_localizations.dart';
+import '../../application/schedule_controller.dart';
 import '../../domain/schedule_models.dart';
 import '../../domain/schedule_references.dart';
+import '../attendance_qr_scanner.dart';
 
-class LessonCard extends StatelessWidget {
+class LessonCard extends ConsumerWidget {
   const LessonCard({
     super.key,
     required this.session,
     required this.references,
     required this.onTap,
   });
+
   final TimetableSession session;
   final AsyncValue<ScheduleReferences> references;
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final cancelled = session.state == TimetableSessionState.cancelled;
     final moved = session.state == TimetableSessionState.moved;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 6, 16, 6),
-      child: Material(
-        color: Theme.of(context).colorScheme.surface,
-        elevation: 0,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(18),
-          side: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
+    final date = DateUtils.dateOnly(session.date);
+    final today = DateUtils.dateOnly(DateTime.now());
+    final locale = Localizations.localeOf(context).languageCode;
+    final relative = switch (date.difference(today).inDays) {
+      0 => switch (locale) {
+          'kk' => 'Бүгін',
+          'en' => 'Today',
+          _ => 'Сегодня',
+        },
+      1 => switch (locale) {
+          'kk' => 'Ертең',
+          'en' => 'Tomorrow',
+          _ => 'Завтра',
+        },
+      _ => null,
+    };
+    final calendarDate = DateFormat(
+      date.year == today.year ? 'dd.MM' : 'dd.MM.yy',
+      locale,
+    ).format(date);
+    final dateLabel = relative == null
+        ? '${DateFormat.E(locale).format(date)}, $calendarDate'
+        : '$relative, $calendarDate';
+    final time = '${session.slot.startTime}–${session.slot.endTime}';
+
+    Future<void> scanQr() => Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => AttendanceQrScanner(
+          sessionId: session.idEnc,
+          onToken: (token) async =>
+              await ref
+                  .read(attendanceActionProvider.notifier)
+                  .submitQr(session.idEnc, token) !=
+              null,
         ),
-        child: InkWell(
-          key: Key('lesson-card-${session.idEnc}'),
-          borderRadius: BorderRadius.circular(18),
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  width: 64,
-                  padding: const EdgeInsets.symmetric(vertical: 10),
-                  decoration: BoxDecoration(
-                    color: AppColors.primaryContainer,
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  child: Column(
+      ),
+    );
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 5, 16, 5),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(24),
+          boxShadow: const [
+            BoxShadow(
+              color: Color(0x14000000),
+              blurRadius: 24,
+              offset: Offset(0, 8),
+            ),
+          ],
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(24),
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: .55),
+                borderRadius: BorderRadius.circular(24),
+                border: Border.all(color: Colors.white.withValues(alpha: .75)),
+              ),
+              child: Material(
+                color: Colors.transparent,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      Text(
-                        session.slot.startTime,
-                        style: const TextStyle(
-                          color: AppColors.primary,
-                          fontWeight: FontWeight.w800,
-                          fontSize: 15,
+                      Expanded(
+                        child: InkWell(
+                          key: Key('lesson-card-${session.idEnc}'),
+                          onTap: onTap,
+                          child: Row(
+                            children: [
+                              CircleAvatar(
+                                radius: 21,
+                                backgroundColor: AppColors.primary.withValues(alpha: .11),
+                                foregroundColor: AppColors.primary,
+                                child: const Icon(Icons.schedule),
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Text(
+                                      ScheduleReferenceLabels.subject(session, references),
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: Theme.of(context).textTheme.titleMedium
+                                          ?.copyWith(
+                                            decoration: cancelled
+                                                ? TextDecoration.lineThrough
+                                                : null,
+                                          ),
+                                    ),
+                                    const SizedBox(height: 6),
+                                    Row(
+                                      children: [
+                                        Flexible(
+                                          child: Text(
+                                            dateLabel,
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: Theme.of(context).textTheme.bodySmall,
+                                          ),
+                                        ),
+                                        const SizedBox(width: 8),
+                                        Text(
+                                          time,
+                                          style: Theme.of(context).textTheme.bodySmall,
+                                        ),
+                                      ],
+                                    ),
+                                    if (cancelled || moved) ...[
+                                      const SizedBox(height: 6),
+                                      _StatusBadge(cancelled: cancelled),
+                                    ],
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
-                      const SizedBox(height: 2),
-                      Text(
-                        session.slot.endTime,
-                        style: const TextStyle(
-                          color: AppColors.primaryText,
-                          fontSize: 12,
+                      const SizedBox(width: 8),
+                      Material(
+                        color: AppColors.primary.withValues(alpha: .11),
+                        borderRadius: BorderRadius.circular(14),
+                        child: IconButton(
+                          key: Key('lesson-qr-${session.idEnc}'),
+                          onPressed: scanQr,
+                          tooltip: AppLocalizations.of(context)!.attendanceScanQr,
+                          constraints: const BoxConstraints.tightFor(
+                            width: 44,
+                            height: 44,
+                          ),
+                          padding: EdgeInsets.zero,
+                          icon: const Icon(
+                            Icons.qr_code_2,
+                            color: AppColors.primary,
+                            size: 26,
+                          ),
                         ),
                       ),
                     ],
                   ),
                 ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        ScheduleReferenceLabels.subject(session, references),
-                        maxLines: 3,
-                        overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).textTheme.titleMedium
-                            ?.copyWith(
-                              fontWeight: FontWeight.w700,
-                              height: 1.25,
-                              decoration: cancelled
-                                  ? TextDecoration.lineThrough
-                                  : null,
-                            ),
-                      ),
-                      const SizedBox(height: 8),
-                      _Meta(
-                        icon: Icons.menu_book_outlined,
-                        text: session.lessonType.label,
-                      ),
-                      const SizedBox(height: 5),
-                      _Meta(
-                        icon: Icons.location_on_outlined,
-                        text: ScheduleReferenceLabels.room(session, references),
-                      ),
-                      const SizedBox(height: 5),
-                      _Meta(
-                        icon: Icons.person_outline,
-                        text: ScheduleReferenceLabels.teacher(
-                          session.primaryTeacher,
-                          references,
-                        ),
-                      ),
-                      if (cancelled || moved) ...[
-                        const SizedBox(height: 10),
-                        _StatusBadge(cancelled: cancelled),
-                      ],
-                    ],
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.only(top: 2),
-                  child: Icon(
-                    Icons.chevron_right,
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
-                ),
-              ],
+              ),
             ),
           ),
         ),
@@ -125,38 +185,11 @@ class LessonCard extends StatelessWidget {
   }
 }
 
-class _Meta extends StatelessWidget {
-  const _Meta({required this.icon, required this.text});
-  final IconData icon;
-  final String text;
-  @override
-  Widget build(BuildContext context) => Row(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Icon(
-        icon,
-        size: 17,
-        color: Theme.of(context).colorScheme.onSurfaceVariant,
-      ),
-      const SizedBox(width: 6),
-      Expanded(
-        child: Text(
-          text,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
-            height: 1.25,
-          ),
-        ),
-      ),
-    ],
-  );
-}
-
 class _StatusBadge extends StatelessWidget {
   const _StatusBadge({required this.cancelled});
+
   final bool cancelled;
+
   @override
   Widget build(BuildContext context) => DecoratedBox(
     decoration: BoxDecoration(

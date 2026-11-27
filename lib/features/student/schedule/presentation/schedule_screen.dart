@@ -70,6 +70,13 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen> {
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
                 child: SegmentedButton<int>(
                   key: const Key('schedule-mode-switch'),
+                  style: SegmentedButton.styleFrom(
+                    backgroundColor: Colors.white.withValues(alpha: .55),
+                    selectedBackgroundColor: AppColors.primary.withValues(alpha: .12),
+                    selectedForegroundColor: AppColors.primary,
+                    foregroundColor: const Color(0xFF111111),
+                    side: BorderSide(color: Colors.white.withValues(alpha: .75)),
+                  ),
                   segments: [
                     ButtonSegment(
                       value: 0,
@@ -162,6 +169,13 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen> {
               padding: const EdgeInsets.fromLTRB(16, 14, 16, 2),
               child: SegmentedButton<ScheduleViewMode>(
                 key: const Key('schedule-view-mode-switch'),
+                style: SegmentedButton.styleFrom(
+                  backgroundColor: Colors.white.withValues(alpha: .55),
+                  selectedBackgroundColor: AppColors.primary.withValues(alpha: .12),
+                  selectedForegroundColor: AppColors.primary,
+                  foregroundColor: const Color(0xFF111111),
+                  side: BorderSide(color: Colors.white.withValues(alpha: .75)),
+                ),
                 showSelectedIcon: false,
                 segments: [
                   ButtonSegment(

@@ -1,11 +1,15 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../../auth/application/auth_controller.dart';
 import '../../schedule/application/schedule_controller.dart';
+import '../../schedule/application/schedule_references_controller.dart';
 import '../../schedule/domain/schedule_models.dart';
+import '../../schedule/presentation/widgets/lesson_card.dart';
+import '../../schedule/presentation/widgets/lesson_details_sheet.dart';
 import '../../shell/presentation/student_shell_navigation.dart';
 
 class StudentDashboardScreen extends ConsumerWidget {
@@ -15,57 +19,16 @@ class StudentDashboardScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
-    final user = ref.watch(authStateProvider).user;
     final schedule = ref.watch(scheduleProvider);
+    final references = ref.watch(scheduleReferencesProvider);
     return Scaffold(
+      backgroundColor: const Color(0xFFF4F2ED),
       body: SafeArea(
         child: CustomScrollView(
           key: const PageStorageKey<String>('student-dashboard-scroll'),
           slivers: [
-            SliverToBoxAdapter(
-              child: Container(
-                margin: const EdgeInsets.all(16),
-                padding: const EdgeInsets.all(22),
-                decoration: BoxDecoration(
-                  color: AppColors.primary,
-                  borderRadius: BorderRadius.circular(24),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      l10n.studentGreeting,
-                      style: TextStyle(
-                        color: Theme.of(context).colorScheme.onPrimary
-                            .withValues(alpha: .75),
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      user?.displayName ?? l10n.student,
-                      style: Theme.of(context).textTheme.headlineSmall
-                          ?.copyWith(
-                            color: Theme.of(context).colorScheme.onPrimary,
-                            fontWeight: FontWeight.w800,
-                          ),
-                    ),
-                    if (schedule.value?.student.groupName case final group?
-                        when group.isNotEmpty) ...[
-                      const SizedBox(height: 8),
-                      Text(
-                        group,
-                        style: TextStyle(
-                          color: Theme.of(context).colorScheme.onPrimary
-                              .withValues(alpha: .85),
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-            ),
             SliverPadding(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 22),
+              padding: const EdgeInsets.fromLTRB(16, 24, 16, 24),
               sliver: SliverToBoxAdapter(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -78,12 +41,10 @@ class StudentDashboardScreen extends ConsumerWidget {
                     const SizedBox(height: 12),
                     LayoutBuilder(
                       builder: (context, constraints) {
-                        final width = constraints.maxWidth >= 620
-                            ? (constraints.maxWidth - 12) / 2
-                            : constraints.maxWidth;
+                        final width = (constraints.maxWidth - 36) / 4;
                         return Wrap(
                           spacing: 12,
-                          runSpacing: 12,
+                          runSpacing: 16,
                           children: [
                             _ServiceCard(
                               key: const Key('dashboard-schedule-service'),
@@ -102,6 +63,13 @@ class StudentDashboardScreen extends ConsumerWidget {
                               subtitle: l10n.studentAttendanceServiceSubtitle,
                               onTap: () =>
                                   openSchedule(ScheduleSection.attendance),
+                            ),
+                            _AddServiceCard(
+                              key: const Key('dashboard-add-service'),
+                              width: width,
+                              onTap: () => ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(content: Text('Других сервисов пока нет')),
+                              ),
                             ),
                           ],
                         );
@@ -150,10 +118,19 @@ class StudentDashboardScreen extends ConsumerWidget {
                 }
                 return SliverList.builder(
                   itemCount: upcoming.length,
-                  itemBuilder: (_, index) => _UpcomingLesson(
-                    session: upcoming[index],
-                    onTap: () => openSchedule(ScheduleSection.lessons),
-                  ),
+                  itemBuilder: (_, index) {
+                    final session = upcoming[index];
+                    return LessonCard(
+                      session: session,
+                      references: references,
+                      onTap: () => showModalBottomSheet<void>(
+                        context: context,
+                        isScrollControlled: true,
+                        backgroundColor: Colors.transparent,
+                        builder: (_) => LessonDetailsSheet(session: session),
+                      ),
+                    );
+                  },
                 );
               },
             ),
@@ -204,83 +181,109 @@ class _ServiceCard extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return SizedBox(
-      width: width,
-      child: Semantics(
-        button: true,
-        label: '$title. $subtitle',
-        child: Card(
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            onTap: onTap,
-            child: Padding(
-              padding: const EdgeInsets.all(18),
-              child: Row(
-                children: [
-                  Container(
-                    width: 48,
-                    height: 48,
-                    decoration: BoxDecoration(
-                      color: colors.primaryContainer,
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    child: Icon(icon, color: colors.onPrimaryContainer),
-                  ),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          title,
-                          style: Theme.of(context).textTheme.titleMedium
-                              ?.copyWith(fontWeight: FontWeight.w700),
-                        ),
-                        const SizedBox(height: 3),
-                        Text(
-                          subtitle,
-                          style: Theme.of(context).textTheme.bodyMedium
-                              ?.copyWith(color: colors.onSurfaceVariant),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Icon(Icons.chevron_right, color: colors.onSurfaceVariant),
-                ],
+  Widget build(BuildContext context) => SizedBox(
+    width: width,
+    child: Semantics(
+      button: true,
+      label: '$title. $subtitle',
+      child: Column(
+        children: [
+          SizedBox.square(
+            dimension: width,
+            child: _GlassSurface(
+              onTap: onTap,
+              child: Center(
+                child: Icon(icon, color: AppColors.primary, size: 30),
               ),
             ),
           ),
-        ),
+          const SizedBox(height: 8),
+          Text(
+            title,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.labelSmall?.copyWith(
+              color: const Color(0xFF111111),
+              fontWeight: FontWeight.w600,
+              height: 1.1,
+            ),
+          ),
+        ],
       ),
-    );
-  }
+    ),
+  );
 }
 
-class _UpcomingLesson extends StatelessWidget {
-  const _UpcomingLesson({required this.session, required this.onTap});
-  final TimetableSession session;
+class _AddServiceCard extends StatelessWidget {
+  const _AddServiceCard({super.key, required this.width, required this.onTap});
+  final double width;
   final VoidCallback onTap;
+
   @override
-  Widget build(BuildContext context) => Card(
-    margin: const EdgeInsets.fromLTRB(16, 5, 16, 5),
-    child: ListTile(
-      onTap: onTap,
-      leading: CircleAvatar(
-        backgroundColor: AppColors.primaryContainer,
-        foregroundColor: AppColors.primary,
-        child: const Icon(Icons.schedule),
+  Widget build(BuildContext context) => SizedBox(
+    width: width,
+    child: Semantics(
+      button: true,
+      label: 'Добавить сервис',
+      child: Column(
+        children: [
+          SizedBox.square(
+            dimension: width,
+            child: _GlassSurface(
+              onTap: onTap,
+              child: const Center(
+                child: Icon(Icons.add, color: AppColors.primary, size: 30),
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'Добавить',
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.labelSmall?.copyWith(
+              color: const Color(0xFF111111),
+              fontWeight: FontWeight.w600,
+              height: 1.1,
+            ),
+          ),
+        ],
       ),
-      title: Text(
-        session.subjectName?.trim().isNotEmpty == true
-            ? session.subjectName!
-            : AppLocalizations.of(context)!.studentLesson,
+    ),
+  );
+}
+
+class _GlassSurface extends StatelessWidget {
+  const _GlassSurface({required this.child, required this.onTap});
+  final Widget child;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: BoxDecoration(
+      borderRadius: BorderRadius.circular(24),
+      boxShadow: const [
+        BoxShadow(color: Color(0x14000000), blurRadius: 24, offset: Offset(0, 8)),
+      ],
+    ),
+    child: ClipRRect(
+      borderRadius: BorderRadius.circular(24),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: .55),
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(color: Colors.white.withValues(alpha: .75)),
+          ),
+          child: Material(
+            color: Colors.transparent,
+            child: onTap == null ? child : InkWell(onTap: onTap, child: child),
+          ),
+        ),
       ),
-      subtitle: Text(
-        '${session.slot.startTime}–${session.slot.endTime} · ${session.lessonType.label}',
-      ),
-      trailing: const Icon(Icons.chevron_right),
     ),
   );
 }

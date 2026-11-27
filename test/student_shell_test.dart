@@ -17,6 +17,7 @@ import 'package:flutter_application_1/features/student/schedule/application/sche
 import 'package:flutter_application_1/features/student/profile/application/profile_photo_controller.dart';
 import 'package:flutter_application_1/features/student/profile/domain/profile_photo.dart';
 import 'package:flutter_application_1/features/student/profile/domain/profile_photo_repository.dart';
+import 'package:flutter_application_1/features/student/profile/presentation/student_profile_screen.dart';
 import 'package:flutter_application_1/features/student/schedule/domain/attendance_models.dart';
 import 'package:flutter_application_1/features/student/schedule/domain/schedule_models.dart';
 import 'package:flutter_application_1/features/student/schedule/domain/schedule_references.dart';
@@ -215,7 +216,7 @@ Future<(ProviderContainer, _AuthRepo, _ScheduleRepo, _SummaryRepo)> _pumpShell(
 
 void main() {
   test('uses the centralized UTS brand color', () {
-    expect(AppColors.primary, const Color(0xFF2456B8));
+    expect(AppColors.primary, const Color(0xFF0F52BA));
   });
 
   testWidgets('switches three tabs and keeps schedule state without reload', (
@@ -223,7 +224,25 @@ void main() {
   ) async {
     final (container, _, repository, _) = await _pumpShell(tester);
     addTearDown(container.dispose);
-    expect(find.byType(NavigationBar), findsOneWidget);
+    final dock = find.byKey(const Key('student-navigation-bar'));
+    expect(dock, findsOneWidget);
+    final dockRect = tester.getRect(dock);
+    expect(dockRect.bottom, closeTo(tester.view.physicalSize.height / tester.view.devicePixelRatio - 10, 1));
+    expect(dockRect.left, greaterThanOrEqualTo(24));
+    final scheduleTile = tester.getRect(
+      find.byKey(const Key('dashboard-schedule-service')),
+    );
+    final attendanceTile = tester.getRect(
+      find.byKey(const Key('dashboard-attendance-service')),
+    );
+    final addTile = tester.getRect(
+      find.byKey(const Key('dashboard-add-service')),
+    );
+    expect(scheduleTile.width, closeTo(attendanceTile.width, .1));
+    expect(addTile.width, closeTo(scheduleTile.width, .1));
+    expect(attendanceTile.top, closeTo(scheduleTile.top, .1));
+    expect(addTile.top, closeTo(scheduleTile.top, .1));
+    expect(addTile.left, greaterThan(attendanceTile.right));
     await tester.tap(find.byKey(const Key('student-tab-schedule')));
     await tester.pumpAndSettle();
     final initialCalls = repository.gridCalls;
@@ -269,6 +288,10 @@ void main() {
     await tester.scrollUntilVisible(
       find.byKey(const Key('profile-language')),
       300,
+      scrollable: find.descendant(
+        of: find.byType(StudentProfileScreen),
+        matching: find.byType(Scrollable),
+      ).first,
     );
     await tester.pumpAndSettle();
     await tester.tap(find.text('ҚАЗ'));

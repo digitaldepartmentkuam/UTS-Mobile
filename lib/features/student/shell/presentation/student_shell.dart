@@ -6,6 +6,7 @@ import '../../../auth/application/auth_controller.dart';
 import '../../home/presentation/student_dashboard_screen.dart';
 import '../../profile/presentation/student_profile_screen.dart';
 import '../../schedule/presentation/schedule_screen.dart';
+import 'floating_glass_dock.dart';
 import 'student_shell_navigation.dart';
 
 class StudentShell extends ConsumerStatefulWidget {
@@ -65,42 +66,57 @@ class _StudentShellState extends ConsumerState<StudentShell> {
       canPop: !handlesBack,
       onPopInvokedWithResult: _handleBack,
       child: Scaffold(
-        body: IndexedStack(
-          index: _index,
-          children: [
-            StudentDashboardScreen(openSchedule: _openSchedule),
-            ScheduleScreen(
-              section: _scheduleSection,
-              onSectionChanged: (section) =>
-                  setState(() => _scheduleSection = section),
-            ),
-            StudentProfileScreen(onLoggedOut: _openLogin),
-          ],
-        ),
-        bottomNavigationBar: NavigationBar(
-          key: const Key('student-navigation-bar'),
-          selectedIndex: _index,
-          onDestinationSelected: _selectTab,
-          destinations: [
-            NavigationDestination(
-              key: const Key('student-tab-home'),
-              icon: const Icon(Icons.home_outlined),
-              selectedIcon: const Icon(Icons.home),
-              label: l10n.studentHomeTab,
-            ),
-            NavigationDestination(
-              key: const Key('student-tab-schedule'),
-              icon: const Icon(Icons.calendar_month_outlined),
-              selectedIcon: const Icon(Icons.calendar_month),
-              label: l10n.scheduleTitle,
-            ),
-            NavigationDestination(
-              key: const Key('student-tab-profile'),
-              icon: const Icon(Icons.person_outline),
-              selectedIcon: const Icon(Icons.person),
-              label: l10n.studentProfile,
-            ),
-          ],
+        backgroundColor: const Color(0xFFF4F2ED),
+        body: LayoutBuilder(
+          builder: (context, constraints) {
+            final mobile = constraints.maxWidth < 1024;
+            final bottomInset = MediaQuery.paddingOf(context).bottom;
+            return Stack(
+              children: [
+                Positioned.fill(
+                  child: Padding(
+                    padding: EdgeInsets.only(
+                      bottom: mobile ? bottomInset + 96 : 0,
+                    ),
+                    child: IndexedStack(
+                      index: _index,
+                      children: [
+                        StudentDashboardScreen(openSchedule: _openSchedule),
+                        ScheduleScreen(
+                          section: _scheduleSection,
+                          onSectionChanged: (section) =>
+                              setState(() => _scheduleSection = section),
+                        ),
+                        StudentProfileScreen(onLoggedOut: _openLogin),
+                      ],
+                    ),
+                  ),
+                ),
+                if (mobile)
+                  Positioned(
+                    bottom: bottomInset + 10,
+                    left: 24,
+                    right: 24,
+                    child: Center(
+                      heightFactor: 1,
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 480),
+                        child: FloatingGlassDock(
+                          key: const Key('student-navigation-bar'),
+                          labels: [
+                            l10n.studentHomeTab,
+                            l10n.scheduleTitle,
+                            l10n.studentProfile,
+                          ],
+                          selectedIndex: _index,
+                          onSelected: _selectTab,
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            );
+          },
         ),
       ),
     );

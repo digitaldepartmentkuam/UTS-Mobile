@@ -48,22 +48,24 @@ class ScheduleDayStrip extends StatelessWidget {
                 width: 54,
                 padding: const EdgeInsets.symmetric(vertical: 8),
                 decoration: BoxDecoration(
-                  color: active ? AppColors.primary : colorScheme.surface,
+                  color: active
+                      ? AppColors.primary
+                      : Colors.white.withValues(alpha: .55),
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(
                     color: active
                         ? AppColors.primary
-                        : colorScheme.outlineVariant,
+                        : Colors.white.withValues(alpha: .75),
                   ),
-                  boxShadow: active
-                      ? const [
-                          BoxShadow(
-                            color: Color(0x302456B8),
-                            blurRadius: 10,
-                            offset: Offset(0, 4),
-                          ),
-                        ]
-                      : null,
+                  boxShadow: [
+                    BoxShadow(
+                      color: active
+                          ? AppColors.primary.withValues(alpha: .18)
+                          : const Color(0x10000000),
+                      blurRadius: active ? 12 : 10,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
                 ),
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
