@@ -60,7 +60,13 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen> {
         error: (error, _) => _ErrorView(
           key: const ValueKey('error'),
           statusCode: error is ScheduleFailure ? error.statusCode : null,
-          onRetry: () => ref.invalidate(scheduleProvider),
+          onRetry: () {
+            ref.invalidate(scheduleProvider);
+            final refs = ref.read(scheduleReferencesProvider);
+            if (refs.hasError || refs.value?.failed.isNotEmpty == true) {
+              ref.read(scheduleReferencesProvider.notifier).reload();
+            }
+          },
         ),
         data: (data) => Column(
           children: [
@@ -108,7 +114,15 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen> {
                 children: [
                   _content(data, references),
                   if (_attendanceOpened)
-                    AttendanceSummaryScreen(termIdEnc: data.term.idEnc)
+                    AttendanceSummaryScreen(
+                      termIdEnc: data.term.idEnc,
+                      terms: data.terms,
+                      isChangingTerm: data.isChangingWeek,
+                      changeError: data.changeError,
+                      onTermSelected: (term) => ref
+                          .read(scheduleProvider.notifier)
+                          .selectAcademicTerm(term),
+                    )
                   else
                     const SizedBox.shrink(),
                 ],
@@ -143,7 +157,16 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen> {
         data.undeterminedCount > 0 ||
         hasUnmatchedSessions;
     return RefreshIndicator(
-      onRefresh: () => ref.refresh(scheduleProvider.future),
+      onRefresh: () async {
+        final futures = <Future<Object?>>[
+          ref.refresh(scheduleProvider.future),
+        ];
+        final refs = ref.read(scheduleReferencesProvider);
+        if (refs.hasError || refs.value?.failed.isNotEmpty == true) {
+          futures.add(ref.read(scheduleReferencesProvider.notifier).reload());
+        }
+        await Future.wait(futures);
+      },
       child: CustomScrollView(
         key: const ValueKey('schedule-content'),
         slivers: [

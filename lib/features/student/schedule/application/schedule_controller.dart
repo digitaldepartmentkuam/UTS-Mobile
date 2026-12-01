@@ -64,10 +64,12 @@ class ScheduleState {
 /// делегируются [ScheduleRepository].
 class ScheduleController extends AsyncNotifier<ScheduleState> {
   @override
-  Future<ScheduleState> build() => _loadInitial();
+  Future<ScheduleState> build() {
+    final repository = ref.watch(scheduleRepositoryProvider);
+    return _loadInitial(repository);
+  }
 
-  Future<ScheduleState> _loadInitial() async {
-    final repository = ref.read(scheduleRepositoryProvider);
+  Future<ScheduleState> _loadInitial(ScheduleRepository repository) async {
     final student = await repository.getStudent();
     final terms = await repository.getTerms();
     final term = selectTerm(terms, DateTime.now());

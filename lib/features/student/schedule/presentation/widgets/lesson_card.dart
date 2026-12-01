@@ -52,7 +52,7 @@ class LessonCard extends ConsumerWidget {
         : '$relative, $calendarDate';
     final time = '${session.slot.startTime}–${session.slot.endTime}';
 
-    Future<void> scanQr() => Navigator.of(context).push<void>(
+    Future<void> scanQr() => Navigator.of(context, rootNavigator: true).push<void>(
       MaterialPageRoute(
         builder: (_) => AttendanceQrScanner(
           sessionId: session.idEnc,

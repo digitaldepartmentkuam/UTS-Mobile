@@ -29,8 +29,20 @@ class StudentDashboardScreen extends ConsumerWidget {
     return Scaffold(
       backgroundColor: const Color(0xFFF4F2ED),
       body: SafeArea(
-        child: CustomScrollView(
-          key: const PageStorageKey<String>('student-dashboard-scroll'),
+        child: RefreshIndicator(
+          onRefresh: () async {
+            final futures = <Future<Object?>>[
+              ref.refresh(scheduleProvider.future),
+            ];
+            final refs = ref.read(scheduleReferencesProvider);
+            if (refs.hasError || refs.value?.failed.isNotEmpty == true) {
+              futures.add(ref.read(scheduleReferencesProvider.notifier).reload());
+            }
+            await Future.wait(futures);
+          },
+          child: CustomScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            key: const PageStorageKey<String>('student-dashboard-scroll'),
           slivers: [
             SliverPadding(
               padding: const EdgeInsets.fromLTRB(16, 24, 16, 24),
@@ -120,7 +132,16 @@ class StudentDashboardScreen extends ConsumerWidget {
                 ),
               ),
               error: (_, _) => SliverToBoxAdapter(
-                child: _Message(text: l10n.studentScheduleUnavailable),
+                child: _Message(
+                  text: l10n.studentScheduleUnavailable,
+                  onRetry: () {
+                    ref.invalidate(scheduleProvider);
+                    final refs = ref.read(scheduleReferencesProvider);
+                    if (refs.hasError || refs.value?.failed.isNotEmpty == true) {
+                      ref.read(scheduleReferencesProvider.notifier).reload();
+                    }
+                  },
+                ),
               ),
               data: (data) {
                 final upcoming = _upcoming(data.sessions);
@@ -149,6 +170,7 @@ class StudentDashboardScreen extends ConsumerWidget {
             ),
             const SliverPadding(padding: EdgeInsets.only(bottom: 100)),
           ],
+        ),
         ),
       ),
     );
@@ -302,8 +324,9 @@ class _GlassSurface extends StatelessWidget {
 }
 
 class _Message extends StatelessWidget {
-  const _Message({required this.text});
+  const _Message({required this.text, this.onRetry});
   final String text;
+  final VoidCallback? onRetry;
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.all(32),
@@ -316,6 +339,10 @@ class _Message extends StatelessWidget {
         ),
         const SizedBox(height: 12),
         Text(text, textAlign: TextAlign.center),
+        if (onRetry != null) ...[
+          const SizedBox(height: 8),
+          TextButton(onPressed: onRetry, child: const Text('Повторить')),
+        ],
       ],
     ),
   );

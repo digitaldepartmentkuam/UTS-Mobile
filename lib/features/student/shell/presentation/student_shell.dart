@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -24,20 +26,39 @@ class _StudentShellState extends ConsumerState<StudentShell> {
 
   @override
   void dispose() {
+    _dockRevealTimer?.cancel();
     _moduleVersion.dispose();
     super.dispose();
   }
   int _index = 0;
+  final Set<int> _visitedTabs = <int>{0};
   ScheduleSection _scheduleSection = ScheduleSection.lessons;
   bool _redirecting = false;
   bool _dockVisible = true;
   double _lastScrollPixels = 0;
+  Timer? _dockRevealTimer;
+
+  void _showDock() {
+    _dockRevealTimer?.cancel();
+    if (!_dockVisible && mounted) {
+      setState(() => _dockVisible = true);
+    }
+  }
+
+  void _scheduleDockReveal() {
+    _dockRevealTimer?.cancel();
+    _dockRevealTimer = Timer(const Duration(seconds: 2), () {
+      if (!mounted || _dockVisible) return;
+      setState(() => _dockVisible = true);
+    });
+  }
 
   void _openSchedule(ScheduleSection section) {
     _moduleNavigatorKey.currentState?.popUntil((route) => route.isFirst);
     setState(() {
       _scheduleSection = section;
       _index = 1;
+      _visitedTabs.add(1);
       _dockVisible = true;
     });
     _refreshModule();
@@ -47,6 +68,7 @@ class _StudentShellState extends ConsumerState<StudentShell> {
     _moduleNavigatorKey.currentState?.popUntil((route) => route.isFirst);
     setState(() {
       _index = 3;
+      _visitedTabs.add(3);
       _dockVisible = true;
     });
     _refreshModule();
@@ -56,13 +78,22 @@ class _StudentShellState extends ConsumerState<StudentShell> {
     _moduleNavigatorKey.currentState?.popUntil((route) => route.isFirst);
     setState(() {
       _index = index;
+      _visitedTabs.add(index);
       _dockVisible = true;
     });
     _refreshModule();
   }
 
   bool _onScroll(ScrollNotification notification) {
+    if (_index == 0) {
+      _showDock();
+      return false;
+    }
     if (notification.depth != 0 || notification.metrics.axis != Axis.vertical) {
+      return false;
+    }
+    if (notification.metrics.maxScrollExtent <= 0) {
+      _showDock();
       return false;
     }
     if (notification is ScrollStartNotification) {
@@ -72,7 +103,16 @@ class _StudentShellState extends ConsumerState<StudentShell> {
       _lastScrollPixels = notification.metrics.pixels;
       final atTop = notification.metrics.pixels <= 8;
       final visible = atTop ? true : delta < -2 ? true : delta > 2 ? false : _dockVisible;
-      if (visible != _dockVisible) setState(() => _dockVisible = visible);
+      if (visible != _dockVisible) {
+        setState(() => _dockVisible = visible);
+      }
+      if (visible) {
+        _dockRevealTimer?.cancel();
+      } else {
+        _scheduleDockReveal();
+      }
+    } else if (notification is ScrollEndNotification && !_dockVisible) {
+      _scheduleDockReveal();
     }
     return false;
   }
@@ -141,15 +181,24 @@ class _StudentShellState extends ConsumerState<StudentShell> {
                             openSchedule: _openSchedule,
                             openSyllabus: _openSyllabus,
                           ),
-                          ScheduleScreen(
-                            section: _scheduleSection,
-                            onSectionChanged: (section) {
-                              setState(() => _scheduleSection = section);
-                              _refreshModule();
-                            },
-                          ),
-                          StudentProfileScreen(onLoggedOut: _openLogin),
-                          const SyllabusScreen(),
+                          if (_visitedTabs.contains(1))
+                            ScheduleScreen(
+                              section: _scheduleSection,
+                              onSectionChanged: (section) {
+                                setState(() => _scheduleSection = section);
+                                _refreshModule();
+                              },
+                            )
+                          else
+                            const SizedBox.shrink(),
+                          if (_visitedTabs.contains(2))
+                            StudentProfileScreen(onLoggedOut: _openLogin)
+                          else
+                            const SizedBox.shrink(),
+                          if (_visitedTabs.contains(3))
+                            const SyllabusScreen()
+                          else
+                            const SizedBox.shrink(),
                         ],
                           ),
                         ),

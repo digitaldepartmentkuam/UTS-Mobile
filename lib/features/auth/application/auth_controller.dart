@@ -218,6 +218,7 @@ class AuthController extends Notifier<AuthState> {
         await _discardNonStudentSession(repository);
         return null;
       }
+      invalidateUserSessionCache(ref);
       state = AuthState.authenticated(user);
       return user;
     } on AuthFailure catch (failure) {

@@ -421,6 +421,8 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('schedule-view-day')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('schedule-day-0')));
     await tester.pump();
     expect(find.text('Название дисциплины не найдено'), findsOneWidget);
@@ -472,6 +474,8 @@ void main() {
         ),
       ),
     );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('schedule-view-day')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('schedule-day-0')));
     await tester.pump();
@@ -546,25 +550,24 @@ void main() {
 
     expect(find.text('Отменено'), findsOneWidget);
 
-    // Прокручиваем недельный список вниз,
-    // пока не появится занятие вторника.
+    // День в недельном списке свёрнут: сначала открываем вторник, потом занятие.
     final movedFinder = find.byKey(const Key('lesson-card-moved'));
+    final tuesdayHeader = find.text(l10n.scheduleLessonCount(1));
 
     final weekScrollable = find
         .descendant(of: contentFinder, matching: find.byType(Scrollable))
         .first;
 
-    for (var i = 0; i < 12 && movedFinder.evaluate().isEmpty; i++) {
-      await tester.drag(weekScrollable, const Offset(0, -180));
-      await tester.pumpAndSettle();
-    }
-
-    expect(movedFinder, findsOneWidget);
-    expect(find.text(l10n.scheduleLessonCount(1)), findsOneWidget);
-    expect(find.text('Перенесено'), findsOneWidget);
-
-    await tester.ensureVisible(movedFinder);
+    await tester.scrollUntilVisible(tuesdayHeader, 200, scrollable: weekScrollable);
     await tester.pumpAndSettle();
+    expect(tuesdayHeader, findsOneWidget);
+    await tester.tap(tuesdayHeader);
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(movedFinder, 200, scrollable: weekScrollable);
+    await tester.pumpAndSettle();
+    expect(movedFinder, findsOneWidget);
+    expect(find.text('Перенесено'), findsOneWidget);
 
     await tester.tap(movedFinder);
     await tester.pumpAndSettle();

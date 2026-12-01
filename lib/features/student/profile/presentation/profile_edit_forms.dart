@@ -5,6 +5,7 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../auth/application/auth_controller.dart';
 import '../../../auth/domain/auth_repository.dart';
 import '../../../auth/domain/auth_user.dart';
+import '../application/person_card_controller.dart';
 
 final _usernamePattern = RegExp(r'^[A-Za-z0-9._-]+$');
 final _phonePattern = RegExp(r'^\+7\d{10}$');
@@ -20,6 +21,13 @@ String displayPhone(String? value) {
   final phone = value?.trim() ?? '';
   if (phone.isEmpty) return '';
   return phone.startsWith('+') ? phone : '+$phone';
+}
+
+/// Номер для тела анкеты. Сервер хранит цифры без «+» и записывает их в аккаунт.
+String? accountPhoneForCard(String? value) {
+  final phone = value?.trim() ?? '';
+  if (phone.isEmpty) return null;
+  return phone.startsWith('+') ? phone.substring(1) : phone;
 }
 
 class ProfileDetailsSheet extends ConsumerStatefulWidget {
@@ -94,6 +102,7 @@ class _ProfileDetailsSheetState extends ConsumerState<ProfileDetailsSheet> {
       _issue = result.issue;
     });
     if (result.isSuccess) {
+      if (changedPhone != null) ref.invalidate(personCardProvider);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(AppLocalizations.of(context)!.profileDataUpdated),
@@ -116,6 +125,7 @@ class _ProfileDetailsSheetState extends ConsumerState<ProfileDetailsSheet> {
       _issue = result.issue;
     });
     if (result.isSuccess) {
+      ref.invalidate(personCardProvider);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(AppLocalizations.of(context)!.profileDataUpdated),

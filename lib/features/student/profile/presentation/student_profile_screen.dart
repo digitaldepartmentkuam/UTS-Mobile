@@ -5,12 +5,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../../../core/constants/app_colors.dart';
+import '../../../../shared/widgets/student_glass_card.dart';
 import '../../../../core/providers/locale_provider.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../auth/application/auth_controller.dart';
 import '../application/profile_photo_controller.dart';
 import '../data/api_profile_photo_repository.dart';
 import '../domain/profile_photo.dart';
+import 'profile_detail_screens.dart';
 import 'profile_edit_forms.dart';
 import '../../schedule/application/schedule_controller.dart';
 
@@ -33,11 +35,16 @@ class StudentProfileScreen extends ConsumerWidget {
         ref.watch(localeProvider)?.languageCode ??
         Localizations.localeOf(context).languageCode;
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.studentProfile)),
+      backgroundColor: const Color(0xFFF4F2ED),
+      appBar: AppBar(
+        title: Text(l10n.studentProfile),
+        backgroundColor: const Color(0xFFF4F2ED),
+        surfaceTintColor: Colors.transparent,
+      ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 110),
         children: [
-          Card(
+          StudentGlassCard(
             child: Padding(
               padding: const EdgeInsets.all(20),
               child: Column(
@@ -75,9 +82,12 @@ class StudentProfileScreen extends ConsumerWidget {
                     style: Theme.of(context).textTheme.titleLarge
                         ?.copyWith(fontWeight: FontWeight.w800),
                   ),
-                  if (student?.groupName.trim().isNotEmpty == true)
+                  if ((student?.groupName.trim().isNotEmpty == true
+                          ? student!.groupName
+                          : user?.groupName?.trim())
+                      case final group? when group.isNotEmpty)
                     Text(
-                      student!.groupName,
+                      group,
                       style: TextStyle(
                         color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
@@ -90,50 +100,83 @@ class StudentProfileScreen extends ConsumerWidget {
             title: l10n.studentPersonalInfo,
             children: [
               ListTile(
-                leading: const Icon(Icons.badge_outlined),
-                title: Text(l10n.studentFullName),
-                subtitle: Text(
-                  student?.fullName.trim().isNotEmpty == true
-                      ? student!.fullName
-                      : user?.displayName ?? '—',
-                ),
-              ),
-              ListTile(
-                leading: const Icon(Icons.groups_outlined),
-                title: Text(l10n.studentGroup),
-                subtitle: Text(
-                  student?.groupName.trim().isNotEmpty == true
-                      ? student!.groupName
-                      : '—',
-                ),
-              ),
-              ListTile(
                 leading: const Icon(Icons.alternate_email),
                 title: Text(l10n.profileUsername),
                 subtitle: Text(user?.username ?? '—'),
+                trailing: user == null
+                    ? null
+                    : IconButton(
+                        key: const Key('profile-edit-data'),
+                        tooltip: 'Изменить логин',
+                        onPressed: () => showUsernameEditDialog(
+                          context,
+                          ref,
+                          currentUsername: user.username ?? '',
+                        ),
+                        icon: const Icon(
+                          Icons.edit_outlined,
+                          size: 20,
+                          color: AppColors.primary,
+                        ),
+                      ),
               ),
               ListTile(
-                leading: const Icon(Icons.phone_outlined),
-                title: Text(l10n.profilePhone),
-                subtitle: Text(
-                  displayPhone(user?.phoneNumber).isEmpty
-                      ? '—'
-                      : displayPhone(user?.phoneNumber),
+                key: const Key('profile-personal-data'),
+                leading: const Icon(Icons.person_outline_rounded),
+                title: const Text('Личные данные'),
+                subtitle: const Text('ИИН, дата рождения, гражданство и др.'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const ProfilePersonalDataScreen(),
+                  ),
                 ),
               ),
               ListTile(
-                key: const Key('profile-edit-data'),
-                leading: const Icon(Icons.edit_outlined),
-                title: Text(l10n.profileEditData),
+                key: const Key('profile-contacts'),
+                leading: const Icon(Icons.contacts_outlined),
+                title: const Text('Контакты'),
+                subtitle: Text(
+                  displayPhone(user?.phoneNumber).isEmpty
+                      ? 'Телефон, почта и доп. контакты'
+                      : displayPhone(user?.phoneNumber),
+                ),
                 trailing: const Icon(Icons.chevron_right),
-                onTap: user == null
-                    ? null
-                    : () => showModalBottomSheet<void>(
-                        context: context,
-                        isScrollControlled: true,
-                        showDragHandle: true,
-                        builder: (_) => ProfileDetailsSheet(user: user),
-                      ),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const ProfileContactsScreen(),
+                  ),
+                ),
+              ),
+              ListTile(
+                key: const Key('profile-identity-document'),
+                leading: const Icon(Icons.badge_outlined),
+                title: const Text('Документ, удостоверяющий личность'),
+                subtitle: const Text('Номер, серия, кем и когда выдан'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const ProfileDocumentScreen(),
+                  ),
+                ),
+              ),
+              ListTile(
+                key: const Key('profile-study'),
+                leading: const Icon(Icons.school_outlined),
+                title: const Text('Учёба'),
+                subtitle: Text(
+                  user?.courseName?.trim().isNotEmpty == true
+                      ? user!.courseName!
+                      : 'Программа, форма обучения, год поступления',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const ProfileStudyScreen(),
+                  ),
+                ),
               ),
             ],
           ),
@@ -145,6 +188,11 @@ class StudentProfileScreen extends ConsumerWidget {
                 leading: const Icon(Icons.language),
                 title: Text(l10n.appLanguage),
                 subtitle: SegmentedButton<String>(
+                  style: SegmentedButton.styleFrom(
+                    selectedBackgroundColor: AppColors.primary.withValues(alpha: .12),
+                    selectedForegroundColor: AppColors.primary,
+                    side: const BorderSide(color: Color(0x18111111)),
+                  ),
                   segments: const [
                     ButtonSegment(value: 'ru', label: Text('RU')),
                     ButtonSegment(value: 'kk', label: Text('ҚАЗ')),
@@ -497,7 +545,14 @@ class _Section extends StatelessWidget {
                 ?.copyWith(fontWeight: FontWeight.w800),
           ),
         ),
-        Card(child: Column(children: children)),
+        StudentGlassCard(
+          child: Column(children: [
+            for (var i = 0; i < children.length; i++) ...[
+              if (i > 0) const Divider(height: 1, indent: 54, endIndent: 16, color: Color(0x10111111)),
+              children[i],
+            ],
+          ]),
+        ),
       ],
     ),
   );

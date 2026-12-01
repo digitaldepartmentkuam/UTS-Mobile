@@ -8,6 +8,10 @@ import '../../../../../core/constants/app_colors.dart';
 import '../../../../../l10n/app_localizations.dart';
 import '../../application/schedule_references_controller.dart';
 import '../../domain/schedule_models.dart';
+import '../../../syllabus/application/syllabus_providers.dart';
+import '../../../syllabus/domain/syllabus_models.dart';
+import '../../../syllabus/presentation/syllabus_details_screen.dart';
+import '../../../syllabus/presentation/syllabus_screen.dart';
 import '../attendance_panel.dart';
 import 'lesson_card.dart';
 
@@ -21,7 +25,9 @@ class LessonDetailsSheet extends ConsumerWidget {
     final subject = ScheduleReferenceLabels.subject(session, references);
     final teachers = <String>[
       ScheduleReferenceLabels.teacher(session.primaryTeacher, references),
-      for (final teacher in session.teachers.where((item) => item != session.primaryTeacher))
+      for (final teacher in session.teachers.where(
+        (item) => item != session.primaryTeacher,
+      ))
         ScheduleReferenceLabels.teacher(teacher, references),
     ];
     final groups = [
@@ -29,8 +35,8 @@ class LessonDetailsSheet extends ConsumerWidget {
         '${ScheduleReferenceLabels.group(group, references)}${group.isAllActive
             ? ' · Все активные подгруппы'
             : group.subgroupIdEnc?.isNotEmpty == true
-                ? ' · Подгруппа'
-                : ''}',
+            ? ' · Подгруппа'
+            : ''}',
     ];
 
     return DraggableScrollableSheet(
@@ -102,7 +108,11 @@ class LessonDetailsSheet extends ConsumerWidget {
                         color: AppColors.primary,
                         borderRadius: BorderRadius.circular(24),
                         boxShadow: const [
-                          BoxShadow(color: Color(0x25000000), blurRadius: 20, offset: Offset(0, 8)),
+                          BoxShadow(
+                            color: Color(0x25000000),
+                            blurRadius: 20,
+                            offset: Offset(0, 8),
+                          ),
                         ],
                       ),
                       child: Column(
@@ -131,7 +141,11 @@ class LessonDetailsSheet extends ConsumerWidget {
                             const SizedBox(height: 10),
                             Text(
                               session.topic!,
-                              style: const TextStyle(color: Color(0xE6F7FBFC), fontSize: 13, height: 1.4),
+                              style: const TextStyle(
+                                color: Color(0xE6F7FBFC),
+                                fontSize: 13,
+                                height: 1.4,
+                              ),
                             ),
                           ],
                         ],
@@ -144,10 +158,19 @@ class LessonDetailsSheet extends ConsumerWidget {
                         spacing: 8,
                         runSpacing: 8,
                         children: [
-                          _DetailChip(Icons.event_outlined, DateFormat('dd.MM.yyyy').format(session.date)),
-                          _DetailChip(Icons.access_time_rounded, '${session.slot.startTime}–${session.slot.endTime}'),
+                          _DetailChip(
+                            Icons.event_outlined,
+                            DateFormat('dd.MM.yyyy').format(session.date),
+                          ),
+                          _DetailChip(
+                            Icons.access_time_rounded,
+                            '${session.slot.startTime}–${session.slot.endTime}',
+                          ),
                           if (session.slot.number != null)
-                            _DetailChip(Icons.format_list_numbered, 'Пара №${session.slot.number}'),
+                            _DetailChip(
+                              Icons.format_list_numbered,
+                              'Пара №${session.slot.number}',
+                            ),
                         ],
                       ),
                     ),
@@ -162,9 +185,21 @@ class LessonDetailsSheet extends ConsumerWidget {
                               padding: const EdgeInsets.only(bottom: 7),
                               child: Row(
                                 children: [
-                                  const Icon(Icons.person_outline_rounded, size: 17, color: AppColors.primary),
+                                  const Icon(
+                                    Icons.person_outline_rounded,
+                                    size: 17,
+                                    color: AppColors.primary,
+                                  ),
                                   const SizedBox(width: 8),
-                                  Expanded(child: Text(teacher, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600))),
+                                  Expanded(
+                                    child: Text(
+                                      teacher,
+                                      style: const TextStyle(
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ),
                                 ],
                               ),
                             ),
@@ -176,7 +211,10 @@ class LessonDetailsSheet extends ConsumerWidget {
                       title: 'Аудитория',
                       child: Text(
                         ScheduleReferenceLabels.room(session, references),
-                        style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+                        style: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
                     _DetailCard(
@@ -190,10 +228,20 @@ class LessonDetailsSheet extends ConsumerWidget {
                                 for (final group in groups)
                                   Padding(
                                     padding: const EdgeInsets.only(bottom: 6),
-                                    child: Text(group, style: const TextStyle(fontSize: 13, height: 1.4)),
+                                    child: Text(
+                                      group,
+                                      style: const TextStyle(
+                                        fontSize: 13,
+                                        height: 1.4,
+                                      ),
+                                    ),
                                   ),
                               ],
                             ),
+                    ),
+                    _SyllabusShortcut(
+                      subjectIdEnc: session.subjectIdEnc,
+                      subject: subject,
                     ),
                     _DetailCard(
                       icon: Icons.how_to_reg_outlined,
@@ -212,7 +260,11 @@ class LessonDetailsSheet extends ConsumerWidget {
 }
 
 class _DetailCard extends StatelessWidget {
-  const _DetailCard({required this.icon, required this.title, required this.child});
+  const _DetailCard({
+    required this.icon,
+    required this.title,
+    required this.child,
+  });
   final IconData icon;
   final String title;
   final Widget child;
@@ -222,7 +274,13 @@ class _DetailCard extends StatelessWidget {
     margin: const EdgeInsets.only(bottom: 10),
     decoration: BoxDecoration(
       borderRadius: BorderRadius.circular(20),
-      boxShadow: const [BoxShadow(color: Color(0x0D000000), blurRadius: 18, offset: Offset(0, 5))],
+      boxShadow: const [
+        BoxShadow(
+          color: Color(0x0D000000),
+          blurRadius: 18,
+          offset: Offset(0, 5),
+        ),
+      ],
     ),
     child: ClipRRect(
       borderRadius: BorderRadius.circular(20),
@@ -252,7 +310,15 @@ class _DetailCard extends StatelessWidget {
                     child: Icon(icon, size: 19, color: AppColors.primary),
                   ),
                   const SizedBox(width: 10),
-                  Expanded(child: Text(title, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800))),
+                  Expanded(
+                    child: Text(
+                      title,
+                      style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
                 ],
               ),
               const SizedBox(height: 13),
@@ -282,8 +348,98 @@ class _DetailChip extends StatelessWidget {
       children: [
         Icon(icon, size: 15, color: AppColors.primary),
         const SizedBox(width: 6),
-        Text(text, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+        Text(
+          text,
+          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+        ),
       ],
     ),
   );
+}
+
+class _SyllabusShortcut extends ConsumerWidget {
+  const _SyllabusShortcut({required this.subjectIdEnc, required this.subject});
+
+  final String subjectIdEnc;
+  final String subject;
+
+  List<SyllabusVersionRef> _candidates(List<SyllabusListItem> items) =>
+      syllabusCandidatesForSubject(items, subjectIdEnc);
+
+  Future<void> _open(
+    BuildContext context,
+    List<SyllabusVersionRef> versions,
+  ) async {
+    final version = await chooseSyllabusVersion(context, versions);
+    if (version == null || !context.mounted) return;
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => SyllabusDetailsScreen(
+          syllabusId: version.syllabusIdEnc,
+          enrollmentTypeId: version.enrollmentTypeIdEnc,
+          subject: subject,
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final state = ref.watch(syllabusListProvider);
+    final loading = state.isLoading;
+    final hasError = state.hasError;
+    final versions =
+        state.whenOrNull(data: _candidates) ?? const <SyllabusVersionRef>[];
+    final description = loading
+        ? 'Ищем силлабус дисциплины…'
+        : hasError
+        ? 'Не удалось загрузить УМКД'
+        : versions.isEmpty
+        ? 'Для этой дисциплины силлабус не найден'
+        : versions.length > 1
+        ? 'Несколько вариантов. Выберите тип зачисления'
+        : 'Открыть силлабус дисциплины';
+    return InkWell(
+      borderRadius: BorderRadius.circular(20),
+      onTap: versions.isEmpty ? null : () => _open(context, versions),
+      child: _DetailCard(
+        icon: Icons.menu_book_outlined,
+        title: 'УМКД',
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                description,
+                style: TextStyle(
+                  fontSize: 13,
+                  color: versions.isEmpty
+                      ? const Color(0x99111111)
+                      : AppColors.primary,
+                  fontWeight: versions.isEmpty
+                      ? FontWeight.w500
+                      : FontWeight.w700,
+                ),
+              ),
+            ),
+            if (loading)
+              const SizedBox.square(
+                dimension: 18,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              )
+            else if (hasError)
+              IconButton(
+                tooltip: 'Повторить',
+                onPressed: () => ref.invalidate(syllabusListProvider),
+                icon: const Icon(
+                  Icons.refresh_rounded,
+                  color: AppColors.primary,
+                ),
+              )
+            else if (versions.isNotEmpty)
+              const Icon(Icons.chevron_right_rounded, color: AppColors.primary),
+          ],
+        ),
+      ),
+    );
+  }
 }

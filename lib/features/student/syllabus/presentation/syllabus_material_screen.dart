@@ -3,6 +3,8 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 
 import '../../../../core/constants/app_colors.dart';
+import '../domain/syllabus_json.dart';
+import '../domain/syllabus_models.dart';
 
 class SyllabusMaterialScreen extends StatelessWidget {
   const SyllabusMaterialScreen({
@@ -11,17 +13,15 @@ class SyllabusMaterialScreen extends StatelessWidget {
     super.key,
   });
 
-  final Map<String, dynamic> topic;
+  final SyllabusTopic topic;
   final String activityName;
 
   @override
   Widget build(BuildContext context) {
-    final title = (topic['title']?.toString().trim().isNotEmpty ?? false)
-        ? topic['title'].toString().trim()
-        : 'Учебный материал';
-    final week = topic['weekFrom']?.toString();
-    final description = topic['description']?.toString().trim() ?? '';
-    final deadline = topic['deadline']?.toString().trim() ?? '';
+    final title = jsonText(topic.title) ?? 'Учебный материал';
+    final week = topic.weekFrom?.toString();
+    final description = jsonText(topic.description) ?? '';
+    final deadline = formatSyllabusDate(topic.deadline) ?? '';
 
     return Scaffold(
       backgroundColor: const Color(0xFFF4F2ED),

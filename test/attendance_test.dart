@@ -182,10 +182,11 @@ void main() {
     );
   });
 
-  test('duplicate QR is accepted only once', () {
+  test('QR is remembered only when the scanner asks to', () {
     final gate = QrSubmissionGate();
-    expect(gate.accept('qr'), isTrue);
-    expect(gate.accept('qr'), isFalse);
+    expect(gate.alreadyHandled('qr'), isFalse);
+    gate.remember('qr');
+    expect(gate.alreadyHandled('qr'), isTrue);
   });
 
   test('parses all supported verdicts', () {
