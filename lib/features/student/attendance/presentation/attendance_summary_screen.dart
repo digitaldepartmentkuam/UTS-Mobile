@@ -57,7 +57,7 @@ class AttendanceSummaryScreen extends ConsumerWidget {
                       style: const TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
-                        color: Color(0x9E111111),
+                        color: AppColors.textSecondary,
                       ),
                     ),
                     const SizedBox(height: 6),
@@ -77,7 +77,7 @@ class AttendanceSummaryScreen extends ConsumerWidget {
                         enabledBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(14),
                           borderSide: const BorderSide(
-                            color: Color(0x1A111111),
+                            color: AppColors.outline,
                           ),
                         ),
                         focusedBorder: OutlineInputBorder(

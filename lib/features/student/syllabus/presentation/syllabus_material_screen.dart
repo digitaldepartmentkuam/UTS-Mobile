@@ -9,6 +9,9 @@ import 'package:flutter_application_1/features/student/syllabus/domain/syllabus_
 import 'package:flutter_application_1/l10n/localization_extensions.dart';
 import 'package:flutter_application_1/l10n/localized_formatters.dart';
 
+const _documentHeaderShadow = Color(0x241F6E77);
+const _materialBodyText = Color(0xD9111111);
+
 class SyllabusMaterialScreen extends StatelessWidget {
   const SyllabusMaterialScreen({
     required this.topic,
@@ -29,10 +32,10 @@ class SyllabusMaterialScreen extends StatelessWidget {
     final deadline = localizedDate(context, topic.deadline) ?? '';
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF4F2ED),
+      backgroundColor: AppColors.background,
       appBar: AppBar(
         title: Text(l10n.studentUiLessonMaterial),
-        backgroundColor: const Color(0xFFF4F2ED),
+        backgroundColor: AppColors.background,
         surfaceTintColor: Colors.transparent,
       ),
       body: ListView(
@@ -45,7 +48,7 @@ class SyllabusMaterialScreen extends StatelessWidget {
               borderRadius: BorderRadius.circular(24),
               boxShadow: const [
                 BoxShadow(
-                  color: Color(0x241F6E77),
+                  color: _documentHeaderShadow,
                   blurRadius: 24,
                   offset: Offset(0, 10),
                 ),
@@ -59,7 +62,7 @@ class SyllabusMaterialScreen extends StatelessWidget {
                 Text(
                   title,
                   style: const TextStyle(
-                    color: Color(0xFFF7FBFC),
+                    color: AppColors.onPrimary,
                     fontSize: 21,
                     fontWeight: FontWeight.w800,
                     height: 1.2,
@@ -160,7 +163,7 @@ class SyllabusMaterialScreen extends StatelessWidget {
 const _bodyStyle = TextStyle(
   fontSize: 13,
   height: 1.55,
-  color: Color(0xD9111111),
+  color: _materialBodyText,
 );
 const _headingStyle = TextStyle(
   fontSize: 13,
@@ -169,6 +172,8 @@ const _headingStyle = TextStyle(
 );
 
 class _GlassSection extends StatelessWidget {
+  static const _borderRadius = BorderRadius.all(Radius.circular(20));
+
   const _GlassSection({
     required this.icon,
     required this.title,
@@ -182,17 +187,17 @@ class _GlassSection extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     margin: const EdgeInsets.only(bottom: 10),
     decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(20),
+      borderRadius: _borderRadius,
       boxShadow: const [
         BoxShadow(
-          color: Color(0x0D000000),
+          color: AppColors.shadowSoft,
           blurRadius: 18,
           offset: Offset(0, 5),
         ),
       ],
     ),
     child: ClipRRect(
-      borderRadius: BorderRadius.circular(20),
+      borderRadius: _borderRadius,
       child: BackdropFilter(
         filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
         child: Container(
@@ -200,7 +205,7 @@ class _GlassSection extends StatelessWidget {
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             color: Colors.white.withValues(alpha: .62),
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: _borderRadius,
             border: Border.all(color: Colors.white.withValues(alpha: .86)),
           ),
           child: Column(
@@ -257,7 +262,7 @@ class _Pill extends StatelessWidget {
     child: Text(
       label,
       style: TextStyle(
-        color: light ? const Color(0xFFF7FBFC) : AppColors.primary,
+        color: light ? AppColors.onPrimary : AppColors.primary,
         fontSize: 11,
         fontWeight: FontWeight.w700,
       ),

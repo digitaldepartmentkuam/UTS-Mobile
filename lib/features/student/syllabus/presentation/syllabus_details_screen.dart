@@ -24,8 +24,6 @@ part 'widgets/syllabus_information.dart';
 part 'widgets/syllabus_topics.dart';
 part 'widgets/syllabus_detail_elements.dart';
 
-const _cream = Color(0xFFF4F2ED);
-
 class SyllabusDetailsScreen extends ConsumerWidget {
   const SyllabusDetailsScreen({
     required this.syllabusId,
@@ -42,10 +40,10 @@ class SyllabusDetailsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(syllabusDetailsProvider(syllabusId));
     return Scaffold(
-      backgroundColor: _cream,
+      backgroundColor: AppColors.background,
       appBar: AppBar(
         title: Text(subject, maxLines: 1, overflow: TextOverflow.ellipsis),
-        backgroundColor: _cream,
+        backgroundColor: AppColors.background,
         surfaceTintColor: Colors.transparent,
       ),
       body: state.when(

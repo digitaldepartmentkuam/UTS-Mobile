@@ -16,6 +16,11 @@ import 'package:flutter_application_1/l10n/localized_formatters.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+const _lessonSheetHandleColor = Color(0x38111111);
+const _lessonSheetShadow = Color(0x25000000);
+const _lessonSheetSecondaryText = Color(0xDDF7FBFC);
+const _headerSecondaryText = Color(0xE6F7FBFC);
+
 class LessonDetailsSheet extends ConsumerWidget {
   const LessonDetailsSheet({super.key, required this.session});
   final TimetableSession session;
@@ -58,7 +63,7 @@ class LessonDetailsSheet extends ConsumerWidget {
         final l10n = context.l10n;
         return DecoratedBox(
           decoration: const BoxDecoration(
-            color: Color(0xFFF4F2ED),
+            color: AppColors.background,
             borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
           ),
           child: SafeArea(
@@ -75,7 +80,7 @@ class LessonDetailsSheet extends ConsumerWidget {
                         width: 40,
                         height: 4,
                         decoration: BoxDecoration(
-                          color: const Color(0x38111111),
+                          color: _lessonSheetHandleColor,
                           borderRadius: BorderRadius.circular(4),
                         ),
                       ),
@@ -87,7 +92,7 @@ class LessonDetailsSheet extends ConsumerWidget {
                               child: Text(
                                 l10n.scheduleDetails,
                                 style: const TextStyle(
-                                  color: Color(0xFF111111),
+                                  color: AppColors.text,
                                   fontSize: 18,
                                   fontWeight: FontWeight.w800,
                                 ),
@@ -121,7 +126,7 @@ class LessonDetailsSheet extends ConsumerWidget {
                           borderRadius: BorderRadius.circular(24),
                           boxShadow: const [
                             BoxShadow(
-                              color: Color(0x25000000),
+                              color: _lessonSheetShadow,
                               blurRadius: 20,
                               offset: Offset(0, 8),
                             ),
@@ -136,7 +141,7 @@ class LessonDetailsSheet extends ConsumerWidget {
                                 session.lessonType.serverValue,
                               ).toUpperCase(),
                               style: const TextStyle(
-                                color: Color(0xDDF7FBFC),
+                                color: _lessonSheetSecondaryText,
                                 fontSize: 11,
                                 letterSpacing: 1,
                                 fontWeight: FontWeight.w800,
@@ -146,7 +151,7 @@ class LessonDetailsSheet extends ConsumerWidget {
                             Text(
                               subject,
                               style: const TextStyle(
-                                color: Color(0xFFF7FBFC),
+                                color: AppColors.onPrimary,
                                 fontSize: 21,
                                 height: 1.2,
                                 fontWeight: FontWeight.w800,
@@ -157,7 +162,7 @@ class LessonDetailsSheet extends ConsumerWidget {
                               Text(
                                 session.topic!,
                                 style: const TextStyle(
-                                  color: Color(0xE6F7FBFC),
+                                  color: _headerSecondaryText,
                                   fontSize: 13,
                                   height: 1.4,
                                 ),
@@ -303,7 +308,7 @@ class _DetailCard extends StatelessWidget {
       borderRadius: BorderRadius.circular(20),
       boxShadow: const [
         BoxShadow(
-          color: Color(0x0D000000),
+          color: AppColors.shadowSoft,
           blurRadius: 18,
           offset: Offset(0, 5),
         ),
@@ -441,7 +446,7 @@ class _SyllabusShortcut extends ConsumerWidget {
                 style: TextStyle(
                   fontSize: 13,
                   color: versions.isEmpty
-                      ? const Color(0x99111111)
+                      ? AppColors.textMuted
                       : AppColors.primary,
                   fontWeight: versions.isEmpty
                       ? FontWeight.w500

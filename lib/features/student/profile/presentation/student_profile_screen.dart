@@ -15,6 +15,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:flutter_application_1/features/student/profile/presentation/mobile_sessions_screen.dart';
 
+const _profileSegmentBorder = Color(0x18111111);
+
 class StudentProfileScreen extends ConsumerWidget {
   const StudentProfileScreen({super.key, required this.onLoggedOut});
   final VoidCallback onLoggedOut;
@@ -35,10 +37,10 @@ class StudentProfileScreen extends ConsumerWidget {
         Localizations.localeOf(context).languageCode;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF4F2ED),
+      backgroundColor: AppColors.background,
       appBar: AppBar(
         title: Text(l10n.studentProfile),
-        backgroundColor: const Color(0xFFF4F2ED),
+        backgroundColor: AppColors.background,
         surfaceTintColor: Colors.transparent,
       ),
       body: ListView(
@@ -202,7 +204,7 @@ class StudentProfileScreen extends ConsumerWidget {
                       alpha: .12,
                     ),
                     selectedForegroundColor: AppColors.primary,
-                    side: const BorderSide(color: Color(0x18111111)),
+                    side: const BorderSide(color: _profileSegmentBorder),
                   ),
                   segments: const [
                     ButtonSegment(value: 'ru', label: Text('RU')),
@@ -574,7 +576,7 @@ class _Section extends StatelessWidget {
                     height: 1,
                     indent: 54,
                     endIndent: 16,
-                    color: Color(0x10111111),
+                    color: AppColors.divider,
                   ),
                 children[i],
               ],

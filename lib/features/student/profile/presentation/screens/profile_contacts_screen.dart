@@ -143,7 +143,7 @@ class ProfileContactsScreen extends StatelessWidget {
             if (c.relatives.isEmpty)
               Text(
                 l10n.studentUiNoContactPersons,
-                style: TextStyle(fontSize: 13, color: Color(0x99111111)),
+                style: TextStyle(fontSize: 13, color: AppColors.textMuted),
               )
             else
               for (var i = 0; i < c.relatives.length; i++)
@@ -172,7 +172,7 @@ class ProfileContactsScreen extends StatelessWidget {
               : c.relatives.length >= _maxRelatives
               ? Text(
                   l10n.studentUiContactLimit,
-                  style: TextStyle(fontSize: 12, color: Color(0x99111111)),
+                  style: TextStyle(fontSize: 12, color: AppColors.textMuted),
                 )
               : _EditButton(
                   label: l10n.studentUiAddContactPerson,

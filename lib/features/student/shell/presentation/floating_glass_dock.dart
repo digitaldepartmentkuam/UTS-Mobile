@@ -6,6 +6,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_application_1/core/constants/app_colors.dart';
 import 'package:flutter_application_1/l10n/localization_extensions.dart';
 
+const _dockShadow = Color(0x17000000);
+
 /// The mobile navigation surface. Colors can be changed through [primary].
 class FloatingGlassDock extends StatefulWidget {
   const FloatingGlassDock({
@@ -29,7 +31,6 @@ class FloatingGlassDock extends StatefulWidget {
 }
 
 class _FloatingGlassDockState extends State<FloatingGlassDock> {
-  static const _ink = Color(0xFF111111);
   static const _buttonHeight = 64.0;
   static const _gap = 4.0;
   final ScrollController _scrollController = ScrollController();
@@ -214,7 +215,7 @@ class _FloatingGlassDockState extends State<FloatingGlassDock> {
                 borderRadius: BorderRadius.circular(28),
                 boxShadow: const [
                   BoxShadow(
-                    color: Color(0x17000000),
+                    color: _dockShadow,
                     blurRadius: 28,
                     offset: Offset(0, 8),
                   ),
@@ -233,7 +234,7 @@ class _FloatingGlassDockState extends State<FloatingGlassDock> {
                             color: Colors.white.withValues(alpha: .48),
                             borderRadius: BorderRadius.circular(28),
                             border: Border.all(
-                              color: _ink.withValues(alpha: .065),
+                              color: AppColors.text.withValues(alpha: .065),
                             ),
                           ),
                         ),
@@ -420,7 +421,7 @@ class _FloatingGlassDockState extends State<FloatingGlassDock> {
                               index: index,
                               color: active
                                   ? primary
-                                  : _ink.withValues(alpha: .62),
+                                  : AppColors.text.withValues(alpha: .62),
                               stroke: active ? 2.2 : 1.8,
                             ),
                             if (widget.badgeCounts[index] > 0)
@@ -448,7 +449,7 @@ class _FloatingGlassDockState extends State<FloatingGlassDock> {
                                         : '${widget.badgeCounts[index]}',
                                     textAlign: TextAlign.center,
                                     style: const TextStyle(
-                                      color: Color(0xFFF7FBFC),
+                                      color: AppColors.onPrimary,
                                       fontSize: 9,
                                       height: 1.5,
                                       fontWeight: FontWeight.w700,
@@ -475,7 +476,7 @@ class _FloatingGlassDockState extends State<FloatingGlassDock> {
                             fontWeight: FontWeight.w600,
                             color: active
                                 ? primary
-                                : _ink.withValues(alpha: .62),
+                                : AppColors.text.withValues(alpha: .62),
                           ),
                         ),
                       ),
@@ -509,6 +510,7 @@ class _DockIcon extends StatelessWidget {
 }
 
 class _DockIconPainter extends CustomPainter {
+  static const _viewBoxSize = 24.0;
   const _DockIconPainter(this.index, this.color, this.stroke);
   final int index;
   final Color color;
@@ -516,7 +518,7 @@ class _DockIconPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    canvas.scale(size.width / 24, size.height / 24);
+    canvas.scale(size.width / _viewBoxSize, size.height / _viewBoxSize);
     final paint = Paint()
       ..color = color
       ..style = PaintingStyle.stroke

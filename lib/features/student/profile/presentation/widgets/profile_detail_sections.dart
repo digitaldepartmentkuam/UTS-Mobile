@@ -78,10 +78,10 @@ class _ProfileDetailScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    backgroundColor: _cream,
+    backgroundColor: AppColors.background,
     appBar: AppBar(
       title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
-      backgroundColor: _cream,
+      backgroundColor: AppColors.background,
       surfaceTintColor: Colors.transparent,
     ),
     body: ListView(
@@ -141,18 +141,18 @@ class _StateBadge extends StatelessWidget {
         ? l10n.studentUiVerifiedOn(_dateFormat(context).format(verifiedAt))
         : labelOf(cardStateLabels(l10n), card.state) ?? '';
     final fg = verified
-        ? const Color(0xFF1F7A3E)
+        ? AppColors.success
         : waiting
         ? AppColors.primary
-        : const Color(0xB3111111);
+        : AppColors.textMedium;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
         color: verified
-            ? const Color(0xFFE7F6EC)
+            ? AppColors.successContainer
             : waiting
             ? AppColors.primary.withValues(alpha: 0.12)
-            : const Color(0x14111111),
+            : AppColors.subtleSurface,
         borderRadius: BorderRadius.circular(99),
       ),
       child: Row(
@@ -194,11 +194,7 @@ class _Notice extends StatelessWidget {
     ),
     child: Text(
       text,
-      style: const TextStyle(
-        fontSize: 13,
-        height: 1.4,
-        color: Color(0xFF111111),
-      ),
+      style: const TextStyle(fontSize: 13, height: 1.4, color: AppColors.text),
     ),
   );
 }
@@ -270,7 +266,7 @@ class _NotesCard extends StatelessWidget {
                               : l10n.studentUiReply(note.reply ?? ''),
                           style: const TextStyle(
                             fontSize: 12,
-                            color: Color(0x99111111),
+                            color: AppColors.textMuted,
                           ),
                         ),
                       ],
@@ -355,7 +351,7 @@ class _RevealRowState extends State<_RevealRow> {
                   style: const TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
-                    color: Color(0x88111111),
+                    color: AppColors.textHint,
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -365,8 +361,8 @@ class _RevealRowState extends State<_RevealRow> {
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
                     color: shown == null
-                        ? const Color(0x70111111)
-                        : const Color(0xFF111111),
+                        ? AppColors.textDisabled
+                        : AppColors.text,
                   ),
                 ),
               ],

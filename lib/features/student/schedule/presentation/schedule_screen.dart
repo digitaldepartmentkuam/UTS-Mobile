@@ -87,7 +87,7 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen> {
                         alpha: .12,
                       ),
                       selectedForegroundColor: AppColors.primary,
-                      foregroundColor: const Color(0xFF111111),
+                      foregroundColor: AppColors.text,
                       side: BorderSide(
                         color: Colors.white.withValues(alpha: .75),
                       ),
@@ -212,7 +212,7 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen> {
                     alpha: .12,
                   ),
                   selectedForegroundColor: AppColors.primary,
-                  foregroundColor: const Color(0xFF111111),
+                  foregroundColor: AppColors.text,
                   side: BorderSide(color: Colors.white.withValues(alpha: .75)),
                 ),
                 showSelectedIcon: false,

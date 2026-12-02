@@ -58,7 +58,7 @@ class _DisciplineCard extends StatelessWidget {
                   ),
                   const Icon(
                     Icons.chevron_right_rounded,
-                    color: Color(0x99111111),
+                    color: AppColors.textMuted,
                   ),
                 ],
               ),
@@ -76,7 +76,7 @@ class _DisciplineCard extends StatelessWidget {
                       Text(
                         '$label $value',
                         style: Theme.of(context).textTheme.bodySmall
-                            ?.copyWith(color: const Color(0xFF111111)),
+                            ?.copyWith(color: AppColors.text),
                       ),
                   ],
                 ),

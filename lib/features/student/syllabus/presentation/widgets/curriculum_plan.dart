@@ -1,5 +1,8 @@
 part of '../curriculum_screen.dart';
 
+const _controlDisabledSurface = Color(0x0D111111);
+const _controlDisabledText = Color(0x66111111);
+
 class _PlanBody extends StatelessWidget {
   const _PlanBody({
     required this.list,
@@ -35,7 +38,7 @@ class _PlanBody extends StatelessWidget {
             child: Text(
               heading,
               style: Theme.of(context).textTheme.bodyMedium
-                  ?.copyWith(color: const Color(0x99111111)),
+                  ?.copyWith(color: AppColors.textMuted),
             ),
           ),
         if (list.items.isNotEmpty)
@@ -111,7 +114,7 @@ class _SemesterSwitcher extends StatelessWidget {
                             : studentSemesterName(context, semester.toString()),
                         textAlign: TextAlign.center,
                         style: const TextStyle(
-                          color: Color(0xFF111111),
+                          color: AppColors.text,
                           fontWeight: FontWeight.w700,
                           fontSize: 16,
                         ),
@@ -120,7 +123,7 @@ class _SemesterSwitcher extends StatelessWidget {
                       Text(
                         _disciplineCount(context, count),
                         style: const TextStyle(
-                          color: Color(0x9E111111),
+                          color: AppColors.textSecondary,
                           fontSize: 12,
                         ),
                       ),
@@ -168,8 +171,8 @@ class _NavButton extends StatelessWidget {
     style: IconButton.styleFrom(
       backgroundColor: AppColors.primary.withValues(alpha: .11),
       foregroundColor: AppColors.primary,
-      disabledBackgroundColor: const Color(0x0D111111),
-      disabledForegroundColor: const Color(0x66111111),
+      disabledBackgroundColor: _controlDisabledSurface,
+      disabledForegroundColor: _controlDisabledText,
     ),
   );
 }

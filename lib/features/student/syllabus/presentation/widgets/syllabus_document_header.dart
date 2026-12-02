@@ -1,5 +1,9 @@
 part of '../syllabus_details_screen.dart';
 
+const _documentHeaderShadow = Color(0x241F6E77);
+const _syllabusHeaderCaption = Color(0xCFF7FBFC);
+const _headerSecondaryText = Color(0xE6F7FBFC);
+
 class _DocumentHeader extends StatelessWidget {
   const _DocumentHeader({
     required this.subject,
@@ -36,7 +40,7 @@ class _DocumentHeader extends StatelessWidget {
         borderRadius: BorderRadius.circular(24),
         boxShadow: const [
           BoxShadow(
-            color: Color(0x241F6E77),
+            color: _documentHeaderShadow,
             blurRadius: 24,
             offset: Offset(0, 10),
           ),
@@ -48,7 +52,7 @@ class _DocumentHeader extends StatelessWidget {
           Text(
             l10n.studentUiSyllabusHeading,
             style: TextStyle(
-              color: Color(0xCFF7FBFC),
+              color: _syllabusHeaderCaption,
               fontSize: 11,
               fontWeight: FontWeight.w800,
               letterSpacing: 1.2,
@@ -58,7 +62,7 @@ class _DocumentHeader extends StatelessWidget {
           Text(
             subject,
             style: const TextStyle(
-              color: Color(0xFFF7FBFC),
+              color: AppColors.onPrimary,
               fontSize: 20,
               height: 1.2,
               fontWeight: FontWeight.w800,
@@ -82,7 +86,7 @@ class _DocumentHeader extends StatelessWidget {
             Text(
               authors,
               style: const TextStyle(
-                color: Color(0xE6F7FBFC),
+                color: _headerSecondaryText,
                 fontSize: 13,
                 height: 1.4,
               ),
@@ -111,7 +115,7 @@ class _HeaderPill extends StatelessWidget {
     child: Text(
       text,
       style: const TextStyle(
-        color: Color(0xFFF7FBFC),
+        color: AppColors.onPrimary,
         fontSize: 11,
         fontWeight: FontWeight.w700,
       ),

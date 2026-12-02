@@ -1,6 +1,5 @@
 part of '../profile_detail_screens.dart';
 
-const _cream = Color(0xFFF4F2ED);
 const _maxRelatives = 8;
 DateFormat _dateFormat(BuildContext context) =>
     DateFormat.yMd(Localizations.localeOf(context).toLanguageTag());

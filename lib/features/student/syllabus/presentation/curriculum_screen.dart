@@ -14,8 +14,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 part 'widgets/curriculum_plan.dart';
 part 'widgets/curriculum_discipline.dart';
 
-const _cream = Color(0xFFF4F2ED);
-
 /// Учебный план года: дисциплины по семестрам, часы сразу на карточке.
 /// Открытие дисциплины открывает её утверждённый силлабус.
 class CurriculumScreen extends ConsumerStatefulWidget {
@@ -64,7 +62,7 @@ class _CurriculumScreenState extends ConsumerState<CurriculumScreen> {
   Widget build(BuildContext context) {
     final plan = ref.watch(curriculumProvider);
     return Scaffold(
-      backgroundColor: _cream,
+      backgroundColor: AppColors.background,
       appBar: AppBar(
         title: Text(context.l10n.studentUiCurriculum),
         backgroundColor: Colors.transparent,

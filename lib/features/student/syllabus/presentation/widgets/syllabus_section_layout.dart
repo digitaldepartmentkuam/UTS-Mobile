@@ -32,6 +32,8 @@ class _GlassTile extends StatelessWidget {
 }
 
 class _SectionCard extends StatelessWidget {
+  static const _borderRadius = BorderRadius.all(Radius.circular(20));
+
   const _SectionCard({
     required this.number,
     required this.title,
@@ -47,22 +49,22 @@ class _SectionCard extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     margin: const EdgeInsets.only(bottom: 9),
     decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(20),
+      borderRadius: _borderRadius,
       boxShadow: const [
         BoxShadow(
-          color: Color(0x0D000000),
+          color: AppColors.shadowSoft,
           blurRadius: 18,
           offset: Offset(0, 5),
         ),
       ],
     ),
     child: ClipRRect(
-      borderRadius: BorderRadius.circular(20),
+      borderRadius: _borderRadius,
       child: BackdropFilter(
         filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
         child: _GlassTile(
           color: Colors.white.withValues(alpha: .58),
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: _borderRadius,
           borderColor: Colors.white.withValues(alpha: .85),
           child: ExpansionTile(
             tilePadding: const EdgeInsets.symmetric(
@@ -87,7 +89,7 @@ class _SectionCard extends StatelessWidget {
               style: const TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w800,
-                color: Color(0xFF111111),
+                color: AppColors.text,
               ),
             ),
             children: [

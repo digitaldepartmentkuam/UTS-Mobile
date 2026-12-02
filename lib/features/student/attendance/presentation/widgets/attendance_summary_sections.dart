@@ -35,7 +35,7 @@ class _AttendanceSection extends StatelessWidget {
         style: const TextStyle(
           fontSize: 14,
           fontWeight: FontWeight.w800,
-          color: Color(0xFF111111),
+          color: AppColors.text,
         ),
       ),
       children: [
@@ -150,7 +150,7 @@ class _HistoryCard extends StatelessWidget {
                       ' · ${l10n.attendanceWeek(item.weekNo)}',
                       style: const TextStyle(
                         fontSize: 11,
-                        color: Color(0x9E111111),
+                        color: AppColors.textSecondary,
                       ),
                     ),
                     if (item.topicTitle != null)
@@ -160,7 +160,7 @@ class _HistoryCard extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                           fontSize: 11,
-                          color: Color(0x9E111111),
+                          color: AppColors.textSecondary,
                         ),
                       ),
                   ],

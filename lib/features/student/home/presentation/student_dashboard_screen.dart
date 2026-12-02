@@ -29,7 +29,7 @@ class StudentDashboardScreen extends ConsumerWidget {
     final schedule = ref.watch(currentScheduleProvider);
     final references = ref.watch(scheduleReferencesProvider);
     return Scaffold(
-      backgroundColor: const Color(0xFFF4F2ED),
+      backgroundColor: AppColors.background,
       body: SafeArea(
         child: RefreshIndicator(
           onRefresh: () async {
@@ -227,7 +227,7 @@ class _ServiceCard extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.labelSmall?.copyWith(
-              color: const Color(0xFF111111),
+              color: AppColors.text,
               fontWeight: FontWeight.w600,
               height: 1.1,
             ),
@@ -239,6 +239,8 @@ class _ServiceCard extends StatelessWidget {
 }
 
 class _GlassSurface extends StatelessWidget {
+  static const _borderRadius = BorderRadius.all(Radius.circular(24));
+
   const _GlassSurface({required this.child, required this.onTap});
   final Widget child;
   final VoidCallback? onTap;
@@ -246,23 +248,23 @@ class _GlassSurface extends StatelessWidget {
   @override
   Widget build(BuildContext context) => DecoratedBox(
     decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(24),
+      borderRadius: _borderRadius,
       boxShadow: const [
         BoxShadow(
-          color: Color(0x14000000),
+          color: AppColors.shadow,
           blurRadius: 24,
           offset: Offset(0, 8),
         ),
       ],
     ),
     child: ClipRRect(
-      borderRadius: BorderRadius.circular(24),
+      borderRadius: _borderRadius,
       child: BackdropFilter(
         filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
         child: DecoratedBox(
           decoration: BoxDecoration(
             color: Colors.white.withValues(alpha: .55),
-            borderRadius: BorderRadius.circular(24),
+            borderRadius: _borderRadius,
             border: Border.all(color: Colors.white.withValues(alpha: .75)),
           ),
           child: Material(

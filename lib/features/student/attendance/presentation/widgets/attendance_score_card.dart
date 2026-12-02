@@ -1,5 +1,20 @@
 part of '../attendance_summary_screen.dart';
 
+// Геометрия рисунка и hit-test используют одну систему координат.
+const _ringDiameter = 156.0;
+const _ringOuterRadius = _ringDiameter / 2;
+const _ringCenter = Offset(_ringOuterRadius, _ringOuterRadius);
+const _ringInnerHitRadius = 53.0;
+const _ringInset = 8.0;
+const _ringStroke = 13.0;
+const _ringSelectedStroke = 17.0;
+const _ringFullTurn = 2 * math.pi;
+const _ringStartAngle = -math.pi / 2;
+const _ringGapRatio = .18;
+const _ringMaxGap = .045;
+const _legendColumns = 2;
+const _legendItemRadius = BorderRadius.all(Radius.circular(10));
+
 class _AttendanceScoreCard extends StatefulWidget {
   const _AttendanceScoreCard({required this.summary});
 
@@ -12,9 +27,9 @@ class _AttendanceScoreCard extends StatefulWidget {
 class _AttendanceScoreCardState extends State<_AttendanceScoreCard> {
   static const _colors = [
     AppColors.primary,
-    Color(0xFFB7791F),
-    Color(0xFFB42318),
-    Color(0xFF718096),
+    AppColors.attendanceLate,
+    AppColors.error,
+    AppColors.attendanceExcused,
   ];
 
   int _selected = 0;
@@ -37,7 +52,7 @@ class _AttendanceScoreCardState extends State<_AttendanceScoreCard> {
     final total = counts.fold<int>(0, (sum, count) => sum + count);
     final percent = total == 0 ? null : counts[_selected] / total * 100;
     final segments = List.generate(
-      4,
+      counts.length,
       (index) => (counts[index], _colors[index]),
     );
 
@@ -49,30 +64,32 @@ class _AttendanceScoreCardState extends State<_AttendanceScoreCard> {
             Text(
               l10n.attendanceRate,
               style: const TextStyle(
-                color: Color(0xFF111111),
+                color: AppColors.text,
                 fontSize: 15,
                 fontWeight: FontWeight.w800,
               ),
             ),
             const SizedBox(height: 14),
             SizedBox(
-              width: 156,
-              height: 156,
+              width: _ringDiameter,
+              height: _ringDiameter,
               child: GestureDetector(
                 key: const Key('attendance-ring'),
                 onTapDown: (details) {
                   if (total == 0) return;
-                  final position = details.localPosition - const Offset(78, 78);
+                  final position = details.localPosition - _ringCenter;
                   final radius = position.distance;
-                  if (radius < 53 || radius > 78) return;
+                  if (radius < _ringInnerHitRadius || radius > _ringOuterRadius) {
+                    return;
+                  }
                   final angle =
-                      (math.atan2(position.dy, position.dx) +
-                          math.pi / 2 +
-                          2 * math.pi) %
-                      (2 * math.pi);
+                      (math.atan2(position.dy, position.dx) -
+                          _ringStartAngle +
+                          _ringFullTurn) %
+                      _ringFullTurn;
                   var boundary = 0.0;
                   for (var index = 0; index < counts.length; index++) {
-                    boundary += 2 * math.pi * counts[index] / total;
+                    boundary += _ringFullTurn * counts[index] / total;
                     if (angle <= boundary) {
                       setState(() => _selected = index);
                       break;
@@ -84,7 +101,11 @@ class _AttendanceScoreCardState extends State<_AttendanceScoreCard> {
                   children: [
                     SizedBox.expand(
                       child: CustomPaint(
-                        painter: _AttendanceRingPainter(segments, _selected),
+                        painter: _AttendanceRingPainter(
+                          segments,
+                          _selected,
+                          total,
+                        ),
                       ),
                     ),
                     Column(
@@ -104,7 +125,7 @@ class _AttendanceScoreCardState extends State<_AttendanceScoreCard> {
                           textAlign: TextAlign.center,
                           style: const TextStyle(
                             fontSize: 10,
-                            color: Color(0x9E111111),
+                            color: AppColors.textSecondary,
                           ),
                         ),
                       ],
@@ -117,16 +138,17 @@ class _AttendanceScoreCardState extends State<_AttendanceScoreCard> {
             for (var row = 0; row < 2; row++) ...[
               Row(
                 children: [
-                  for (var column = 0; column < 2; column++) ...[
+                  for (var column = 0; column < _legendColumns; column++) ...[
                     if (column > 0) const SizedBox(width: 12),
                     Expanded(
                       child: _LegendItem(
-                        label: labels[row * 2 + column],
-                        count: counts[row * 2 + column],
-                        color: _colors[row * 2 + column],
-                        selected: _selected == row * 2 + column,
-                        onTap: () =>
-                            setState(() => _selected = row * 2 + column),
+                        label: labels[row * _legendColumns + column],
+                        count: counts[row * _legendColumns + column],
+                        color: _colors[row * _legendColumns + column],
+                        selected: _selected == row * _legendColumns + column,
+                        onTap: () => setState(
+                          () => _selected = row * _legendColumns + column,
+                        ),
                       ),
                     ),
                   ],
@@ -159,10 +181,10 @@ class _LegendItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Material(
     color: selected ? color.withValues(alpha: .10) : Colors.transparent,
-    borderRadius: BorderRadius.circular(10),
+    borderRadius: _legendItemRadius,
     child: InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: _legendItemRadius,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 7),
         child: Row(
@@ -180,9 +202,7 @@ class _LegendItem extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   fontSize: 11,
-                  color: selected
-                      ? const Color(0xFF111111)
-                      : const Color(0x9E111111),
+                  color: selected ? AppColors.text : AppColors.textSecondary,
                   fontWeight: selected ? FontWeight.w700 : FontWeight.w400,
                 ),
               ),
@@ -200,35 +220,35 @@ class _LegendItem extends StatelessWidget {
 }
 
 class _AttendanceRingPainter extends CustomPainter {
-  const _AttendanceRingPainter(this.segments, this.selected);
+  const _AttendanceRingPainter(this.segments, this.selected, this.total);
 
   final List<(int, Color)> segments;
   final int selected;
+  final int total;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final total = segments.fold<int>(0, (sum, segment) => sum + segment.$1);
     final rect = Rect.fromCircle(
       center: size.center(Offset.zero),
-      radius: size.shortestSide / 2 - 8,
+      radius: size.shortestSide / 2 - _ringInset,
     );
     final track = Paint()
-      ..color = const Color(0x14111111)
+      ..color = AppColors.subtleSurface
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 13;
-    canvas.drawArc(rect, 0, 2 * 3.141592653589793, false, track);
+      ..strokeWidth = _ringStroke;
+    canvas.drawArc(rect, 0, _ringFullTurn, false, track);
     if (total == 0) return;
 
-    var start = -3.141592653589793 / 2;
+    var start = _ringStartAngle;
     for (var index = 0; index < segments.length; index++) {
       final (count, color) = segments[index];
       if (count <= 0) continue;
-      final sweep = 2 * 3.141592653589793 * count / total;
-      final gap = (sweep * .18).clamp(0.0, .045);
+      final sweep = _ringFullTurn * count / total;
+      final gap = (sweep * _ringGapRatio).clamp(0.0, _ringMaxGap);
       final paint = Paint()
         ..color = color
         ..style = PaintingStyle.stroke
-        ..strokeWidth = index == selected ? 17 : 13
+        ..strokeWidth = index == selected ? _ringSelectedStroke : _ringStroke
         ..strokeCap = StrokeCap.butt;
       canvas.drawArc(rect, start + gap / 2, sweep - gap, false, paint);
       start += sweep;

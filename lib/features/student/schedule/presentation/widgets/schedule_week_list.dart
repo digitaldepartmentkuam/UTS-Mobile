@@ -104,7 +104,7 @@ class _DayCardState extends State<_DayCard> {
           borderRadius: BorderRadius.circular(18),
           boxShadow: const [
             BoxShadow(
-              color: Color(0x10000000),
+              color: AppColors.shadowSubtle,
               blurRadius: 16,
               offset: Offset(0, 5),
             ),
@@ -174,7 +174,7 @@ class _DayCardState extends State<_DayCard> {
                             l10n.scheduleLessonCount(group.sessions.length),
                             style: Theme.of(context).textTheme.labelMedium
                                 ?.copyWith(
-                                  color: const Color(0x9E111111),
+                                  color: AppColors.textSecondary,
                                   fontWeight: FontWeight.w600,
                                 ),
                           ),

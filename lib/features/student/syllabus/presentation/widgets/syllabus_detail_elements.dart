@@ -1,5 +1,10 @@
 part of '../syllabus_details_screen.dart';
 
+const _syllabusSubcardSurface = Color(0xFFF6F6F4);
+const _syllabusBodyText = Color(0xE6111111);
+const _syllabusSubcardText = Color(0xA6111111);
+const _assessmentTrack = Color(0x151F6E77);
+
 class _MiniHeading extends StatelessWidget {
   const _MiniHeading(this.text);
   final String text;
@@ -12,7 +17,7 @@ class _MiniHeading extends StatelessWidget {
       style: const TextStyle(
         fontSize: 11,
         fontWeight: FontWeight.w800,
-        color: Color(0x99111111),
+        color: AppColors.textMuted,
       ),
     ),
   );
@@ -28,7 +33,7 @@ class _LinkRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final uri = safeWebUri(url);
-    final color = uri == null ? const Color(0xB3111111) : AppColors.primary;
+    final color = uri == null ? AppColors.textMedium : AppColors.primary;
     final content = Padding(
       padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
       child: Row(
@@ -59,7 +64,7 @@ class _LinkRow extends StatelessWidget {
                     style: const TextStyle(
                       fontSize: 11,
                       height: 1.4,
-                      color: Color(0x99111111),
+                      color: AppColors.textMuted,
                     ),
                   ),
               ],
@@ -169,7 +174,7 @@ class _FactGrid extends StatelessWidget {
                     child: Container(
                       padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFF6F6F4),
+                        color: _syllabusSubcardSurface,
                         borderRadius: BorderRadius.circular(14),
                       ),
                       child: Column(
@@ -180,7 +185,7 @@ class _FactGrid extends StatelessWidget {
                             style: const TextStyle(
                               fontSize: 10,
                               fontWeight: FontWeight.w700,
-                              color: Color(0x99111111),
+                              color: AppColors.textMuted,
                             ),
                           ),
                           const SizedBox(height: 4),
@@ -190,7 +195,7 @@ class _FactGrid extends StatelessWidget {
                               fontSize: 13,
                               fontWeight: FontWeight.w700,
                               height: 1.3,
-                              color: Color(0xFF111111),
+                              color: AppColors.text,
                             ),
                           ),
                         ],
@@ -220,7 +225,7 @@ class _TextFieldBlock extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 8),
       color: Colors.white.withValues(alpha: .50),
       borderRadius: BorderRadius.circular(14),
-      borderColor: const Color(0x14111111),
+      borderColor: AppColors.subtleSurface,
       child: ExpansionTile(
         tilePadding: const EdgeInsets.symmetric(horizontal: 12),
         childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
@@ -236,7 +241,7 @@ class _TextFieldBlock extends StatelessWidget {
           preview,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: const TextStyle(fontSize: 11, color: Color(0x99111111)),
+          style: const TextStyle(fontSize: 11, color: AppColors.textMuted),
         ),
         children: [
           SelectableText(
@@ -244,7 +249,7 @@ class _TextFieldBlock extends StatelessWidget {
             style: const TextStyle(
               fontSize: 13,
               height: 1.52,
-              color: Color(0xE6111111),
+              color: _syllabusBodyText,
             ),
           ),
         ],
@@ -299,7 +304,7 @@ class _SubCard extends StatelessWidget {
                   style: const TextStyle(
                     fontSize: 12,
                     height: 1.45,
-                    color: Color(0xA6111111),
+                    color: _syllabusSubcardText,
                   ),
                 ),
               ],
@@ -328,7 +333,7 @@ Widget _assessmentTile(BuildContext context, SyllabusAssessment assessment) {
             child: LinearProgressIndicator(
               value: (weight / 100).clamp(0.0, 1.0),
               minHeight: 6,
-              backgroundColor: const Color(0x151F6E77),
+              backgroundColor: _assessmentTrack,
               color: AppColors.primary,
             ),
           ),
@@ -352,7 +357,7 @@ class _EmptyText extends StatelessWidget {
     padding: EdgeInsets.symmetric(vertical: 8),
     child: Text(
       context.l10n.studentUiSectionEmpty,
-      style: TextStyle(fontSize: 13, color: Color(0x99111111)),
+      style: TextStyle(fontSize: 13, color: AppColors.textMuted),
     ),
   );
 }

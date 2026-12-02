@@ -66,7 +66,10 @@ class _AttendancePanelState extends ConsumerState<AttendancePanel> {
               const SizedBox(height: 5),
               Text(
                 _codeStateText(value, l10n),
-                style: const TextStyle(fontSize: 12, color: Color(0x99111111)),
+                style: const TextStyle(
+                  fontSize: 12,
+                  color: AppColors.textMuted,
+                ),
               ),
             ],
           ),

@@ -8,6 +8,9 @@ import 'package:flutter_application_1/features/student/attendance/domain/attenda
 import 'package:flutter_application_1/l10n/localization_extensions.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
+const _scannerErrorBackground = Color(0xFFFF5A5F);
+const _scannerErrorText = Color(0xFFFFB4B4);
+
 class CameraLease {
   CameraLease({required this.stop, required this.disposeResource});
   final Future<void> Function() stop;
@@ -247,7 +250,7 @@ class _AttendanceQrScannerState extends State<AttendanceQrScanner>
                       scanProgress: _scanLineController.value,
                       showScanLine: !_sending,
                       accentColor: _invalid
-                          ? const Color(0xFFFF5A5F)
+                          ? _scannerErrorBackground
                           : AppColors.primary,
                     ),
                   ),
@@ -277,7 +280,7 @@ class _AttendanceQrScannerState extends State<AttendanceQrScanner>
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         color: _invalid
-                            ? const Color(0xFFFFB4B4)
+                            ? _scannerErrorText
                             : Colors.white.withValues(alpha: 0.92),
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
@@ -316,6 +319,13 @@ class _AttendanceQrScannerState extends State<AttendanceQrScanner>
 }
 
 class _QrScannerOverlayPainter extends CustomPainter {
+  static const _cornerRadius = 24.0;
+  static const _corner = Radius.circular(_cornerRadius);
+  static const _bracketLength = 30.0;
+  static const _bracketReach = _cornerRadius + _bracketLength;
+  static const _scanLineInset = 16.0;
+  static const _scanLineHeight = 3.0;
+
   const _QrScannerOverlayPainter({
     required this.frameRect,
     required this.scanProgress,
@@ -330,11 +340,7 @@ class _QrScannerOverlayPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    const cornerRadius = 24.0;
-    final frameRRect = RRect.fromRectAndRadius(
-      frameRect,
-      const Radius.circular(cornerRadius),
-    );
+    final frameRRect = RRect.fromRectAndRadius(frameRect, _corner);
 
     // Затемнение вокруг квадрата сканирования.
     final fullPath = Path()..addRect(Offset.zero & size);
@@ -359,7 +365,6 @@ class _QrScannerOverlayPainter extends CustomPainter {
     );
 
     // Уголки квадрата.
-    const bracketLen = 30.0;
     final bracketPaint = Paint()
       ..color = Colors.white
       ..style = PaintingStyle.stroke
@@ -376,57 +381,47 @@ class _QrScannerOverlayPainter extends CustomPainter {
     // Верхний левый.
     drawCorner(
       Path()
-        ..moveTo(l, t + cornerRadius + bracketLen)
-        ..lineTo(l, t + cornerRadius)
-        ..arcToPoint(
-          Offset(l + cornerRadius, t),
-          radius: const Radius.circular(cornerRadius),
-        )
-        ..lineTo(l + cornerRadius + bracketLen, t),
+        ..moveTo(l, t + _bracketReach)
+        ..lineTo(l, t + _cornerRadius)
+        ..arcToPoint(Offset(l + _cornerRadius, t), radius: _corner)
+        ..lineTo(l + _bracketReach, t),
     );
     // Верхний правый.
     drawCorner(
       Path()
-        ..moveTo(r - cornerRadius - bracketLen, t)
-        ..lineTo(r - cornerRadius, t)
-        ..arcToPoint(
-          Offset(r, t + cornerRadius),
-          radius: const Radius.circular(cornerRadius),
-        )
-        ..lineTo(r, t + cornerRadius + bracketLen),
+        ..moveTo(r - _bracketReach, t)
+        ..lineTo(r - _cornerRadius, t)
+        ..arcToPoint(Offset(r, t + _cornerRadius), radius: _corner)
+        ..lineTo(r, t + _bracketReach),
     );
     // Нижний правый.
     drawCorner(
       Path()
-        ..moveTo(r, b - cornerRadius - bracketLen)
-        ..lineTo(r, b - cornerRadius)
-        ..arcToPoint(
-          Offset(r - cornerRadius, b),
-          radius: const Radius.circular(cornerRadius),
-        )
-        ..lineTo(r - cornerRadius - bracketLen, b),
+        ..moveTo(r, b - _bracketReach)
+        ..lineTo(r, b - _cornerRadius)
+        ..arcToPoint(Offset(r - _cornerRadius, b), radius: _corner)
+        ..lineTo(r - _bracketReach, b),
     );
     // Нижний левый.
     drawCorner(
       Path()
-        ..moveTo(l + cornerRadius + bracketLen, b)
-        ..lineTo(l + cornerRadius, b)
-        ..arcToPoint(
-          Offset(l, b - cornerRadius),
-          radius: const Radius.circular(cornerRadius),
-        )
-        ..lineTo(l, b - cornerRadius - bracketLen),
+        ..moveTo(l + _bracketReach, b)
+        ..lineTo(l + _cornerRadius, b)
+        ..arcToPoint(Offset(l, b - _cornerRadius), radius: _corner)
+        ..lineTo(l, b - _bracketReach),
     );
 
     // Анимированная линия сканирования внутри квадрата.
     if (showScanLine) {
-      final inset = 16.0;
-      final lineY = t + inset + (frameRect.height - inset * 2) * scanProgress;
+      final lineY =
+          t +
+          _scanLineInset +
+          (frameRect.height - _scanLineInset * 2) * scanProgress;
       final lineRect = Rect.fromLTWH(
-        l + inset,
-        lineY - 1.5,
-        frameRect.width - inset * 2,
-        3,
+        l + _scanLineInset,
+        lineY - _scanLineHeight / 2,
+        frameRect.width - _scanLineInset * 2,
+        _scanLineHeight,
       );
       final linePaint = Paint()
         ..shader = LinearGradient(

@@ -13,6 +13,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 class LessonCard extends ConsumerWidget {
+  static const _borderRadius = BorderRadius.all(Radius.circular(24));
+
   const LessonCard({
     super.key,
     required this.session,
@@ -62,23 +64,23 @@ class LessonCard extends ConsumerWidget {
       padding: const EdgeInsets.fromLTRB(16, 5, 16, 5),
       child: DecoratedBox(
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(24),
+          borderRadius: _borderRadius,
           boxShadow: const [
             BoxShadow(
-              color: Color(0x14000000),
+              color: AppColors.shadow,
               blurRadius: 24,
               offset: Offset(0, 8),
             ),
           ],
         ),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(24),
+          borderRadius: _borderRadius,
           child: BackdropFilter(
             filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
             child: DecoratedBox(
               decoration: BoxDecoration(
                 color: Colors.white.withValues(alpha: .55),
-                borderRadius: BorderRadius.circular(24),
+                borderRadius: _borderRadius,
                 border: Border.all(color: Colors.white.withValues(alpha: .75)),
               ),
               child: Material(
@@ -203,7 +205,9 @@ class _StatusBadge extends StatelessWidget {
     final l10n = context.l10n;
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: cancelled ? const Color(0xFFFFECEC) : const Color(0xFFFFF4DC),
+        color: cancelled
+            ? AppColors.errorContainer
+            : AppColors.warningContainer,
         borderRadius: BorderRadius.circular(20),
       ),
       child: Padding(
@@ -211,9 +215,7 @@ class _StatusBadge extends StatelessWidget {
         child: Text(
           cancelled ? l10n.studentUiLessonCancelled : l10n.studentUiLessonMoved,
           style: TextStyle(
-            color: cancelled
-                ? const Color(0xFFB42318)
-                : const Color(0xFF8A5B00),
+            color: cancelled ? AppColors.error : AppColors.warningText,
             fontWeight: FontWeight.w700,
             fontSize: 12,
           ),

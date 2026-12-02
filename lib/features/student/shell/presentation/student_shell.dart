@@ -1,3 +1,5 @@
+import 'package:flutter_application_1/core/constants/app_colors.dart';
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -157,9 +159,8 @@ class _StudentShellState extends ConsumerState<StudentShell> {
   void _openLogin() {
     if (_redirecting || !mounted) return;
     _redirecting = true;
-    Navigator.of(
-      context,
-    ).pushNamedAndRemoveUntil('/student-login', (_) => false);
+    Navigator.of(context)
+        .pushNamedAndRemoveUntil('/student-login', (_) => false);
   }
 
   @override
@@ -181,7 +182,7 @@ class _StudentShellState extends ConsumerState<StudentShell> {
       canPop: !handlesBack,
       onPopInvokedWithResult: _handleBack,
       child: Scaffold(
-        backgroundColor: const Color(0xFFF4F2ED),
+        backgroundColor: AppColors.background,
         body: LayoutBuilder(
           builder: (context, constraints) {
             final bottomInset = MediaQuery.paddingOf(context).bottom;

@@ -17,7 +17,7 @@ class SyllabusScreen extends ConsumerWidget {
     final references = ref.watch(scheduleReferencesProvider);
     final syllabi = ref.watch(syllabusListProvider);
     return Scaffold(
-      backgroundColor: const Color(0xFFF4F2ED),
+      backgroundColor: AppColors.background,
       appBar: AppBar(
         title: Text(context.l10n.studentUiSyllabusModule),
         backgroundColor: Colors.transparent,
@@ -98,7 +98,7 @@ class _SyllabusListCard extends StatelessWidget {
             border: Border.all(color: Colors.white.withValues(alpha: .8)),
             boxShadow: const [
               BoxShadow(
-                color: Color(0x10000000),
+                color: AppColors.shadowSubtle,
                 blurRadius: 18,
                 offset: Offset(0, 6),
               ),
@@ -136,7 +136,7 @@ class _SyllabusListCard extends StatelessWidget {
                     ),
                     const Icon(
                       Icons.chevron_right_rounded,
-                      color: Color(0x99111111),
+                      color: AppColors.textMuted,
                     ),
                   ],
                 ),
@@ -157,9 +157,8 @@ class _SyllabusListCard extends StatelessWidget {
                   author,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: const Color(0x9E111111),
-                  ),
+                  style: Theme.of(context).textTheme.bodySmall
+                      ?.copyWith(color: AppColors.textSecondary),
                 ),
               ],
             ],

@@ -1,5 +1,7 @@
 part of '../schedule_screen.dart';
 
+const _scheduleEmptyText = Color(0xFF68778C);
+
 class _LoadingView extends StatelessWidget {
   const _LoadingView({super.key});
   @override
@@ -28,14 +30,14 @@ class _InlineNotice extends StatelessWidget {
     margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
     padding: const EdgeInsets.fromLTRB(14, 10, 8, 10),
     decoration: BoxDecoration(
-      color: error ? const Color(0xFFFFECEC) : AppColors.primaryContainer,
+      color: error ? AppColors.errorContainer : AppColors.primaryContainer,
       borderRadius: BorderRadius.circular(14),
     ),
     child: Row(
       children: [
         Icon(
           error ? Icons.error_outline : Icons.info_outline,
-          color: error ? const Color(0xFFB42318) : AppColors.primary,
+          color: error ? AppColors.error : AppColors.primary,
         ),
         const SizedBox(width: 10),
         Expanded(child: Text(message)),
@@ -84,7 +86,7 @@ class _EmptyState extends StatelessWidget {
           const SizedBox(height: 6),
           Text(
             message,
-            style: const TextStyle(color: Color(0xFF68778C)),
+            style: const TextStyle(color: _scheduleEmptyText),
             textAlign: TextAlign.center,
           ),
         ],
@@ -150,7 +152,7 @@ class _ErrorView extends StatelessWidget {
                     ? l10n.studentUiScheduleHttpInvalid
                     : l10n.studentUiCheckConnectionRetry,
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: Color(0xFF68778C)),
+                style: const TextStyle(color: _scheduleEmptyText),
               ),
               const SizedBox(height: 20),
               FilledButton.icon(

@@ -46,7 +46,7 @@ class _ContactRow extends StatelessWidget {
                   style: const TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
-                    color: Color(0x88111111),
+                    color: AppColors.textHint,
                   ),
                 ),
                 const SizedBox(height: 2),
@@ -56,10 +56,10 @@ class _ContactRow extends StatelessWidget {
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
                     color: isMissing && highlightEmpty
-                        ? const Color(0xFFD97706)
+                        ? AppColors.warning
                         : isMissing
-                        ? const Color(0x70111111)
-                        : const Color(0xFF111111),
+                        ? AppColors.textDisabled
+                        : AppColors.text,
                   ),
                 ),
               ],
@@ -125,7 +125,7 @@ class _DetailRow extends StatelessWidget {
             style: const TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w600,
-              color: Color(0x88111111),
+              color: AppColors.textHint,
             ),
           ),
           const SizedBox(height: 4),
@@ -135,10 +135,10 @@ class _DetailRow extends StatelessWidget {
               fontSize: 15,
               fontWeight: FontWeight.w700,
               color: isMissing && highlightEmpty
-                  ? const Color(0xFFD97706)
+                  ? AppColors.warning
                   : isMissing
-                  ? const Color(0x70111111)
-                  : const Color(0xFF111111),
+                  ? AppColors.textDisabled
+                  : AppColors.text,
             ),
           ),
         ],
@@ -152,7 +152,7 @@ class _DetailDivider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      const Divider(height: 1, color: Color(0x10111111));
+      const Divider(height: 1, color: AppColors.divider);
 }
 
 List<Widget> _withDividers(List<Widget> rows) {

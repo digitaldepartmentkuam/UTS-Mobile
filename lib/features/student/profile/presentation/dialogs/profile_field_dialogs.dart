@@ -1,5 +1,7 @@
 part of '../profile_detail_screens.dart';
 
+const _profileDialogSurface = Color(0xFFFAF9F6);
+
 class _FieldEditDialog extends StatefulWidget {
   const _FieldEditDialog({
     required this.icon,
@@ -115,7 +117,7 @@ class _CenteredProfileDialog extends StatelessWidget {
     final keyboard = MediaQuery.viewInsetsOf(context).bottom;
     final l10n = context.l10n;
     return Dialog(
-      backgroundColor: const Color(0xFFFAF9F6),
+      backgroundColor: _profileDialogSurface,
       surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
       insetPadding: EdgeInsets.fromLTRB(24, 24, 24, 24 + keyboard),
@@ -154,7 +156,7 @@ class _CenteredProfileDialog extends StatelessWidget {
               style: const TextStyle(
                 fontSize: 12,
                 height: 1.4,
-                color: Color(0x99111111),
+                color: AppColors.textMuted,
               ),
             ),
             const SizedBox(height: 16),
