@@ -41,7 +41,9 @@ class AppNavigatorObserver extends NavigatorObserver {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _updateScheduled = false;
       if (_disposed) return;
-      final shouldShow = _topRoute?.settings.name != studentShellRouteName;
+      final routeName = _topRoute?.settings.name;
+      final shouldShow = routeName != studentShellRouteName &&
+          !(routeName?.startsWith('$studentShellRouteName/') ?? false);
       if (showGlobalSettings.value != shouldShow) {
         showGlobalSettings.value = shouldShow;
       }

@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/features/auth/application/auth_controller.dart';
+import 'package:flutter_application_1/features/auth/domain/auth_repository.dart';
+import 'package:flutter_application_1/features/auth/domain/auth_user.dart';
+import 'package:flutter_application_1/features/student/profile/application/person_card_controller.dart';
+import 'package:flutter_application_1/l10n/app_localizations.dart';
+import 'package:flutter_application_1/l10n/localization_extensions.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-import '../../../../l10n/app_localizations.dart';
-import '../../../auth/application/auth_controller.dart';
-import '../../../auth/domain/auth_repository.dart';
-import '../../../auth/domain/auth_user.dart';
 
 final _usernamePattern = RegExp(r'^[A-Za-z0-9._-]+$');
 final _phonePattern = RegExp(r'^\+7\d{10}$');
@@ -20,6 +21,13 @@ String displayPhone(String? value) {
   final phone = value?.trim() ?? '';
   if (phone.isEmpty) return '';
   return phone.startsWith('+') ? phone : '+$phone';
+}
+
+/// Номер для тела анкеты. Сервер хранит цифры без «+» и записывает их в аккаунт.
+String? accountPhoneForCard(String? value) {
+  final phone = value?.trim() ?? '';
+  if (phone.isEmpty) return null;
+  return phone.startsWith('+') ? phone.substring(1) : phone;
 }
 
 class ProfileDetailsSheet extends ConsumerStatefulWidget {
@@ -63,14 +71,13 @@ class _ProfileDetailsSheetState extends ConsumerState<ProfileDetailsSheet> {
     final changedPhone = phone.isNotEmpty && phone != currentPhone
         ? phoneForApi(phone)
         : null;
+    final l10n = context.l10n;
     if (changedUsername == null && changedPhone == null) {
       setState(() => _issue = null);
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(AppLocalizations.of(context)!.profileNoChanges),
-          ),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(l10n.profileNoChanges)));
       }
       return;
     }
@@ -94,11 +101,10 @@ class _ProfileDetailsSheetState extends ConsumerState<ProfileDetailsSheet> {
       _issue = result.issue;
     });
     if (result.isSuccess) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(AppLocalizations.of(context)!.profileDataUpdated),
-        ),
-      );
+      if (changedPhone != null) ref.invalidate(personCardProvider);
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(l10n.profileDataUpdated)));
       Navigator.pop(context);
     }
   }
@@ -116,18 +122,17 @@ class _ProfileDetailsSheetState extends ConsumerState<ProfileDetailsSheet> {
       _issue = result.issue;
     });
     if (result.isSuccess) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(AppLocalizations.of(context)!.profileDataUpdated),
-        ),
-      );
+      ref.invalidate(personCardProvider);
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(context.l10n.profileDataUpdated)));
       Navigator.pop(context);
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     return SafeArea(
       child: SingleChildScrollView(
         padding: EdgeInsets.fromLTRB(
@@ -285,9 +290,7 @@ class _ChangePasswordSheetState extends ConsumerState<ChangePasswordSheet> {
     });
     if (result.isSuccess) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(AppLocalizations.of(context)!.profilePasswordChanged),
-        ),
+        SnackBar(content: Text(context.l10n.profilePasswordChanged)),
       );
       Navigator.pop(context);
     }
@@ -307,9 +310,7 @@ class _ChangePasswordSheetState extends ConsumerState<ChangePasswordSheet> {
     });
     if (result.isSuccess) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(AppLocalizations.of(context)!.profilePasswordChanged),
-        ),
+        SnackBar(content: Text(context.l10n.profilePasswordChanged)),
       );
       Navigator.pop(context);
     }
@@ -317,7 +318,7 @@ class _ChangePasswordSheetState extends ConsumerState<ChangePasswordSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     return SafeArea(
       child: SingleChildScrollView(
         padding: EdgeInsets.fromLTRB(

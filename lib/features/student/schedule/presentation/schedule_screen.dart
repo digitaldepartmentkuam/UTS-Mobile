@@ -1,21 +1,21 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/core/constants/app_colors.dart';
+import 'package:flutter_application_1/features/student/attendance/presentation/attendance_summary_screen.dart';
+import 'package:flutter_application_1/features/student/schedule/application/schedule_controller.dart';
+import 'package:flutter_application_1/features/student/schedule/application/schedule_references_controller.dart';
+import 'package:flutter_application_1/features/student/schedule/domain/schedule_models.dart';
+import 'package:flutter_application_1/features/student/schedule/domain/schedule_references.dart';
+import 'package:flutter_application_1/features/student/schedule/domain/schedule_repository.dart';
+import 'package:flutter_application_1/features/student/schedule/presentation/schedule_view_mode.dart';
+import 'package:flutter_application_1/features/student/schedule/presentation/widgets/lesson_card.dart';
+import 'package:flutter_application_1/features/student/schedule/presentation/widgets/lesson_details_sheet.dart';
+import 'package:flutter_application_1/features/student/schedule/presentation/widgets/schedule_day_strip.dart';
+import 'package:flutter_application_1/features/student/schedule/presentation/widgets/schedule_header.dart';
+import 'package:flutter_application_1/features/student/schedule/presentation/widgets/schedule_week_list.dart';
+import 'package:flutter_application_1/features/student/shared/academic_localizations.dart';
+import 'package:flutter_application_1/features/student/shell/presentation/student_shell_navigation.dart';
+import 'package:flutter_application_1/l10n/localization_extensions.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-import '../../../../core/constants/app_colors.dart';
-import '../../../../l10n/app_localizations.dart';
-import '../../attendance/presentation/attendance_summary_screen.dart';
-import '../../shell/presentation/student_shell_navigation.dart';
-import '../application/schedule_controller.dart';
-import '../application/schedule_references_controller.dart';
-import '../domain/schedule_models.dart';
-import '../domain/schedule_references.dart';
-import '../domain/schedule_repository.dart';
-import 'schedule_view_mode.dart';
-import 'widgets/lesson_card.dart';
-import 'widgets/lesson_details_sheet.dart';
-import 'widgets/schedule_day_strip.dart';
-import 'widgets/schedule_header.dart';
-import 'widgets/schedule_week_list.dart';
 
 class ScheduleScreen extends ConsumerStatefulWidget {
   const ScheduleScreen({
@@ -32,7 +32,7 @@ class ScheduleScreen extends ConsumerStatefulWidget {
 
 class _ScheduleScreenState extends ConsumerState<ScheduleScreen> {
   int _selectedDayIndex = DateTime.now().weekday.clamp(1, 6) - 1;
-  ScheduleViewMode _viewMode = ScheduleViewMode.day;
+  ScheduleViewMode _viewMode = ScheduleViewMode.weekList;
   bool _attendanceOpened = false;
 
   @override
@@ -60,62 +60,83 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen> {
         error: (error, _) => _ErrorView(
           key: const ValueKey('error'),
           statusCode: error is ScheduleFailure ? error.statusCode : null,
-          onRetry: () => ref.invalidate(scheduleProvider),
+          onRetry: () {
+            ref.invalidate(currentScheduleProvider);
+            final refs = ref.read(scheduleReferencesProvider);
+            if (refs.hasError || refs.value?.failed.isNotEmpty == true) {
+              ref.read(scheduleReferencesProvider.notifier).reload();
+            }
+          },
         ),
-        data: (data) => Column(
-          children: [
-            SafeArea(
-              bottom: false,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
-                child: SegmentedButton<int>(
-                  key: const Key('schedule-mode-switch'),
-                  style: SegmentedButton.styleFrom(
-                    backgroundColor: Colors.white.withValues(alpha: .55),
-                    selectedBackgroundColor: AppColors.primary.withValues(alpha: .12),
-                    selectedForegroundColor: AppColors.primary,
-                    foregroundColor: const Color(0xFF111111),
-                    side: BorderSide(color: Colors.white.withValues(alpha: .75)),
-                  ),
-                  segments: [
-                    ButtonSegment(
-                      value: 0,
-                      icon: const Icon(Icons.calendar_view_week_outlined),
-                      label: Text(
-                        key: const Key('schedule-mode-lessons'),
-                        AppLocalizations.of(context)!.scheduleLessonsTab,
+        data: (data) {
+          final l10n = context.l10n;
+          return Column(
+            children: [
+              SafeArea(
+                bottom: false,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+                  child: SegmentedButton<int>(
+                    key: const Key('schedule-mode-switch'),
+                    style: SegmentedButton.styleFrom(
+                      backgroundColor: Colors.white.withValues(alpha: .55),
+                      selectedBackgroundColor: AppColors.primary.withValues(
+                        alpha: .12,
+                      ),
+                      selectedForegroundColor: AppColors.primary,
+                      foregroundColor: const Color(0xFF111111),
+                      side: BorderSide(
+                        color: Colors.white.withValues(alpha: .75),
                       ),
                     ),
-                    ButtonSegment(
-                      value: 1,
-                      icon: const Icon(Icons.insights_outlined),
-                      label: Text(
-                        key: const Key('schedule-mode-attendance'),
-                        AppLocalizations.of(context)!.attendanceTitle,
+                    segments: [
+                      ButtonSegment(
+                        value: 0,
+                        icon: const Icon(Icons.calendar_view_week_outlined),
+                        label: Text(
+                          key: const Key('schedule-mode-lessons'),
+                          l10n.scheduleLessonsTab,
+                        ),
                       ),
+                      ButtonSegment(
+                        value: 1,
+                        icon: const Icon(Icons.insights_outlined),
+                        label: Text(
+                          key: const Key('schedule-mode-attendance'),
+                          l10n.attendanceTitle,
+                        ),
+                      ),
+                    ],
+                    selected: {widget.section.index},
+                    onSelectionChanged: (selection) => widget.onSectionChanged(
+                      ScheduleSection.values[selection.first],
                     ),
-                  ],
-                  selected: {widget.section.index},
-                  onSelectionChanged: (selection) => widget.onSectionChanged(
-                    ScheduleSection.values[selection.first],
                   ),
                 ),
               ),
-            ),
-            Expanded(
-              child: IndexedStack(
-                index: widget.section.index,
-                children: [
-                  _content(data, references),
-                  if (_attendanceOpened)
-                    AttendanceSummaryScreen(termIdEnc: data.term.idEnc)
-                  else
-                    const SizedBox.shrink(),
-                ],
+              Expanded(
+                child: IndexedStack(
+                  index: widget.section.index,
+                  children: [
+                    _content(data, references),
+                    if (_attendanceOpened)
+                      AttendanceSummaryScreen(
+                        termIdEnc: data.term.idEnc,
+                        terms: data.terms,
+                        isChangingTerm: data.isChangingWeek,
+                        changeError: data.changeError,
+                        onTermSelected: (term) => ref
+                            .read(scheduleProvider.notifier)
+                            .selectAcademicTerm(term),
+                      )
+                    else
+                      const SizedBox.shrink(),
+                  ],
+                ),
               ),
-            ),
-          ],
-        ),
+            ],
+          );
+        },
       ),
     );
   }
@@ -142,8 +163,18 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen> {
         data.invalidDateCount > 0 ||
         data.undeterminedCount > 0 ||
         hasUnmatchedSessions;
+    final l10n = context.l10n;
     return RefreshIndicator(
-      onRefresh: () => ref.refresh(scheduleProvider.future),
+      onRefresh: () async {
+        final futures = <Future<Object?>>[
+          ref.refresh(currentScheduleProvider.future),
+        ];
+        final refs = ref.read(scheduleReferencesProvider);
+        if (refs.hasError || refs.value?.failed.isNotEmpty == true) {
+          futures.add(ref.read(scheduleReferencesProvider.notifier).reload());
+        }
+        await Future.wait(futures);
+      },
       child: CustomScrollView(
         key: const ValueKey('schedule-content'),
         slivers: [
@@ -154,12 +185,15 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen> {
             ),
           if (data.changeError case final message?)
             SliverToBoxAdapter(
-              child: _InlineNotice(message: message, error: true),
+              child: _InlineNotice(
+                message: studentWeekError(context, message),
+                error: true,
+              ),
             ),
           if (references.value?.failed.isNotEmpty == true)
             SliverToBoxAdapter(
               child: _InlineNotice(
-                message: 'Часть названий временно недоступна',
+                message: l10n.studentUiReferencesPartial,
                 action: () =>
                     ref.read(scheduleReferencesProvider.notifier).reload(),
               ),
@@ -171,7 +205,9 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen> {
                 key: const Key('schedule-view-mode-switch'),
                 style: SegmentedButton.styleFrom(
                   backgroundColor: Colors.white.withValues(alpha: .55),
-                  selectedBackgroundColor: AppColors.primary.withValues(alpha: .12),
+                  selectedBackgroundColor: AppColors.primary.withValues(
+                    alpha: .12,
+                  ),
                   selectedForegroundColor: AppColors.primary,
                   foregroundColor: const Color(0xFF111111),
                   side: BorderSide(color: Colors.white.withValues(alpha: .75)),
@@ -183,7 +219,7 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen> {
                     icon: const Icon(Icons.view_day_outlined),
                     label: Text(
                       key: const Key('schedule-view-day'),
-                      AppLocalizations.of(context)!.scheduleViewByDay,
+                      l10n.scheduleViewByDay,
                     ),
                   ),
                   ButtonSegment(
@@ -191,7 +227,7 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen> {
                     icon: const Icon(Icons.view_list_outlined),
                     label: Text(
                       key: const Key('schedule-view-week-list'),
-                      AppLocalizations.of(context)!.scheduleViewWeekList,
+                      l10n.scheduleViewWeekList,
                     ),
                   ),
                 ],
@@ -213,21 +249,21 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen> {
               ),
             ),
             if (data.dates.length < 6)
-              const SliverFillRemaining(
+              SliverFillRemaining(
                 hasScrollBody: false,
                 child: _EmptyState(
                   icon: Icons.event_busy_outlined,
-                  title: 'Даты недели недоступны',
-                  message: 'Сервер вернул неполную календарную сетку.',
+                  title: l10n.studentUiWeekDatesMissing,
+                  message: l10n.studentUiIncompleteGrid,
                 ),
               )
             else if (lessons.isEmpty && hasInvalidData)
-              const SliverFillRemaining(
+              SliverFillRemaining(
                 hasScrollBody: false,
                 child: _EmptyState(
                   icon: Icons.warning_amber_rounded,
-                  title: 'Не удалось подтвердить пустой день',
-                  message: 'Часть расписания содержит некорректные данные о датах или группах.',
+                  title: l10n.studentUiEmptyDayUnconfirmed,
+                  message: l10n.studentUiInvalidScheduleData,
                 ),
               )
             else if (lessons.isEmpty)
@@ -235,8 +271,8 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen> {
                 hasScrollBody: false,
                 child: _EmptyState(
                   icon: Icons.free_breakfast_outlined,
-                  title: AppLocalizations.of(context)!.scheduleNoLessons,
-                  message: 'На выбранный день расписание свободно.',
+                  title: l10n.scheduleNoLessons,
+                  message: l10n.studentUiDayFree,
                 ),
               )
             else
@@ -253,9 +289,8 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen> {
               hasScrollBody: false,
               child: _EmptyState(
                 icon: Icons.warning_amber_rounded,
-                title: AppLocalizations.of(context)!.scheduleInvalidWeekTitle,
-                message: AppLocalizations.of(context)!
-                    .scheduleInvalidWeekMessage,
+                title: l10n.scheduleInvalidWeekTitle,
+                message: l10n.scheduleInvalidWeekMessage,
               ),
             )
           else if (weekGroups.isEmpty)
@@ -263,9 +298,8 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen> {
               hasScrollBody: false,
               child: _EmptyState(
                 icon: Icons.event_busy_outlined,
-                title: AppLocalizations.of(context)!.scheduleNoLessonsWeek,
-                message: AppLocalizations.of(context)!
-                    .scheduleNoLessonsWeekMessage,
+                title: l10n.scheduleNoLessonsWeek,
+                message: l10n.scheduleNoLessonsWeekMessage,
               ),
             )
           else
@@ -307,7 +341,7 @@ class _LoadingView extends StatelessWidget {
         children: [
           const CircularProgressIndicator(color: AppColors.primary),
           const SizedBox(height: 16),
-          Text(AppLocalizations.of(context)!.scheduleLoading),
+          Text(context.l10n.scheduleLoading),
         ],
       ),
     ),
@@ -336,7 +370,10 @@ class _InlineNotice extends StatelessWidget {
         const SizedBox(width: 10),
         Expanded(child: Text(message)),
         if (action != null)
-          TextButton(onPressed: action, child: const Text('Повторить')),
+          TextButton(
+            onPressed: action,
+            child: Text(context.l10n.studentUiRetry),
+          ),
       ],
     ),
   );
@@ -370,8 +407,9 @@ class _EmptyState extends StatelessWidget {
           const SizedBox(height: 18),
           Text(
             title,
-            style: Theme.of(context).textTheme.titleLarge
-                ?.copyWith(fontWeight: FontWeight.w700),
+            style: Theme.of(
+              context,
+            ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 6),
@@ -398,6 +436,7 @@ class _ErrorView extends StatelessWidget {
   Widget build(BuildContext context) {
     final forbidden = statusCode == 403;
     final badRequest = statusCode == 400;
+    final l10n = context.l10n;
     return ColoredBox(
       color: AppColors.background,
       child: Center(
@@ -426,21 +465,22 @@ class _ErrorView extends StatelessWidget {
               const SizedBox(height: 20),
               Text(
                 forbidden
-                    ? 'Нет доступа к расписанию'
+                    ? l10n.studentUiScheduleForbidden
                     : badRequest
-                    ? 'Недоступная учебная неделя'
-                    : 'Не удалось загрузить расписание',
-                style: Theme.of(context).textTheme.titleLarge
-                    ?.copyWith(fontWeight: FontWeight.w700),
+                    ? l10n.studentUiWeekUnavailable
+                    : l10n.studentUiScheduleLoadFailed,
+                style: Theme.of(
+                  context,
+                ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 8),
               Text(
                 forbidden
-                    ? 'Сервер отклонил доступ (403).'
+                    ? l10n.studentUiScheduleHttpForbidden
                     : badRequest
-                    ? 'Сервер отклонил параметры запроса (400).'
-                    : 'Проверьте подключение и повторите попытку.',
+                    ? l10n.studentUiScheduleHttpInvalid
+                    : l10n.studentUiCheckConnectionRetry,
                 textAlign: TextAlign.center,
                 style: const TextStyle(color: Color(0xFF68778C)),
               ),
@@ -448,7 +488,7 @@ class _ErrorView extends StatelessWidget {
               FilledButton.icon(
                 onPressed: onRetry,
                 icon: const Icon(Icons.refresh),
-                label: const Text('Повторить'),
+                label: Text(l10n.studentUiRetry),
               ),
             ],
           ),

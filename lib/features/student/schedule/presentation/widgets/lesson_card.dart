@@ -1,15 +1,15 @@
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/core/constants/app_colors.dart';
+import 'package:flutter_application_1/features/student/schedule/application/schedule_controller.dart';
+import 'package:flutter_application_1/features/student/schedule/domain/schedule_models.dart';
+import 'package:flutter_application_1/features/student/schedule/domain/schedule_references.dart';
+import 'package:flutter_application_1/features/student/schedule/presentation/attendance_qr_scanner.dart';
+import 'package:flutter_application_1/l10n/localization_extensions.dart';
+import 'package:flutter_application_1/l10n/localized_formatters.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-
-import '../../../../../core/constants/app_colors.dart';
-import '../../../../../l10n/app_localizations.dart';
-import '../../application/schedule_controller.dart';
-import '../../domain/schedule_models.dart';
-import '../../domain/schedule_references.dart';
-import '../attendance_qr_scanner.dart';
 
 class LessonCard extends ConsumerWidget {
   const LessonCard({
@@ -30,40 +30,32 @@ class LessonCard extends ConsumerWidget {
     final date = DateUtils.dateOnly(session.date);
     final today = DateUtils.dateOnly(DateTime.now());
     final locale = Localizations.localeOf(context).languageCode;
+    final l10n = context.l10n;
     final relative = switch (date.difference(today).inDays) {
-      0 => switch (locale) {
-          'kk' => 'Бүгін',
-          'en' => 'Today',
-          _ => 'Сегодня',
-        },
-      1 => switch (locale) {
-          'kk' => 'Ертең',
-          'en' => 'Tomorrow',
-          _ => 'Завтра',
-        },
+      0 => l10n.studentUiToday,
+      1 => l10n.studentUiTomorrow,
       _ => null,
     };
-    final calendarDate = DateFormat(
-      date.year == today.year ? 'dd.MM' : 'dd.MM.yy',
-      locale,
-    ).format(date);
+    final calendarDate = DateFormat.yMMMd(locale).format(date);
     final dateLabel = relative == null
         ? '${DateFormat.E(locale).format(date)}, $calendarDate'
         : '$relative, $calendarDate';
-    final time = '${session.slot.startTime}–${session.slot.endTime}';
+    final time =
+        '${localizedTime(context, session.slot.startTime)}–${localizedTime(context, session.slot.endTime)}';
 
-    Future<void> scanQr() => Navigator.of(context).push<void>(
-      MaterialPageRoute(
-        builder: (_) => AttendanceQrScanner(
-          sessionId: session.idEnc,
-          onToken: (token) async =>
-              await ref
-                  .read(attendanceActionProvider.notifier)
-                  .submitQr(session.idEnc, token) !=
-              null,
-        ),
-      ),
-    );
+    Future<void> scanQr() =>
+        Navigator.of(context, rootNavigator: true).push<void>(
+          MaterialPageRoute(
+            builder: (_) => AttendanceQrScanner(
+              sessionId: session.idEnc,
+              onToken: (token) async =>
+                  await ref
+                      .read(attendanceActionProvider.notifier)
+                      .submitQr(session.idEnc, token) !=
+                  null,
+            ),
+          ),
+        );
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 5, 16, 5),
@@ -91,7 +83,10 @@ class LessonCard extends ConsumerWidget {
               child: Material(
                 color: Colors.transparent,
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 14,
+                  ),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
@@ -103,7 +98,9 @@ class LessonCard extends ConsumerWidget {
                             children: [
                               CircleAvatar(
                                 radius: 21,
-                                backgroundColor: AppColors.primary.withValues(alpha: .11),
+                                backgroundColor: AppColors.primary.withValues(
+                                  alpha: .11,
+                                ),
                                 foregroundColor: AppColors.primary,
                                 child: const Icon(Icons.schedule),
                               ),
@@ -114,10 +111,16 @@ class LessonCard extends ConsumerWidget {
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
                                     Text(
-                                      ScheduleReferenceLabels.subject(session, references),
+                                      ScheduleReferenceLabels.subject(
+                                        context,
+                                        session,
+                                        references,
+                                      ),
                                       maxLines: 2,
                                       overflow: TextOverflow.ellipsis,
-                                      style: Theme.of(context).textTheme.titleMedium
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .titleMedium
                                           ?.copyWith(
                                             decoration: cancelled
                                                 ? TextDecoration.lineThrough
@@ -132,13 +135,17 @@ class LessonCard extends ConsumerWidget {
                                             dateLabel,
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
-                                            style: Theme.of(context).textTheme.bodySmall,
+                                            style: Theme.of(
+                                              context,
+                                            ).textTheme.bodySmall,
                                           ),
                                         ),
                                         const SizedBox(width: 8),
                                         Text(
                                           time,
-                                          style: Theme.of(context).textTheme.bodySmall,
+                                          style: Theme.of(
+                                            context,
+                                          ).textTheme.bodySmall,
                                         ),
                                       ],
                                     ),
@@ -160,7 +167,7 @@ class LessonCard extends ConsumerWidget {
                         child: IconButton(
                           key: Key('lesson-qr-${session.idEnc}'),
                           onPressed: scanQr,
-                          tooltip: AppLocalizations.of(context)!.attendanceScanQr,
+                          tooltip: l10n.attendanceScanQr,
                           constraints: const BoxConstraints.tightFor(
                             width: 44,
                             height: 44,
@@ -191,90 +198,105 @@ class _StatusBadge extends StatelessWidget {
   final bool cancelled;
 
   @override
-  Widget build(BuildContext context) => DecoratedBox(
-    decoration: BoxDecoration(
-      color: cancelled ? const Color(0xFFFFECEC) : const Color(0xFFFFF4DC),
-      borderRadius: BorderRadius.circular(20),
-    ),
-    child: Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-      child: Text(
-        cancelled ? 'Отменено' : 'Перенесено',
-        style: TextStyle(
-          color: cancelled ? const Color(0xFFB42318) : const Color(0xFF8A5B00),
-          fontWeight: FontWeight.w700,
-          fontSize: 12,
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: cancelled ? const Color(0xFFFFECEC) : const Color(0xFFFFF4DC),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+        child: Text(
+          cancelled ? l10n.studentUiLessonCancelled : l10n.studentUiLessonMoved,
+          style: TextStyle(
+            color: cancelled
+                ? const Color(0xFFB42318)
+                : const Color(0xFF8A5B00),
+            fontWeight: FontWeight.w700,
+            fontSize: 12,
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 class ScheduleReferenceLabels {
   static String subject(
+    BuildContext context,
     TimetableSession session,
     AsyncValue<ScheduleReferences> references,
   ) {
     if (session.subjectName?.trim().isNotEmpty == true) {
       return session.subjectName!;
     }
+    final l10n = context.l10n;
     return _resolve(
       references,
       ScheduleReferenceKind.subjects,
       session.subjectIdEnc,
-      loading: 'Название загружается…',
-      unavailable: 'Справочник дисциплин недоступен',
-      missing: 'Название дисциплины не найдено',
+      loading: l10n.studentUiSubjectLoading,
+      unavailable: l10n.studentUiSubjectReferencesUnavailable,
+      missing: l10n.studentUiSubjectNameMissing,
       map: (refs) => refs.subjects,
     );
   }
 
   static String room(
+    BuildContext context,
     TimetableSession session,
     AsyncValue<ScheduleReferences> references,
   ) {
     if (session.roomName?.trim().isNotEmpty == true) return session.roomName!;
-    if (session.roomIdEnc?.isNotEmpty != true) return 'Аудитория не назначена';
+    final l10n = context.l10n;
+    if (session.roomIdEnc?.isNotEmpty != true) {
+      return l10n.studentUiRoomUnassigned;
+    }
     return _resolve(
       references,
       ScheduleReferenceKind.rooms,
       session.roomIdEnc!,
-      loading: 'Аудитория загружается…',
-      unavailable: 'Справочник аудиторий недоступен',
-      missing: 'Номер аудитории не найден',
+      loading: l10n.studentUiRoomLoading,
+      unavailable: l10n.studentUiRoomReferencesUnavailable,
+      missing: l10n.studentUiRoomMissing,
       map: (refs) => refs.rooms,
     );
   }
 
   static String teacher(
+    BuildContext context,
     SessionTeacher? teacher,
     AsyncValue<ScheduleReferences> references,
   ) {
-    if (teacher == null) return 'Преподаватель не назначен';
+    final l10n = context.l10n;
+    if (teacher == null) return l10n.studentUiTeacherUnassigned;
     if (teacher.name?.trim().isNotEmpty == true) return teacher.name!;
     return _resolve(
       references,
       ScheduleReferenceKind.teachers,
       teacher.idEnc,
-      loading: 'Преподаватель загружается…',
-      unavailable: 'Справочник преподавателей недоступен',
-      missing: 'Имя преподавателя не найдено',
+      loading: l10n.studentUiTeacherLoading,
+      unavailable: l10n.studentUiTeacherReferencesUnavailable,
+      missing: l10n.studentUiTeacherMissing,
       map: (refs) => refs.teachers,
     );
   }
 
   static String group(
+    BuildContext context,
     SessionGroup group,
     AsyncValue<ScheduleReferences> references,
   ) {
     if (group.name?.trim().isNotEmpty == true) return group.name!;
+    final l10n = context.l10n;
     return _resolve(
       references,
       ScheduleReferenceKind.groups,
       group.idEnc,
-      loading: 'Название группы загружается…',
-      unavailable: 'Справочник групп недоступен',
-      missing: 'Название группы не найдено',
+      loading: l10n.studentUiGroupLoading,
+      unavailable: l10n.studentUiGroupReferencesUnavailable,
+      missing: l10n.studentUiGroupMissing,
       map: (refs) => refs.groups,
     );
   }

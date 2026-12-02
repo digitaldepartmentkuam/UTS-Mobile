@@ -1,13 +1,13 @@
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/core/constants/app_colors.dart';
+import 'package:flutter_application_1/features/student/schedule/application/schedule_controller.dart';
+import 'package:flutter_application_1/features/student/schedule/domain/schedule_models.dart';
+import 'package:flutter_application_1/features/student/shared/academic_localizations.dart';
+import 'package:flutter_application_1/l10n/localization_extensions.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-
-import '../../../../../core/constants/app_colors.dart';
-import '../../../../../l10n/app_localizations.dart';
-import '../../application/schedule_controller.dart';
-import '../../domain/schedule_models.dart';
 
 class ScheduleHeader extends ConsumerWidget {
   const ScheduleHeader({super.key, required this.data});
@@ -15,12 +15,12 @@ class ScheduleHeader extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final currentWeek = academicWeek(data.term, DateTime.now());
     final range = data.dates.isEmpty
         ? '—'
-        : '${DateFormat('dd.MM').format(data.dates.first)} — '
-              '${DateFormat('dd.MM').format(data.dates.last)}';
+        : '${DateFormat.MMMd(Localizations.localeOf(context).toLanguageTag()).format(data.dates.first)} — '
+              '${DateFormat.MMMd(Localizations.localeOf(context).toLanguageTag()).format(data.dates.last)}';
 
     return SafeArea(
       bottom: false,
@@ -46,20 +46,23 @@ class ScheduleHeader extends ConsumerWidget {
                 decoration: BoxDecoration(
                   color: Colors.white.withValues(alpha: .55),
                   borderRadius: BorderRadius.circular(24),
-                  border: Border.all(color: Colors.white.withValues(alpha: .75)),
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: .75),
+                  ),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       l10n.scheduleTitle,
-                      style: Theme.of(context).textTheme.titleLarge
-                          ?.copyWith(fontWeight: FontWeight.w800),
+                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.w800,
+                      ),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       data.student.groupName.isEmpty
-                          ? 'Учебная группа'
+                          ? l10n.studentUiStudyGroup
                           : data.student.groupName,
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
                         color: const Color(0x9E111111),
@@ -89,18 +92,22 @@ class ScheduleHeader extends ConsumerWidget {
                         ),
                         enabledBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(14),
-                          borderSide: const BorderSide(color: Color(0x1A111111)),
+                          borderSide: const BorderSide(
+                            color: Color(0x1A111111),
+                          ),
                         ),
                         focusedBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(14),
-                          borderSide: const BorderSide(color: AppColors.primary),
+                          borderSide: const BorderSide(
+                            color: AppColors.primary,
+                          ),
                         ),
                       ),
                       items: data.terms
                           .map(
                             (term) => DropdownMenuItem(
                               value: term.idEnc,
-                              child: Text(term.name),
+                              child: Text(studentTermName(context, term.name)),
                             ),
                           )
                           .toList(),
@@ -153,11 +160,11 @@ class ScheduleHeader extends ConsumerWidget {
                         _NavButton(
                           key: const Key('schedule-next-week'),
                           icon: Icons.chevron_right,
-                          enabled: !data.isChangingWeek &&
+                          enabled:
+                              !data.isChangingWeek &&
                               data.week < data.term.weeksCount,
-                          onPressed: () => ref
-                              .read(scheduleProvider.notifier)
-                              .changeWeek(1),
+                          onPressed: () =>
+                              ref.read(scheduleProvider.notifier).changeWeek(1),
                         ),
                       ],
                     ),
@@ -169,8 +176,8 @@ class ScheduleHeader extends ConsumerWidget {
                           onPressed: data.isChangingWeek
                               ? null
                               : () => ref
-                                  .read(scheduleProvider.notifier)
-                                  .goToCurrentWeek(),
+                                    .read(scheduleProvider.notifier)
+                                    .goToCurrentWeek(),
                           icon: const Icon(Icons.today_outlined, size: 18),
                           label: Text(l10n.scheduleCurrentWeek),
                         ),

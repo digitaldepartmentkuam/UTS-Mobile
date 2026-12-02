@@ -1,14 +1,13 @@
 /// Нормализованный тип занятия для отображения и фильтрации.
 enum LessonType {
-  unknown(-1, 'Тип не указан'),
-  lecture(0, 'Лекция'),
-  practice(1, 'Практика'),
-  laboratory(2, 'Лабораторная'),
-  seminar(3, 'Семинар');
+  unknown(-1),
+  lecture(0),
+  practice(1),
+  laboratory(2),
+  seminar(3);
 
-  const LessonType(this.serverValue, this.label);
+  const LessonType(this.serverValue);
   final int serverValue;
-  final String label;
   static LessonType fromServer(Object? value) {
     final number = value is num ? value.toInt() : int.tryParse('$value');
     return values.firstWhere(
@@ -90,7 +89,7 @@ class AcademicTerm {
     final semester = (json['semesterNo'] as num?)?.toInt() ?? 0;
     return AcademicTerm(
       idEnc: json['termID_Enc'] as String? ?? '',
-      name: '$semester семестр',
+      name: '$semester',
       startDate: start,
       endDate: end,
       weeksCount: weeks,
@@ -253,6 +252,11 @@ class TimetableGrid {
   final int rawSessionCount;
   final int invalidDateCount;
   factory TimetableGrid.fromJson(Map<String, dynamic> json) {
+    if (json['dates'] is! List ||
+        json['sessions'] is! List ||
+        (json['weekNo'] != null && json['weekNo'] is! num)) {
+      throw const FormatException('Invalid timetable grid');
+    }
     final dates = <DateTime>[];
     var invalid = 0;
     for (final value in (json['dates'] as List? ?? const [])) {
@@ -266,8 +270,16 @@ class TimetableGrid {
     final sessions = <TimetableSession>[];
     final rawSessions = json['sessions'] as List? ?? const [];
     for (final value in rawSessions) {
-      if (value is! Map<String, dynamic>) continue;
-      final session = TimetableSession.tryFromJson(value);
+      TimetableSession? session;
+      try {
+        if (value is Map<String, dynamic>) {
+          session = TimetableSession.tryFromJson(value);
+        }
+      } on TypeError {
+        // Preserve valid rows and report malformed rows to the UI.
+      } on FormatException {
+        // Preserve valid rows and report malformed rows to the UI.
+      }
       if (session == null) {
         invalid++;
       } else {

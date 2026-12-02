@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -256,7 +257,199 @@ StudentProfile _student({Set<String> subgroups = const {'sub-1'}}) =>
       subgroupIdsEnc: subgroups,
     );
 
+class _DelayedRepository extends _ReferencesRepository {
+  final pending = <Completer<TimetableGrid>>[];
+  bool delay = false;
+  @override
+  Future<TimetableGrid> getGrid({
+    required String termIdEnc,
+    required String groupIdEnc,
+    required int week,
+  }) {
+    if (!delay) {
+      return super.getGrid(
+        termIdEnc: termIdEnc,
+        groupIdEnc: groupIdEnc,
+        week: week,
+      );
+    }
+    final request = Completer<TimetableGrid>();
+    pending.add(request);
+    return request.future;
+  }
+}
+
+TimetableGrid _gridFor(int week) => TimetableGrid.fromJson({
+  'weekNo': week,
+  'dates': ['2026-12-02'],
+  'sessions': <Object>[],
+});
+
 void main() {
+  test(
+    'dashboard snapshot stays on current week and term while browsing',
+    () async {
+      final repo = _ReferencesRepository();
+      final container = ProviderContainer(
+        overrides: [scheduleRepositoryProvider.overrideWithValue(repo)],
+      );
+      addTearDown(container.dispose);
+      final dashboard = await container.read(currentScheduleProvider.future);
+      final initial = await container.read(scheduleProvider.future);
+      expect(identical(initial, dashboard), isTrue);
+      expect(repo.gridCalls, 1);
+      final controller = container.read(scheduleProvider.notifier);
+      await controller.changeWeek(initial.week == 1 ? 1 : -1);
+      expect(
+        container.read(scheduleProvider).requireValue.week,
+        isNot(initial.week),
+      );
+      await controller.selectAcademicTerm(
+        AcademicTerm(
+          idEnc: 'other-term',
+          name: '2',
+          startDate: DateTime(2027, 1),
+          endDate: DateTime(2027, 6),
+          weeksCount: 18,
+          isActive: false,
+        ),
+      );
+      expect(
+        container.read(scheduleProvider).requireValue.term.idEnc,
+        'other-term',
+      );
+      expect(
+        await container.read(currentScheduleProvider.future),
+        same(dashboard),
+      );
+      final refreshed = await container.refresh(currentScheduleProvider.future);
+      expect(refreshed.term.idEnc, dashboard.term.idEnc);
+      expect(repo.gridCalls, 4);
+    },
+  );
+
+  for (final failFirst in [false, true]) {
+    test(
+      'latest week/term request wins over stale ${failFirst ? "failure" : "success"}',
+      () async {
+        final repo = _DelayedRepository();
+        final container = ProviderContainer(
+          overrides: [scheduleRepositoryProvider.overrideWithValue(repo)],
+        );
+        addTearDown(container.dispose);
+        final initial = await container.read(scheduleProvider.future);
+        repo.delay = true;
+        final controller = container.read(scheduleProvider.notifier);
+        final first = controller.changeWeek(initial.week == 1 ? 1 : -1);
+        final term = AcademicTerm(
+          idEnc: 'new-term',
+          name: '2',
+          startDate: DateTime(2027, 1),
+          endDate: DateTime(2027, 6),
+          weeksCount: 18,
+          isActive: false,
+        );
+        final second = controller.selectAcademicTerm(term);
+        repo.pending[1].complete(_gridFor(1));
+        await second;
+        if (failFirst) {
+          repo.pending[0].completeError(const ScheduleFailure(503));
+        } else {
+          repo.pending[0].complete(_gridFor(2));
+        }
+        await first;
+        final result = container.read(scheduleProvider).requireValue;
+        expect(result.term.idEnc, term.idEnc);
+        expect(result.changeError, isNull);
+        expect(result.isChangingWeek, isFalse);
+      },
+    );
+  }
+
+  test('refresh discards a pending browse request', () async {
+    final repo = _DelayedRepository();
+    final container = ProviderContainer(
+      overrides: [scheduleRepositoryProvider.overrideWithValue(repo)],
+    );
+    addTearDown(container.dispose);
+    final initial = await container.read(scheduleProvider.future);
+    repo.delay = true;
+    final pending = container
+        .read(scheduleProvider.notifier)
+        .changeWeek(initial.week == 1 ? 1 : -1);
+    repo.delay = false;
+    await container.refresh(currentScheduleProvider.future);
+    await container.read(scheduleProvider.future);
+    repo.pending.single.complete(_gridFor(2));
+    await pending;
+    expect(container.read(scheduleProvider).requireValue.week, initial.week);
+  });
+
+  test('pending schedule request is safe after disposal', () async {
+    final repo = _DelayedRepository();
+    final container = ProviderContainer(
+      overrides: [scheduleRepositoryProvider.overrideWithValue(repo)],
+    );
+    final initial = await container.read(scheduleProvider.future);
+    repo.delay = true;
+    final pending = container
+        .read(scheduleProvider.notifier)
+        .changeWeek(initial.week == 1 ? 1 : -1);
+    container.dispose();
+    repo.pending.single.complete(_gridFor(2));
+    await pending;
+  });
+
+  for (final data in <Object?>[
+    null,
+    {},
+    {'dates': [], 'sessions': {}},
+    {'dates': 'bad', 'sessions': []},
+  ]) {
+    test('rejects malformed grid container ${jsonEncode(data)}', () async {
+      final dio = Dio(BaseOptions(baseUrl: 'https://example.test'))
+        ..httpClientAdapter = _Adapter([
+          _Response(200, {'data': data}),
+        ]);
+      await expectLater(
+        ApiScheduleRepository(dio)
+            .getGrid(termIdEnc: 'term', groupIdEnc: 'group', week: 1),
+        throwsA(isA<ScheduleFailure>()),
+      );
+    });
+  }
+
+  test('rejects unsuccessful envelope despite a valid looking grid', () async {
+    final dio = Dio(BaseOptions(baseUrl: 'https://example.test'))
+      ..httpClientAdapter = _Adapter([
+        _Response(200, {
+          'success': false,
+          'data': {'dates': [], 'sessions': []},
+        }),
+      ]);
+    await expectLater(
+      ApiScheduleRepository(dio)
+          .getGrid(termIdEnc: 'term', groupIdEnc: 'group', week: 1),
+      throwsA(isA<ScheduleFailure>()),
+    );
+  });
+
+  test('counts malformed rows and preserves valid timetable rows', () {
+    final grid = TimetableGrid.fromJson({
+      'dates': ['2026-12-02'],
+      'sessions': [
+        null,
+        42,
+        'bad',
+        {..._classDto(), 'slotNo': {}},
+        _classDto(),
+      ],
+    });
+    expect(grid.rawSessionCount, 5);
+    expect(grid.invalidDateCount, 4);
+    expect(grid.sessions, hasLength(1));
+  });
+
   test('parses the confirmed GridDTO and October 2026 week dates', () {
     final grid = TimetableGrid.fromJson({
       'weekNo': 9,
@@ -409,6 +602,7 @@ void main() {
       ProviderScope(
         overrides: [scheduleRepositoryProvider.overrideWithValue(repository)],
         child: MaterialApp(
+          locale: const Locale('ru'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
@@ -420,6 +614,8 @@ void main() {
         ),
       ),
     );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('schedule-view-day')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('schedule-day-0')));
     await tester.pump();
@@ -434,6 +630,7 @@ void main() {
       ProviderScope(
         overrides: [scheduleRepositoryProvider.overrideWithValue(repository)],
         child: MaterialApp(
+          locale: const Locale('ru'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
@@ -461,6 +658,7 @@ void main() {
       ProviderScope(
         overrides: [scheduleRepositoryProvider.overrideWithValue(repository)],
         child: MaterialApp(
+          locale: const Locale('ru'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
@@ -472,6 +670,8 @@ void main() {
         ),
       ),
     );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('schedule-view-day')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('schedule-day-0')));
     await tester.pump();
@@ -505,6 +705,7 @@ void main() {
       ProviderScope(
         overrides: [scheduleRepositoryProvider.overrideWithValue(repository)],
         child: MaterialApp(
+          locale: const Locale('ru'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
@@ -544,27 +745,36 @@ void main() {
 
     expect(find.text(l10n.scheduleLessonCount(3)), findsOneWidget);
 
-    expect(find.text('Отменено'), findsOneWidget);
+    await tester.ensureVisible(find.byKey(const Key('lesson-card-cancelled')));
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.studentUiLessonCancelled), findsOneWidget);
 
-    // Прокручиваем недельный список вниз,
-    // пока не появится занятие вторника.
+    // День в недельном списке свёрнут: сначала открываем вторник, потом занятие.
     final movedFinder = find.byKey(const Key('lesson-card-moved'));
+    final tuesdayHeader = find.text(l10n.scheduleLessonCount(1));
 
     final weekScrollable = find
         .descendant(of: contentFinder, matching: find.byType(Scrollable))
         .first;
 
-    for (var i = 0; i < 12 && movedFinder.evaluate().isEmpty; i++) {
-      await tester.drag(weekScrollable, const Offset(0, -180));
-      await tester.pumpAndSettle();
-    }
-
-    expect(movedFinder, findsOneWidget);
-    expect(find.text(l10n.scheduleLessonCount(1)), findsOneWidget);
-    expect(find.text('Перенесено'), findsOneWidget);
-
-    await tester.ensureVisible(movedFinder);
+    await tester.scrollUntilVisible(
+      tuesdayHeader,
+      200,
+      scrollable: weekScrollable,
+    );
     await tester.pumpAndSettle();
+    expect(tuesdayHeader, findsOneWidget);
+    await tester.tap(tuesdayHeader);
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(
+      movedFinder,
+      200,
+      scrollable: weekScrollable,
+    );
+    await tester.pumpAndSettle();
+    expect(movedFinder, findsOneWidget);
+    expect(find.text('Перенесено'), findsOneWidget);
 
     await tester.tap(movedFinder);
     await tester.pumpAndSettle();
@@ -647,6 +857,7 @@ void main() {
       ProviderScope(
         overrides: [scheduleRepositoryProvider.overrideWithValue(repository)],
         child: MaterialApp(
+          locale: const Locale('ru'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
@@ -685,6 +896,7 @@ void main() {
       ProviderScope(
         overrides: [scheduleRepositoryProvider.overrideWithValue(repository)],
         child: MaterialApp(
+          locale: const Locale('ru'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: MediaQuery(
