@@ -8,6 +8,7 @@ import '../../../auth/application/auth_controller.dart';
 import '../../home/presentation/student_dashboard_screen.dart';
 import '../../profile/presentation/student_profile_screen.dart';
 import '../../schedule/presentation/schedule_screen.dart';
+import '../../syllabus/presentation/curriculum_screen.dart';
 import '../../syllabus/presentation/syllabus_screen.dart';
 import 'floating_glass_dock.dart';
 import 'student_shell_navigation.dart';
@@ -19,7 +20,8 @@ class StudentShell extends ConsumerStatefulWidget {
 }
 
 class _StudentShellState extends ConsumerState<StudentShell> {
-  final GlobalKey<NavigatorState> _moduleNavigatorKey = GlobalKey<NavigatorState>();
+  final GlobalKey<NavigatorState> _moduleNavigatorKey =
+      GlobalKey<NavigatorState>();
   final ValueNotifier<int> _moduleVersion = ValueNotifier<int>(0);
 
   void _refreshModule() => _moduleVersion.value++;
@@ -30,6 +32,7 @@ class _StudentShellState extends ConsumerState<StudentShell> {
     _moduleVersion.dispose();
     super.dispose();
   }
+
   int _index = 0;
   final Set<int> _visitedTabs = <int>{0};
   ScheduleSection _scheduleSection = ScheduleSection.lessons;
@@ -74,6 +77,16 @@ class _StudentShellState extends ConsumerState<StudentShell> {
     _refreshModule();
   }
 
+  void _openCurriculum() {
+    _moduleNavigatorKey.currentState?.popUntil((route) => route.isFirst);
+    setState(() {
+      _index = 4;
+      _visitedTabs.add(4);
+      _dockVisible = true;
+    });
+    _refreshModule();
+  }
+
   void _selectTab(int index) {
     _moduleNavigatorKey.currentState?.popUntil((route) => route.isFirst);
     setState(() {
@@ -102,7 +115,13 @@ class _StudentShellState extends ConsumerState<StudentShell> {
       final delta = notification.metrics.pixels - _lastScrollPixels;
       _lastScrollPixels = notification.metrics.pixels;
       final atTop = notification.metrics.pixels <= 8;
-      final visible = atTop ? true : delta < -2 ? true : delta > 2 ? false : _dockVisible;
+      final visible = atTop
+          ? true
+          : delta < -2
+          ? true
+          : delta > 2
+          ? false
+          : _dockVisible;
       if (visible != _dockVisible) {
         setState(() => _dockVisible = visible);
       }
@@ -139,13 +158,15 @@ class _StudentShellState extends ConsumerState<StudentShell> {
   void _openLogin() {
     if (_redirecting || !mounted) return;
     _redirecting = true;
-    Navigator.of(context).pushNamedAndRemoveUntil('/student-login', (_) => false);
+    Navigator.of(context)
+        .pushNamedAndRemoveUntil('/student-login', (_) => false);
   }
 
   @override
   Widget build(BuildContext context) {
     ref.listen<AuthState>(authStateProvider, (previous, next) {
-      if (next.status == AuthStatus.unauthenticated || next.status == AuthStatus.error) {
+      if (next.status == AuthStatus.unauthenticated ||
+          next.status == AuthStatus.error) {
         WidgetsBinding.instance.addPostFrameCallback((_) => _openLogin());
       }
     });
@@ -154,7 +175,8 @@ class _StudentShellState extends ConsumerState<StudentShell> {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
     final l10n = AppLocalizations.of(context)!;
-    final handlesBack = _index != 0 || _scheduleSection == ScheduleSection.attendance;
+    final handlesBack =
+        _index != 0 || _scheduleSection == ScheduleSection.attendance;
     return PopScope<Object?>(
       canPop: !handlesBack,
       onPopInvokedWithResult: _handleBack,
@@ -175,31 +197,36 @@ class _StudentShellState extends ConsumerState<StudentShell> {
                         builder: (_) => ValueListenableBuilder<int>(
                           valueListenable: _moduleVersion,
                           builder: (context, _, child) => IndexedStack(
-                        index: _index,
-                        children: [
-                          StudentDashboardScreen(
-                            openSchedule: _openSchedule,
-                            openSyllabus: _openSyllabus,
-                          ),
-                          if (_visitedTabs.contains(1))
-                            ScheduleScreen(
-                              section: _scheduleSection,
-                              onSectionChanged: (section) {
-                                setState(() => _scheduleSection = section);
-                                _refreshModule();
-                              },
-                            )
-                          else
-                            const SizedBox.shrink(),
-                          if (_visitedTabs.contains(2))
-                            StudentProfileScreen(onLoggedOut: _openLogin)
-                          else
-                            const SizedBox.shrink(),
-                          if (_visitedTabs.contains(3))
-                            const SyllabusScreen()
-                          else
-                            const SizedBox.shrink(),
-                        ],
+                            index: _index,
+                            children: [
+                              StudentDashboardScreen(
+                                openSchedule: _openSchedule,
+                                openSyllabus: _openSyllabus,
+                                openCurriculum: _openCurriculum,
+                              ),
+                              if (_visitedTabs.contains(1))
+                                ScheduleScreen(
+                                  section: _scheduleSection,
+                                  onSectionChanged: (section) {
+                                    setState(() => _scheduleSection = section);
+                                    _refreshModule();
+                                  },
+                                )
+                              else
+                                const SizedBox.shrink(),
+                              if (_visitedTabs.contains(2))
+                                StudentProfileScreen(onLoggedOut: _openLogin)
+                              else
+                                const SizedBox.shrink(),
+                              if (_visitedTabs.contains(3))
+                                const SyllabusScreen()
+                              else
+                                const SizedBox.shrink(),
+                              if (_visitedTabs.contains(4))
+                                const CurriculumScreen()
+                              else
+                                const SizedBox.shrink(),
+                            ],
                           ),
                         ),
                       ),
@@ -214,7 +241,9 @@ class _StudentShellState extends ConsumerState<StudentShell> {
                     child: IgnorePointer(
                       ignoring: !_dockVisible,
                       child: AnimatedSlide(
-                        offset: _dockVisible ? Offset.zero : const Offset(0, 1.5),
+                        offset: _dockVisible
+                            ? Offset.zero
+                            : const Offset(0, 1.5),
                         duration: const Duration(milliseconds: 260),
                         curve: Curves.easeOutCubic,
                         child: AnimatedOpacity(
@@ -226,8 +255,12 @@ class _StudentShellState extends ConsumerState<StudentShell> {
                               constraints: const BoxConstraints(maxWidth: 480),
                               child: FloatingGlassDock(
                                 key: const Key('student-navigation-bar'),
-                                labels: [l10n.studentHomeTab, l10n.scheduleTitle, l10n.studentProfile],
-                                selectedIndex: _index == 3 ? 0 : _index,
+                                labels: [
+                                  l10n.studentHomeTab,
+                                  l10n.scheduleTitle,
+                                  l10n.studentProfile,
+                                ],
+                                selectedIndex: _index > 2 ? 0 : _index,
                                 onSelected: _selectTab,
                               ),
                             ),

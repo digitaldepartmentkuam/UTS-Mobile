@@ -19,5 +19,6 @@ void invalidateUserSessionCache(Ref ref) {
   ref.invalidate(personCardProvider);
   ref.invalidate(cardListsProvider);
   ref.invalidate(syllabusListProvider);
+  ref.invalidate(curriculumProvider);
   ref.invalidate(syllabusDetailsProvider);
 }

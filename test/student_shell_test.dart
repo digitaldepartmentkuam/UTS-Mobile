@@ -248,7 +248,7 @@ void main() {
       find.byKey(const Key('dashboard-attendance-service')),
     );
     final addTile = tester.getRect(
-      find.byKey(const Key('dashboard-add-service')),
+      find.byKey(const Key('dashboard-curriculum-service')),
     );
     expect(scheduleTile.width, closeTo(attendanceTile.width, .1));
     expect(addTile.width, closeTo(scheduleTile.width, .1));

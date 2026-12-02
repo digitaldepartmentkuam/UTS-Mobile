@@ -39,6 +39,24 @@ class ApiSyllabusRepository implements SyllabusRepository {
   });
 
   @override
+  Future<StudentSyllabusList> listPlan({int? semester}) =>
+      _guard('plan', () async {
+        final envelope = await _handler.getData<StudentSyllabusList>(
+          '/api/syllabus/student/list',
+          queryParameters: semester == null ? null : {'semester': semester},
+          decode: (data) {
+            final map = jsonMap(data);
+            if (map == null) {
+              throw const FormatException('Study plan is not an object');
+            }
+            return StudentSyllabusList.fromJson(map);
+          },
+          options: protectedSessionOptions,
+        );
+        return envelope.data;
+      });
+
+  @override
   Future<SyllabusDetails> getSyllabus(String syllabusIdEnc) {
     final id = syllabusIdEnc.trim();
     if (id.isEmpty) {
@@ -83,7 +101,8 @@ class ApiSyllabusRepository implements SyllabusRepository {
       throw _log(
         operation,
         _transportFailure(error),
-        detail: 'transport=${error.kind.name} '
+        detail:
+            'transport=${error.kind.name} '
             'dio=${error.source?.type.name} '
             'cause=${error.source?.error?.runtimeType}',
       );

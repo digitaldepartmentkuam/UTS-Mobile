@@ -332,4 +332,61 @@ void main() {
       'one',
     );
   });
+
+  test('study plan keeps hours and groups disciplines by semester', () {
+    final list = StudentSyllabusList.fromJson({
+      'yearOfStudy': 2,
+      'semesters': [3, 4],
+      'currentSemester': 3,
+      'academicYear': '2026-2027',
+      'programmeCode': '6В01507-1',
+      'enrollmentTypeID_Enc': 'form-1',
+      'items': [
+        {
+          'semester': 4,
+          'subjectID_Enc': 'phys',
+          'subjectName': 'Физика',
+          'credits': 4,
+          'hours': 120,
+          'lectures': 20,
+          'syllabi': <Object?>[],
+        },
+        {
+          'semester': 3,
+          'subjectID_Enc': 'math',
+          'subjectName': 'Математика',
+          'credits': '5,0',
+          'hours': 150,
+          'lectures': 30,
+          'seminars': 15,
+          'labs': null,
+          'srsp': 15,
+          'srs': 90,
+          'syllabi': [
+            {
+              'syllabusID_Enc': 'syl-1',
+              'languageTrack': 1,
+              'authors': [
+                {'fullName': 'Иванов'},
+              ],
+            },
+            {'version': 2},
+          ],
+        },
+        {'semester': 3},
+      ],
+    });
+
+    expect(list.yearOfStudy, 2);
+    expect(list.currentSemester, 3);
+    expect(list.enrollmentTypeIdEnc, 'form-1');
+    expect(list.items, hasLength(2));
+    final math = list.items.singleWhere((item) => item.subjectIdEnc == 'math');
+    expect(math.credits, 5);
+    expect(math.lectures, 30);
+    expect(math.labs, isNull);
+    expect(math.syllabi.single.authorNames, ['Иванов']);
+    expect(math.syllabi.single.languageTrack, 1);
+    expect(curriculumSemesters(list), [3, 4]);
+  });
 }

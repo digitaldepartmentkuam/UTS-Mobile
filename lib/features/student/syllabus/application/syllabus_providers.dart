@@ -15,6 +15,12 @@ final syllabusListProvider = FutureProvider<List<SyllabusListItem>>(
   retry: (_, _) => null,
 );
 
+/// Учебный план текущего года: все семестры одним ответом, фильтр делает экран.
+final curriculumProvider = FutureProvider<StudentSyllabusList>(
+  (ref) => ref.watch(syllabusRepositoryProvider).listPlan(),
+  retry: (_, _) => null,
+);
+
 /// Силлабус по `syllabusID_Enc`. Каждый экран читает только свой ключ, поэтому
 /// ответ одного силлабуса не может перезаписать состояние другого.
 final syllabusDetailsProvider = FutureProvider.family<SyllabusDetails, String>(

@@ -446,3 +446,152 @@ List<SyllabusVersionRef> syllabusCandidatesForSubject(
   ];
   return approved.isNotEmpty ? approved : versions;
 }
+
+/// Ответ `GET /api/syllabus/student/list`: учебный план года и утверждённые силлабусы.
+class StudentSyllabusList {
+  const StudentSyllabusList({
+    this.yearOfStudy,
+    this.semesters = const [],
+    this.currentSemester,
+    this.academicYear,
+    this.programmeCode,
+    this.programmeName,
+    this.enrollmentTypeIdEnc,
+    this.enrollmentTypeName,
+    this.items = const [],
+  });
+
+  factory StudentSyllabusList.fromJson(Map<String, dynamic> json) =>
+      StudentSyllabusList(
+        yearOfStudy: jsonInt(json['yearOfStudy']),
+        semesters: [
+          for (final value
+              in json['semesters'] is List
+                  ? json['semesters'] as List
+                  : const [])
+            ?jsonInt(value),
+        ],
+        currentSemester: jsonInt(json['currentSemester']),
+        academicYear: jsonText(json['academicYear']),
+        programmeCode: jsonText(json['programmeCode']),
+        programmeName: jsonText(json['programmeName']),
+        enrollmentTypeIdEnc: jsonText(json['enrollmentTypeID_Enc']),
+        enrollmentTypeName: jsonText(json['enrollmentTypeName']),
+        items: [
+          for (final item in jsonMapList(json['items']))
+            ?CurriculumDiscipline.tryFromJson(item),
+        ],
+      );
+
+  /// Курс, 1–5. Пусто, если сервер его не прислал.
+  final int? yearOfStudy;
+
+  /// Семестры этого курса в плане студента.
+  final List<int> semesters;
+
+  /// Семестр, который идёт сейчас. Пусто, если календарь его не определяет.
+  final int? currentSemester;
+  final String? academicYear;
+  final String? programmeCode;
+  final String? programmeName;
+  final String? enrollmentTypeIdEnc;
+  final String? enrollmentTypeName;
+  final List<CurriculumDiscipline> items;
+}
+
+/// Дисциплина плана в одном семестре и её часы.
+class CurriculumDiscipline {
+  const CurriculumDiscipline({
+    required this.semester,
+    required this.subjectIdEnc,
+    required this.subjectName,
+    required this.credits,
+    required this.hours,
+    required this.lectures,
+    required this.seminars,
+    required this.labs,
+    required this.srsp,
+    required this.srs,
+    required this.syllabi,
+  });
+
+  /// Пропускает строку без `subjectID_Enc`: такую дисциплину не открыть.
+  static CurriculumDiscipline? tryFromJson(Map<String, dynamic> json) {
+    final subjectId = jsonText(json['subjectID_Enc']);
+    if (subjectId == null) return null;
+    return CurriculumDiscipline(
+      semester: jsonInt(json['semester']),
+      subjectIdEnc: subjectId,
+      subjectName: jsonText(json['subjectName']),
+      credits: jsonNumber(json['credits']),
+      hours: jsonNumber(json['hours']),
+      lectures: jsonNumber(json['lectures']),
+      seminars: jsonNumber(json['seminars']),
+      labs: jsonNumber(json['labs']),
+      srsp: jsonNumber(json['srsp']),
+      srs: jsonNumber(json['srs']),
+      syllabi: [
+        for (final item in jsonMapList(json['syllabi']))
+          ?CurriculumSyllabusRef.tryFromJson(item),
+      ],
+    );
+  }
+
+  final int? semester;
+  final String subjectIdEnc;
+  final String? subjectName;
+  final double? credits;
+  final double? hours;
+  final double? lectures;
+  final double? seminars;
+  final double? labs;
+  final double? srsp;
+  final double? srs;
+  final List<CurriculumSyllabusRef> syllabi;
+}
+
+/// Утверждённый силлабус дисциплины из списка плана.
+class CurriculumSyllabusRef {
+  const CurriculumSyllabusRef({
+    required this.syllabusIdEnc,
+    this.version,
+    this.languageTrack,
+    this.authorNames = const [],
+  });
+
+  static CurriculumSyllabusRef? tryFromJson(Map<String, dynamic> json) {
+    final id = jsonText(json['syllabusID_Enc']);
+    if (id == null) return null;
+    return CurriculumSyllabusRef(
+      syllabusIdEnc: id,
+      version: jsonInt(json['version']),
+      languageTrack: jsonInt(json['languageTrack']),
+      authorNames: [
+        for (final author in jsonMapList(json['authors']))
+          ?jsonText(author['fullName']),
+      ],
+    );
+  }
+
+  final String syllabusIdEnc;
+  final int? version;
+
+  /// 0 — казахский, 1 — русский, 2 — английский.
+  final int? languageTrack;
+  final List<String> authorNames;
+}
+
+/// Семестры в порядке плана. Семестр без номера остаётся последним.
+List<int?> curriculumSemesters(StudentSyllabusList list) {
+  final present = <int?>{for (final item in list.items) item.semester};
+  final ordered = <int?>[
+    for (final semester in list.semesters)
+      if (present.contains(semester)) semester,
+  ];
+  final known = ordered.toSet();
+  final extra = [
+    for (final semester in present)
+      if (semester != null && !known.contains(semester)) semester,
+  ]..sort();
+  return [...ordered, ...extra, if (present.contains(null)) null];
+}

@@ -22,6 +22,10 @@ class _FakeSyllabusRepository implements SyllabusRepository {
   Future<List<SyllabusListItem>> listSyllabi() async => const [];
 
   @override
+  Future<StudentSyllabusList> listPlan({int? semester}) async =>
+      const StudentSyllabusList();
+
+  @override
   Future<SyllabusDetails> getSyllabus(String syllabusIdEnc) {
     calls++;
     return _onGet(calls);

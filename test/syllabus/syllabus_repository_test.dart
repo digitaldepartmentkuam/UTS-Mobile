@@ -8,6 +8,7 @@ import 'package:flutter_application_1/core/network/api_handler.dart';
 import 'package:flutter_application_1/core/network/session_coordinator.dart';
 import 'package:flutter_application_1/features/student/syllabus/data/api_syllabus_repository.dart';
 import 'package:flutter_application_1/features/student/syllabus/domain/syllabus_failure.dart';
+
 import 'syllabus_fixture.dart';
 
 /// Очередь ответов. Каждый запрос записывается, чтобы проверить путь и extra.
@@ -29,13 +30,17 @@ class _QueueAdapter implements HttpClientAdapter {
       return ResponseBody.fromString(
         response.raw!,
         response.status,
-        headers: {Headers.contentTypeHeader: [Headers.jsonContentType]},
+        headers: {
+          Headers.contentTypeHeader: [Headers.jsonContentType],
+        },
       );
     }
     return ResponseBody.fromString(
       jsonEncode(response.body),
       response.status,
-      headers: {Headers.contentTypeHeader: [Headers.jsonContentType]},
+      headers: {
+        Headers.contentTypeHeader: [Headers.jsonContentType],
+      },
     );
   }
 
@@ -133,10 +138,15 @@ void main() {
 
     test('HTTP 401 on a protected route maps to unauthorized', () async {
       final adapter = _QueueAdapter([
-        const _Response(401, body: {'message': 'no session', 'token': 'secret-token'}),
+        const _Response(
+          401,
+          body: {'message': 'no session', 'token': 'secret-token'},
+        ),
       ]);
 
-      final failure = await _failureOf(_repository(adapter).getSyllabus('syl-1'));
+      final failure = await _failureOf(
+        _repository(adapter).getSyllabus('syl-1'),
+      );
 
       expect(failure.kind, SyllabusFailureKind.unauthorized);
       expect(failure.statusCode, 401);
@@ -148,7 +158,9 @@ void main() {
         const _Response(403, body: {'message': 'denied'}),
       ]);
 
-      final failure = await _failureOf(_repository(adapter).getSyllabus('syl-1'));
+      final failure = await _failureOf(
+        _repository(adapter).getSyllabus('syl-1'),
+      );
 
       expect(failure.kind, SyllabusFailureKind.forbidden);
     });
@@ -158,7 +170,9 @@ void main() {
         const _Response(404, body: {'message': 'missing'}),
       ]);
 
-      final failure = await _failureOf(_repository(adapter).getSyllabus('syl-1'));
+      final failure = await _failureOf(
+        _repository(adapter).getSyllabus('syl-1'),
+      );
 
       expect(failure.kind, SyllabusFailureKind.notFound);
     });
@@ -168,7 +182,9 @@ void main() {
         const _Response(500, body: {'message': 'boom'}),
       ]);
 
-      final failure = await _failureOf(_repository(adapter).getSyllabus('syl-1'));
+      final failure = await _failureOf(
+        _repository(adapter).getSyllabus('syl-1'),
+      );
 
       expect(failure.kind, SyllabusFailureKind.server);
       expect(failure.statusCode, 500);
@@ -179,7 +195,9 @@ void main() {
         const _Response(400, body: {'message': 'bad request'}),
       ]);
 
-      final failure = await _failureOf(_repository(adapter).getSyllabus('syl-1'));
+      final failure = await _failureOf(
+        _repository(adapter).getSyllabus('syl-1'),
+      );
 
       expect(failure.kind, SyllabusFailureKind.rejected);
       expect(failure.serverMessage, 'bad request');
@@ -189,11 +207,18 @@ void main() {
       final adapter = _QueueAdapter([
         const _Response(
           200,
-          body: {'success': false, 'status': 400, 'message': 'Силлабус закрыт', 'data': null},
+          body: {
+            'success': false,
+            'status': 400,
+            'message': 'Силлабус закрыт',
+            'data': null,
+          },
         ),
       ]);
 
-      final failure = await _failureOf(_repository(adapter).getSyllabus('syl-1'));
+      final failure = await _failureOf(
+        _repository(adapter).getSyllabus('syl-1'),
+      );
 
       expect(failure.kind, SyllabusFailureKind.rejected);
       expect(failure.serverMessage, 'Силлабус закрыт');
@@ -204,7 +229,9 @@ void main() {
         _Response(200, body: syntheticEnvelope(null)),
       ]);
 
-      final failure = await _failureOf(_repository(adapter).getSyllabus('syl-1'));
+      final failure = await _failureOf(
+        _repository(adapter).getSyllabus('syl-1'),
+      );
 
       expect(failure.kind, SyllabusFailureKind.invalidResponse);
     });
@@ -214,17 +241,19 @@ void main() {
         _Response(200, body: syntheticEnvelope(['not', 'an', 'object'])),
       ]);
 
-      final failure = await _failureOf(_repository(adapter).getSyllabus('syl-1'));
+      final failure = await _failureOf(
+        _repository(adapter).getSyllabus('syl-1'),
+      );
 
       expect(failure.kind, SyllabusFailureKind.invalidResponse);
     });
 
     test('malformed JSON body is an invalid response', () async {
-      final adapter = _QueueAdapter([
-        const _Response(200, raw: '{not-json'),
-      ]);
+      final adapter = _QueueAdapter([const _Response(200, raw: '{not-json')]);
 
-      final failure = await _failureOf(_repository(adapter).getSyllabus('syl-1'));
+      final failure = await _failureOf(
+        _repository(adapter).getSyllabus('syl-1'),
+      );
 
       expect(failure.kind, SyllabusFailureKind.invalidResponse);
     });
@@ -301,6 +330,43 @@ void main() {
 
       expect(failure.kind, SyllabusFailureKind.invalidResponse);
     });
+
+    test(
+      'study plan reads the same list and can ask for one semester',
+      () async {
+        final adapter = _QueueAdapter([
+          _Response(
+            200,
+            body: syntheticEnvelope({
+              'yearOfStudy': 2,
+              'semesters': [3, 4],
+              'currentSemester': 3,
+              'items': [
+                {
+                  'semester': 3,
+                  'subjectID_Enc': 'math',
+                  'subjectName': 'Математика',
+                  'hours': 150,
+                  'lectures': 30,
+                  'syllabi': [
+                    {'syllabusID_Enc': 'syl-1'},
+                  ],
+                },
+              ],
+            }),
+          ),
+        ]);
+
+        final plan = await _repository(adapter).listPlan(semester: 3);
+
+        expect(plan.currentSemester, 3);
+        expect(plan.items.single.subjectName, 'Математика');
+        expect(plan.items.single.lectures, 30);
+        expect(plan.items.single.syllabi.single.syllabusIdEnc, 'syl-1');
+        expect(adapter.requests.single.path, '/api/syllabus/student/list');
+        expect(adapter.requests.single.queryParameters['semester'], 3);
+      },
+    );
 
     test('empty items list is a valid empty result', () async {
       final adapter = _QueueAdapter([
