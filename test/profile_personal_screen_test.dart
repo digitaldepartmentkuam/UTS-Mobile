@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_application_1/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -25,10 +27,17 @@ class _Card extends PersonCardController {
   Future<PersonCard> build() async => PersonCard.fromJson(json);
 }
 
-Future<void> _pump(WidgetTester tester, Map<String, Object?> json) async {
+Future<void> _pump(
+  WidgetTester tester,
+  Map<String, Object?> json, {
+  Future<Map<String, List<RefItem>>>? references,
+}) async {
   final container = ProviderContainer(
     overrides: [
       authStateProvider.overrideWith(_Auth.new),
+      cardListsProvider.overrideWith(
+        (ref) async => references == null ? {} : await references,
+      ),
       personCardProvider.overrideWith(() => _Card(json)),
     ],
   );
@@ -48,6 +57,51 @@ Future<void> _pump(WidgetTester tester, Map<String, Object?> json) async {
 }
 
 void main() {
+  for (final fails in [false, true]) {
+    testWidgets(
+      'reference response after screen disposal is safe (failure=$fails)',
+      (tester) async {
+        final pending = Completer<Map<String, List<RefItem>>>();
+        await _pump(tester, {
+          'state': 'Incomplete',
+          'can': {'editPersonal': true},
+        }, references: pending.future);
+        final field = find.byKey(const Key('personal-field-nationality'));
+        await tester.scrollUntilVisible(field, 250);
+        await Scrollable.ensureVisible(tester.element(field), alignment: .5);
+        await tester.pumpAndSettle();
+        expect(field.hitTestable(), findsOneWidget);
+        expect(tester.widget<IconButton>(field).onPressed, isNotNull);
+        await tester.tap(field);
+        await tester.pump();
+        await tester.pumpWidget(const SizedBox.shrink());
+        if (fails) {
+          pending.completeError(StateError('reference request failed'));
+        } else {
+          pending.complete({});
+        }
+        await tester.pump();
+        expect(tester.takeException(), isNull);
+      },
+    );
+  }
+
+  test('student reference names use RU/KK/EN with the existing fallback', () {
+    const item = RefItem(
+      kind: 'country',
+      code: 'KZ',
+      nameRu: 'Казахстан',
+      nameKz: 'Қазақстан',
+      nameEn: 'Kazakhstan',
+    );
+    expect(item.localizedName('ru'), 'Казахстан');
+    expect(item.localizedName('kk'), 'Қазақстан');
+    expect(item.localizedName('en'), 'Kazakhstan');
+    const missing = RefItem(kind: 'country', code: 'KZ', nameRu: 'Казахстан');
+    expect(missing.localizedName('kk'), 'Казахстан');
+    expect(missing.localizedName('en'), 'Казахстан');
+  });
+
   testWidgets('approval gaps follow the server missing list', (tester) async {
     await _pump(tester, {
       'state': 'Incomplete',
@@ -146,6 +200,7 @@ void main() {
     final container = ProviderContainer(
       overrides: [
         authStateProvider.overrideWith(_Auth.new),
+        cardListsProvider.overrideWith((ref) async => {}),
         personCardProvider.overrideWith(
           () => _Card({
             'state': 'Incomplete',

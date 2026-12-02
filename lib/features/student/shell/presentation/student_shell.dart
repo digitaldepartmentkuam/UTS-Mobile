@@ -1,17 +1,16 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/features/auth/application/auth_controller.dart';
+import 'package:flutter_application_1/features/student/home/presentation/student_dashboard_screen.dart';
+import 'package:flutter_application_1/features/student/profile/presentation/student_profile_screen.dart';
+import 'package:flutter_application_1/features/student/schedule/presentation/schedule_screen.dart';
+import 'package:flutter_application_1/features/student/shell/presentation/floating_glass_dock.dart';
+import 'package:flutter_application_1/features/student/shell/presentation/student_shell_navigation.dart';
+import 'package:flutter_application_1/features/student/syllabus/presentation/curriculum_screen.dart';
+import 'package:flutter_application_1/features/student/syllabus/presentation/syllabus_screen.dart';
+import 'package:flutter_application_1/l10n/localization_extensions.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-import '../../../../l10n/app_localizations.dart';
-import '../../../auth/application/auth_controller.dart';
-import '../../home/presentation/student_dashboard_screen.dart';
-import '../../profile/presentation/student_profile_screen.dart';
-import '../../schedule/presentation/schedule_screen.dart';
-import '../../syllabus/presentation/curriculum_screen.dart';
-import '../../syllabus/presentation/syllabus_screen.dart';
-import 'floating_glass_dock.dart';
-import 'student_shell_navigation.dart';
 
 class StudentShell extends ConsumerStatefulWidget {
   const StudentShell({super.key});
@@ -158,8 +157,9 @@ class _StudentShellState extends ConsumerState<StudentShell> {
   void _openLogin() {
     if (_redirecting || !mounted) return;
     _redirecting = true;
-    Navigator.of(context)
-        .pushNamedAndRemoveUntil('/student-login', (_) => false);
+    Navigator.of(
+      context,
+    ).pushNamedAndRemoveUntil('/student-login', (_) => false);
   }
 
   @override
@@ -174,7 +174,7 @@ class _StudentShellState extends ConsumerState<StudentShell> {
     if (auth.status != AuthStatus.authenticated || auth.user == null) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final handlesBack =
         _index != 0 || _scheduleSection == ScheduleSection.attendance;
     return PopScope<Object?>(
@@ -184,7 +184,6 @@ class _StudentShellState extends ConsumerState<StudentShell> {
         backgroundColor: const Color(0xFFF4F2ED),
         body: LayoutBuilder(
           builder: (context, constraints) {
-            final mobile = constraints.maxWidth < 1024;
             final bottomInset = MediaQuery.paddingOf(context).bottom;
             return Stack(
               children: [
@@ -233,42 +232,39 @@ class _StudentShellState extends ConsumerState<StudentShell> {
                     ),
                   ),
                 ),
-                if (mobile)
-                  Positioned(
-                    bottom: bottomInset + 10,
-                    left: 24,
-                    right: 24,
-                    child: IgnorePointer(
-                      ignoring: !_dockVisible,
-                      child: AnimatedSlide(
-                        offset: _dockVisible
-                            ? Offset.zero
-                            : const Offset(0, 1.5),
-                        duration: const Duration(milliseconds: 260),
-                        curve: Curves.easeOutCubic,
-                        child: AnimatedOpacity(
-                          opacity: _dockVisible ? 1 : 0,
-                          duration: const Duration(milliseconds: 180),
-                          child: Center(
-                            heightFactor: 1,
-                            child: ConstrainedBox(
-                              constraints: const BoxConstraints(maxWidth: 480),
-                              child: FloatingGlassDock(
-                                key: const Key('student-navigation-bar'),
-                                labels: [
-                                  l10n.studentHomeTab,
-                                  l10n.scheduleTitle,
-                                  l10n.studentProfile,
-                                ],
-                                selectedIndex: _index > 2 ? 0 : _index,
-                                onSelected: _selectTab,
-                              ),
+                Positioned(
+                  bottom: bottomInset + 10,
+                  left: 24,
+                  right: 24,
+                  child: IgnorePointer(
+                    ignoring: !_dockVisible,
+                    child: AnimatedSlide(
+                      offset: _dockVisible ? Offset.zero : const Offset(0, 1.5),
+                      duration: const Duration(milliseconds: 260),
+                      curve: Curves.easeOutCubic,
+                      child: AnimatedOpacity(
+                        opacity: _dockVisible ? 1 : 0,
+                        duration: const Duration(milliseconds: 180),
+                        child: Center(
+                          heightFactor: 1,
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 480),
+                            child: FloatingGlassDock(
+                              key: const Key('student-navigation-bar'),
+                              labels: [
+                                l10n.studentHomeTab,
+                                l10n.scheduleTitle,
+                                l10n.studentProfile,
+                              ],
+                              selectedIndex: _index > 2 ? 0 : _index,
+                              onSelected: _selectTab,
                             ),
                           ),
                         ),
                       ),
                     ),
                   ),
+                ),
               ],
             );
           },

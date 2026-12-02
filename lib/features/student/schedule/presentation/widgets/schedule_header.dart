@@ -1,14 +1,13 @@
-import 'package:flutter_application_1/l10n/student_localizations.dart';
-
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/core/constants/app_colors.dart';
+import 'package:flutter_application_1/features/student/schedule/application/schedule_controller.dart';
+import 'package:flutter_application_1/features/student/schedule/domain/schedule_models.dart';
+import 'package:flutter_application_1/features/student/shared/academic_localizations.dart';
+import 'package:flutter_application_1/l10n/localization_extensions.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-
-import '../../../../../core/constants/app_colors.dart';
-import '../../application/schedule_controller.dart';
-import '../../domain/schedule_models.dart';
 
 class ScheduleHeader extends ConsumerWidget {
   const ScheduleHeader({super.key, required this.data});
@@ -16,7 +15,7 @@ class ScheduleHeader extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final currentWeek = academicWeek(data.term, DateTime.now());
     final range = data.dates.isEmpty
         ? '—'
@@ -56,16 +55,18 @@ class ScheduleHeader extends ConsumerWidget {
                   children: [
                     Text(
                       l10n.scheduleTitle,
-                      style: Theme.of(context).textTheme.titleLarge
-                          ?.copyWith(fontWeight: FontWeight.w800),
+                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.w800,
+                      ),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       data.student.groupName.isEmpty
-                          ? context.studentL10n.studentUiStudyGroup
+                          ? l10n.studentUiStudyGroup
                           : data.student.groupName,
-                      style: Theme.of(context).textTheme.bodySmall
-                          ?.copyWith(color: const Color(0x9E111111)),
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: const Color(0x9E111111),
+                      ),
                     ),
                     const SizedBox(height: 14),
                     Text(

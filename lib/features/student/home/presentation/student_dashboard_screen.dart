@@ -1,17 +1,15 @@
-import 'package:flutter_application_1/l10n/student_localizations.dart';
-
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/core/constants/app_colors.dart';
+import 'package:flutter_application_1/features/student/schedule/application/schedule_controller.dart';
+import 'package:flutter_application_1/features/student/schedule/application/schedule_references_controller.dart';
+import 'package:flutter_application_1/features/student/schedule/domain/schedule_models.dart';
+import 'package:flutter_application_1/features/student/schedule/presentation/widgets/lesson_card.dart';
+import 'package:flutter_application_1/features/student/schedule/presentation/widgets/lesson_details_sheet.dart';
+import 'package:flutter_application_1/features/student/shell/presentation/student_shell_navigation.dart';
+import 'package:flutter_application_1/l10n/localization_extensions.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-import '../../../../core/constants/app_colors.dart';
-import '../../schedule/application/schedule_controller.dart';
-import '../../schedule/application/schedule_references_controller.dart';
-import '../../schedule/domain/schedule_models.dart';
-import '../../schedule/presentation/widgets/lesson_card.dart';
-import '../../schedule/presentation/widgets/lesson_details_sheet.dart';
-import '../../shell/presentation/student_shell_navigation.dart';
 
 class StudentDashboardScreen extends ConsumerWidget {
   const StudentDashboardScreen({
@@ -26,8 +24,8 @@ class StudentDashboardScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context)!;
-    final schedule = ref.watch(scheduleProvider);
+    final l10n = context.l10n;
+    final schedule = ref.watch(currentScheduleProvider);
     final references = ref.watch(scheduleReferencesProvider);
     return Scaffold(
       backgroundColor: const Color(0xFFF4F2ED),
@@ -35,7 +33,7 @@ class StudentDashboardScreen extends ConsumerWidget {
         child: RefreshIndicator(
           onRefresh: () async {
             final futures = <Future<Object?>>[
-              ref.refresh(scheduleProvider.future),
+              ref.refresh(currentScheduleProvider.future),
             ];
             final refs = ref.read(scheduleReferencesProvider);
             if (refs.hasError || refs.value?.failed.isNotEmpty == true) {
@@ -57,13 +55,15 @@ class StudentDashboardScreen extends ConsumerWidget {
                     children: [
                       Text(
                         l10n.studentUniversityServices,
-                        style: Theme.of(context).textTheme.titleLarge
-                            ?.copyWith(fontWeight: FontWeight.w800),
+                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                          fontWeight: FontWeight.w800,
+                        ),
                       ),
                       const SizedBox(height: 12),
                       LayoutBuilder(
                         builder: (context, constraints) {
                           final width = (constraints.maxWidth - 36) / 4;
+                          final l10n = context.l10n;
                           return Wrap(
                             spacing: 12,
                             runSpacing: 16,
@@ -90,21 +90,16 @@ class StudentDashboardScreen extends ConsumerWidget {
                                 key: const Key('dashboard-syllabus-service'),
                                 width: width,
                                 icon: Icons.menu_book_outlined,
-                                title:
-                                    context.studentL10n.studentUiSyllabusModule,
-                                subtitle: context
-                                    .studentL10n
-                                    .studentUiSyllabiSubtitle,
+                                title: l10n.studentUiSyllabusModule,
+                                subtitle: l10n.studentUiSyllabiSubtitle,
                                 onTap: openSyllabus,
                               ),
                               _ServiceCard(
                                 key: const Key('dashboard-curriculum-service'),
                                 width: width,
                                 icon: Icons.account_tree_outlined,
-                                title: context.studentL10n.studentUiCurriculum,
-                                subtitle: context
-                                    .studentL10n
-                                    .studentUiCurriculumSubtitle,
+                                title: l10n.studentUiCurriculum,
+                                subtitle: l10n.studentUiCurriculumSubtitle,
                                 onTap: openCurriculum,
                               ),
                             ],
@@ -146,7 +141,7 @@ class StudentDashboardScreen extends ConsumerWidget {
                   child: _Message(
                     text: l10n.studentScheduleUnavailable,
                     onRetry: () {
-                      ref.invalidate(scheduleProvider);
+                      ref.invalidate(currentScheduleProvider);
                       final refs = ref.read(scheduleReferencesProvider);
                       if (refs.hasError ||
                           refs.value?.failed.isNotEmpty == true) {
@@ -319,7 +314,7 @@ class _Message extends StatelessWidget {
           const SizedBox(height: 8),
           TextButton(
             onPressed: onRetry,
-            child: Text(context.studentL10n.studentUiRetry),
+            child: Text(context.l10n.studentUiRetry),
           ),
         ],
       ],

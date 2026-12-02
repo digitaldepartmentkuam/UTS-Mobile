@@ -1,20 +1,20 @@
-import 'package:flutter_application_1/l10n/student_localizations.dart';
-
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/core/constants/app_colors.dart';
+import 'package:flutter_application_1/features/student/schedule/application/schedule_references_controller.dart';
+import 'package:flutter_application_1/features/student/schedule/domain/schedule_models.dart';
+import 'package:flutter_application_1/features/student/schedule/presentation/attendance_panel.dart';
+import 'package:flutter_application_1/features/student/schedule/presentation/widgets/lesson_card.dart';
+import 'package:flutter_application_1/features/student/shared/academic_localizations.dart';
+import 'package:flutter_application_1/features/student/syllabus/application/syllabus_providers.dart';
+import 'package:flutter_application_1/features/student/syllabus/domain/syllabus_models.dart';
+import 'package:flutter_application_1/features/student/syllabus/presentation/syllabus_details_screen.dart';
+import 'package:flutter_application_1/features/student/syllabus/presentation/syllabus_screen.dart';
+import 'package:flutter_application_1/l10n/localization_extensions.dart';
+import 'package:flutter_application_1/l10n/localized_formatters.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-
-import '../../../../../core/constants/app_colors.dart';
-import '../../application/schedule_references_controller.dart';
-import '../../domain/schedule_models.dart';
-import '../../../syllabus/application/syllabus_providers.dart';
-import '../../../syllabus/domain/syllabus_models.dart';
-import '../../../syllabus/presentation/syllabus_details_screen.dart';
-import '../../../syllabus/presentation/syllabus_screen.dart';
-import '../attendance_panel.dart';
-import 'lesson_card.dart';
 
 class LessonDetailsSheet extends ConsumerWidget {
   const LessonDetailsSheet({super.key, required this.session});
@@ -39,12 +39,13 @@ class LessonDetailsSheet extends ConsumerWidget {
       ))
         ScheduleReferenceLabels.teacher(context, teacher, references),
     ];
+    final l10n = context.l10n;
     final groups = [
       for (final group in session.groups)
         '${ScheduleReferenceLabels.group(context, group, references)}${group.isAllActive
-            ? context.studentL10n.studentUiAllSubgroups
+            ? l10n.studentUiAllSubgroups
             : group.subgroupIdEnc?.isNotEmpty == true
-            ? context.studentL10n.studentUiSubgroup
+            ? l10n.studentUiSubgroup
             : ''}',
     ];
 
@@ -53,228 +54,234 @@ class LessonDetailsSheet extends ConsumerWidget {
       initialChildSize: .82,
       minChildSize: .55,
       maxChildSize: .96,
-      builder: (context, controller) => DecoratedBox(
-        decoration: const BoxDecoration(
-          color: Color(0xFFF4F2ED),
-          borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-        ),
-        child: SafeArea(
-          top: false,
-          child: CustomScrollView(
-            controller: controller,
-            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-            slivers: [
-              SliverToBoxAdapter(
-                child: Column(
-                  children: [
-                    const SizedBox(height: 10),
-                    Container(
-                      width: 40,
-                      height: 4,
-                      decoration: BoxDecoration(
-                        color: const Color(0x38111111),
-                        borderRadius: BorderRadius.circular(4),
+      builder: (context, controller) {
+        final l10n = context.l10n;
+        return DecoratedBox(
+          decoration: const BoxDecoration(
+            color: Color(0xFFF4F2ED),
+            borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+          ),
+          child: SafeArea(
+            top: false,
+            child: CustomScrollView(
+              controller: controller,
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+              slivers: [
+                SliverToBoxAdapter(
+                  child: Column(
+                    children: [
+                      const SizedBox(height: 10),
+                      Container(
+                        width: 40,
+                        height: 4,
+                        decoration: BoxDecoration(
+                          color: const Color(0x38111111),
+                          borderRadius: BorderRadius.circular(4),
+                        ),
                       ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(18, 12, 8, 8),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              AppLocalizations.of(context)!.scheduleDetails,
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(18, 12, 8, 8),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                l10n.scheduleDetails,
+                                style: const TextStyle(
+                                  color: Color(0xFF111111),
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                            ),
+                            IconButton(
+                              tooltip: l10n.studentUiClose,
+                              onPressed: () => Navigator.of(context).pop(),
+                              icon: const Icon(Icons.close_rounded),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                SliverPadding(
+                  padding: EdgeInsets.fromLTRB(
+                    16,
+                    4,
+                    16,
+                    120 + MediaQuery.viewInsetsOf(context).bottom,
+                  ),
+                  sliver: SliverList.list(
+                    children: [
+                      Container(
+                        margin: const EdgeInsets.only(bottom: 12),
+                        padding: const EdgeInsets.all(20),
+                        decoration: BoxDecoration(
+                          color: AppColors.primary,
+                          borderRadius: BorderRadius.circular(24),
+                          boxShadow: const [
+                            BoxShadow(
+                              color: Color(0x25000000),
+                              blurRadius: 20,
+                              offset: Offset(0, 8),
+                            ),
+                          ],
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              studentLessonType(
+                                context,
+                                session.lessonType.serverValue,
+                              ).toUpperCase(),
                               style: const TextStyle(
-                                color: Color(0xFF111111),
-                                fontSize: 18,
+                                color: Color(0xDDF7FBFC),
+                                fontSize: 11,
+                                letterSpacing: 1,
                                 fontWeight: FontWeight.w800,
                               ),
                             ),
-                          ),
-                          IconButton(
-                            tooltip: context.studentL10n.studentUiClose,
-                            onPressed: () => Navigator.of(context).pop(),
-                            icon: const Icon(Icons.close_rounded),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              SliverPadding(
-                padding: EdgeInsets.fromLTRB(
-                  16,
-                  4,
-                  16,
-                  120 + MediaQuery.viewInsetsOf(context).bottom,
-                ),
-                sliver: SliverList.list(
-                  children: [
-                    Container(
-                      margin: const EdgeInsets.only(bottom: 12),
-                      padding: const EdgeInsets.all(20),
-                      decoration: BoxDecoration(
-                        color: AppColors.primary,
-                        borderRadius: BorderRadius.circular(24),
-                        boxShadow: const [
-                          BoxShadow(
-                            color: Color(0x25000000),
-                            blurRadius: 20,
-                            offset: Offset(0, 8),
-                          ),
-                        ],
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            studentLessonType(
-                              context,
-                              session.lessonType.serverValue,
-                            ).toUpperCase(),
-                            style: const TextStyle(
-                              color: Color(0xDDF7FBFC),
-                              fontSize: 11,
-                              letterSpacing: 1,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                          const SizedBox(height: 9),
-                          Text(
-                            subject,
-                            style: const TextStyle(
-                              color: Color(0xFFF7FBFC),
-                              fontSize: 21,
-                              height: 1.2,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                          if (session.topic?.trim().isNotEmpty == true) ...[
-                            const SizedBox(height: 10),
+                            const SizedBox(height: 9),
                             Text(
-                              session.topic!,
+                              subject,
                               style: const TextStyle(
-                                color: Color(0xE6F7FBFC),
-                                fontSize: 13,
-                                height: 1.4,
+                                color: Color(0xFFF7FBFC),
+                                fontSize: 21,
+                                height: 1.2,
+                                fontWeight: FontWeight.w800,
                               ),
                             ),
+                            if (session.topic?.trim().isNotEmpty == true) ...[
+                              const SizedBox(height: 10),
+                              Text(
+                                session.topic!,
+                                style: const TextStyle(
+                                  color: Color(0xE6F7FBFC),
+                                  fontSize: 13,
+                                  height: 1.4,
+                                ),
+                              ),
+                            ],
                           ],
-                        ],
+                        ),
                       ),
-                    ),
-                    _DetailCard(
-                      icon: Icons.schedule_outlined,
-                      title: context.studentL10n.studentUiDateTime,
-                      child: Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
-                        children: [
-                          _DetailChip(
-                            Icons.event_outlined,
-                            DateFormat.yMd(
-                              Localizations.localeOf(context).toLanguageTag(),
-                            ).format(session.date),
-                          ),
-                          _DetailChip(
-                            Icons.access_time_rounded,
-                            '${studentTime(context, session.slot.startTime)}–${studentTime(context, session.slot.endTime)}',
-                          ),
-                          if (session.slot.number != null)
+                      _DetailCard(
+                        icon: Icons.schedule_outlined,
+                        title: l10n.studentUiDateTime,
+                        child: Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: [
                             _DetailChip(
-                              Icons.format_list_numbered,
-                              context.studentL10n.studentUiLessonSlot(
-                                studentNumber(context, session.slot.number!),
-                              ),
+                              Icons.event_outlined,
+                              DateFormat.yMd(
+                                Localizations.localeOf(context).toLanguageTag(),
+                              ).format(session.date),
                             ),
-                        ],
-                      ),
-                    ),
-                    _DetailCard(
-                      icon: Icons.people_outline_rounded,
-                      title: context.studentL10n.studentUiTeachers,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          for (final teacher in teachers)
-                            Padding(
-                              padding: const EdgeInsets.only(bottom: 7),
-                              child: Row(
-                                children: [
-                                  const Icon(
-                                    Icons.person_outline_rounded,
-                                    size: 17,
-                                    color: AppColors.primary,
+                            _DetailChip(
+                              Icons.access_time_rounded,
+                              '${localizedTime(context, session.slot.startTime)}–${localizedTime(context, session.slot.endTime)}',
+                            ),
+                            if (session.slot.number != null)
+                              _DetailChip(
+                                Icons.format_list_numbered,
+                                l10n.studentUiLessonSlot(
+                                  localizedNumber(
+                                    context,
+                                    session.slot.number!,
                                   ),
-                                  const SizedBox(width: 8),
-                                  Expanded(
-                                    child: Text(
-                                      teacher,
-                                      style: const TextStyle(
-                                        fontSize: 13,
-                                        fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                      _DetailCard(
+                        icon: Icons.people_outline_rounded,
+                        title: l10n.studentUiTeachers,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            for (final teacher in teachers)
+                              Padding(
+                                padding: const EdgeInsets.only(bottom: 7),
+                                child: Row(
+                                  children: [
+                                    const Icon(
+                                      Icons.person_outline_rounded,
+                                      size: 17,
+                                      color: AppColors.primary,
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Expanded(
+                                      child: Text(
+                                        teacher,
+                                        style: const TextStyle(
+                                          fontSize: 13,
+                                          fontWeight: FontWeight.w600,
+                                        ),
                                       ),
                                     ),
-                                  ),
+                                  ],
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                      _DetailCard(
+                        icon: Icons.place_outlined,
+                        title: l10n.studentUiRoom,
+                        child: Text(
+                          ScheduleReferenceLabels.room(
+                            context,
+                            session,
+                            references,
+                          ),
+                          style: const TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                      _DetailCard(
+                        icon: Icons.groups_outlined,
+                        title: l10n.studentUiStudyGroups,
+                        child: groups.isEmpty
+                            ? Text(l10n.studentUiGroupsUnspecified)
+                            : Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  for (final group in groups)
+                                    Padding(
+                                      padding: const EdgeInsets.only(bottom: 6),
+                                      child: Text(
+                                        group,
+                                        style: const TextStyle(
+                                          fontSize: 13,
+                                          height: 1.4,
+                                        ),
+                                      ),
+                                    ),
                                 ],
                               ),
-                            ),
-                        ],
                       ),
-                    ),
-                    _DetailCard(
-                      icon: Icons.place_outlined,
-                      title: context.studentL10n.studentUiRoom,
-                      child: Text(
-                        ScheduleReferenceLabels.room(
-                          context,
-                          session,
-                          references,
-                        ),
-                        style: const TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w700,
-                        ),
+                      _SyllabusShortcut(
+                        subjectIdEnc: session.subjectIdEnc,
+                        subject: subject,
                       ),
-                    ),
-                    _DetailCard(
-                      icon: Icons.groups_outlined,
-                      title: context.studentL10n.studentUiStudyGroups,
-                      child: groups.isEmpty
-                          ? Text(context.studentL10n.studentUiGroupsUnspecified)
-                          : Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                for (final group in groups)
-                                  Padding(
-                                    padding: const EdgeInsets.only(bottom: 6),
-                                    child: Text(
-                                      group,
-                                      style: const TextStyle(
-                                        fontSize: 13,
-                                        height: 1.4,
-                                      ),
-                                    ),
-                                  ),
-                              ],
-                            ),
-                    ),
-                    _SyllabusShortcut(
-                      subjectIdEnc: session.subjectIdEnc,
-                      subject: subject,
-                    ),
-                    _DetailCard(
-                      icon: Icons.how_to_reg_outlined,
-                      title: AppLocalizations.of(context)!.attendanceTitle,
-                      child: AttendancePanel(sessionId: session.idEnc),
-                    ),
-                  ],
+                      _DetailCard(
+                        icon: Icons.how_to_reg_outlined,
+                        title: l10n.attendanceTitle,
+                        child: AttendancePanel(sessionId: session.idEnc),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }
@@ -410,21 +417,22 @@ class _SyllabusShortcut extends ConsumerWidget {
     final hasError = state.hasError;
     final versions =
         state.whenOrNull(data: _candidates) ?? const <SyllabusVersionRef>[];
+    final l10n = context.l10n;
     final description = loading
-        ? context.studentL10n.studentUiSyllabusSearching
+        ? l10n.studentUiSyllabusSearching
         : hasError
-        ? context.studentL10n.studentUiMaterialsLoadFailed
+        ? l10n.studentUiMaterialsLoadFailed
         : versions.isEmpty
-        ? context.studentL10n.studentUiSubjectSyllabusMissing
+        ? l10n.studentUiSubjectSyllabusMissing
         : versions.length > 1
-        ? context.studentL10n.studentUiMultipleSyllabi
-        : context.studentL10n.studentUiOpenSubjectSyllabus;
+        ? l10n.studentUiMultipleSyllabi
+        : l10n.studentUiOpenSubjectSyllabus;
     return InkWell(
       borderRadius: BorderRadius.circular(20),
       onTap: versions.isEmpty ? null : () => _open(context, versions),
       child: _DetailCard(
         icon: Icons.menu_book_outlined,
-        title: context.studentL10n.studentUiSyllabusModule,
+        title: l10n.studentUiSyllabusModule,
         child: Row(
           children: [
             Expanded(
@@ -448,7 +456,7 @@ class _SyllabusShortcut extends ConsumerWidget {
               )
             else if (hasError)
               IconButton(
-                tooltip: context.studentL10n.studentUiRetry,
+                tooltip: l10n.studentUiRetry,
                 onPressed: () => ref.invalidate(syllabusListProvider),
                 icon: const Icon(
                   Icons.refresh_rounded,

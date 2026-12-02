@@ -1,12 +1,10 @@
-import 'package:flutter_application_1/l10n/student_localizations.dart';
-
 import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
-
-import '../../../../core/constants/app_colors.dart';
+import 'package:flutter_application_1/core/constants/app_colors.dart';
+import 'package:flutter_application_1/l10n/localization_extensions.dart';
 
 /// The mobile navigation surface. Colors can be changed through [primary].
 class FloatingGlassDock extends StatefulWidget {
@@ -207,7 +205,7 @@ class _FloatingGlassDockState extends State<FloatingGlassDock> {
         final lensLeft = _dragging ? _lensX : _selectedLensX();
         final accent = widget.primary;
         return Semantics(
-          label: context.studentL10n.studentUiNavigation,
+          label: context.l10n.studentUiNavigation,
           explicitChildNodes: true,
           child: SizedBox(
             height: 76,

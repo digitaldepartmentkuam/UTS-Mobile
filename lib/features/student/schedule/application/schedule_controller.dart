@@ -18,6 +18,23 @@ final scheduleProvider =
       retry: (_, _) => null,
     );
 
+/// Current-week snapshot shared on first load, independent of week browsing.
+final currentScheduleProvider = FutureProvider<ScheduleState>((ref) async {
+  final repository = ref.watch(scheduleRepositoryProvider);
+  final student = await repository.getStudent();
+  final terms = await repository.getTerms();
+  final now = DateTime.now();
+  final term = selectTerm(terms, now);
+  if (term == null) throw const ScheduleFailure(null, 'No academic terms');
+  return _loadGrid(
+    repository,
+    student: student,
+    terms: terms,
+    term: term,
+    week: academicWeek(term, now),
+  );
+}, retry: (_, _) => null);
+
 /// Снимок расписания, выбранной недели и доступных фильтров UI.
 class ScheduleState {
   const ScheduleState({
@@ -63,65 +80,13 @@ class ScheduleState {
 /// Расчёт отображаемых дней остаётся в application layer; HTTP и parsing
 /// делегируются [ScheduleRepository].
 class ScheduleController extends AsyncNotifier<ScheduleState> {
+  int _requestId = 0;
+
   @override
   Future<ScheduleState> build() {
-    final repository = ref.watch(scheduleRepositoryProvider);
-    return _loadInitial(repository);
-  }
-
-  Future<ScheduleState> _loadInitial(ScheduleRepository repository) async {
-    final student = await repository.getStudent();
-    final terms = await repository.getTerms();
-    final term = selectTerm(terms, DateTime.now());
-    if (term == null) throw const ScheduleFailure(null, 'No academic terms');
-    return _loadGrid(
-      student: student,
-      terms: terms,
-      term: term,
-      week: academicWeek(term, DateTime.now()),
-    );
-  }
-
-  Future<ScheduleState> _loadGrid({
-    required StudentProfile student,
-    required List<AcademicTerm> terms,
-    required AcademicTerm term,
-    required int week,
-  }) async {
-    final grid = await ref
-        .read(scheduleRepositoryProvider)
-        .getGrid(
-          termIdEnc: term.idEnc,
-          groupIdEnc: student.groupIdEnc,
-          week: week,
-        );
-    final filtered = filterForStudent(grid.sessions, student);
-    if (kDebugMode) {
-      final byDay = <int, int>{};
-      for (final session in filtered.sessions) {
-        byDay.update(
-          session.date.weekday,
-          (count) => count + 1,
-          ifAbsent: () => 1,
-        );
-      }
-      debugPrint(
-        '[schedule] sourceSessions=${grid.rawSessionCount} '
-        'studentSubgroups=${student.subgroupIdsEnc.length} '
-        'filteredSessions=${filtered.sessions.length} '
-        'invalidDates=${grid.invalidDateCount} byWeekday=$byDay',
-      );
-    }
-    return ScheduleState(
-      student: student,
-      terms: terms,
-      term: term,
-      week: week,
-      sessions: filtered.sessions,
-      dates: grid.dates,
-      invalidDateCount: grid.invalidDateCount,
-      undeterminedCount: filtered.undeterminedCount,
-    );
+    _requestId++;
+    ref.onDispose(() => _requestId++);
+    return ref.watch(currentScheduleProvider.future);
   }
 
   Future<void> changeWeek(int delta) async {
@@ -140,37 +105,36 @@ class ScheduleController extends AsyncNotifier<ScheduleState> {
     await _changeToWeek(current, week);
   }
 
-  Future<void> _changeToWeek(ScheduleState current, int week) async {
-    state = AsyncData(current.copyWith(isChangingWeek: true));
-    try {
-      state = AsyncData(
-        await _loadGrid(
-          student: current.student,
-          terms: current.terms,
-          term: current.term,
-          week: week,
-        ),
-      );
-    } catch (error) {
-      state = AsyncData(current.copyWith(changeError: _messageFor(error)));
-    }
-  }
+  Future<void> _changeToWeek(ScheduleState current, int week) =>
+      _changeSelection(current, current.term, week);
 
   Future<void> selectAcademicTerm(AcademicTerm term) async {
     final current = state.value;
     if (current == null) return;
+    await _changeSelection(current, term, academicWeek(term, DateTime.now()));
+  }
+
+  Future<void> _changeSelection(
+    ScheduleState current,
+    AcademicTerm term,
+    int week,
+  ) async {
+    final requestId = ++_requestId;
+    final repository = ref.read(scheduleRepositoryProvider);
     state = AsyncData(current.copyWith(isChangingWeek: true));
     try {
-      state = AsyncData(
-        await _loadGrid(
-          student: current.student,
-          terms: current.terms,
-          term: term,
-          week: academicWeek(term, DateTime.now()),
-        ),
+      final result = await _loadGrid(
+        repository,
+        student: current.student,
+        terms: current.terms,
+        term: term,
+        week: week,
       );
+      if (ref.mounted && requestId == _requestId) state = AsyncData(result);
     } catch (error) {
-      state = AsyncData(current.copyWith(changeError: _messageFor(error)));
+      if (ref.mounted && requestId == _requestId) {
+        state = AsyncData(current.copyWith(changeError: _messageFor(error)));
+      }
     }
   }
 
@@ -224,14 +188,63 @@ class AttendanceActionController
     state = {...state, sessionId: const AsyncLoading()};
     try {
       final result = await request();
+      if (!ref.mounted) return result;
       state = {...state, sessionId: AsyncData(result)};
       ref.invalidate(attendanceStatusProvider(sessionId));
       ref.invalidate(myAttendanceSummaryProvider);
-      await ref.read(attendanceStatusProvider(sessionId).future);
+      // A failed status refresh must not undo an accepted check-in.
+      try {
+        await ref.read(attendanceStatusProvider(sessionId).future);
+      } catch (_) {
+        // The status provider retains its own error and can be retried.
+      }
       return result;
     } catch (error, stackTrace) {
-      state = {...state, sessionId: AsyncError(error, stackTrace)};
+      if (ref.mounted) {
+        state = {...state, sessionId: AsyncError(error, stackTrace)};
+      }
       return null;
     }
   }
+}
+
+Future<ScheduleState> _loadGrid(
+  ScheduleRepository repository, {
+  required StudentProfile student,
+  required List<AcademicTerm> terms,
+  required AcademicTerm term,
+  required int week,
+}) async {
+  final grid = await repository.getGrid(
+    termIdEnc: term.idEnc,
+    groupIdEnc: student.groupIdEnc,
+    week: week,
+  );
+  final filtered = filterForStudent(grid.sessions, student);
+  if (kDebugMode) {
+    final byDay = <int, int>{};
+    for (final session in filtered.sessions) {
+      byDay.update(
+        session.date.weekday,
+        (count) => count + 1,
+        ifAbsent: () => 1,
+      );
+    }
+    debugPrint(
+      '[schedule] sourceSessions=${grid.rawSessionCount} '
+      'studentSubgroups=${student.subgroupIdsEnc.length} '
+      'filteredSessions=${filtered.sessions.length} '
+      'invalidDates=${grid.invalidDateCount} byWeekday=$byDay',
+    );
+  }
+  return ScheduleState(
+    student: student,
+    terms: terms,
+    term: term,
+    week: week,
+    sessions: filtered.sessions,
+    dates: grid.dates,
+    invalidDateCount: grid.invalidDateCount,
+    undeterminedCount: filtered.undeterminedCount,
+  );
 }

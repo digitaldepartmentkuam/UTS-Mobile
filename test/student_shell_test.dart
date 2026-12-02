@@ -221,6 +221,31 @@ Future<(ProviderContainer, _AuthRepo, _ScheduleRepo, _SummaryRepo)> _pumpShell(
 }
 
 void main() {
+  testWidgets('existing Dock stays usable on wide screens and after resizing', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(1280, 900);
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final (container, _, repo, _) = await _pumpShell(tester);
+    addTearDown(container.dispose);
+    expect(find.byKey(const Key('student-navigation-bar')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('student-tab-schedule')));
+    await tester.pumpAndSettle();
+    final calls = repo.gridCalls;
+    await tester.tap(find.byKey(const Key('student-tab-profile')));
+    await tester.pumpAndSettle();
+    expect(find.text('Test Student'), findsWidgets);
+    tester.view.physicalSize = const Size(390, 844);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('student-navigation-bar')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('student-tab-schedule')));
+    await tester.pumpAndSettle();
+    expect(repo.gridCalls, calls);
+    expect(tester.takeException(), isNull);
+  });
+
   test('uses the centralized UTS brand color', () {
     expect(AppColors.primary, const Color(0xFF0F52BA));
   });

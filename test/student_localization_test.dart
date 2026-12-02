@@ -1,8 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-
 import 'package:flutter_application_1/core/providers/locale_provider.dart';
 import 'package:flutter_application_1/features/auth/application/auth_controller.dart';
 import 'package:flutter_application_1/features/auth/login_screen.dart';
@@ -16,15 +12,19 @@ import 'package:flutter_application_1/features/student/profile/presentation/prof
 import 'package:flutter_application_1/features/student/profile/presentation/profile_detail_screens.dart';
 import 'package:flutter_application_1/features/student/profile/presentation/profile_labels.dart';
 import 'package:flutter_application_1/features/student/schedule/application/schedule_references_controller.dart';
-import 'package:flutter_application_1/features/student/schedule/domain/schedule_references.dart';
 import 'package:flutter_application_1/features/student/schedule/domain/schedule_models.dart';
+import 'package:flutter_application_1/features/student/schedule/domain/schedule_references.dart';
 import 'package:flutter_application_1/features/student/schedule/presentation/widgets/lesson_card.dart';
+import 'package:flutter_application_1/features/student/shared/academic_localizations.dart';
 import 'package:flutter_application_1/features/student/syllabus/application/syllabus_providers.dart';
 import 'package:flutter_application_1/features/student/syllabus/domain/syllabus_models.dart';
 import 'package:flutter_application_1/features/student/syllabus/presentation/syllabus_details_screen.dart';
 import 'package:flutter_application_1/features/student/syllabus/presentation/syllabus_material_screen.dart';
-import 'package:flutter_application_1/l10n/student_localizations.dart';
-
+import 'package:flutter_application_1/l10n/app_localizations.dart';
+import 'package:flutter_application_1/l10n/localized_formatters.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'syllabus/syllabus_fixture.dart';
 
 class _Card extends PersonCardController {
@@ -141,10 +141,15 @@ void main() {
       expect(find.text(l10n.studentUiEnterPassword), findsOneWidget);
     });
 
-    testWidgets('contact dialog localizes relationship codes in $language', (tester) async {
+    testWidgets('contact dialog localizes relationship codes in $language', (
+      tester,
+    ) async {
       await tester.pumpWidget(_app(locale, const ProfileContactsScreen()));
       await tester.pumpAndSettle();
-      await tester.scrollUntilVisible(find.text(l10n.studentUiAddContactPerson), 300);
+      await tester.scrollUntilVisible(
+        find.text(l10n.studentUiAddContactPerson),
+        300,
+      );
       await tester.tap(find.text(l10n.studentUiAddContactPerson));
       await tester.pumpAndSettle();
       expect(find.text(l10n.studentUiNewContactPerson), findsOneWidget);
@@ -175,7 +180,7 @@ void main() {
                 ),
                 Builder(
                   builder: (context) => Text(
-                    '${studentNumber(context, 1.5)} / ${studentSyllabusDate(context, '2026-12-15')}',
+                    '${localizedNumber(context, 1.5)} / ${localizedDate(context, '2026-12-15')}',
                     key: const Key('localized-formats'),
                   ),
                 ),
@@ -192,13 +197,13 @@ void main() {
       );
       expect(studentLessonType(context, 0), l10n.studentUiLecture);
       expect(studentTermName(context, '2'), l10n.studentUiSemesterNumber('2'));
-      expect(studentNumber(context, 1.5), language == 'en' ? '1.5' : '1,5');
+      expect(localizedNumber(context, 1.5), language == 'en' ? '1.5' : '1,5');
       expect(
-        studentTime(context, '13:05'),
+        localizedTime(context, '13:05'),
         language == 'en' ? '1:05 PM' : '13:05',
       );
       expect(
-        studentSyllabusDate(context, 'arbitrary server text'),
+        localizedDate(context, 'arbitrary server text'),
         'arbitrary server text',
       );
       expect(tester.takeException(), isNull);

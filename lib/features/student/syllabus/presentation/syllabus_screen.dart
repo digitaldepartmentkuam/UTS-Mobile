@@ -1,12 +1,13 @@
-import 'package:flutter_application_1/l10n/student_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/core/constants/app_colors.dart';
+import 'package:flutter_application_1/features/student/schedule/application/schedule_references_controller.dart';
+import 'package:flutter_application_1/features/student/shared/academic_localizations.dart';
+import 'package:flutter_application_1/features/student/syllabus/application/syllabus_providers.dart';
+import 'package:flutter_application_1/features/student/syllabus/domain/syllabus_models.dart';
+import 'package:flutter_application_1/features/student/syllabus/presentation/syllabus_details_screen.dart';
+import 'package:flutter_application_1/l10n/localization_extensions.dart';
+import 'package:flutter_application_1/l10n/localized_formatters.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-import '../../../../core/constants/app_colors.dart';
-import '../../schedule/application/schedule_references_controller.dart';
-import '../application/syllabus_providers.dart';
-import '../domain/syllabus_models.dart';
-import 'syllabus_details_screen.dart';
 
 class SyllabusScreen extends ConsumerWidget {
   const SyllabusScreen({super.key});
@@ -18,38 +19,41 @@ class SyllabusScreen extends ConsumerWidget {
     return Scaffold(
       backgroundColor: const Color(0xFFF4F2ED),
       appBar: AppBar(
-        title: Text(context.studentL10n.studentUiSyllabusModule),
+        title: Text(context.l10n.studentUiSyllabusModule),
         backgroundColor: Colors.transparent,
         surfaceTintColor: Colors.transparent,
       ),
       body: syllabi.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (_, _) => Center(
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(
-                  Icons.menu_book_outlined,
-                  size: 48,
-                  color: AppColors.primary,
-                ),
-                const SizedBox(height: 12),
-                Text(context.studentL10n.studentUiSyllabiLoadFailed),
-                TextButton(
-                  onPressed: () => ref.invalidate(syllabusListProvider),
-                  child: Text(context.studentL10n.studentUiRetry),
-                ),
-              ],
+        error: (_, _) {
+          final l10n = context.l10n;
+          return Center(
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(
+                    Icons.menu_book_outlined,
+                    size: 48,
+                    color: AppColors.primary,
+                  ),
+                  const SizedBox(height: 12),
+                  Text(l10n.studentUiSyllabiLoadFailed),
+                  TextButton(
+                    onPressed: () => ref.invalidate(syllabusListProvider),
+                    child: Text(l10n.studentUiRetry),
+                  ),
+                ],
+              ),
             ),
-          ),
-        ),
+          );
+        },
         data: (items) {
           // Лимит в 5 записей сохранён из предыдущей версии экрана.
           final visible = items.take(5).toList();
           if (visible.isEmpty) {
-            return Center(child: Text(context.studentL10n.studentUiNoSyllabi));
+            return Center(child: Text(context.l10n.studentUiNoSyllabi));
           }
           return ListView.builder(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 110),
@@ -58,7 +62,7 @@ class SyllabusScreen extends ConsumerWidget {
               final item = visible[index];
               final subject =
                   references.value?.subjects[item.subjectIdEnc] ??
-                  context.studentL10n.studentUiSubject;
+                  context.l10n.studentUiSubject;
               return _SyllabusListCard(item: item, subject: subject);
             },
           );
@@ -139,7 +143,7 @@ class _SyllabusListCard extends StatelessWidget {
               ),
               const SizedBox(height: 12),
               Text(
-                context.studentL10n.studentUiSemesterCredits(
+                context.l10n.studentUiSemesterCredits(
                   studentSemesterName(context, semester),
                   studentCredits(context, credits),
                 ),
@@ -153,8 +157,9 @@ class _SyllabusListCard extends StatelessWidget {
                   author,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.bodySmall
-                      ?.copyWith(color: const Color(0x9E111111)),
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: const Color(0x9E111111),
+                  ),
                 ),
               ],
             ],
@@ -175,7 +180,7 @@ Future<void> _openSyllabus(
   final versions = item.syllabi;
   if (versions.isEmpty) {
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(context.studentL10n.studentUiSyllabusNotCreated)),
+      SnackBar(content: Text(context.l10n.studentUiSyllabusNotCreated)),
     );
     return;
   }
@@ -212,32 +217,36 @@ class _EnrollmentPickerSheet extends StatelessWidget {
   final List<SyllabusVersionRef> versions;
 
   @override
-  Widget build(BuildContext context) => SafeArea(
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: EdgeInsets.fromLTRB(20, 4, 20, 8),
-          child: Text(
-            context.studentL10n.studentUiChooseEnrollment,
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
-          ),
-        ),
-        for (final (index, version) in versions.indexed)
-          ListTile(
-            leading: const Icon(Icons.badge_outlined, color: AppColors.primary),
-            title: Text(
-              version.enrollmentTypeName ??
-                  context.studentL10n.studentUiVariant(
-                    studentNumber(context, index + 1),
-                  ),
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return SafeArea(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: EdgeInsets.fromLTRB(20, 4, 20, 8),
+            child: Text(
+              l10n.studentUiChooseEnrollment,
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
             ),
-            onTap: () => Navigator.of(context).pop(version),
           ),
-      ],
-    ),
-  );
+          for (final (index, version) in versions.indexed)
+            ListTile(
+              leading: const Icon(
+                Icons.badge_outlined,
+                color: AppColors.primary,
+              ),
+              title: Text(
+                version.enrollmentTypeName ??
+                    l10n.studentUiVariant(localizedNumber(context, index + 1)),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
+              onTap: () => Navigator.of(context).pop(version),
+            ),
+        ],
+      ),
+    );
+  }
 }

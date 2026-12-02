@@ -1,18 +1,18 @@
-import 'package:flutter_application_1/l10n/student_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/core/constants/app_colors.dart';
+import 'package:flutter_application_1/features/auth/application/auth_controller.dart';
+import 'package:flutter_application_1/features/auth/domain/auth_repository.dart';
+import 'package:flutter_application_1/features/student/profile/application/person_card_controller.dart';
+import 'package:flutter_application_1/features/student/profile/data/api_person_card_repository.dart';
+import 'package:flutter_application_1/features/student/profile/domain/person_card.dart';
+import 'package:flutter_application_1/features/student/profile/presentation/profile_card_forms.dart';
+import 'package:flutter_application_1/features/student/profile/presentation/profile_edit_forms.dart';
+import 'package:flutter_application_1/features/student/profile/presentation/profile_labels.dart';
+import 'package:flutter_application_1/l10n/app_localizations.dart';
+import 'package:flutter_application_1/l10n/localization_extensions.dart';
+import 'package:flutter_application_1/shared/widgets/student_glass_card.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-
-import '../../../../core/constants/app_colors.dart';
-import '../../../../shared/widgets/student_glass_card.dart';
-import '../../../auth/application/auth_controller.dart';
-import '../../../auth/domain/auth_repository.dart';
-import '../application/person_card_controller.dart';
-import '../data/api_person_card_repository.dart';
-import '../domain/person_card.dart';
-import 'profile_card_forms.dart';
-import 'profile_labels.dart';
-import 'profile_edit_forms.dart';
 
 const _cream = Color(0xFFF4F2ED);
 const _maxRelatives = 8;
@@ -22,15 +22,15 @@ final _contactEmail = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]{2,}$');
 final _latinName = RegExp(r"^[A-Za-z][A-Za-z '\-.]*$");
 final _iinDigits = RegExp(r'^\d{12}$');
 
-Map<String, String> _arrivalOptions(BuildContext context) => {
-  'local': context.studentL10n.studentUiLocal,
-  'came': context.studentL10n.studentUiCame,
-};
+Map<String, String> _arrivalOptions(BuildContext context) {
+  final l10n = context.l10n;
+  return {'local': l10n.studentUiLocal, 'came': l10n.studentUiCame};
+}
 
-Map<String, String> _bornAbroadOptions(BuildContext context) => {
-  'yes': context.studentL10n.studentUiYesAbroad,
-  'no': context.studentL10n.studentUiNo,
-};
+Map<String, String> _bornAbroadOptions(BuildContext context) {
+  final l10n = context.l10n;
+  return {'yes': l10n.studentUiYesAbroad, 'no': l10n.studentUiNo};
+}
 
 const _identityGapLeaves = {
   'lastNameLatin',
@@ -49,8 +49,9 @@ String? _identityGapLabel(BuildContext context, String key) {
   final personal =
       key == leaf || key.startsWith('personal.') || key.startsWith('personal[');
   if (!personal) return null;
-  if (leaf == 'iin') return context.studentL10n.studentUiIin;
-  return cardFieldLabels(context.studentL10n)[leaf];
+  final l10n = context.l10n;
+  if (leaf == 'iin') return l10n.studentUiIin;
+  return cardFieldLabels(l10n)[leaf];
 }
 
 /// Что ещё должен указать студент, чтобы анкета ушла на утверждение.
@@ -61,39 +62,37 @@ List<String> _personalApprovalGaps(BuildContext context, PersonCard card) {
   ];
   if (fromServer.isNotEmpty) return fromServer;
   final personal = card.personal;
+  final l10n = context.l10n;
   return [
-    if ((personal.lastNameLatin ?? '').isEmpty)
-      context.studentL10n.studentUiLatinLastName,
-    if ((personal.firstNameLatin ?? '').isEmpty)
-      context.studentL10n.studentUiLatinFirstName,
-    if (!personal.hasIin) context.studentL10n.studentUiIin,
-    if (personal.birthDate == null) context.studentL10n.studentUiBirthDateField,
-    if ((personal.sex ?? '').isEmpty) context.studentL10n.studentUiSexField,
-    if ((personal.nationality ?? '').isEmpty)
-      context.studentL10n.studentUiNationalityField,
-    if ((personal.citizenship ?? '').isEmpty)
-      context.studentL10n.studentUiCitizenshipField,
+    if ((personal.lastNameLatin ?? '').isEmpty) l10n.studentUiLatinLastName,
+    if ((personal.firstNameLatin ?? '').isEmpty) l10n.studentUiLatinFirstName,
+    if (!personal.hasIin) l10n.studentUiIin,
+    if (personal.birthDate == null) l10n.studentUiBirthDateField,
+    if ((personal.sex ?? '').isEmpty) l10n.studentUiSexField,
+    if ((personal.nationality ?? '').isEmpty) l10n.studentUiNationalityField,
+    if ((personal.citizenship ?? '').isEmpty) l10n.studentUiCitizenshipField,
   ];
 }
 
 String _personalNotice(BuildContext context, PersonCard card) {
+  final l10n = context.l10n;
   if (!card.personalDataAvailable) {
-    return context.studentL10n.studentUiPersonalUnavailable;
+    return l10n.studentUiPersonalUnavailable;
   }
   final verified = card.personal.verifiedAt != null || card.state == 'Verified';
   if (verified) {
-    return context.studentL10n.studentUiPersonalVerified;
+    return l10n.studentUiPersonalVerified;
   }
   if (!card.can.editPersonal) {
-    return context.studentL10n.studentUiPersonalLocked;
+    return l10n.studentUiPersonalLocked;
   }
   if (card.state == 'Waiting') {
-    return context.studentL10n.studentUiPersonalWaiting;
+    return l10n.studentUiPersonalWaiting;
   }
-  final intro = context.studentL10n.studentUiPersonalIntro;
+  final intro = l10n.studentUiPersonalIntro;
   final gaps = _personalApprovalGaps(context, card);
   if (gaps.isEmpty) return intro;
-  return context.studentL10n.studentUiApprovalMissing(intro, gaps.join(', '));
+  return l10n.studentUiApprovalMissing(intro, gaps.join(', '));
 }
 
 /// Личные данные студента: он заполняет их сам, затем ждёт утверждения учебным отделом.
@@ -102,13 +101,14 @@ class ProfilePersonalDataScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => _CardScaffold(
-    title: context.studentL10n.studentUiPersonalData,
+    title: context.l10n.studentUiPersonalData,
     builder: (context, ref, card) {
       final p = card.personal;
       final names = _Names.of(context, ref);
       final verified = p.verifiedAt != null || card.state == 'Verified';
       final editable =
           card.can.editPersonal && card.personalDataAvailable && !verified;
+      final l10n = context.l10n;
       return [
         StudentGlassCard(
           child: Padding(
@@ -120,7 +120,7 @@ class ProfilePersonalDataScreen extends StatelessWidget {
                   icon: verified
                       ? Icons.lock_outline_rounded
                       : Icons.person_outline_rounded,
-                  title: context.studentL10n.studentUiPersonalData,
+                  title: l10n.studentUiPersonalData,
                   card: card,
                 ),
                 const SizedBox(height: 12),
@@ -128,7 +128,7 @@ class ProfilePersonalDataScreen extends StatelessWidget {
                 if (card.can.writeNote) ...[
                   const SizedBox(height: 8),
                   _EditButton(
-                    label: context.studentL10n.studentUiReportError,
+                    label: l10n.studentUiReportError,
                     icon: Icons.flag_outlined,
                     onPressed: () => _showReportDialog(context),
                   ),
@@ -160,63 +160,64 @@ List<Widget> _personalFieldGroups(
   final bornAbroad = p.bornAbroad == null
       ? null
       : (p.bornAbroad! ? 'yes' : 'no');
+  final l10n = context.l10n;
   return [
     _ContactsGroup(
-      title: context.studentL10n.studentUiLatinNames,
+      title: l10n.studentUiLatinNames,
       rows: [
         _personalTextRow(
           context,
           ref,
           enabled: editable,
           icon: Icons.badge_outlined,
-          title: context.studentL10n.studentUiLastName,
+          title: l10n.studentUiLastName,
           value: p.lastNameLatin,
           fieldKey: 'lastNameLatin',
           editKey: const Key('personal-field-last-name'),
           highlightEmpty: true,
           validator: (value) => _latinOrEmpty(context, value),
           capitalization: TextCapitalization.words,
-          subtitle: context.studentL10n.studentUiLatinNameHint,
+          subtitle: l10n.studentUiLatinNameHint,
         ),
         _personalTextRow(
           context,
           ref,
           enabled: editable,
           icon: Icons.badge_outlined,
-          title: context.studentL10n.studentUiFirstName,
+          title: l10n.studentUiFirstName,
           value: p.firstNameLatin,
           fieldKey: 'firstNameLatin',
           editKey: const Key('personal-field-first-name'),
           highlightEmpty: true,
           validator: (value) => _latinOrEmpty(context, value),
           capitalization: TextCapitalization.words,
-          subtitle: context.studentL10n.studentUiLatinNameHint,
+          subtitle: l10n.studentUiLatinNameHint,
         ),
         _personalTextRow(
           context,
           ref,
           enabled: editable,
           icon: Icons.badge_outlined,
-          title: context.studentL10n.studentUiMiddleName,
+          title: l10n.studentUiMiddleName,
           value: p.middleNameLatin,
           fieldKey: 'middleNameLatin',
           editKey: const Key('personal-field-middle-name'),
           validator: (value) => _latinOrEmpty(context, value),
           capitalization: TextCapitalization.words,
-          subtitle: context.studentL10n.studentUiLatinHint,
+          subtitle: l10n.studentUiLatinHint,
         ),
       ],
     ),
     const SizedBox(height: 18),
     _ContactsGroup(
-      title: context.studentL10n.studentUiPreviousNames,
+      title: l10n.studentUiPreviousNames,
       rows: [
         _personalTextRow(
           context,
           ref,
           enabled: editable,
           icon: Icons.history_rounded,
-          title: context.studentL10n.studentUiPreviousLastName,
+          title: l10n.studentUiPreviousLastName,
           value: p.prevLastName,
           fieldKey: 'prevLastName',
           editKey: const Key('personal-field-prev-last'),
@@ -227,7 +228,7 @@ List<Widget> _personalFieldGroups(
           ref,
           enabled: editable,
           icon: Icons.history_rounded,
-          title: context.studentL10n.studentUiPreviousFirstName,
+          title: l10n.studentUiPreviousFirstName,
           value: p.prevFirstName,
           fieldKey: 'prevFirstName',
           editKey: const Key('personal-field-prev-first'),
@@ -238,7 +239,7 @@ List<Widget> _personalFieldGroups(
           ref,
           enabled: editable,
           icon: Icons.history_rounded,
-          title: context.studentL10n.studentUiPreviousMiddleName,
+          title: l10n.studentUiPreviousMiddleName,
           value: p.prevMiddleName,
           fieldKey: 'prevMiddleName',
           editKey: const Key('personal-field-prev-middle'),
@@ -248,11 +249,11 @@ List<Widget> _personalFieldGroups(
     ),
     const SizedBox(height: 18),
     _ContactsGroup(
-      title: context.studentL10n.studentUiBasic,
+      title: l10n.studentUiBasic,
       rows: [
         if (p.hasIin)
           _RevealRow(
-            label: context.studentL10n.studentUiIin,
+            label: l10n.studentUiIin,
             masked: p.iinMasked,
             editKey: const Key('personal-field-iin'),
             onReveal: card.can.revealIds ? _revealer(ref, 'iin') : null,
@@ -261,9 +262,9 @@ List<Widget> _personalFieldGroups(
         else
           _ContactRow(
             icon: Icons.pin_outlined,
-            label: context.studentL10n.studentUiIin,
+            label: l10n.studentUiIin,
             value: null,
-            emptyLabel: context.studentL10n.studentUiNotSpecifiedMasculine,
+            emptyLabel: l10n.studentUiNotSpecifiedMasculine,
             highlightEmpty: true,
             editKey: const Key('personal-field-iin'),
             onEdit: editable ? () => _showIinDialog(context, ref, p) : null,
@@ -272,7 +273,7 @@ List<Widget> _personalFieldGroups(
           context,
           ref,
           enabled: editable,
-          title: context.studentL10n.studentUiBirthDate,
+          title: l10n.studentUiBirthDate,
           value: p.birthDate,
           fieldKey: 'birthDate',
           editKey: const Key('personal-field-birth'),
@@ -284,10 +285,10 @@ List<Widget> _personalFieldGroups(
           ref,
           enabled: editable,
           icon: Icons.wc_outlined,
-          title: context.studentL10n.studentUiSex,
-          shown: labelOf(sexLabels(context.studentL10n), p.sex),
+          title: l10n.studentUiSex,
+          shown: labelOf(sexLabels(l10n), p.sex),
           current: p.sex,
-          options: sexLabels(context.studentL10n),
+          options: sexLabels(l10n),
           editKey: const Key('personal-field-sex'),
           fieldKey: 'sex',
           highlightEmpty: true,
@@ -297,7 +298,7 @@ List<Widget> _personalFieldGroups(
           ref,
           enabled: editable,
           icon: Icons.flag_outlined,
-          title: context.studentL10n.studentUiNationality,
+          title: l10n.studentUiNationality,
           shown: names.text('nationality', p.nationality),
           current: p.nationality,
           kind: 'nationality',
@@ -310,7 +311,7 @@ List<Widget> _personalFieldGroups(
           ref,
           enabled: editable,
           icon: Icons.public_outlined,
-          title: context.studentL10n.studentUiCitizenship,
+          title: l10n.studentUiCitizenship,
           shown: names.text('country', p.citizenship),
           current: p.citizenship,
           kind: 'country',
@@ -323,10 +324,10 @@ List<Widget> _personalFieldGroups(
           ref,
           enabled: editable,
           icon: Icons.favorite_outline_rounded,
-          title: context.studentL10n.studentUiMaritalStatus,
-          shown: labelOf(maritalLabels(context.studentL10n), p.maritalStatus),
+          title: l10n.studentUiMaritalStatus,
+          shown: labelOf(maritalLabels(l10n), p.maritalStatus),
           current: p.maritalStatus,
-          options: maritalLabels(context.studentL10n),
+          options: maritalLabels(l10n),
           editKey: const Key('personal-field-marital'),
           fieldKey: 'maritalStatus',
         ),
@@ -334,14 +335,14 @@ List<Widget> _personalFieldGroups(
     ),
     const SizedBox(height: 18),
     _ContactsGroup(
-      title: context.studentL10n.studentUiArrivalBirthplace,
+      title: l10n.studentUiArrivalBirthplace,
       rows: [
         _personalChoiceRow(
           context,
           ref,
           enabled: editable,
           icon: Icons.home_work_outlined,
-          title: context.studentL10n.studentUiArrivalFrom,
+          title: l10n.studentUiArrivalFrom,
           shown: arrival == null ? null : _arrivalOptions(context)[arrival],
           current: arrival,
           options: _arrivalOptions(context),
@@ -360,7 +361,7 @@ List<Widget> _personalFieldGroups(
           ref,
           enabled: editable,
           icon: Icons.public_outlined,
-          title: context.studentL10n.studentUiArrivalCountry,
+          title: l10n.studentUiArrivalCountry,
           shown: names.text('country', p.cameFromCountry),
           current: p.cameFromCountry,
           kind: 'country',
@@ -373,7 +374,7 @@ List<Widget> _personalFieldGroups(
           ref,
           enabled: editable,
           icon: Icons.map_outlined,
-          title: context.studentL10n.studentUiArrivalRegion,
+          title: l10n.studentUiArrivalRegion,
           shown: names.text('region', p.cameFromRegion),
           current: p.cameFromRegion,
           kind: 'region',
@@ -386,7 +387,7 @@ List<Widget> _personalFieldGroups(
           ref,
           enabled: editable,
           icon: Icons.place_outlined,
-          title: context.studentL10n.studentUiBirthplace,
+          title: l10n.studentUiBirthplace,
           value: p.birthPlace,
           fieldKey: 'birthPlace',
           editKey: const Key('personal-field-birth-place'),
@@ -397,7 +398,7 @@ List<Widget> _personalFieldGroups(
           ref,
           enabled: editable,
           icon: Icons.flight_takeoff_outlined,
-          title: context.studentL10n.studentUiBornAbroad,
+          title: l10n.studentUiBornAbroad,
           shown: bornAbroad == null
               ? null
               : _bornAbroadOptions(context)[bornAbroad],
@@ -411,14 +412,14 @@ List<Widget> _personalFieldGroups(
     ),
     const SizedBox(height: 18),
     _ContactsGroup(
-      title: context.studentL10n.studentUiRegistration,
+      title: l10n.studentUiRegistration,
       rows: [
         _personalTextRow(
           context,
           ref,
           enabled: editable,
           icon: Icons.location_city_outlined,
-          title: context.studentL10n.studentUiLocality,
+          title: l10n.studentUiLocality,
           value: p.regPlace,
           fieldKey: 'regPlace',
           editKey: const Key('personal-field-reg-place'),
@@ -429,7 +430,7 @@ List<Widget> _personalFieldGroups(
           ref,
           enabled: editable,
           icon: Icons.signpost_outlined,
-          title: context.studentL10n.studentUiAddress,
+          title: l10n.studentUiAddress,
           value: p.regAddress,
           fieldKey: 'regAddress',
           editKey: const Key('personal-field-reg-address'),
@@ -443,7 +444,7 @@ List<Widget> _personalFieldGroups(
 String? _latinOrEmpty(BuildContext context, String value) {
   final text = value.trim();
   if (text.isEmpty || _latinName.hasMatch(text)) return null;
-  return context.studentL10n.studentUiLatinOnly;
+  return context.l10n.studentUiLatinOnly;
 }
 
 _ContactRow _personalTextRow(
@@ -463,7 +464,7 @@ _ContactRow _personalTextRow(
   icon: icon,
   label: title,
   value: value,
-  emptyLabel: context.studentL10n.studentUiNotFilled,
+  emptyLabel: context.l10n.studentUiNotFilled,
   highlightEmpty: highlightEmpty,
   editKey: editKey,
   onEdit: enabled
@@ -472,16 +473,15 @@ _ContactRow _personalTextRow(
           builder: (_) => _FieldEditDialog(
             icon: icon,
             title: title,
-            subtitle: subtitle ?? context.studentL10n.studentUiClearValueHint,
+            subtitle: subtitle ?? context.l10n.studentUiClearValueHint,
             fieldLabel: title,
             initialValue: value ?? '',
             capitalization: capitalization,
             validator: validator,
-            onSave: (text) =>
-                _savePersonalChange(context.studentL10n, ref, (body) {
-                  final trimmed = text.trim();
-                  body[fieldKey] = trimmed.isEmpty ? null : trimmed;
-                }),
+            onSave: (text) => _savePersonalChange(context.l10n, ref, (body) {
+              final trimmed = text.trim();
+              body[fieldKey] = trimmed.isEmpty ? null : trimmed;
+            }),
           ),
         )
       : null,
@@ -501,7 +501,7 @@ _ContactRow _personalDateRow(
   icon: Icons.calendar_today_outlined,
   label: title,
   value: _formatDate(context, value),
-  emptyLabel: context.studentL10n.studentUiNotFilled,
+  emptyLabel: context.l10n.studentUiNotFilled,
   highlightEmpty: highlightEmpty,
   editKey: editKey,
   onEdit: enabled
@@ -510,10 +510,9 @@ _ContactRow _personalDateRow(
           title: title,
           value: value,
           lastDate: lastDate,
-          onSave: (date) =>
-              _savePersonalChange(context.studentL10n, ref, (body) {
-                body[fieldKey] = date == null ? null : isoDate(date);
-              }),
+          onSave: (date) => _savePersonalChange(context.l10n, ref, (body) {
+            body[fieldKey] = date == null ? null : isoDate(date);
+          }),
         )
       : null,
 );
@@ -540,7 +539,7 @@ _ContactRow _personalChoiceRow(
   icon: icon,
   label: title,
   value: shown,
-  emptyLabel: context.studentL10n.studentUiNotSpecified,
+  emptyLabel: context.l10n.studentUiNotSpecified,
   highlightEmpty: highlightEmpty,
   editKey: editKey,
   onEdit: enabled
@@ -551,11 +550,8 @@ _ContactRow _personalChoiceRow(
           options: options,
           onSave: (value) =>
               (save ??
-              ((ref, change) => _savePersonalChange(
-                context.studentL10n,
-                ref,
-                change,
-              )))(ref, (body) {
+              ((ref, change) =>
+                  _savePersonalChange(context.l10n, ref, change)))(ref, (body) {
                 if (apply != null) {
                   apply(body, value);
                 } else if (fieldKey != null) {
@@ -588,7 +584,7 @@ _ContactRow _personalListRow(
   icon: icon,
   label: title,
   value: shown,
-  emptyLabel: context.studentL10n.studentUiNotSpecified,
+  emptyLabel: context.l10n.studentUiNotSpecified,
   highlightEmpty: highlightEmpty,
   editKey: editKey,
   onEdit: enabled
@@ -597,9 +593,7 @@ _ContactRow _personalListRow(
           if (!context.mounted || options == null) return;
           if (options.isEmpty) {
             ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(context.studentL10n.studentUiNoReferenceValues),
-              ),
+              SnackBar(content: Text(context.l10n.studentUiNoReferenceValues)),
             );
             return;
           }
@@ -611,7 +605,7 @@ _ContactRow _personalListRow(
             onSave: (value) =>
                 (save ??
                 ((ref, change) => _savePersonalChange(
-                  context.studentL10n,
+                  context.l10n,
                   ref,
                   change,
                 )))(ref, (body) {
@@ -642,9 +636,7 @@ Future<Map<String, String>?> _refOptions(
   } catch (_) {
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(context.studentL10n.studentUiReferenceLoadFailed),
-        ),
+        SnackBar(content: Text(context.l10n.studentUiReferenceLoadFailed)),
       );
     }
     return null;
@@ -664,7 +656,7 @@ _ContactRow _documentTextRow(
   icon: Icons.badge_outlined,
   label: title,
   value: value,
-  emptyLabel: context.studentL10n.studentUiNotFilled,
+  emptyLabel: context.l10n.studentUiNotFilled,
   editKey: editKey,
   onEdit: enabled
       ? () => showDialog<void>(
@@ -672,15 +664,14 @@ _ContactRow _documentTextRow(
           builder: (_) => _FieldEditDialog(
             icon: Icons.badge_outlined,
             title: title,
-            subtitle: context.studentL10n.studentUiClearValueHint,
+            subtitle: context.l10n.studentUiClearValueHint,
             fieldLabel: title,
             initialValue: value ?? '',
             capitalization: capitalization,
-            onSave: (text) =>
-                _saveDocumentChange(context.studentL10n, ref, (body) {
-                  final trimmed = text.trim();
-                  body[fieldKey] = trimmed.isEmpty ? null : trimmed;
-                }),
+            onSave: (text) => _saveDocumentChange(context.l10n, ref, (body) {
+              final trimmed = text.trim();
+              body[fieldKey] = trimmed.isEmpty ? null : trimmed;
+            }),
           ),
         )
       : null,
@@ -699,7 +690,7 @@ _ContactRow _documentDateRow(
   icon: Icons.calendar_today_outlined,
   label: title,
   value: _formatDate(context, value),
-  emptyLabel: context.studentL10n.studentUiNotFilled,
+  emptyLabel: context.l10n.studentUiNotFilled,
   editKey: editKey,
   onEdit: enabled
       ? () => _showPersonalDateDialog(
@@ -707,10 +698,9 @@ _ContactRow _documentDateRow(
           title: title,
           value: value,
           lastDate: lastDate,
-          onSave: (date) =>
-              _saveDocumentChange(context.studentL10n, ref, (body) {
-                body[fieldKey] = date == null ? null : isoDate(date);
-              }),
+          onSave: (date) => _saveDocumentChange(context.l10n, ref, (body) {
+            body[fieldKey] = date == null ? null : isoDate(date);
+          }),
         )
       : null,
 );
@@ -721,21 +711,23 @@ Future<void> _showDocumentNumberDialog(
   CardDocument document,
 ) => showDialog<void>(
   context: context,
-  builder: (_) => _MaskedValueDialog(
-    title: context.studentL10n.studentUiDocumentNumber,
-    subtitle: document.hasNumber
-        ? context.studentL10n.studentUiExistingNumber(
-            document.numberMasked ?? context.studentL10n.studentUiNumber,
-          )
-        : context.studentL10n.studentUiNumberEmptyHint,
-    hasValue: document.hasNumber,
-    clearLabel: context.studentL10n.studentUiDeleteNumber,
-    onSave: (number, clear) =>
-        _saveDocumentChange(context.studentL10n, ref, (body) {
-          body['number'] = clear ? null : number;
-          body['clearNumber'] = clear;
-        }),
-  ),
+  builder: (_) {
+    final l10n = context.l10n;
+    return _MaskedValueDialog(
+      title: l10n.studentUiDocumentNumber,
+      subtitle: document.hasNumber
+          ? l10n.studentUiExistingNumber(
+              document.numberMasked ?? l10n.studentUiNumber,
+            )
+          : l10n.studentUiNumberEmptyHint,
+      hasValue: document.hasNumber,
+      clearLabel: l10n.studentUiDeleteNumber,
+      onSave: (number, clear) => _saveDocumentChange(context.l10n, ref, (body) {
+        body['number'] = clear ? null : number;
+        body['clearNumber'] = clear;
+      }),
+    );
+  },
 );
 
 Future<String?> _saveDocumentChange(
@@ -809,11 +801,10 @@ Future<void> _showIinDialog(
   builder: (_) => _IinEditDialog(
     hasIin: personal.hasIin,
     masked: personal.iinMasked,
-    onSave: (iin, clear) =>
-        _savePersonalChange(context.studentL10n, ref, (body) {
-          body['iin'] = clear ? null : iin;
-          body['clearIin'] = clear;
-        }),
+    onSave: (iin, clear) => _savePersonalChange(context.l10n, ref, (body) {
+      body['iin'] = clear ? null : iin;
+      body['clearIin'] = clear;
+    }),
   ),
 );
 
@@ -823,11 +814,12 @@ class ProfileDocumentScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => _CardScaffold(
-    title: context.studentL10n.studentUiIdentityDocument,
+    title: context.l10n.studentUiIdentityDocument,
     builder: (context, ref, card) {
       final d = card.document;
       final names = _Names.of(context, ref);
       final editable = card.can.editPersonal && card.personalDataAvailable;
+      final l10n = context.l10n;
       return [
         StudentGlassCard(
           child: Padding(
@@ -837,17 +829,17 @@ class ProfileDocumentScreen extends StatelessWidget {
               children: [
                 _HeaderRow(
                   icon: Icons.badge_outlined,
-                  title: context.studentL10n.studentUiDocument,
+                  title: l10n.studentUiDocument,
                   card: card,
                 ),
                 if (!card.personalDataAvailable) ...[
                   const SizedBox(height: 12),
-                  _Notice(context.studentL10n.studentUiDocumentUnavailable),
+                  _Notice(l10n.studentUiDocumentUnavailable),
                 ],
                 if (card.can.writeNote) ...[
                   const SizedBox(height: 12),
                   _EditButton(
-                    label: context.studentL10n.studentUiReportError,
+                    label: l10n.studentUiReportError,
                     icon: Icons.flag_outlined,
                     onPressed: () => _showReportDialog(context),
                   ),
@@ -858,26 +850,26 @@ class ProfileDocumentScreen extends StatelessWidget {
         ),
         const SizedBox(height: 18),
         _ContactsGroup(
-          title: context.studentL10n.studentUiIdentityDocument,
+          title: l10n.studentUiIdentityDocument,
           rows: [
             _personalChoiceRow(
               context,
               ref,
               enabled: editable,
               icon: Icons.badge_outlined,
-              title: context.studentL10n.studentUiDocumentKind,
-              shown: labelOf(documentKindLabels(context.studentL10n), d.kind),
+              title: l10n.studentUiDocumentKind,
+              shown: labelOf(documentKindLabels(l10n), d.kind),
               current: d.kind,
-              options: documentKindLabels(context.studentL10n),
+              options: documentKindLabels(l10n),
               editKey: const Key('document-field-kind'),
               fieldKey: 'kind',
               save: (ref, change) =>
-                  _saveDocumentChange(context.studentL10n, ref, change),
+                  _saveDocumentChange(context.l10n, ref, change),
               highlightEmpty: true,
             ),
             if (d.hasNumber)
               _RevealRow(
-                label: context.studentL10n.studentUiDocumentNumber,
+                label: l10n.studentUiDocumentNumber,
                 masked: d.numberMasked,
                 editKey: const Key('document-field-number'),
                 onReveal: card.can.revealIds
@@ -890,9 +882,9 @@ class ProfileDocumentScreen extends StatelessWidget {
             else
               _ContactRow(
                 icon: Icons.pin_outlined,
-                label: context.studentL10n.studentUiDocumentNumber,
+                label: l10n.studentUiDocumentNumber,
                 value: null,
-                emptyLabel: context.studentL10n.studentUiNotSpecifiedMasculine,
+                emptyLabel: l10n.studentUiNotSpecifiedMasculine,
                 highlightEmpty: true,
                 editKey: const Key('document-field-number'),
                 onEdit: editable
@@ -903,7 +895,7 @@ class ProfileDocumentScreen extends StatelessWidget {
               context,
               ref,
               enabled: editable,
-              title: context.studentL10n.studentUiSeries,
+              title: l10n.studentUiSeries,
               value: d.series,
               fieldKey: 'series',
               editKey: const Key('document-field-series'),
@@ -912,7 +904,7 @@ class ProfileDocumentScreen extends StatelessWidget {
               context,
               ref,
               enabled: editable,
-              title: context.studentL10n.studentUiIssueDate,
+              title: l10n.studentUiIssueDate,
               value: d.issuedOn,
               fieldKey: 'issuedOn',
               editKey: const Key('document-field-issued'),
@@ -922,7 +914,7 @@ class ProfileDocumentScreen extends StatelessWidget {
               context,
               ref,
               enabled: editable,
-              title: context.studentL10n.studentUiValidUntil,
+              title: l10n.studentUiValidUntil,
               value: d.validUntil,
               fieldKey: 'validUntil',
               editKey: const Key('document-field-until'),
@@ -933,20 +925,20 @@ class ProfileDocumentScreen extends StatelessWidget {
               ref,
               enabled: editable,
               icon: Icons.account_balance_outlined,
-              title: context.studentL10n.studentUiIssuer,
+              title: l10n.studentUiIssuer,
               shown: names.text('doc_issuer', d.issuer),
               current: d.issuer,
               kind: 'doc_issuer',
               fieldKey: 'issuer',
               editKey: const Key('document-field-issuer'),
               save: (ref, change) =>
-                  _saveDocumentChange(context.studentL10n, ref, change),
+                  _saveDocumentChange(context.l10n, ref, change),
             ),
             _documentTextRow(
               context,
               ref,
               enabled: editable,
-              title: context.studentL10n.studentUiOtherIssuer,
+              title: l10n.studentUiOtherIssuer,
               value: d.issuerText,
               fieldKey: 'issuerText',
               editKey: const Key('document-field-issuer-text'),
@@ -966,19 +958,20 @@ class ProfileContactsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => _CardScaffold(
-    title: context.studentL10n.studentUiContacts,
+    title: context.l10n.studentUiContacts,
     builder: (context, ref, card) {
       final c = card.contacts;
       final user = ref.watch(authStateProvider).user;
       final phone = displayPhone(c.phone ?? user?.phoneNumber);
       final canEdit = card.can.editContacts;
+      final l10n = context.l10n;
       return [
         _ContactsGroup(
-          title: context.studentL10n.studentUiPrimaryContacts,
+          title: l10n.studentUiPrimaryContacts,
           rows: [
             _ContactRow(
               icon: Icons.phone_outlined,
-              label: context.studentL10n.studentUiPhone,
+              label: l10n.studentUiPhone,
               value: phone.isEmpty ? null : phone,
               onEdit: user == null
                   ? null
@@ -990,11 +983,11 @@ class ProfileContactsScreen extends StatelessWidget {
               ref,
               enabled: canEdit,
               icon: Icons.mail_outline_rounded,
-              title: context.studentL10n.studentUiEmail,
+              title: l10n.studentUiEmail,
               value: c.email,
               fieldKey: 'email',
               editKey: const Key('contact-field-email'),
-              emptyLabel: context.studentL10n.studentUiNotFilled,
+              emptyLabel: l10n.studentUiNotFilled,
               highlightEmpty: true,
               keyboardType: TextInputType.emailAddress,
               validator: (value) => _emailOrEmpty(context, value),
@@ -1004,7 +997,7 @@ class ProfileContactsScreen extends StatelessWidget {
               ref,
               enabled: canEdit,
               icon: Icons.alternate_email_rounded,
-              title: context.studentL10n.studentUiAdditionalEmail,
+              title: l10n.studentUiAdditionalEmail,
               value: c.email2,
               fieldKey: 'email2',
               editKey: const Key('contact-field-email2'),
@@ -1016,19 +1009,19 @@ class ProfileContactsScreen extends StatelessWidget {
               ref,
               enabled: canEdit,
               icon: Icons.phone_outlined,
-              title: context.studentL10n.studentUiAdditionalPhone,
+              title: l10n.studentUiAdditionalPhone,
               value: c.phone2,
               fieldKey: 'phone2',
               editKey: const Key('contact-field-phone2'),
               keyboardType: TextInputType.phone,
-              subtitle: context.studentL10n.studentUiAdditionalPhoneHint,
+              subtitle: l10n.studentUiAdditionalPhoneHint,
             ),
             _contactField(
               context,
               ref,
               enabled: canEdit,
               icon: Icons.home_outlined,
-              title: context.studentL10n.studentUiHomePhone,
+              title: l10n.studentUiHomePhone,
               value: c.homePhone,
               fieldKey: 'homePhone',
               editKey: const Key('contact-field-home-phone'),
@@ -1038,14 +1031,14 @@ class ProfileContactsScreen extends StatelessWidget {
         ),
         const SizedBox(height: 18),
         _ContactsGroup(
-          title: context.studentL10n.studentUiResidence,
+          title: l10n.studentUiResidence,
           rows: [
             _contactField(
               context,
               ref,
               enabled: canEdit,
               icon: Icons.location_city_outlined,
-              title: context.studentL10n.studentUiLocality,
+              title: l10n.studentUiLocality,
               value: c.resPlace,
               fieldKey: 'resPlace',
               editKey: const Key('contact-field-res-place'),
@@ -1056,7 +1049,7 @@ class ProfileContactsScreen extends StatelessWidget {
               ref,
               enabled: canEdit,
               icon: Icons.signpost_outlined,
-              title: context.studentL10n.studentUiAddress,
+              title: l10n.studentUiAddress,
               value: c.resAddress,
               fieldKey: 'resAddress',
               editKey: const Key('contact-field-res-address'),
@@ -1066,7 +1059,7 @@ class ProfileContactsScreen extends StatelessWidget {
         ),
         const SizedBox(height: 18),
         _ContactsGroup(
-          title: context.studentL10n.studentUiSocialNetworks,
+          title: l10n.studentUiSocialNetworks,
           rows: [
             for (final network in const [
               ('vk', 'VK', Key('contact-field-vk')),
@@ -1088,17 +1081,17 @@ class ProfileContactsScreen extends StatelessWidget {
                 },
                 fieldKey: network.$1,
                 editKey: network.$3,
-                subtitle: context.studentL10n.studentUiSocialHint,
+                subtitle: l10n.studentUiSocialHint,
               ),
           ],
         ),
         const SizedBox(height: 18),
         _ContactsGroup(
-          title: context.studentL10n.studentUiContactPersons,
+          title: l10n.studentUiContactPersons,
           rows: [
             if (c.relatives.isEmpty)
               Text(
-                context.studentL10n.studentUiNoContactPersons,
+                l10n.studentUiNoContactPersons,
                 style: TextStyle(fontSize: 13, color: Color(0x99111111)),
               )
             else
@@ -1106,10 +1099,7 @@ class ProfileContactsScreen extends StatelessWidget {
                 _ContactRow(
                   icon: Icons.person_outline_rounded,
                   label:
-                      labelOf(
-                        relativeKindLabels(context.studentL10n),
-                        c.relatives[i].kind,
-                      ) ??
+                      labelOf(relativeKindLabels(l10n), c.relatives[i].kind) ??
                       '',
                   value: _joinParts([
                     c.relatives[i].fullName,
@@ -1130,11 +1120,11 @@ class ProfileContactsScreen extends StatelessWidget {
               ? null
               : c.relatives.length >= _maxRelatives
               ? Text(
-                  context.studentL10n.studentUiContactLimit,
+                  l10n.studentUiContactLimit,
                   style: TextStyle(fontSize: 12, color: Color(0x99111111)),
                 )
               : _EditButton(
-                  label: context.studentL10n.studentUiAddContactPerson,
+                  label: l10n.studentUiAddContactPerson,
                   icon: Icons.person_add_alt_1_outlined,
                   onPressed: () => _showRelativeDialog(context, ref),
                 ),
@@ -1181,15 +1171,16 @@ class ProfileStudyScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => _CardScaffold(
-    title: context.studentL10n.studentUiStudy,
+    title: context.l10n.studentUiStudy,
     builder: (context, ref, card) {
       final s = card.study;
       final names = _Names.of(context, ref);
+      final l10n = context.l10n;
       final payment = s.hasGrant
           ? (s.grantType == null
-                ? context.studentL10n.studentUiGrant
-                : context.studentL10n.studentUiGrantType(s.grantType!))
-          : context.studentL10n.studentUiPaid;
+                ? l10n.studentUiGrant
+                : l10n.studentUiGrantType(s.grantType!))
+          : l10n.studentUiPaid;
       return [
         StudentGlassCard(
           child: Padding(
@@ -1197,73 +1188,55 @@ class ProfileStudyScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: _withDividers([
+                _DetailRow(label: l10n.studentUiProgram, value: s.programme),
                 _DetailRow(
-                  label: context.studentL10n.studentUiProgram,
-                  value: s.programme,
-                ),
-                _DetailRow(
-                  label: context.studentL10n.studentUiProgramCode,
+                  label: l10n.studentUiProgramCode,
                   value: s.officialCode,
-                  emptyLabel: context.studentL10n.studentUiNotFilled,
+                  emptyLabel: l10n.studentUiNotFilled,
                   highlightEmpty: true,
                 ),
                 _DetailRow(
-                  label: context.studentL10n.studentUiProgramGroup,
+                  label: l10n.studentUiProgramGroup,
                   value: _joinParts([
                     s.programmeGroupCode,
                     s.programmeGroupName,
                   ], sep: ' · '),
-                  emptyLabel: context.studentL10n.studentUiNotFilled,
+                  emptyLabel: l10n.studentUiNotFilled,
                   highlightEmpty: true,
                 ),
                 _DetailRow(
-                  label: context.studentL10n.studentUiDegree,
+                  label: l10n.studentUiDegree,
                   value: names.text('degree', s.academicDegree),
-                  emptyLabel: context.studentL10n.studentUiNotAssigned,
+                  emptyLabel: l10n.studentUiNotAssigned,
                   highlightEmpty: true,
                 ),
+                _DetailRow(label: l10n.studentUiGroup, value: s.groupName),
                 _DetailRow(
-                  label: context.studentL10n.studentUiGroup,
-                  value: s.groupName,
-                ),
-                _DetailRow(
-                  label: context.studentL10n.studentUiCourseYear,
+                  label: l10n.studentUiCourseYear,
                   value: s.courseYear?.toString(),
-                  emptyLabel: context.studentL10n.studentUiNotFilled,
+                  emptyLabel: l10n.studentUiNotFilled,
                   highlightEmpty: true,
                 ),
                 _DetailRow(
-                  label: context.studentL10n.studentUiLanguageOfInstruction,
-                  value: labelOf(
-                    languageLabels(context.studentL10n),
-                    s.language,
-                  ),
-                  emptyLabel: context.studentL10n.studentUiNotFilled,
+                  label: l10n.studentUiLanguageOfInstruction,
+                  value: labelOf(languageLabels(l10n), s.language),
+                  emptyLabel: l10n.studentUiNotFilled,
                   highlightEmpty: true,
                 ),
+                _DetailRow(label: l10n.studentUiStudyMode, value: s.studyForm),
+                _DetailRow(label: l10n.studentUiFunding, value: payment),
                 _DetailRow(
-                  label: context.studentL10n.studentUiStudyMode,
-                  value: s.studyForm,
-                ),
-                _DetailRow(
-                  label: context.studentL10n.studentUiFunding,
-                  value: payment,
-                ),
-                _DetailRow(
-                  label: context.studentL10n.studentUiAdmissionDate,
+                  label: l10n.studentUiAdmissionDate,
                   value: _formatDate(context, s.admissionDate),
                 ),
                 _DetailRow(
-                  label: context.studentL10n.studentUiAdmissionYear,
+                  label: l10n.studentUiAdmissionYear,
                   value: s.enrollmentYear,
                 ),
                 _DetailRow(
-                  label: context.studentL10n.studentUiDormitory,
-                  value: labelOf(
-                    dormitoryLabels(context.studentL10n),
-                    s.dormitoryNeed,
-                  ),
-                  emptyLabel: context.studentL10n.studentUiNotSpecified,
+                  label: l10n.studentUiDormitory,
+                  value: labelOf(dormitoryLabels(l10n), s.dormitoryNeed),
+                  emptyLabel: l10n.studentUiNotSpecified,
                   highlightEmpty: true,
                 ),
               ]),
@@ -1273,7 +1246,7 @@ class ProfileStudyScreen extends StatelessWidget {
         if (card.can.setDormitory) ...[
           const SizedBox(height: 16),
           _EditButton(
-            label: context.studentL10n.studentUiEditDormitory,
+            label: l10n.studentUiEditDormitory,
             icon: Icons.apartment_outlined,
             onPressed: () =>
                 _showDormitoryDialog(context, ref, s.dormitoryNeed),
@@ -1311,22 +1284,25 @@ class _CardScaffold extends ConsumerWidget {
             child: Center(child: CircularProgressIndicator()),
           ),
         ],
-        error: (_, _) => [
-          StudentGlassCard(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                children: [
-                  Text(context.studentL10n.studentUiCardLoadFailed),
-                  TextButton(
-                    onPressed: () => ref.invalidate(personCardProvider),
-                    child: Text(context.studentL10n.studentUiRetry),
-                  ),
-                ],
+        error: (_, _) {
+          final l10n = context.l10n;
+          return [
+            StudentGlassCard(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  children: [
+                    Text(l10n.studentUiCardLoadFailed),
+                    TextButton(
+                      onPressed: () => ref.invalidate(personCardProvider),
+                      child: Text(l10n.studentUiRetry),
+                    ),
+                  ],
+                ),
               ),
             ),
-          ),
-        ],
+          ];
+        },
       ),
     );
   }
@@ -1420,11 +1396,10 @@ class _StateBadge extends StatelessWidget {
     final verifiedAt = card.personal.verifiedAt;
     final verified = verifiedAt != null || card.state == 'Verified';
     final waiting = !verified && card.state == 'Waiting';
+    final l10n = context.l10n;
     final text = verifiedAt != null
-        ? context.studentL10n.studentUiVerifiedOn(
-            _dateFormat(context).format(verifiedAt),
-          )
-        : labelOf(cardStateLabels(context.studentL10n), card.state) ?? '';
+        ? l10n.studentUiVerifiedOn(_dateFormat(context).format(verifiedAt))
+        : labelOf(cardStateLabels(l10n), card.state) ?? '';
     final fg = verified
         ? const Color(0xFF1F7A3E)
         : waiting
@@ -1521,52 +1496,53 @@ class _NotesCard extends StatelessWidget {
   final List<CardNote> notes;
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      _SectionLabel(context.studentL10n.studentUiYourNotes),
-      StudentGlassCard(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: _withDividers([
-              for (final note in notes.take(5))
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 8),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        note.text,
-                        style: const TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _SectionLabel(l10n.studentUiYourNotes),
+        StudentGlassCard(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: _withDividers([
+                for (final note in notes.take(5))
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          note.text,
+                          style: const TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        note.closedAt == null
-                            ? context.studentL10n.studentUiWaitingReply
-                            : note.reply == null
-                            ? context.studentL10n.studentUiClosedNoReply
-                            : context.studentL10n.studentUiReply(
-                                note.reply ?? '',
-                              ),
-                        style: const TextStyle(
-                          fontSize: 12,
-                          color: Color(0x99111111),
+                        const SizedBox(height: 4),
+                        Text(
+                          note.closedAt == null
+                              ? l10n.studentUiWaitingReply
+                              : note.reply == null
+                              ? l10n.studentUiClosedNoReply
+                              : l10n.studentUiReply(note.reply ?? ''),
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: Color(0x99111111),
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
-            ]),
+              ]),
+            ),
           ),
         ),
-      ),
-    ],
-  );
+      ],
+    );
+  }
 }
 
 /// Значение, которое сервер отдаёт закрытым (ИИН, номер документа). Показ по запросу, в этом экране.
@@ -1601,22 +1577,21 @@ class _RevealRowState extends State<_RevealRow> {
     final reveal = widget.onReveal;
     if (reveal == null) return;
     setState(() => _busy = true);
+    final l10n = context.l10n;
     try {
       final value = await reveal();
       if (mounted) setState(() => _full = value);
     } on PersonCardFailure catch (failure) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(cardFailureText(failure, context.studentL10n)),
-          ),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(cardFailureText(failure, l10n))));
       }
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(context.studentL10n.studentUiRevealFailed)),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(l10n.studentUiRevealFailed)));
       }
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -1627,6 +1602,7 @@ class _RevealRowState extends State<_RevealRow> {
   Widget build(BuildContext context) {
     final shown = _full ?? widget.masked;
     final canToggle = widget.onReveal != null && widget.masked != null;
+    final l10n = context.l10n;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Row(
@@ -1660,7 +1636,7 @@ class _RevealRowState extends State<_RevealRow> {
           if (widget.onEdit != null)
             IconButton(
               key: widget.editKey,
-              tooltip: context.studentL10n.studentUiEdit,
+              tooltip: l10n.studentUiEdit,
               onPressed: widget.onEdit,
               icon: const Icon(
                 Icons.edit_outlined,
@@ -1670,9 +1646,7 @@ class _RevealRowState extends State<_RevealRow> {
             ),
           if (canToggle)
             IconButton(
-              tooltip: _full == null
-                  ? context.studentL10n.studentUiShow
-                  : context.studentL10n.studentUiHide,
+              tooltip: _full == null ? l10n.studentUiShow : l10n.studentUiHide,
               onPressed: _busy ? null : _toggle,
               icon: _busy
                   ? const SizedBox.square(
@@ -1728,11 +1702,11 @@ class _ReportErrorDialogState extends ConsumerState<_ReportErrorDialog> {
   Future<void> _send() async {
     final text = _controller.text.trim();
     if (text.length < 5) {
-      setState(() => _error = context.studentL10n.studentUiDescribeError);
+      setState(() => _error = context.l10n.studentUiDescribeError);
       return;
     }
     if (text.length > 1000) {
-      setState(() => _error = context.studentL10n.studentUiMaxNoteLength);
+      setState(() => _error = context.l10n.studentUiMaxNoteLength);
       return;
     }
     setState(() {
@@ -1746,35 +1720,38 @@ class _ReportErrorDialogState extends ConsumerState<_ReportErrorDialog> {
     if (failure == null) {
       Navigator.of(context).pop();
       messenger.showSnackBar(
-        SnackBar(content: Text(context.studentL10n.studentUiNoteSent)),
+        SnackBar(content: Text(context.l10n.studentUiNoteSent)),
       );
       return;
     }
     setState(() {
       _sending = false;
-      _error = cardFailureText(failure, context.studentL10n);
+      _error = cardFailureText(failure, context.l10n);
     });
   }
 
   @override
-  Widget build(BuildContext context) => _CenteredProfileDialog(
-    icon: Icons.flag_outlined,
-    title: context.studentL10n.studentUiReportError,
-    subtitle: context.studentL10n.studentUiNoteHint,
-    saving: _sending,
-    confirmLabel: context.studentL10n.studentUiSend,
-    onConfirm: _send,
-    content: TextField(
-      controller: _controller,
-      maxLines: 3,
-      enabled: !_sending,
-      decoration: InputDecoration(
-        hintText: context.studentL10n.studentUiNoteExample,
-        errorText: _error,
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return _CenteredProfileDialog(
+      icon: Icons.flag_outlined,
+      title: l10n.studentUiReportError,
+      subtitle: l10n.studentUiNoteHint,
+      saving: _sending,
+      confirmLabel: l10n.studentUiSend,
+      onConfirm: _send,
+      content: TextField(
+        controller: _controller,
+        maxLines: 3,
+        enabled: !_sending,
+        decoration: InputDecoration(
+          hintText: l10n.studentUiNoteExample,
+          errorText: _error,
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
+        ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 Future<void> _showDormitoryDialog(
@@ -1782,46 +1759,52 @@ Future<void> _showDormitoryDialog(
   WidgetRef ref,
   String? current,
 ) async {
-  final l10n = context.studentL10n;
+  final l10n = context.l10n;
   final notifier = ref.read(personCardProvider.notifier);
   final messenger = ScaffoldMessenger.of(context);
   var selected = current == 'Provided' ? null : current;
   final confirmed = await showDialog<bool>(
     context: context,
     builder: (dialogContext) => StatefulBuilder(
-      builder: (context, setDialogState) => AlertDialog(
-        title: Text(context.studentL10n.studentUiDormitory),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(context.studentL10n.studentUiDormitoryQuestion),
-            const SizedBox(height: 8),
-            for (final option in <(String?, String)>[
-              (null, context.studentL10n.studentUiUnspecified),
-              ('Needed', context.studentL10n.studentUiNeeded),
-              ('NotNeeded', context.studentL10n.studentUiNotNeeded),
-            ])
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text(option.$2),
-                trailing: selected == option.$1
-                    ? const Icon(Icons.check_rounded, color: AppColors.primary)
-                    : null,
-                onTap: () => setDialogState(() => selected = option.$1),
-              ),
+      builder: (context, setDialogState) {
+        final l10n = context.l10n;
+        return AlertDialog(
+          title: Text(l10n.studentUiDormitory),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(l10n.studentUiDormitoryQuestion),
+              const SizedBox(height: 8),
+              for (final option in <(String?, String)>[
+                (null, l10n.studentUiUnspecified),
+                ('Needed', l10n.studentUiNeeded),
+                ('NotNeeded', l10n.studentUiNotNeeded),
+              ])
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(option.$2),
+                  trailing: selected == option.$1
+                      ? const Icon(
+                          Icons.check_rounded,
+                          color: AppColors.primary,
+                        )
+                      : null,
+                  onTap: () => setDialogState(() => selected = option.$1),
+                ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: Text(l10n.studentUiCancel),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(dialogContext, true),
+              child: Text(l10n.studentUiSave),
+            ),
           ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: Text(context.studentL10n.studentUiCancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(dialogContext, true),
-            child: Text(context.studentL10n.studentUiSave),
-          ),
-        ],
-      ),
+        );
+      },
     ),
   );
   if (confirmed != true) return;
@@ -1840,42 +1823,46 @@ Future<void> showUsernameEditDialog(
   required String currentUsername,
 }) => showDialog<void>(
   context: context,
-  builder: (_) => _FieldEditDialog(
-    icon: Icons.alternate_email_rounded,
-    title: context.studentL10n.studentUiEditUsername,
-    subtitle: context.studentL10n.studentUiUsernameHint,
-    fieldLabel: context.studentL10n.studentUiUsername,
-    initialValue: currentUsername,
-    validator: (value) {
-      final trimmed = value.trim();
-      if (trimmed.length < 4) return context.studentL10n.studentUiUsernameShort;
-      if (!RegExp(r'^[A-Za-z0-9._-]+$').hasMatch(trimmed)) {
-        return context.studentL10n.studentUiUsernameInvalid;
-      }
-      return null;
-    },
-    onSave: (value) async {
-      final l10n = context.studentL10n;
-      final trimmed = value.trim();
-      if (trimmed == currentUsername.trim()) return null;
-      final result = await ref
-          .read(authStateProvider.notifier)
-          .updateProfile(AuthProfileUpdate(username: trimmed));
-      if (result.isSaved) return null;
-      return switch (result.issue) {
-        AuthProfileUpdateIssue.usernameTaken => l10n.studentUiUsernameTaken,
-        AuthProfileUpdateIssue.timeout => l10n.studentUiTimeout,
-        AuthProfileUpdateIssue.connection => l10n.studentUiConnection,
-        _ => l10n.studentUiSaveUsernameFailed,
-      };
-    },
-  ),
+  builder: (_) {
+    final l10n = context.l10n;
+    return _FieldEditDialog(
+      icon: Icons.alternate_email_rounded,
+      title: l10n.studentUiEditUsername,
+      subtitle: l10n.studentUiUsernameHint,
+      fieldLabel: l10n.studentUiUsername,
+      initialValue: currentUsername,
+      validator: (value) {
+        final trimmed = value.trim();
+        final l10n = context.l10n;
+        if (trimmed.length < 4) return l10n.studentUiUsernameShort;
+        if (!RegExp(r'^[A-Za-z0-9._-]+$').hasMatch(trimmed)) {
+          return l10n.studentUiUsernameInvalid;
+        }
+        return null;
+      },
+      onSave: (value) async {
+        final l10n = context.l10n;
+        final trimmed = value.trim();
+        if (trimmed == currentUsername.trim()) return null;
+        final result = await ref
+            .read(authStateProvider.notifier)
+            .updateProfile(AuthProfileUpdate(username: trimmed));
+        if (result.isSaved) return null;
+        return switch (result.issue) {
+          AuthProfileUpdateIssue.usernameTaken => l10n.studentUiUsernameTaken,
+          AuthProfileUpdateIssue.timeout => l10n.studentUiTimeout,
+          AuthProfileUpdateIssue.connection => l10n.studentUiConnection,
+          _ => l10n.studentUiSaveUsernameFailed,
+        };
+      },
+    );
+  },
 );
 
 String? _emailOrEmpty(BuildContext context, String value) {
   final text = value.trim();
   if (text.isEmpty || _contactEmail.hasMatch(text)) return null;
-  return context.studentL10n.studentUiInvalidEmail;
+  return context.l10n.studentUiInvalidEmail;
 }
 
 /// Одно поле контактов. Тело запроса — вся часть: сервер очищает то, что не передано.
@@ -1898,7 +1885,7 @@ _ContactRow _contactField(
   icon: icon,
   label: title,
   value: value,
-  emptyLabel: emptyLabel ?? context.studentL10n.studentUiNotSpecified,
+  emptyLabel: emptyLabel ?? context.l10n.studentUiNotSpecified,
   highlightEmpty: highlightEmpty,
   editKey: editKey,
   onEdit: enabled
@@ -1907,7 +1894,7 @@ _ContactRow _contactField(
           ref,
           icon: icon,
           title: title,
-          subtitle: subtitle ?? context.studentL10n.studentUiClearValueHint,
+          subtitle: subtitle ?? context.l10n.studentUiClearValueHint,
           current: value ?? '',
           fieldKey: fieldKey,
           validator: validator,
@@ -1939,7 +1926,7 @@ Future<void> _showContactFieldDialog(
     keyboardType: keyboardType,
     capitalization: capitalization,
     validator: validator,
-    onSave: (value) => _saveContactsChange(context.studentL10n, ref, (body) {
+    onSave: (value) => _saveContactsChange(context.l10n, ref, (body) {
       final text = value.trim();
       body[fieldKey] = text.isEmpty ? null : text;
     }),
@@ -1961,20 +1948,19 @@ Future<void> _showRelativeDialog(
     onSave: (kind, name, contact) {
       final relatives = _currentRelatives(ref);
       final item = {'kind': kind, 'fullName': name, 'contact': contact};
+      final l10n = context.l10n;
       if (index == null) {
         if (relatives.length >= _maxRelatives) {
-          return Future.value(
-            context.studentL10n.studentUiMaxContacts(_maxRelatives),
-          );
+          return Future.value(l10n.studentUiMaxContacts(_maxRelatives));
         }
         relatives.add(item);
       } else if (index >= relatives.length) {
-        return Future.value(context.studentL10n.studentUiContactChanged);
+        return Future.value(l10n.studentUiContactChanged);
       } else {
         relatives[index] = item;
       }
       return _saveContactsChange(
-        context.studentL10n,
+        l10n,
         ref,
         (body) => body['relatives'] = relatives,
       );
@@ -1986,7 +1972,7 @@ Future<void> _showRelativeDialog(
             if (index >= relatives.length) return Future.value(null);
             relatives.removeAt(index);
             return _saveContactsChange(
-              context.studentL10n,
+              context.l10n,
               ref,
               (body) => body['relatives'] = relatives,
             );
@@ -2028,39 +2014,42 @@ Future<void> _showPhoneEditDialog(
   required String currentPhone,
 }) => showDialog<void>(
   context: context,
-  builder: (_) => _FieldEditDialog(
-    icon: Icons.phone_outlined,
-    title: context.studentL10n.studentUiEditPhone,
-    subtitle: context.studentL10n.studentUiPhoneFormat,
-    fieldLabel: context.studentL10n.studentUiPhoneNumber,
-    initialValue: currentPhone.isEmpty ? '+7' : currentPhone,
-    keyboardType: TextInputType.phone,
-    validator: (value) {
-      final trimmed = value.trim();
-      if (!RegExp(r'^\+7\d{10}$').hasMatch(trimmed)) {
-        return context.studentL10n.studentUiEnterPhone;
-      }
-      return null;
-    },
-    onSave: (value) async {
-      final l10n = context.studentL10n;
-      final digits = value.trim().substring(1);
-      final result = await ref
-          .read(authStateProvider.notifier)
-          .updateProfile(AuthProfileUpdate(phoneNumber: digits));
-      if (result.isSaved) {
-        // Телефон анкеты — это номер аккаунта: после смены перечитываем карточку.
-        ref.invalidate(personCardProvider);
+  builder: (_) {
+    final l10n = context.l10n;
+    return _FieldEditDialog(
+      icon: Icons.phone_outlined,
+      title: l10n.studentUiEditPhone,
+      subtitle: l10n.studentUiPhoneFormat,
+      fieldLabel: l10n.studentUiPhoneNumber,
+      initialValue: currentPhone.isEmpty ? '+7' : currentPhone,
+      keyboardType: TextInputType.phone,
+      validator: (value) {
+        final trimmed = value.trim();
+        if (!RegExp(r'^\+7\d{10}$').hasMatch(trimmed)) {
+          return context.l10n.studentUiEnterPhone;
+        }
         return null;
-      }
-      return switch (result.issue) {
-        AuthProfileUpdateIssue.invalidPhone => l10n.studentUiInvalidPhone,
-        AuthProfileUpdateIssue.timeout => l10n.studentUiTimeout,
-        AuthProfileUpdateIssue.connection => l10n.studentUiConnection,
-        _ => l10n.studentUiSavePhoneFailed,
-      };
-    },
-  ),
+      },
+      onSave: (value) async {
+        final l10n = context.l10n;
+        final digits = value.trim().substring(1);
+        final result = await ref
+            .read(authStateProvider.notifier)
+            .updateProfile(AuthProfileUpdate(phoneNumber: digits));
+        if (result.isSaved) {
+          // Телефон анкеты — это номер аккаунта: после смены перечитываем карточку.
+          ref.invalidate(personCardProvider);
+          return null;
+        }
+        return switch (result.issue) {
+          AuthProfileUpdateIssue.invalidPhone => l10n.studentUiInvalidPhone,
+          AuthProfileUpdateIssue.timeout => l10n.studentUiTimeout,
+          AuthProfileUpdateIssue.connection => l10n.studentUiConnection,
+          _ => l10n.studentUiSavePhoneFailed,
+        };
+      },
+    );
+  },
 );
 
 class _FieldEditDialog extends StatefulWidget {
@@ -2176,6 +2165,7 @@ class _CenteredProfileDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final keyboard = MediaQuery.viewInsetsOf(context).bottom;
+    final l10n = context.l10n;
     return Dialog(
       backgroundColor: const Color(0xFFFAF9F6),
       surfaceTintColor: Colors.transparent,
@@ -2228,7 +2218,7 @@ class _CenteredProfileDialog extends StatelessWidget {
                 const Spacer(),
                 TextButton(
                   onPressed: saving ? null : () => Navigator.of(context).pop(),
-                  child: Text(context.studentL10n.studentUiCancel),
+                  child: Text(l10n.studentUiCancel),
                 ),
                 const SizedBox(width: 8),
                 FilledButton(
@@ -2241,7 +2231,7 @@ class _CenteredProfileDialog extends StatelessWidget {
                             color: Colors.white,
                           ),
                         )
-                      : Text(confirmLabel ?? context.studentL10n.studentUiSave),
+                      : Text(confirmLabel ?? l10n.studentUiSave),
                 ),
               ],
             ),
@@ -2276,7 +2266,7 @@ class _RelativeEditDialog extends StatefulWidget {
 
 class _RelativeEditDialogState extends State<_RelativeEditDialog> {
   Map<String, String> get _kinds =>
-      Map<String, String>.of(relativeKindLabels(context.studentL10n))
+      Map<String, String>.of(relativeKindLabels(context.l10n))
         ..putIfAbsent(widget.initialKind, () => widget.initialKind);
   late String _kind;
   late final TextEditingController _name;
@@ -2302,7 +2292,7 @@ class _RelativeEditDialogState extends State<_RelativeEditDialog> {
   Future<void> _submit() async {
     final name = _name.text.trim();
     if (name.isEmpty) {
-      setState(() => _error = context.studentL10n.studentUiEnterFullName);
+      setState(() => _error = context.l10n.studentUiEnterFullName);
       return;
     }
     await _run(
@@ -2338,68 +2328,77 @@ class _RelativeEditDialogState extends State<_RelativeEditDialog> {
   }
 
   @override
-  Widget build(BuildContext context) => _CenteredProfileDialog(
-    icon: Icons.person_outline_rounded,
-    title: widget.canDelete
-        ? context.studentL10n.studentUiContactPerson
-        : context.studentL10n.studentUiNewContactPerson,
-    subtitle: context.studentL10n.studentUiContactPersonHint,
-    saving: _saving,
-    onConfirm: _submit,
-    leadingAction: widget.canDelete
-        ? TextButton(
-            onPressed: _saving ? null : _delete,
-            child: Text(
-              context.studentL10n.studentUiDelete,
-              style: TextStyle(color: Theme.of(context).colorScheme.error),
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return _CenteredProfileDialog(
+      icon: Icons.person_outline_rounded,
+      title: widget.canDelete
+          ? l10n.studentUiContactPerson
+          : l10n.studentUiNewContactPerson,
+      subtitle: l10n.studentUiContactPersonHint,
+      saving: _saving,
+      onConfirm: _submit,
+      leadingAction: widget.canDelete
+          ? TextButton(
+              onPressed: _saving ? null : _delete,
+              child: Text(
+                l10n.studentUiDelete,
+                style: TextStyle(color: Theme.of(context).colorScheme.error),
+              ),
+            )
+          : null,
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          DropdownButtonFormField<String>(
+            initialValue: _kind,
+            isExpanded: true,
+            decoration: InputDecoration(
+              labelText: l10n.studentUiRelationship,
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(14),
+              ),
             ),
-          )
-        : null,
-    content: Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        DropdownButtonFormField<String>(
-          initialValue: _kind,
-          isExpanded: true,
-          decoration: InputDecoration(
-            labelText: context.studentL10n.studentUiRelationship,
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
+            items: [
+              for (final entry in _kinds.entries)
+                DropdownMenuItem(value: entry.key, child: Text(entry.value)),
+            ],
+            onChanged: _saving
+                ? null
+                : (value) {
+                    if (value != null) setState(() => _kind = value);
+                  },
           ),
-          items: [
-            for (final entry in _kinds.entries)
-              DropdownMenuItem(value: entry.key, child: Text(entry.value)),
-          ],
-          onChanged: _saving
-              ? null
-              : (value) {
-                  if (value != null) setState(() => _kind = value);
-                },
-        ),
-        const SizedBox(height: 12),
-        TextField(
-          controller: _name,
-          enabled: !_saving,
-          autofocus: true,
-          textCapitalization: TextCapitalization.words,
-          decoration: InputDecoration(
-            labelText: context.studentL10n.studentUiFullName,
-            errorText: _error,
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
+          const SizedBox(height: 12),
+          TextField(
+            controller: _name,
+            enabled: !_saving,
+            autofocus: true,
+            textCapitalization: TextCapitalization.words,
+            decoration: InputDecoration(
+              labelText: l10n.studentUiFullName,
+              errorText: _error,
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(14),
+              ),
+            ),
           ),
-        ),
-        const SizedBox(height: 12),
-        TextField(
-          controller: _contact,
-          enabled: !_saving,
-          keyboardType: TextInputType.phone,
-          decoration: InputDecoration(
-            labelText: context.studentL10n.studentUiContactMethod,
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
+          const SizedBox(height: 12),
+          TextField(
+            controller: _contact,
+            enabled: !_saving,
+            keyboardType: TextInputType.phone,
+            decoration: InputDecoration(
+              labelText: l10n.studentUiContactMethod,
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(14),
+              ),
+            ),
           ),
-        ),
-      ],
-    ),
-  );
+        ],
+      ),
+    );
+  }
 }
 
 class _MaskedValueDialog extends StatefulWidget {
@@ -2540,34 +2539,37 @@ class _ChoiceEditDialogState extends State<_ChoiceEditDialog> {
   }
 
   @override
-  Widget build(BuildContext context) => _CenteredProfileDialog(
-    icon: Icons.edit_outlined,
-    title: widget.title,
-    subtitle: context.studentL10n.studentUiOptionalChoiceHint,
-    saving: _saving,
-    onConfirm: _submit,
-    content: DropdownButtonFormField<String?>(
-      initialValue: _value,
-      isExpanded: true,
-      decoration: InputDecoration(
-        labelText: widget.title,
-        errorText: _error,
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
-      ),
-      items: [
-        DropdownMenuItem<String?>(
-          value: null,
-          child: Text(context.studentL10n.studentUiUnspecified),
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return _CenteredProfileDialog(
+      icon: Icons.edit_outlined,
+      title: widget.title,
+      subtitle: l10n.studentUiOptionalChoiceHint,
+      saving: _saving,
+      onConfirm: _submit,
+      content: DropdownButtonFormField<String?>(
+        initialValue: _value,
+        isExpanded: true,
+        decoration: InputDecoration(
+          labelText: widget.title,
+          errorText: _error,
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
         ),
-        for (final entry in _options.entries)
+        items: [
           DropdownMenuItem<String?>(
-            value: entry.key,
-            child: Text(entry.value, overflow: TextOverflow.ellipsis),
+            value: null,
+            child: Text(l10n.studentUiUnspecified),
           ),
-      ],
-      onChanged: _saving ? null : (value) => setState(() => _value = value),
-    ),
-  );
+          for (final entry in _options.entries)
+            DropdownMenuItem<String?>(
+              value: entry.key,
+              child: Text(entry.value, overflow: TextOverflow.ellipsis),
+            ),
+        ],
+        onChanged: _saving ? null : (value) => setState(() => _value = value),
+      ),
+    );
+  }
 }
 
 class _DateEditDialog extends StatefulWidget {
@@ -2626,41 +2628,44 @@ class _DateEditDialogState extends State<_DateEditDialog> {
   }
 
   @override
-  Widget build(BuildContext context) => _CenteredProfileDialog(
-    icon: Icons.calendar_today_outlined,
-    title: widget.title,
-    subtitle: context.studentL10n.studentUiDateClearHint,
-    saving: _saving,
-    onConfirm: _submit,
-    content: Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        OutlinedButton.icon(
-          onPressed: _saving ? null : _pick,
-          icon: const Icon(Icons.calendar_today_outlined, size: 18),
-          label: Text(
-            _value == null
-                ? context.studentL10n.studentUiChooseDate
-                : _dateFormat(context).format(_value!),
-          ),
-        ),
-        if (_value != null)
-          Align(
-            alignment: Alignment.centerLeft,
-            child: TextButton(
-              onPressed: _saving ? null : () => setState(() => _value = null),
-              child: Text(context.studentL10n.studentUiRemoveDate),
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return _CenteredProfileDialog(
+      icon: Icons.calendar_today_outlined,
+      title: widget.title,
+      subtitle: l10n.studentUiDateClearHint,
+      saving: _saving,
+      onConfirm: _submit,
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          OutlinedButton.icon(
+            onPressed: _saving ? null : _pick,
+            icon: const Icon(Icons.calendar_today_outlined, size: 18),
+            label: Text(
+              _value == null
+                  ? l10n.studentUiChooseDate
+                  : _dateFormat(context).format(_value!),
             ),
           ),
-        if (_error != null)
-          Text(
-            _error!,
-            style: TextStyle(color: Theme.of(context).colorScheme.error),
-          ),
-      ],
-    ),
-  );
+          if (_value != null)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton(
+                onPressed: _saving ? null : () => setState(() => _value = null),
+                child: Text(l10n.studentUiRemoveDate),
+              ),
+            ),
+          if (_error != null)
+            Text(
+              _error!,
+              style: TextStyle(color: Theme.of(context).colorScheme.error),
+            ),
+        ],
+      ),
+    );
+  }
 }
 
 class _IinEditDialog extends StatefulWidget {
@@ -2693,7 +2698,7 @@ class _IinEditDialogState extends State<_IinEditDialog> {
   Future<void> _submit() async {
     final digits = _controller.text.replaceAll(RegExp(r'[\s-]'), '');
     if (!_clear && digits.isNotEmpty && !_iinDigits.hasMatch(digits)) {
-      setState(() => _error = context.studentL10n.studentUiIinLength);
+      setState(() => _error = context.l10n.studentUiIinLength);
       return;
     }
     setState(() {
@@ -2716,44 +2721,47 @@ class _IinEditDialogState extends State<_IinEditDialog> {
   }
 
   @override
-  Widget build(BuildContext context) => _CenteredProfileDialog(
-    icon: Icons.pin_outlined,
-    title: context.studentL10n.studentUiIin,
-    subtitle: widget.hasIin
-        ? context.studentL10n.studentUiExistingNumber(
-            widget.masked ?? context.studentL10n.studentUiNumber,
-          )
-        : context.studentL10n.studentUiIinEmptyHint,
-    saving: _saving,
-    onConfirm: _submit,
-    content: Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        TextField(
-          controller: _controller,
-          autofocus: true,
-          enabled: !_saving && !_clear,
-          keyboardType: TextInputType.number,
-          decoration: InputDecoration(
-            labelText: context.studentL10n.studentUiIin,
-            errorText: _error,
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return _CenteredProfileDialog(
+      icon: Icons.pin_outlined,
+      title: l10n.studentUiIin,
+      subtitle: widget.hasIin
+          ? l10n.studentUiExistingNumber(widget.masked ?? l10n.studentUiNumber)
+          : l10n.studentUiIinEmptyHint,
+      saving: _saving,
+      onConfirm: _submit,
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          TextField(
+            controller: _controller,
+            autofocus: true,
+            enabled: !_saving && !_clear,
+            keyboardType: TextInputType.number,
+            decoration: InputDecoration(
+              labelText: l10n.studentUiIin,
+              errorText: _error,
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(14),
+              ),
+            ),
+            onSubmitted: (_) => _submit(),
           ),
-          onSubmitted: (_) => _submit(),
-        ),
-        if (widget.hasIin)
-          CheckboxListTile(
-            contentPadding: EdgeInsets.zero,
-            controlAffinity: ListTileControlAffinity.leading,
-            title: Text(context.studentL10n.studentUiDeleteIin),
-            value: _clear,
-            onChanged: _saving
-                ? null
-                : (value) => setState(() => _clear = value ?? false),
-          ),
-      ],
-    ),
-  );
+          if (widget.hasIin)
+            CheckboxListTile(
+              contentPadding: EdgeInsets.zero,
+              controlAffinity: ListTileControlAffinity.leading,
+              title: Text(l10n.studentUiDeleteIin),
+              value: _clear,
+              onChanged: _saving
+                  ? null
+                  : (value) => setState(() => _clear = value ?? false),
+            ),
+        ],
+      ),
+    );
+  }
 }
 
 class _ContactRow extends StatelessWidget {
@@ -2824,7 +2832,7 @@ class _ContactRow extends StatelessWidget {
           if (onEdit != null)
             IconButton(
               key: editKey,
-              tooltip: context.studentL10n.studentUiEdit,
+              tooltip: context.l10n.studentUiEdit,
               onPressed: onEdit,
               icon: const Icon(
                 Icons.edit_outlined,
@@ -2848,8 +2856,9 @@ class _SectionLabel extends StatelessWidget {
     padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
     child: Text(
       text,
-      style: Theme.of(context).textTheme.titleMedium
-          ?.copyWith(fontWeight: FontWeight.w800),
+      style: Theme.of(
+        context,
+      ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
     ),
   );
 }

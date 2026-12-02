@@ -1,12 +1,12 @@
-import 'package:flutter_application_1/l10n/student_localizations.dart';
-
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
-
-import '../../../../core/constants/app_colors.dart';
-import '../domain/syllabus_json.dart';
-import '../domain/syllabus_models.dart';
+import 'package:flutter_application_1/core/constants/app_colors.dart';
+import 'package:flutter_application_1/features/student/shared/academic_localizations.dart';
+import 'package:flutter_application_1/features/student/syllabus/domain/syllabus_json.dart';
+import 'package:flutter_application_1/features/student/syllabus/domain/syllabus_models.dart';
+import 'package:flutter_application_1/l10n/localization_extensions.dart';
+import 'package:flutter_application_1/l10n/localized_formatters.dart';
 
 class SyllabusMaterialScreen extends StatelessWidget {
   const SyllabusMaterialScreen({
@@ -20,16 +20,16 @@ class SyllabusMaterialScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final title =
-        jsonText(topic.title) ?? context.studentL10n.studentUiStudyMaterial;
+    final l10n = context.l10n;
+    final title = jsonText(topic.title) ?? l10n.studentUiStudyMaterial;
     final week = topic.weekFrom?.toString();
     final description = jsonText(topic.description) ?? '';
-    final deadline = studentSyllabusDate(context, topic.deadline) ?? '';
+    final deadline = localizedDate(context, topic.deadline) ?? '';
 
     return Scaffold(
       backgroundColor: const Color(0xFFF4F2ED),
       appBar: AppBar(
-        title: Text(context.studentL10n.studentUiLessonMaterial),
+        title: Text(l10n.studentUiLessonMaterial),
         backgroundColor: const Color(0xFFF4F2ED),
         surfaceTintColor: Colors.transparent,
       ),
@@ -52,10 +52,7 @@ class SyllabusMaterialScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _Pill(
-                  label: context.studentL10n.studentUiDemoMaterial,
-                  light: true,
-                ),
+                _Pill(label: l10n.studentUiDemoMaterial, light: true),
                 const SizedBox(height: 14),
                 Text(
                   title,
@@ -76,10 +73,7 @@ class SyllabusMaterialScreen extends StatelessWidget {
                       light: true,
                     ),
                     if (week != null)
-                      _Pill(
-                        label: context.studentL10n.studentUiWeekNumber(week),
-                        light: true,
-                      ),
+                      _Pill(label: l10n.studentUiWeekNumber(week), light: true),
                   ],
                 ),
               ],
@@ -88,63 +82,42 @@ class SyllabusMaterialScreen extends StatelessWidget {
           const SizedBox(height: 12),
           _GlassSection(
             icon: Icons.auto_stories_outlined,
-            title: context.studentL10n.studentUiAboutMaterial,
+            title: l10n.studentUiAboutMaterial,
             child: Text(
-              context.studentL10n.studentUiDemoMaterialDescription,
+              l10n.studentUiDemoMaterialDescription,
               style: _bodyStyle,
             ),
           ),
           _GlassSection(
             icon: Icons.flag_outlined,
-            title: context.studentL10n.studentUiLessonGoals,
+            title: l10n.studentUiLessonGoals,
             child: Column(
               children: [
-                _NumberedPoint(
-                  number: '01',
-                  text: context.studentL10n.studentUiGoalConcepts,
-                ),
-                _NumberedPoint(
-                  number: '02',
-                  text: context.studentL10n.studentUiGoalPractice,
-                ),
+                _NumberedPoint(number: '01', text: l10n.studentUiGoalConcepts),
+                _NumberedPoint(number: '02', text: l10n.studentUiGoalPractice),
                 _NumberedPoint(
                   number: '03',
-                  text: context.studentL10n.studentUiGoalDiscussion,
+                  text: l10n.studentUiGoalDiscussion,
                 ),
               ],
             ),
           ),
           _GlassSection(
             icon: Icons.article_outlined,
-            title: context.studentL10n.studentUiNotes,
+            title: l10n.studentUiNotes,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  context.studentL10n.studentUiKeyIdea,
-                  style: _headingStyle,
-                ),
+                Text(l10n.studentUiKeyIdea, style: _headingStyle),
                 const SizedBox(height: 6),
-                Text(
-                  context.studentL10n.studentUiTopicOverview(title),
-                  style: _bodyStyle,
-                ),
+                Text(l10n.studentUiTopicOverview(title), style: _bodyStyle),
                 const SizedBox(height: 16),
-                Text(
-                  context.studentL10n.studentUiMaterialGuideTitle,
-                  style: _headingStyle,
-                ),
+                Text(l10n.studentUiMaterialGuideTitle, style: _headingStyle),
                 const SizedBox(height: 6),
-                Text(
-                  context.studentL10n.studentUiMaterialGuide,
-                  style: _bodyStyle,
-                ),
+                Text(l10n.studentUiMaterialGuide, style: _bodyStyle),
                 if (description.isNotEmpty) ...[
                   const SizedBox(height: 16),
-                  Text(
-                    context.studentL10n.studentUiFromSyllabus,
-                    style: _headingStyle,
-                  ),
+                  Text(l10n.studentUiFromSyllabus, style: _headingStyle),
                   const SizedBox(height: 6),
                   Text(description, style: _bodyStyle),
                 ],
@@ -153,39 +126,25 @@ class SyllabusMaterialScreen extends StatelessWidget {
           ),
           _GlassSection(
             icon: Icons.checklist_rounded,
-            title: context.studentL10n.studentUiCheckYourself,
+            title: l10n.studentUiCheckYourself,
             child: Column(
               children: [
-                _QuestionRow(
-                  number: '1',
-                  text: context.studentL10n.studentUiQuestionConcepts,
-                ),
-                _QuestionRow(
-                  number: '2',
-                  text: context.studentL10n.studentUiQuestionExample,
-                ),
-                _QuestionRow(
-                  number: '3',
-                  text: context.studentL10n.studentUiQuestionFurther,
-                ),
+                _QuestionRow(number: '1', text: l10n.studentUiQuestionConcepts),
+                _QuestionRow(number: '2', text: l10n.studentUiQuestionExample),
+                _QuestionRow(number: '3', text: l10n.studentUiQuestionFurther),
               ],
             ),
           ),
           _GlassSection(
             icon: Icons.edit_note_rounded,
-            title: context.studentL10n.studentUiAssignment,
+            title: l10n.studentUiAssignment,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  context.studentL10n.studentUiDemoAssignment,
-                  style: _bodyStyle,
-                ),
+                Text(l10n.studentUiDemoAssignment, style: _bodyStyle),
                 if (deadline.isNotEmpty) ...[
                   const SizedBox(height: 12),
-                  _Pill(
-                    label: context.studentL10n.studentUiDeadlineValue(deadline),
-                  ),
+                  _Pill(label: l10n.studentUiDeadlineValue(deadline)),
                 ],
               ],
             ),

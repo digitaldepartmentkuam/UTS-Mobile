@@ -1,14 +1,12 @@
-import 'package:flutter_application_1/l10n/student_localizations.dart';
-
 import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/core/config/app_config.dart';
+import 'package:flutter_application_1/core/constants/app_colors.dart';
+import 'package:flutter_application_1/features/student/schedule/domain/attendance_models.dart';
+import 'package:flutter_application_1/l10n/localization_extensions.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
-
-import '../../../../core/config/app_config.dart';
-import '../../../../core/constants/app_colors.dart';
-import '../domain/attendance_models.dart';
 
 class CameraLease {
   CameraLease({required this.stop, required this.disposeResource});
@@ -18,8 +16,29 @@ class CameraLease {
   Future<void> close() async {
     if (_closed) return;
     _closed = true;
+    try {
+      await stop();
+    } finally {
+      await disposeResource();
+    }
+  }
+}
+
+/// Always resumes after a failed attempt, but never after disposal or success.
+Future<bool> runQrSubmission({
+  required Future<void> Function() stop,
+  required Future<bool> Function() submit,
+  required Future<void> Function() resume,
+  required bool Function() isActive,
+}) async {
+  var accepted = false;
+  try {
     await stop();
-    await disposeResource();
+    if (!isActive()) return false;
+    accepted = await submit();
+    return accepted;
+  } finally {
+    if (!accepted && isActive()) await resume();
   }
 }
 
@@ -37,7 +56,7 @@ class AttendanceQrScanner extends StatefulWidget {
 }
 
 class _AttendanceQrScannerState extends State<AttendanceQrScanner>
-    with SingleTickerProviderStateMixin {
+    with SingleTickerProviderStateMixin, WidgetsBindingObserver {
   late final MobileScannerController _controller;
   late final CameraLease _lease;
   late final AnimationController _scanLineController;
@@ -45,10 +64,43 @@ class _AttendanceQrScannerState extends State<AttendanceQrScanner>
   bool _sending = false;
   bool _invalid = false;
   bool _torchOn = false;
+  bool _appActive = true;
+  bool _cameraClosing = false;
+  bool _cameraShouldRun = true;
+  Future<void> _cameraWork = Future.value();
+
+  // Serialize camera transitions: backgrounding must not race a QR restart.
+  Future<void> _updateCamera(bool running) {
+    _cameraShouldRun = running;
+    final operation = _cameraWork.then((_) async {
+      if (_cameraClosing) return;
+      if (_cameraShouldRun && _appActive) {
+        await _controller.start();
+      } else {
+        await _controller.stop();
+      }
+    });
+    _cameraWork = operation.catchError((Object error, StackTrace stack) {
+      debugPrint('QR camera transition failed: ${error.runtimeType}');
+    });
+    return operation;
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    _appActive = state == AppLifecycleState.resumed;
+    if (!_controller.value.hasCameraPermission) return;
+    unawaited(
+      _updateCamera(
+        _appActive && !_sending,
+      ).catchError((Object error, StackTrace stack) {}),
+    );
+  }
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _controller = MobileScannerController(
       formats: const [BarcodeFormat.qrCode],
     );
@@ -64,8 +116,17 @@ class _AttendanceQrScannerState extends State<AttendanceQrScanner>
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _cameraClosing = true;
     _scanLineController.dispose();
-    unawaited(_lease.close());
+    unawaited(
+      _cameraWork.then((_) => _lease.close()).catchError((
+        Object error,
+        StackTrace stack,
+      ) {
+        debugPrint('QR camera cleanup failed: ${error.runtimeType}');
+      }),
+    );
     super.dispose();
   }
 
@@ -78,7 +139,13 @@ class _AttendanceQrScannerState extends State<AttendanceQrScanner>
 
   Future<void> _detect(BarcodeCapture capture) async {
     final raw = capture.barcodes.firstOrNull?.rawValue;
-    if (raw == null || _sending || _gate.alreadyHandled(raw)) return;
+    if (!mounted ||
+        !_appActive ||
+        raw == null ||
+        _sending ||
+        _gate.alreadyHandled(raw)) {
+      return;
+    }
     final payload = AttendanceQrPayload.parse(
       raw: raw,
       trustedOrigin: Uri.parse(AppConfig.qrOrigin),
@@ -93,21 +160,32 @@ class _AttendanceQrScannerState extends State<AttendanceQrScanner>
       _sending = true;
       _invalid = false;
     });
-    await _controller.stop();
-    final success = await widget.onToken(payload.token);
-    if (!mounted) return;
-    if (success) {
-      _gate.remember(raw);
-      Navigator.of(context).pop();
-    } else {
-      setState(() => _sending = false);
-      await _controller.start();
+    try {
+      final success = await runQrSubmission(
+        stop: () => _updateCamera(false),
+        submit: () => widget.onToken(payload.token),
+        resume: () => _updateCamera(true),
+        isActive: () => mounted && !_cameraClosing && _appActive,
+      );
+      if (!mounted) return;
+      if (success) {
+        _gate.remember(raw);
+        Navigator.of(context).pop();
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(context.l10n.studentUiCheckConnectionRetry)),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _sending = false);
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     return Scaffold(
       backgroundColor: Colors.black,
       extendBodyBehindAppBar: true,
@@ -119,9 +197,7 @@ class _AttendanceQrScannerState extends State<AttendanceQrScanner>
         elevation: 0,
         actions: [
           IconButton(
-            tooltip: _torchOn
-                ? context.studentL10n.studentUiTorchOff
-                : context.studentL10n.studentUiTorchOn,
+            tooltip: _torchOn ? l10n.studentUiTorchOff : l10n.studentUiTorchOn,
             onPressed: _toggleTorch,
             icon: Icon(
               _torchOn ? Icons.flash_on_rounded : Icons.flash_off_rounded,
@@ -198,7 +274,7 @@ class _AttendanceQrScannerState extends State<AttendanceQrScanner>
                     child: Text(
                       _invalid
                           ? l10n.attendanceInvalidQr
-                          : context.studentL10n.studentUiPointCamera,
+                          : context.l10n.studentUiPointCamera,
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         color: _invalid

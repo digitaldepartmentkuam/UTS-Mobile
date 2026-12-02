@@ -1,12 +1,13 @@
-import 'package:flutter_application_1/l10n/student_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/core/constants/app_colors.dart';
+import 'package:flutter_application_1/features/student/shared/academic_localizations.dart';
+import 'package:flutter_application_1/features/student/syllabus/application/syllabus_providers.dart';
+import 'package:flutter_application_1/features/student/syllabus/domain/syllabus_models.dart';
+import 'package:flutter_application_1/features/student/syllabus/presentation/syllabus_details_screen.dart';
+import 'package:flutter_application_1/l10n/localization_extensions.dart';
+import 'package:flutter_application_1/l10n/localized_formatters.dart';
+import 'package:flutter_application_1/shared/widgets/student_glass_card.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-import '../../../../core/constants/app_colors.dart';
-import '../../../../shared/widgets/student_glass_card.dart';
-import '../application/syllabus_providers.dart';
-import '../domain/syllabus_models.dart';
-import 'syllabus_details_screen.dart';
 
 const _cream = Color(0xFFF4F2ED);
 
@@ -60,33 +61,36 @@ class _CurriculumScreenState extends ConsumerState<CurriculumScreen> {
     return Scaffold(
       backgroundColor: _cream,
       appBar: AppBar(
-        title: Text(context.studentL10n.studentUiCurriculum),
+        title: Text(context.l10n.studentUiCurriculum),
         backgroundColor: Colors.transparent,
         surfaceTintColor: Colors.transparent,
       ),
       body: plan.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (_, _) => Center(
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(
-                  Icons.account_tree_outlined,
-                  size: 48,
-                  color: AppColors.primary,
-                ),
-                const SizedBox(height: 12),
-                Text(context.studentL10n.studentUiCurriculumLoadFailed),
-                TextButton(
-                  onPressed: () => ref.invalidate(curriculumProvider),
-                  child: Text(context.studentL10n.studentUiRetry),
-                ),
-              ],
+        error: (_, _) {
+          final l10n = context.l10n;
+          return Center(
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(
+                    Icons.account_tree_outlined,
+                    size: 48,
+                    color: AppColors.primary,
+                  ),
+                  const SizedBox(height: 12),
+                  Text(l10n.studentUiCurriculumLoadFailed),
+                  TextButton(
+                    onPressed: () => ref.invalidate(curriculumProvider),
+                    child: Text(l10n.studentUiRetry),
+                  ),
+                ],
+              ),
             ),
-          ),
-        ),
+          );
+        },
         data: (list) {
           final pages = _pages(list);
           final semester = _visible(list);
@@ -136,6 +140,7 @@ class _PlanBody extends StatelessWidget {
       for (final item in list.items)
         if (item.semester == semester) item,
     ];
+    final l10n = context.l10n;
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 110),
       children: [
@@ -144,8 +149,9 @@ class _PlanBody extends StatelessWidget {
             padding: const EdgeInsets.only(bottom: 12),
             child: Text(
               heading,
-              style: Theme.of(context).textTheme.bodyMedium
-                  ?.copyWith(color: const Color(0x99111111)),
+              style: Theme.of(
+                context,
+              ).textTheme.bodyMedium?.copyWith(color: const Color(0x99111111)),
             ),
           ),
         if (list.items.isNotEmpty)
@@ -161,16 +167,12 @@ class _PlanBody extends StatelessWidget {
         if (list.items.isEmpty)
           Padding(
             padding: EdgeInsets.symmetric(vertical: 32),
-            child: Center(
-              child: Text(context.studentL10n.studentUiCurriculumEmpty),
-            ),
+            child: Center(child: Text(l10n.studentUiCurriculumEmpty)),
           )
         else if (disciplines.isEmpty)
           Padding(
             padding: EdgeInsets.symmetric(vertical: 32),
-            child: Center(
-              child: Text(context.studentL10n.studentUiSemesterEmpty),
-            ),
+            child: Center(child: Text(l10n.studentUiSemesterEmpty)),
           )
         else
           for (final discipline in disciplines)
@@ -200,64 +202,67 @@ class _SemesterSwitcher extends StatelessWidget {
   final VoidCallback? onCurrent;
 
   @override
-  Widget build(BuildContext context) => StudentGlassCard(
-    margin: const EdgeInsets.only(bottom: 12),
-    child: Padding(
-      padding: const EdgeInsets.fromLTRB(4, 8, 4, 8),
-      child: Column(
-        children: [
-          Row(
-            children: [
-              _NavButton(
-                key: const Key('curriculum-previous-semester'),
-                icon: Icons.chevron_left,
-                enabled: canGoBack,
-                onPressed: onPrevious,
-              ),
-              Expanded(
-                child: Column(
-                  children: [
-                    Text(
-                      semester == null
-                          ? context.studentL10n.studentUiSemesterUnspecified
-                          : studentSemesterName(context, semester.toString()),
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        color: Color(0xFF111111),
-                        fontWeight: FontWeight.w700,
-                        fontSize: 16,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      _disciplineCount(context, count),
-                      style: const TextStyle(
-                        color: Color(0x9E111111),
-                        fontSize: 12,
-                      ),
-                    ),
-                  ],
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return StudentGlassCard(
+      margin: const EdgeInsets.only(bottom: 12),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(4, 8, 4, 8),
+        child: Column(
+          children: [
+            Row(
+              children: [
+                _NavButton(
+                  key: const Key('curriculum-previous-semester'),
+                  icon: Icons.chevron_left,
+                  enabled: canGoBack,
+                  onPressed: onPrevious,
                 ),
-              ),
-              _NavButton(
-                key: const Key('curriculum-next-semester'),
-                icon: Icons.chevron_right,
-                enabled: canGoForward,
-                onPressed: onNext,
-              ),
-            ],
-          ),
-          if (onCurrent != null)
-            TextButton.icon(
-              key: const Key('curriculum-current-semester'),
-              onPressed: onCurrent,
-              icon: const Icon(Icons.today_outlined, size: 18),
-              label: Text(context.studentL10n.studentUiCurrentSemester),
+                Expanded(
+                  child: Column(
+                    children: [
+                      Text(
+                        semester == null
+                            ? l10n.studentUiSemesterUnspecified
+                            : studentSemesterName(context, semester.toString()),
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          color: Color(0xFF111111),
+                          fontWeight: FontWeight.w700,
+                          fontSize: 16,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        _disciplineCount(context, count),
+                        style: const TextStyle(
+                          color: Color(0x9E111111),
+                          fontSize: 12,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                _NavButton(
+                  key: const Key('curriculum-next-semester'),
+                  icon: Icons.chevron_right,
+                  enabled: canGoForward,
+                  onPressed: onNext,
+                ),
+              ],
             ),
-        ],
+            if (onCurrent != null)
+              TextButton.icon(
+                key: const Key('curriculum-current-semester'),
+                onPressed: onCurrent,
+                icon: const Icon(Icons.today_outlined, size: 18),
+                label: Text(l10n.studentUiCurrentSemester),
+              ),
+          ],
+        ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 class _NavButton extends StatelessWidget {
@@ -286,7 +291,7 @@ class _NavButton extends StatelessWidget {
 }
 
 String _disciplineCount(BuildContext context, int count) =>
-    context.studentL10n.studentUiDisciplineCount(count);
+    context.l10n.studentUiDisciplineCount(count);
 
 String? _heading(BuildContext context, StudentSyllabusList list) {
   final programme = [
@@ -297,7 +302,7 @@ String? _heading(BuildContext context, StudentSyllabusList list) {
     if (programme.isNotEmpty) programme,
     ?list.academicYear,
     if (list.yearOfStudy case final year?)
-      context.studentL10n.studentUiYearNumber(studentNumber(context, year)),
+      context.l10n.studentUiYearNumber(localizedNumber(context, year)),
     ?list.enrollmentTypeName,
   ];
   return parts.isEmpty ? null : parts.join(' · ');
@@ -311,33 +316,25 @@ class _DisciplineCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final name = discipline.subjectName ?? context.studentL10n.studentUiSubject;
+    final l10n = context.l10n;
+    final name = discipline.subjectName ?? l10n.studentUiSubject;
     final summary = [
       if (discipline.credits case final credits?)
-        context.studentL10n.studentUiCreditCount(credits),
+        l10n.studentUiCreditCount(credits),
       if (discipline.hours case final hours?)
-        context.studentL10n.studentUiHourValue(studentNumber(context, hours)),
+        l10n.studentUiHourValue(localizedNumber(context, hours)),
     ].join(' · ');
     final hours = [
       if (discipline.lectures case final value?)
-        (context.studentL10n.studentUiLectures, studentNumber(context, value)),
+        (l10n.studentUiLectures, localizedNumber(context, value)),
       if (discipline.seminars case final value?)
-        (context.studentL10n.studentUiPractice, studentNumber(context, value)),
+        (l10n.studentUiPractice, localizedNumber(context, value)),
       if (discipline.labs case final value?)
-        (
-          context.studentL10n.studentUiLabAbbreviation,
-          studentNumber(context, value),
-        ),
+        (l10n.studentUiLabAbbreviation, localizedNumber(context, value)),
       if (discipline.srsp case final value?)
-        (
-          context.studentL10n.studentUiIndependentWithTeacher,
-          studentNumber(context, value),
-        ),
+        (l10n.studentUiIndependentWithTeacher, localizedNumber(context, value)),
       if (discipline.srs case final value?)
-        (
-          context.studentL10n.studentUiIndependentStudy,
-          studentNumber(context, value),
-        ),
+        (l10n.studentUiIndependentStudy, localizedNumber(context, value)),
     ];
     return StudentGlassCard(
       margin: const EdgeInsets.only(bottom: 12),
@@ -363,8 +360,9 @@ class _DisciplineCard extends StatelessWidget {
                       name,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.titleMedium
-                          ?.copyWith(fontWeight: FontWeight.w700),
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
                   const Icon(
@@ -386,8 +384,9 @@ class _DisciplineCard extends StatelessWidget {
                     for (final (label, value) in hours)
                       Text(
                         '$label $value',
-                        style: Theme.of(context).textTheme.bodySmall
-                            ?.copyWith(color: const Color(0xFF111111)),
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: const Color(0xFF111111),
+                        ),
                       ),
                   ],
                 ),
@@ -406,10 +405,11 @@ Future<void> _openSyllabus(
   CurriculumDiscipline discipline,
 ) async {
   final syllabi = discipline.syllabi;
+  final l10n = context.l10n;
   if (syllabi.isEmpty) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(context.studentL10n.studentUiSyllabusNotApproved)),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(l10n.studentUiSyllabusNotApproved)));
     return;
   }
   final chosen = syllabi.length == 1
@@ -420,8 +420,7 @@ Future<void> _openSyllabus(
           builder: (_) => _SyllabusPicker(syllabi: syllabi),
         );
   if (chosen == null || !context.mounted) return;
-  final subject =
-      discipline.subjectName ?? context.studentL10n.studentUiSubject;
+  final subject = discipline.subjectName ?? l10n.studentUiSubject;
   await Navigator.of(context).push(
     MaterialPageRoute<void>(
       builder: (_) => SyllabusDetailsScreen(
@@ -447,7 +446,7 @@ class _SyllabusPicker extends StatelessWidget {
         Padding(
           padding: EdgeInsets.fromLTRB(20, 4, 20, 8),
           child: Text(
-            context.studentL10n.studentUiChooseSyllabus,
+            context.l10n.studentUiChooseSyllabus,
             style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
           ),
         ),
@@ -474,10 +473,11 @@ String _syllabusLabel(
   CurriculumSyllabusRef syllabus,
   int index,
 ) {
+  final l10n = context.l10n;
   final language = switch (syllabus.languageTrack) {
-    0 => context.studentL10n.studentUiKazakh,
-    1 => context.studentL10n.studentUiRussian,
-    2 => context.studentL10n.studentUiEnglish,
+    0 => l10n.studentUiKazakh,
+    1 => l10n.studentUiRussian,
+    2 => l10n.studentUiEnglish,
     _ => null,
   };
   final author = syllabus.authorNames.isEmpty
@@ -485,9 +485,7 @@ String _syllabusLabel(
       : syllabus.authorNames.first;
   final parts = [language, author].whereType<String>();
   if (parts.isEmpty) {
-    return context.studentL10n.studentUiSyllabusNumber(
-      studentNumber(context, index + 1),
-    );
+    return l10n.studentUiSyllabusNumber(localizedNumber(context, index + 1));
   }
   return parts.join(' · ');
 }

@@ -252,6 +252,11 @@ class TimetableGrid {
   final int rawSessionCount;
   final int invalidDateCount;
   factory TimetableGrid.fromJson(Map<String, dynamic> json) {
+    if (json['dates'] is! List ||
+        json['sessions'] is! List ||
+        (json['weekNo'] != null && json['weekNo'] is! num)) {
+      throw const FormatException('Invalid timetable grid');
+    }
     final dates = <DateTime>[];
     var invalid = 0;
     for (final value in (json['dates'] as List? ?? const [])) {
@@ -265,8 +270,16 @@ class TimetableGrid {
     final sessions = <TimetableSession>[];
     final rawSessions = json['sessions'] as List? ?? const [];
     for (final value in rawSessions) {
-      if (value is! Map<String, dynamic>) continue;
-      final session = TimetableSession.tryFromJson(value);
+      TimetableSession? session;
+      try {
+        if (value is Map<String, dynamic>) {
+          session = TimetableSession.tryFromJson(value);
+        }
+      } on TypeError {
+        // Preserve valid rows and report malformed rows to the UI.
+      } on FormatException {
+        // Preserve valid rows and report malformed rows to the UI.
+      }
       if (session == null) {
         invalid++;
       } else {

@@ -1,19 +1,18 @@
-import 'package:flutter_application_1/l10n/student_localizations.dart';
-
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/core/constants/app_colors.dart';
+import 'package:flutter_application_1/features/student/attendance/application/attendance_summary_provider.dart';
+import 'package:flutter_application_1/features/student/attendance/domain/attendance_summary.dart';
+import 'package:flutter_application_1/features/student/attendance/domain/attendance_summary_repository.dart';
+import 'package:flutter_application_1/features/student/schedule/application/schedule_references_controller.dart';
+import 'package:flutter_application_1/features/student/schedule/domain/schedule_models.dart';
+import 'package:flutter_application_1/features/student/schedule/domain/schedule_references.dart';
+import 'package:flutter_application_1/features/student/shared/academic_localizations.dart';
+import 'package:flutter_application_1/l10n/localization_extensions.dart';
+import 'package:flutter_application_1/shared/widgets/student_glass_card.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-
-import '../../../../core/constants/app_colors.dart';
-import '../../../../shared/widgets/student_glass_card.dart';
-import '../../schedule/application/schedule_references_controller.dart';
-import '../../schedule/domain/schedule_references.dart';
-import '../../schedule/domain/schedule_models.dart';
-import '../application/attendance_summary_provider.dart';
-import '../domain/attendance_summary.dart';
-import '../domain/attendance_summary_repository.dart';
 
 class AttendanceSummaryScreen extends ConsumerWidget {
   const AttendanceSummaryScreen({
@@ -47,7 +46,7 @@ class AttendanceSummaryScreen extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      AppLocalizations.of(context)!.scheduleSemester,
+                      context.l10n.scheduleSemester,
                       style: const TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
@@ -140,7 +139,7 @@ class _SummaryContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final names = references.value?.subjects ?? const <String, String>{};
     final referencesIncomplete =
         references.hasError ||
@@ -213,7 +212,7 @@ class _AttendanceScoreCardState extends State<_AttendanceScoreCard> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final counts = [
       widget.summary.present,
       widget.summary.late,
@@ -502,13 +501,21 @@ class _SubjectCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     return StudentGlassCard(
       margin: const EdgeInsets.only(bottom: 6),
       child: ListTile(
         dense: true,
         visualDensity: const VisualDensity(vertical: -2),
         contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
+        onTap: () => _showAttendanceDetails(context, name, [
+          '${l10n.attendanceMarkedCount}: ${item.marked}',
+          '${l10n.attendancePresentCount}: ${item.present}',
+          '${l10n.attendanceLateCount}: ${item.late}',
+          '${l10n.attendanceAbsentCount}: ${item.absent}',
+          '${l10n.attendanceExcusedCount}: ${item.excused}',
+          '${l10n.attendanceMadeUpCount}: ${item.madeUp}',
+        ]),
         title: Text(name, maxLines: 2, overflow: TextOverflow.ellipsis),
         subtitle: Text(
           '${l10n.attendanceMarkedCount}: ${item.marked}  ·  '
@@ -536,7 +543,7 @@ class _HistoryCard extends StatelessWidget {
   final String subjectName;
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final status = switch (item.status) {
       AttendanceRecordStatus.absent => l10n.attendanceStatusAbsent,
       AttendanceRecordStatus.late => l10n.attendanceStatusLate,
@@ -546,80 +553,92 @@ class _HistoryCard extends StatelessWidget {
     };
     return StudentGlassCard(
       margin: const EdgeInsets.only(bottom: 6),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    subjectName,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  Text(
-                    '${DateFormat.yMMMd(Localizations.localeOf(context).toString()).format(item.date)}'
-                    ' · ${l10n.attendanceWeek(item.weekNo)}',
-                    style: const TextStyle(
-                      fontSize: 11,
-                      color: Color(0x9E111111),
-                    ),
-                  ),
-                  if (item.topicTitle != null)
+      child: InkWell(
+        borderRadius: BorderRadius.circular(22),
+        onTap: () => _showAttendanceDetails(context, subjectName, [
+          DateFormat.yMMMd(
+            Localizations.localeOf(context).toString(),
+          ).format(item.date),
+          l10n.attendanceWeek(item.weekNo),
+          status,
+          if (item.isMadeUp) l10n.attendanceMadeUp,
+          if (item.topicTitle != null) item.topicTitle!,
+        ]),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
                     Text(
-                      item.topicTitle!,
-                      maxLines: 1,
+                      subjectName,
+                      maxLines: 2,
                       overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    Text(
+                      '${DateFormat.yMMMd(Localizations.localeOf(context).toString()).format(item.date)}'
+                      ' · ${l10n.attendanceWeek(item.weekNo)}',
                       style: const TextStyle(
                         fontSize: 11,
                         color: Color(0x9E111111),
                       ),
                     ),
+                    if (item.topicTitle != null)
+                      Text(
+                        item.topicTitle!,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 11,
+                          color: Color(0x9E111111),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 5,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.primary.withValues(alpha: .09),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Text(
+                      status,
+                      style: const TextStyle(
+                        fontSize: 11,
+                        color: AppColors.primary,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                  if (item.isMadeUp)
+                    Text(
+                      l10n.attendanceMadeUp,
+                      style: const TextStyle(
+                        fontSize: 11,
+                        color: AppColors.primary,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
                 ],
               ),
-            ),
-            const SizedBox(width: 8),
-            Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 5,
-                  ),
-                  decoration: BoxDecoration(
-                    color: AppColors.primary.withValues(alpha: .09),
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Text(
-                    status,
-                    style: const TextStyle(
-                      fontSize: 11,
-                      color: AppColors.primary,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-                if (item.isMadeUp)
-                  Text(
-                    l10n.attendanceMadeUp,
-                    style: const TextStyle(
-                      fontSize: 11,
-                      color: AppColors.primary,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-              ],
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -631,36 +650,8 @@ class _ReferenceNotice extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(top: 8),
-    child: Text(AppLocalizations.of(context)!.attendanceReferencesPartial),
+    child: Text(context.l10n.attendanceReferencesPartial),
   );
-}
-
-class _EmptyState extends StatelessWidget {
-  const _EmptyState();
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    return Padding(
-      padding: const EdgeInsets.all(32),
-      child: Column(
-        children: [
-          Icon(
-            Icons.insights_outlined,
-            size: 56,
-            color: Theme.of(context).colorScheme.primary,
-          ),
-          const SizedBox(height: 16),
-          Text(
-            l10n.attendanceEmptyTitle,
-            style: Theme.of(context).textTheme.titleLarge,
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: 6),
-          Text(l10n.attendanceEmptyMessage, textAlign: TextAlign.center),
-        ],
-      ),
-    );
-  }
 }
 
 class _ErrorState extends StatelessWidget {
@@ -669,7 +660,7 @@ class _ErrorState extends StatelessWidget {
   final VoidCallback onRetry;
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final failure = error is AttendanceSummaryFailure
         ? error as AttendanceSummaryFailure
         : null;
@@ -706,4 +697,25 @@ class _ErrorState extends StatelessWidget {
       ),
     );
   }
+}
+
+void _showAttendanceDetails(
+  BuildContext context,
+  String title,
+  List<String> details,
+) {
+  showDialog<void>(
+    context: context,
+    builder: (context) => AlertDialog(
+      scrollable: true,
+      title: SelectableText(title),
+      content: SelectableText(details.join('\n\n')),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(context.l10n.studentUiClose),
+        ),
+      ],
+    ),
+  );
 }

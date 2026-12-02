@@ -1,18 +1,18 @@
-import 'package:flutter_application_1/l10n/student_localizations.dart';
-
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/core/constants/app_colors.dart';
+import 'package:flutter_application_1/features/student/shared/academic_localizations.dart';
+import 'package:flutter_application_1/features/student/syllabus/application/syllabus_providers.dart';
+import 'package:flutter_application_1/features/student/syllabus/domain/syllabus_enrollment_view.dart';
+import 'package:flutter_application_1/features/student/syllabus/domain/syllabus_failure.dart';
+import 'package:flutter_application_1/features/student/syllabus/domain/syllabus_json.dart';
+import 'package:flutter_application_1/features/student/syllabus/domain/syllabus_models.dart';
+import 'package:flutter_application_1/features/student/syllabus/presentation/syllabus_material_screen.dart';
+import 'package:flutter_application_1/l10n/localization_extensions.dart';
+import 'package:flutter_application_1/l10n/localized_formatters.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
-
-import '../../../../core/constants/app_colors.dart';
-import '../application/syllabus_providers.dart';
-import '../domain/syllabus_enrollment_view.dart';
-import '../domain/syllabus_failure.dart';
-import '../domain/syllabus_json.dart';
-import '../domain/syllabus_models.dart';
-import 'syllabus_material_screen.dart';
 
 const _cream = Color(0xFFF4F2ED);
 
@@ -69,19 +69,20 @@ class _SyllabusContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 120),
       children: [
         _DocumentHeader(subject: subject, syllabus: syllabus, view: view),
         _SectionCard(
           number: 1,
-          title: context.studentL10n.studentUiGeneralInfo,
+          title: l10n.studentUiGeneralInfo,
           icon: Icons.info_outline_rounded,
           child: _GeneralInfo(syllabus: syllabus),
         ),
         _SectionCard(
           number: 2,
-          title: context.studentL10n.studentUiCurriculumExtract,
+          title: l10n.studentUiCurriculumExtract,
           icon: Icons.view_list_outlined,
           child: _listOrEmpty(
             view.planEntries,
@@ -90,28 +91,27 @@ class _SyllabusContent extends StatelessWidget {
         ),
         _SectionCard(
           number: 3,
-          title: context.studentL10n.studentUiTeachers,
+          title: l10n.studentUiTeachers,
           icon: Icons.people_outline_rounded,
-          child: _listOrEmpty(
-            syllabus.instructors,
-            (person) => _SubCard(
-              title: person.fullName ?? context.studentL10n.studentUiTeacher,
+          child: _listOrEmpty(syllabus.instructors, (person) {
+            final l10n = context.l10n;
+            return _SubCard(
+              title: person.fullName ?? l10n.studentUiTeacher,
               subtitle: person.role == 0
-                  ? context.studentL10n.studentUiSyllabusAuthor
-                  : context.studentL10n.studentUiTeacher,
+                  ? l10n.studentUiSyllabusAuthor
+                  : l10n.studentUiTeacher,
               icon: Icons.person_outline_rounded,
-            ),
-          ),
+            );
+          }),
         ),
         _SectionCard(
           number: 4,
-          title: context.studentL10n.studentUiLearningOutcomes,
+          title: l10n.studentUiLearningOutcomes,
           icon: Icons.flag_outlined,
           child: _listOrEmpty(
             syllabus.outcomes,
             (outcome) => _SubCard(
-              title:
-                  outcome.code ?? context.studentL10n.studentUiLearningOutcome,
+              title: outcome.code ?? context.l10n.studentUiLearningOutcome,
               subtitle: outcome.description ?? '',
               icon: Icons.check_circle_outline_rounded,
             ),
@@ -119,7 +119,7 @@ class _SyllabusContent extends StatelessWidget {
         ),
         _SectionCard(
           number: 5,
-          title: context.studentL10n.studentUiAssessment,
+          title: l10n.studentUiAssessment,
           icon: Icons.assessment_outlined,
           child: _listOrEmpty(
             syllabus.assessments,
@@ -128,7 +128,7 @@ class _SyllabusContent extends StatelessWidget {
         ),
         _SectionCard(
           number: 6,
-          title: context.studentL10n.studentUiLiterature,
+          title: l10n.studentUiLiterature,
           icon: Icons.local_library_outlined,
           child: _listOrEmpty(
             syllabus.literature,
@@ -141,13 +141,13 @@ class _SyllabusContent extends StatelessWidget {
         ),
         _SectionCard(
           number: 7,
-          title: context.studentL10n.studentUiExtraInfo,
+          title: l10n.studentUiExtraInfo,
           icon: Icons.notes_rounded,
           child: _ExtraInfo(syllabus: syllabus),
         ),
         _SectionCard(
           number: 8,
-          title: context.studentL10n.studentUiTopicPlan,
+          title: l10n.studentUiTopicPlan,
           icon: Icons.topic_outlined,
           child: _TopicSection(view: view),
         ),
@@ -183,6 +183,7 @@ class _DocumentHeader extends StatelessWidget {
     final semesterLabel = semesters.isEmpty ? null : semesters.join(', ');
     final credits = syllabus.credits;
     final version = syllabus.version;
+    final l10n = context.l10n;
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(20),
@@ -201,7 +202,7 @@ class _DocumentHeader extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            context.studentL10n.studentUiSyllabusHeading,
+            l10n.studentUiSyllabusHeading,
             style: TextStyle(
               color: Color(0xCFF7FBFC),
               fontSize: 11,
@@ -227,11 +228,9 @@ class _DocumentHeader extends StatelessWidget {
               if (credits != null)
                 _HeaderPill(studentCredits(context, credits)),
               if (semesterLabel != null)
-                _HeaderPill(
-                  context.studentL10n.studentUiSemesterHeader(semesterLabel),
-                ),
+                _HeaderPill(l10n.studentUiSemesterHeader(semesterLabel)),
               if (version != null)
-                _HeaderPill(context.studentL10n.studentUiVersionValue(version)),
+                _HeaderPill(l10n.studentUiVersionValue(version)),
             ],
           ),
           if (authors.isNotEmpty) ...[
@@ -396,34 +395,33 @@ class _GeneralInfo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final facts = <(String, String)>[
-      if (syllabus.credits case final value?)
-        (context.studentL10n.studentUiCredits, value),
+      if (syllabus.credits case final value?) (l10n.studentUiCredits, value),
       if (_languageLabel(context, syllabus.languageTrack) case final value?)
-        (context.studentL10n.studentUiLanguageOfInstruction, value),
+        (l10n.studentUiLanguageOfInstruction, value),
       if (_deliveryLabel(context, syllabus.deliveryFormat) case final value?)
-        (context.studentL10n.studentUiDeliveryFormat, value),
+        (l10n.studentUiDeliveryFormat, value),
       if (_statusLabel(context, syllabus.status) case final value?)
-        (context.studentL10n.studentUiStatus, value),
-      if (syllabus.version case final value?)
-        (context.studentL10n.studentUiVersion, value),
+        (l10n.studentUiStatus, value),
+      if (syllabus.version case final value?) (l10n.studentUiVersion, value),
     ];
     final relations = <(String, String)>[
       if (syllabus.prerequisites case final value?)
-        (context.studentL10n.studentUiPrerequisites, value),
+        (l10n.studentUiPrerequisites, value),
       if (syllabus.postRequisites case final value?)
-        (context.studentL10n.studentUiPostrequisites, value),
+        (l10n.studentUiPostrequisites, value),
     ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _FactGrid(items: facts),
         _TextFieldBlock(
-          title: context.studentL10n.studentUiCourseAim,
+          title: l10n.studentUiCourseAim,
           text: syllabus.courseAim,
         ),
         _TextFieldBlock(
-          title: context.studentL10n.studentUiCourseDescription,
+          title: l10n.studentUiCourseDescription,
           text: syllabus.description,
         ),
         _FactGrid(items: relations),
@@ -438,22 +436,14 @@ class _ExtraInfo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final blocks = <(String, String?)>[
-      (context.studentL10n.studentUiCompetencies, syllabus.competencies),
-      (
-        context.studentL10n.studentUiAssessmentMethods,
-        syllabus.assessmentMethods,
-      ),
-      (
-        context.studentL10n.studentUiResearchTasks,
-        syllabus.researchSkillsTasks,
-      ),
-      (
-        context.studentL10n.studentUiTeachingApproaches,
-        syllabus.teachingApproaches,
-      ),
-      (context.studentL10n.studentUiSpecialNeeds, syllabus.specialNeedsSupport),
-      (context.studentL10n.studentUiCoursePolicy, syllabus.coursePolicy),
+      (l10n.studentUiCompetencies, syllabus.competencies),
+      (l10n.studentUiAssessmentMethods, syllabus.assessmentMethods),
+      (l10n.studentUiResearchTasks, syllabus.researchSkillsTasks),
+      (l10n.studentUiTeachingApproaches, syllabus.teachingApproaches),
+      (l10n.studentUiSpecialNeeds, syllabus.specialNeedsSupport),
+      (l10n.studentUiCoursePolicy, syllabus.coursePolicy),
     ];
     final present = blocks.where((block) => block.$2 != null).toList();
     if (present.isEmpty) return const _EmptyText();
@@ -473,11 +463,10 @@ class _PlanEntryTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final yearAndSemester = [
       if (entry.courseYear case final year?)
-        context.studentL10n.studentUiYearNumber(
-          studentNumericText(context, year),
-        ),
+        l10n.studentUiYearNumber(localizedNumericText(context, year)),
       if (entry.semester case final semester?)
         studentSemesterName(context, semester),
     ].join(' · ');
@@ -497,51 +486,34 @@ class _PlanEntryTile extends StatelessWidget {
           color: AppColors.primary,
         ),
         title: Text(
-          yearAndSemester.isEmpty
-              ? context.studentL10n.studentUiExtract
-              : yearAndSemester,
+          yearAndSemester.isEmpty ? l10n.studentUiExtract : yearAndSemester,
           style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
         ),
         subtitle: control == null
             ? null
             : Text(
-                context.studentL10n.studentUiAssessmentForm(control),
+                l10n.studentUiAssessmentForm(control),
                 style: const TextStyle(fontSize: 11),
               ),
         children: [
           _FactGrid(
             items: [
               if (entry.lectureHours case final value?)
-                (context.studentL10n.studentUiLectures, _hours(context, value)),
+                (l10n.studentUiLectures, _hours(context, value)),
               if (entry.practiceHours case final value?)
-                (context.studentL10n.studentUiPractice, _hours(context, value)),
+                (l10n.studentUiPractice, _hours(context, value)),
               if (entry.labHours case final value?)
-                (context.studentL10n.studentUiLabs, _hours(context, value)),
+                (l10n.studentUiLabs, _hours(context, value)),
               if (entry.sropHours case final value?)
-                (
-                  context.studentL10n.studentUiIndependentWithTeacher,
-                  _hours(context, value),
-                ),
+                (l10n.studentUiIndependentWithTeacher, _hours(context, value)),
               if (entry.sroHours case final value?)
-                (
-                  context.studentL10n.studentUiIndependentStudy,
-                  _hours(context, value),
-                ),
+                (l10n.studentUiIndependentStudy, _hours(context, value)),
               if (entry.maxHours case final value?)
-                (
-                  context.studentL10n.studentUiTotalHours,
-                  _hours(context, value),
-                ),
+                (l10n.studentUiTotalHours, _hours(context, value)),
               if (entry.maxTotalPoints case final value?)
-                (
-                  context.studentL10n.studentUiMaxPoints,
-                  studentNumber(context, value),
-                ),
+                (l10n.studentUiMaxPoints, localizedNumber(context, value)),
               if (entry.credits case final value?)
-                (
-                  context.studentL10n.studentUiCredits,
-                  studentNumber(context, value),
-                ),
+                (l10n.studentUiCredits, localizedNumber(context, value)),
             ],
           ),
         ],
@@ -574,15 +546,17 @@ class _TopicSection extends StatelessWidget {
   }
 }
 
-String _activityName(BuildContext context, int activityType) =>
-    switch (activityType) {
-      0 => context.studentL10n.studentUiLectures,
-      1 => context.studentL10n.studentUiPracticalClasses,
-      2 => context.studentL10n.studentUiLaboratoryClasses,
-      3 => context.studentL10n.studentUiIndependentWork,
-      4 => context.studentL10n.studentUiTeacherGuidedWork,
-      _ => context.studentL10n.studentUiOtherClasses,
-    };
+String _activityName(BuildContext context, int activityType) {
+  final l10n = context.l10n;
+  return switch (activityType) {
+    0 => l10n.studentUiLectures,
+    1 => l10n.studentUiPracticalClasses,
+    2 => l10n.studentUiLaboratoryClasses,
+    3 => l10n.studentUiIndependentWork,
+    4 => l10n.studentUiTeacherGuidedWork,
+    _ => l10n.studentUiOtherClasses,
+  };
+}
 
 class _TopicGroup extends StatelessWidget {
   const _TopicGroup({required this.title, required this.plans});
@@ -604,7 +578,7 @@ class _TopicGroup extends StatelessWidget {
         style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800),
       ),
       subtitle: Text(
-        context.studentL10n.studentUiSectionCount(plans.length),
+        context.l10n.studentUiSectionCount(plans.length),
         style: const TextStyle(fontSize: 11),
       ),
       children: [for (final plan in plans) _TopicTile(plan: plan)],
@@ -620,21 +594,19 @@ class _TopicTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final topic = plan.topic;
     final week = _weekLabel(context, topic.weekFrom, topic.weekTo);
-    final deadline = studentSyllabusDate(context, topic.deadline);
+    final deadline = localizedDate(context, topic.deadline);
+    final l10n = context.l10n;
     final facts = <(String, String)>[
       if (topic.methodName case final value?)
-        (context.studentL10n.studentUiTeachingMethod, value),
-      if (deadline != null) (context.studentL10n.studentUiDeadline, deadline),
+        (l10n.studentUiTeachingMethod, value),
+      if (deadline != null) (l10n.studentUiDeadline, deadline),
       if (topic.deliverableForm case final value?)
-        (context.studentL10n.studentUiSubmissionFormat, value),
+        (l10n.studentUiSubmissionFormat, value),
       for (final allocation in plan.allocations) ...[
         if (allocation.hours case final value?)
-          (context.studentL10n.studentUiHours, _hours(context, value)),
+          (l10n.studentUiHours, _hours(context, value)),
         if (allocation.maxPoints case final value?)
-          (
-            context.studentL10n.studentUiMaxPoints,
-            studentNumber(context, value),
-          ),
+          (l10n.studentUiMaxPoints, localizedNumber(context, value)),
       ],
     ];
     return _GlassTile(
@@ -645,7 +617,7 @@ class _TopicTile extends StatelessWidget {
         tilePadding: const EdgeInsets.symmetric(horizontal: 10),
         childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
         title: Text(
-          topic.title ?? context.studentL10n.studentUiUntitledTopic,
+          topic.title ?? l10n.studentUiUntitledTopic,
           style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
         ),
         subtitle: week == null
@@ -665,14 +637,11 @@ class _TopicTile extends StatelessWidget {
             ),
           _FactGrid(items: facts),
           if (topic.resourceUrl case final url?) ...[
-            _MiniHeading(context.studentL10n.studentUiResource),
-            _LinkRow(
-              title: context.studentL10n.studentUiTopicMaterial,
-              url: url,
-            ),
+            _MiniHeading(l10n.studentUiResource),
+            _LinkRow(title: l10n.studentUiTopicMaterial, url: url),
           ],
           if (topic.literatureLinks.isNotEmpty) ...[
-            _MiniHeading(context.studentL10n.studentUiLiterature),
+            _MiniHeading(l10n.studentUiLiterature),
             for (final link in topic.literatureLinks)
               _LinkRow(title: link.label, url: link.url),
           ],
@@ -689,7 +658,7 @@ class _TopicTile extends StatelessWidget {
                 ),
               ),
               icon: const Icon(Icons.open_in_new_rounded, size: 17),
-              label: Text(context.studentL10n.studentUiOpenMaterial),
+              label: Text(l10n.studentUiOpenMaterial),
             ),
           ),
         ],
@@ -787,9 +756,9 @@ Future<void> _openLink(BuildContext context, Uri uri) async {
     debugPrint('SYLLABUS link open failed: ${error.runtimeType}');
     debugPrintStack(stackTrace: stackTrace, label: 'SYLLABUS link');
     if (!context.mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(context.studentL10n.studentUiLinkFailed)),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(context.l10n.studentUiLinkFailed)));
   }
 }
 
@@ -819,7 +788,7 @@ class _ErrorState extends StatelessWidget {
           ),
           TextButton(
             onPressed: onRetry,
-            child: Text(context.studentL10n.studentUiRetry),
+            child: Text(context.l10n.studentUiRetry),
           ),
         ],
       ),
@@ -827,27 +796,22 @@ class _ErrorState extends StatelessWidget {
   );
 }
 
-String _failureMessage(
-  BuildContext context,
-  SyllabusFailure failure,
-) => switch (failure.kind) {
-  SyllabusFailureKind.unauthorized =>
-    context.studentL10n.studentUiSyllabusExpired,
-  SyllabusFailureKind.forbidden =>
-    context.studentL10n.studentUiSyllabusForbidden,
-  SyllabusFailureKind.notFound => context.studentL10n.studentUiSyllabusNotFound,
-  SyllabusFailureKind.server => context.studentL10n.studentUiServerUnavailable,
-  SyllabusFailureKind.rejected =>
-    failure.serverMessage ?? context.studentL10n.studentUiRequestRejected,
-  SyllabusFailureKind.network => context.studentL10n.studentUiNoInternet,
-  SyllabusFailureKind.timeout => context.studentL10n.studentUiRequestTimeout,
-  SyllabusFailureKind.cancelled =>
-    context.studentL10n.studentUiRequestCancelled,
-  SyllabusFailureKind.invalidResponse =>
-    context.studentL10n.studentUiInvalidResponse,
-  SyllabusFailureKind.unknown =>
-    context.studentL10n.studentUiSyllabusLoadFailed,
-};
+String _failureMessage(BuildContext context, SyllabusFailure failure) {
+  final l10n = context.l10n;
+  return switch (failure.kind) {
+    SyllabusFailureKind.unauthorized => l10n.studentUiSyllabusExpired,
+    SyllabusFailureKind.forbidden => l10n.studentUiSyllabusForbidden,
+    SyllabusFailureKind.notFound => l10n.studentUiSyllabusNotFound,
+    SyllabusFailureKind.server => l10n.studentUiServerUnavailable,
+    SyllabusFailureKind.rejected =>
+      failure.serverMessage ?? l10n.studentUiRequestRejected,
+    SyllabusFailureKind.network => l10n.studentUiNoInternet,
+    SyllabusFailureKind.timeout => l10n.studentUiRequestTimeout,
+    SyllabusFailureKind.cancelled => l10n.studentUiRequestCancelled,
+    SyllabusFailureKind.invalidResponse => l10n.studentUiInvalidResponse,
+    SyllabusFailureKind.unknown => l10n.studentUiSyllabusLoadFailed,
+  };
+}
 
 class _FactGrid extends StatelessWidget {
   const _FactGrid({required this.items});
@@ -1017,9 +981,11 @@ class _SubCard extends StatelessWidget {
 
 Widget _assessmentTile(BuildContext context, SyllabusAssessment assessment) {
   final weight = assessment.weight;
-  final name = assessment.typeName ?? context.studentL10n.studentUiAssessment;
+  final name = assessment.typeName ?? context.l10n.studentUiAssessment;
   return _SubCard(
-    title: weight == null ? name : '$name · ${studentNumber(context, weight)}%',
+    title: weight == null
+        ? name
+        : '$name · ${localizedNumber(context, weight)}%',
     subtitle: assessment.description ?? '',
     icon: Icons.pie_chart_outline_rounded,
     child: weight == null
@@ -1052,7 +1018,7 @@ class _EmptyText extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
     padding: EdgeInsets.symmetric(vertical: 8),
     child: Text(
-      context.studentL10n.studentUiSectionEmpty,
+      context.l10n.studentUiSectionEmpty,
       style: TextStyle(fontSize: 13, color: Color(0x99111111)),
     ),
   );
@@ -1060,44 +1026,57 @@ class _EmptyText extends StatelessWidget {
 
 String? _weekLabel(BuildContext context, int? from, int? to) {
   if (from == null) return null;
+  final l10n = context.l10n;
   if (to != null && to != from) {
-    return context.studentL10n.studentUiWeekRange(
-      studentNumber(context, from),
-      studentNumber(context, to),
+    return l10n.studentUiWeekRange(
+      localizedNumber(context, from),
+      localizedNumber(context, to),
     );
   }
-  return context.studentL10n.studentUiWeekNumber(studentNumber(context, from));
+  return l10n.studentUiWeekNumber(localizedNumber(context, from));
 }
 
 String _hours(BuildContext context, double value) =>
-    context.studentL10n.studentUiHourValue(studentNumber(context, value));
+    context.l10n.studentUiHourValue(localizedNumber(context, value));
 
-String? _languageLabel(BuildContext context, int? code) => switch (code) {
-  0 => context.studentL10n.studentUiKazakh,
-  1 => context.studentL10n.studentUiRussian,
-  2 => context.studentL10n.studentUiEnglish,
-  _ => null,
-};
+String? _languageLabel(BuildContext context, int? code) {
+  final l10n = context.l10n;
+  return switch (code) {
+    0 => l10n.studentUiKazakh,
+    1 => l10n.studentUiRussian,
+    2 => l10n.studentUiEnglish,
+    _ => null,
+  };
+}
 
-String? _deliveryLabel(BuildContext context, int? code) => switch (code) {
-  0 => context.studentL10n.studentUiInPerson,
-  1 => context.studentL10n.studentUiRemote,
-  2 => context.studentL10n.studentUiBlended,
-  _ => null,
-};
+String? _deliveryLabel(BuildContext context, int? code) {
+  final l10n = context.l10n;
+  return switch (code) {
+    0 => l10n.studentUiInPerson,
+    1 => l10n.studentUiRemote,
+    2 => l10n.studentUiBlended,
+    _ => null,
+  };
+}
 
-String? _statusLabel(BuildContext context, int? code) => switch (code) {
-  0 => context.studentL10n.studentUiDraft,
-  1 => context.studentL10n.studentUiUnderReview,
-  2 => context.studentL10n.studentUiApproved,
-  3 => context.studentL10n.studentUiReturned,
-  4 => context.studentL10n.studentUiArchived,
-  _ => null,
-};
+String? _statusLabel(BuildContext context, int? code) {
+  final l10n = context.l10n;
+  return switch (code) {
+    0 => l10n.studentUiDraft,
+    1 => l10n.studentUiUnderReview,
+    2 => l10n.studentUiApproved,
+    3 => l10n.studentUiReturned,
+    4 => l10n.studentUiArchived,
+    _ => null,
+  };
+}
 
-String _literatureTypeLabel(BuildContext context, int? type) => switch (type) {
-  0 => context.studentL10n.studentUiRequiredReading,
-  1 => context.studentL10n.studentUiFurtherReading,
-  2 => context.studentL10n.studentUiElectronicResource,
-  _ => context.studentL10n.studentUiLiterature,
-};
+String _literatureTypeLabel(BuildContext context, int? type) {
+  final l10n = context.l10n;
+  return switch (type) {
+    0 => l10n.studentUiRequiredReading,
+    1 => l10n.studentUiFurtherReading,
+    2 => l10n.studentUiElectronicResource,
+    _ => l10n.studentUiLiterature,
+  };
+}

@@ -1,3 +1,9 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_application_1/l10n/app_localizations.dart';
+import 'package:flutter_application_1/features/student/schedule/presentation/attendance_panel.dart';
+
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -47,10 +53,12 @@ class _Adapter implements HttpClientAdapter {
 class _AttendanceRepo implements ScheduleRepository {
   int checkins = 0;
   int statusLoads = 0;
+  bool failStatus = false;
   String? receivedCode;
   @override
   Future<MyAttendanceStatus> getAttendanceStatus(String sessionIdEnc) async {
     statusLoads++;
+    if (failStatus) throw const ScheduleFailure(503);
     return MyAttendanceStatus.fromJson({
       'marked': checkins > 0,
       'codeState': 'open',
@@ -108,7 +116,157 @@ class _AttendanceRepo implements ScheduleRepository {
   Future<Map<String, String>> getGroups() => throw UnimplementedError();
 }
 
+class _PendingAttendanceRepo extends _AttendanceRepo {
+  final pending = Completer<CheckinResult>();
+  @override
+  Future<CheckinResult> checkinWithPin({
+    required String sessionIdEnc,
+    required String code,
+  }) => pending.future;
+}
+
 void main() {
+  testWidgets('PIN completion does not touch a disposed text controller', (
+    tester,
+  ) async {
+    final repository = _PendingAttendanceRepo();
+    final container = ProviderContainer(
+      overrides: [scheduleRepositoryProvider.overrideWithValue(repository)],
+    );
+    addTearDown(container.dispose);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(body: AttendancePanel(sessionId: 'session')),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const Key('attendance-pin-field')),
+      '0123',
+    );
+    await tester.tap(find.byKey(const Key('attendance-pin-submit')));
+    await tester.pump();
+    await tester.pumpWidget(const SizedBox.shrink());
+    repository.pending.complete(
+      const CheckinResult(
+        status: 1,
+        verdict: CheckinVerdict.present,
+        previousStatus: null,
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+  });
+
+  test('accepted PIN and QR survive a failed status refresh', () async {
+    for (final useQr in [false, true]) {
+      final repository = _AttendanceRepo()..failStatus = true;
+      final container = ProviderContainer(
+        overrides: [scheduleRepositoryProvider.overrideWithValue(repository)],
+      );
+      final action = container.read(attendanceActionProvider.notifier);
+      final result = await (useQr
+          ? action.submitQr('session', 'token')
+          : action.submitPin('session', '0123'));
+      expect(result?.verdict, CheckinVerdict.present);
+      expect(
+        container.read(attendanceActionProvider)['session']?.hasError,
+        isFalse,
+      );
+      expect(
+        container.read(attendanceStatusProvider('session')).hasError,
+        isTrue,
+      );
+      expect(repository.checkins, 1);
+      container.dispose();
+    }
+  });
+
+  test('camera resource is disposed even if stopping fails', () async {
+    var disposes = 0;
+    final lease = CameraLease(
+      stop: () async => throw StateError('stop failed'),
+      disposeResource: () async => disposes++,
+    );
+    await expectLater(lease.close(), throwsStateError);
+    await lease.close();
+    expect(disposes, 1);
+  });
+
+  for (final failure in ['stop', 'submit', 'resume', 'none']) {
+    test(
+      'QR operation handles $failure and resumes only when needed',
+      () async {
+        final calls = <String>[];
+        final future = runQrSubmission(
+          stop: () async {
+            calls.add('stop');
+            if (failure == 'stop') throw StateError('stop');
+          },
+          submit: () async {
+            calls.add('submit');
+            if (failure == 'submit') throw StateError('submit');
+            return failure == 'none';
+          },
+          resume: () async {
+            calls.add('resume');
+            if (failure == 'resume') throw StateError('resume');
+          },
+          isActive: () => true,
+        );
+        if (failure == 'none') {
+          expect(await future, isTrue);
+          expect(calls, ['stop', 'submit']);
+        } else {
+          await expectLater(future, throwsStateError);
+          expect(calls.last, 'resume');
+        }
+      },
+    );
+  }
+
+  test('QR does not submit or restart after disposal during stop', () async {
+    var active = true;
+    final calls = <String>[];
+    final result = await runQrSubmission(
+      stop: () async {
+        active = false;
+        calls.add('stop');
+      },
+      submit: () async {
+        calls.add('submit');
+        return false;
+      },
+      resume: () async {
+        calls.add('resume');
+      },
+      isActive: () => active,
+    );
+    expect(result, isFalse);
+    expect(calls, ['stop']);
+  });
+
+  test('QR does not restart after disposal during submission', () async {
+    var active = true;
+    var resumes = 0;
+    await runQrSubmission(
+      stop: () async {},
+      submit: () async {
+        active = false;
+        throw StateError('disposed');
+      },
+      resume: () async => resumes++,
+      isActive: () => active,
+    ).catchError((Object _) => false);
+    expect(resumes, 0);
+  });
+
   test('parses MyStatusDTO and every code state', () {
     final status = MyAttendanceStatus.fromJson({
       'marked': true,

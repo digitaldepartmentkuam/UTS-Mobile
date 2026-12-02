@@ -1,12 +1,12 @@
-import 'package:flutter_application_1/l10n/student_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_application_1/core/constants/app_colors.dart';
+import 'package:flutter_application_1/features/student/schedule/application/schedule_controller.dart';
+import 'package:flutter_application_1/features/student/schedule/domain/attendance_models.dart';
+import 'package:flutter_application_1/l10n/app_localizations.dart';
+import 'package:flutter_application_1/l10n/localization_extensions.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-
-import '../../../../core/constants/app_colors.dart';
-import '../application/schedule_controller.dart';
-import '../domain/attendance_models.dart';
 
 class AttendancePanel extends ConsumerStatefulWidget {
   const AttendancePanel({super.key, required this.sessionId});
@@ -29,12 +29,13 @@ class _AttendancePanelState extends ConsumerState<AttendancePanel> {
     await ref
         .read(attendanceActionProvider.notifier)
         .submitPin(widget.sessionId, code);
+    if (!mounted) return;
     _pin.clear();
   }
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final status = ref.watch(attendanceStatusProvider(widget.sessionId));
     final action = ref.watch(attendanceActionProvider)[widget.sessionId];
     final sending = action?.isLoading == true;

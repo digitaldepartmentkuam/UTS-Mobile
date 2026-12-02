@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/features/auth/application/auth_controller.dart';
+import 'package:flutter_application_1/features/auth/domain/auth_repository.dart';
+import 'package:flutter_application_1/features/auth/domain/auth_user.dart';
+import 'package:flutter_application_1/features/student/profile/application/person_card_controller.dart';
+import 'package:flutter_application_1/l10n/app_localizations.dart';
+import 'package:flutter_application_1/l10n/localization_extensions.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-import '../../../../l10n/app_localizations.dart';
-import '../../../auth/application/auth_controller.dart';
-import '../../../auth/domain/auth_repository.dart';
-import '../../../auth/domain/auth_user.dart';
-import '../application/person_card_controller.dart';
 
 final _usernamePattern = RegExp(r'^[A-Za-z0-9._-]+$');
 final _phonePattern = RegExp(r'^\+7\d{10}$');
@@ -71,14 +71,13 @@ class _ProfileDetailsSheetState extends ConsumerState<ProfileDetailsSheet> {
     final changedPhone = phone.isNotEmpty && phone != currentPhone
         ? phoneForApi(phone)
         : null;
+    final l10n = context.l10n;
     if (changedUsername == null && changedPhone == null) {
       setState(() => _issue = null);
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(AppLocalizations.of(context)!.profileNoChanges),
-          ),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(l10n.profileNoChanges)));
       }
       return;
     }
@@ -103,11 +102,9 @@ class _ProfileDetailsSheetState extends ConsumerState<ProfileDetailsSheet> {
     });
     if (result.isSuccess) {
       if (changedPhone != null) ref.invalidate(personCardProvider);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(AppLocalizations.of(context)!.profileDataUpdated),
-        ),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(l10n.profileDataUpdated)));
       Navigator.pop(context);
     }
   }
@@ -126,18 +123,16 @@ class _ProfileDetailsSheetState extends ConsumerState<ProfileDetailsSheet> {
     });
     if (result.isSuccess) {
       ref.invalidate(personCardProvider);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(AppLocalizations.of(context)!.profileDataUpdated),
-        ),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(context.l10n.profileDataUpdated)));
       Navigator.pop(context);
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     return SafeArea(
       child: SingleChildScrollView(
         padding: EdgeInsets.fromLTRB(
@@ -295,9 +290,7 @@ class _ChangePasswordSheetState extends ConsumerState<ChangePasswordSheet> {
     });
     if (result.isSuccess) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(AppLocalizations.of(context)!.profilePasswordChanged),
-        ),
+        SnackBar(content: Text(context.l10n.profilePasswordChanged)),
       );
       Navigator.pop(context);
     }
@@ -317,9 +310,7 @@ class _ChangePasswordSheetState extends ConsumerState<ChangePasswordSheet> {
     });
     if (result.isSuccess) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(AppLocalizations.of(context)!.profilePasswordChanged),
-        ),
+        SnackBar(content: Text(context.l10n.profilePasswordChanged)),
       );
       Navigator.pop(context);
     }
@@ -327,7 +318,7 @@ class _ChangePasswordSheetState extends ConsumerState<ChangePasswordSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     return SafeArea(
       child: SingleChildScrollView(
         padding: EdgeInsets.fromLTRB(
