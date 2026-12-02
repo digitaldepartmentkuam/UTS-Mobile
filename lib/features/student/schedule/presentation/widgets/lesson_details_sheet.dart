@@ -1,3 +1,5 @@
+import 'package:flutter_application_1/l10n/student_localizations.dart';
+
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
@@ -5,7 +7,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../../core/constants/app_colors.dart';
-import '../../../../../l10n/app_localizations.dart';
 import '../../application/schedule_references_controller.dart';
 import '../../domain/schedule_models.dart';
 import '../../../syllabus/application/syllabus_providers.dart';
@@ -22,20 +23,28 @@ class LessonDetailsSheet extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final references = ref.watch(scheduleReferencesProvider);
-    final subject = ScheduleReferenceLabels.subject(session, references);
+    final subject = ScheduleReferenceLabels.subject(
+      context,
+      session,
+      references,
+    );
     final teachers = <String>[
-      ScheduleReferenceLabels.teacher(session.primaryTeacher, references),
+      ScheduleReferenceLabels.teacher(
+        context,
+        session.primaryTeacher,
+        references,
+      ),
       for (final teacher in session.teachers.where(
         (item) => item != session.primaryTeacher,
       ))
-        ScheduleReferenceLabels.teacher(teacher, references),
+        ScheduleReferenceLabels.teacher(context, teacher, references),
     ];
     final groups = [
       for (final group in session.groups)
-        '${ScheduleReferenceLabels.group(group, references)}${group.isAllActive
-            ? ' · Все активные подгруппы'
+        '${ScheduleReferenceLabels.group(context, group, references)}${group.isAllActive
+            ? context.studentL10n.studentUiAllSubgroups
             : group.subgroupIdEnc?.isNotEmpty == true
-            ? ' · Подгруппа'
+            ? context.studentL10n.studentUiSubgroup
             : ''}',
     ];
 
@@ -82,7 +91,7 @@ class LessonDetailsSheet extends ConsumerWidget {
                             ),
                           ),
                           IconButton(
-                            tooltip: 'Закрыть',
+                            tooltip: context.studentL10n.studentUiClose,
                             onPressed: () => Navigator.of(context).pop(),
                             icon: const Icon(Icons.close_rounded),
                           ),
@@ -119,7 +128,10 @@ class LessonDetailsSheet extends ConsumerWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            session.lessonType.label.toUpperCase(),
+                            studentLessonType(
+                              context,
+                              session.lessonType.serverValue,
+                            ).toUpperCase(),
                             style: const TextStyle(
                               color: Color(0xDDF7FBFC),
                               fontSize: 11,
@@ -153,30 +165,34 @@ class LessonDetailsSheet extends ConsumerWidget {
                     ),
                     _DetailCard(
                       icon: Icons.schedule_outlined,
-                      title: 'Дата и время',
+                      title: context.studentL10n.studentUiDateTime,
                       child: Wrap(
                         spacing: 8,
                         runSpacing: 8,
                         children: [
                           _DetailChip(
                             Icons.event_outlined,
-                            DateFormat('dd.MM.yyyy').format(session.date),
+                            DateFormat.yMd(
+                              Localizations.localeOf(context).toLanguageTag(),
+                            ).format(session.date),
                           ),
                           _DetailChip(
                             Icons.access_time_rounded,
-                            '${session.slot.startTime}–${session.slot.endTime}',
+                            '${studentTime(context, session.slot.startTime)}–${studentTime(context, session.slot.endTime)}',
                           ),
                           if (session.slot.number != null)
                             _DetailChip(
                               Icons.format_list_numbered,
-                              'Пара №${session.slot.number}',
+                              context.studentL10n.studentUiLessonSlot(
+                                studentNumber(context, session.slot.number!),
+                              ),
                             ),
                         ],
                       ),
                     ),
                     _DetailCard(
                       icon: Icons.people_outline_rounded,
-                      title: 'Преподаватели',
+                      title: context.studentL10n.studentUiTeachers,
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -208,9 +224,13 @@ class LessonDetailsSheet extends ConsumerWidget {
                     ),
                     _DetailCard(
                       icon: Icons.place_outlined,
-                      title: 'Аудитория',
+                      title: context.studentL10n.studentUiRoom,
                       child: Text(
-                        ScheduleReferenceLabels.room(session, references),
+                        ScheduleReferenceLabels.room(
+                          context,
+                          session,
+                          references,
+                        ),
                         style: const TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w700,
@@ -219,9 +239,9 @@ class LessonDetailsSheet extends ConsumerWidget {
                     ),
                     _DetailCard(
                       icon: Icons.groups_outlined,
-                      title: 'Учебные группы',
+                      title: context.studentL10n.studentUiStudyGroups,
                       child: groups.isEmpty
-                          ? const Text('Группы не указаны')
+                          ? Text(context.studentL10n.studentUiGroupsUnspecified)
                           : Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
@@ -391,20 +411,20 @@ class _SyllabusShortcut extends ConsumerWidget {
     final versions =
         state.whenOrNull(data: _candidates) ?? const <SyllabusVersionRef>[];
     final description = loading
-        ? 'Ищем силлабус дисциплины…'
+        ? context.studentL10n.studentUiSyllabusSearching
         : hasError
-        ? 'Не удалось загрузить УМКД'
+        ? context.studentL10n.studentUiMaterialsLoadFailed
         : versions.isEmpty
-        ? 'Для этой дисциплины силлабус не найден'
+        ? context.studentL10n.studentUiSubjectSyllabusMissing
         : versions.length > 1
-        ? 'Несколько вариантов. Выберите тип зачисления'
-        : 'Открыть силлабус дисциплины';
+        ? context.studentL10n.studentUiMultipleSyllabi
+        : context.studentL10n.studentUiOpenSubjectSyllabus;
     return InkWell(
       borderRadius: BorderRadius.circular(20),
       onTap: versions.isEmpty ? null : () => _open(context, versions),
       child: _DetailCard(
         icon: Icons.menu_book_outlined,
-        title: 'УМКД',
+        title: context.studentL10n.studentUiSyllabusModule,
         child: Row(
           children: [
             Expanded(
@@ -428,7 +448,7 @@ class _SyllabusShortcut extends ConsumerWidget {
               )
             else if (hasError)
               IconButton(
-                tooltip: 'Повторить',
+                tooltip: context.studentL10n.studentUiRetry,
                 onPressed: () => ref.invalidate(syllabusListProvider),
                 icon: const Icon(
                   Icons.refresh_rounded,

@@ -1,10 +1,11 @@
+import 'package:flutter_application_1/l10n/student_localizations.dart';
+
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/constants/app_colors.dart';
-import '../../../../l10n/app_localizations.dart';
 import '../../schedule/application/schedule_controller.dart';
 import '../../schedule/application/schedule_references_controller.dart';
 import '../../schedule/domain/schedule_models.dart';
@@ -89,16 +90,21 @@ class StudentDashboardScreen extends ConsumerWidget {
                                 key: const Key('dashboard-syllabus-service'),
                                 width: width,
                                 icon: Icons.menu_book_outlined,
-                                title: 'УМКД',
-                                subtitle: 'Силлабусы дисциплин',
+                                title:
+                                    context.studentL10n.studentUiSyllabusModule,
+                                subtitle: context
+                                    .studentL10n
+                                    .studentUiSyllabiSubtitle,
                                 onTap: openSyllabus,
                               ),
                               _ServiceCard(
                                 key: const Key('dashboard-curriculum-service'),
                                 width: width,
                                 icon: Icons.account_tree_outlined,
-                                title: 'Учебный план',
-                                subtitle: 'Дисциплины и часы',
+                                title: context.studentL10n.studentUiCurriculum,
+                                subtitle: context
+                                    .studentL10n
+                                    .studentUiCurriculumSubtitle,
                                 onTap: openCurriculum,
                               ),
                             ],
@@ -311,7 +317,10 @@ class _Message extends StatelessWidget {
         Text(text, textAlign: TextAlign.center),
         if (onRetry != null) ...[
           const SizedBox(height: 8),
-          TextButton(onPressed: onRetry, child: const Text('Повторить')),
+          TextButton(
+            onPressed: onRetry,
+            child: Text(context.studentL10n.studentUiRetry),
+          ),
         ],
       ],
     ),

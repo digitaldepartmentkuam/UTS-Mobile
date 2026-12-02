@@ -1,3 +1,5 @@
+import 'package:flutter_application_1/l10n/app_localizations.dart';
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -9,6 +11,7 @@ import 'package:flutter_application_1/features/student/syllabus/domain/syllabus_
 import 'package:flutter_application_1/features/student/syllabus/domain/syllabus_models.dart';
 import 'package:flutter_application_1/features/student/syllabus/domain/syllabus_repository.dart';
 import 'package:flutter_application_1/features/student/syllabus/presentation/syllabus_details_screen.dart';
+
 import 'syllabus_fixture.dart';
 
 /// Фейковый репозиторий: поведение задаётся по номеру вызова.
@@ -34,10 +37,11 @@ class _FakeSyllabusRepository implements SyllabusRepository {
 
 Widget _app(_FakeSyllabusRepository repository, {String? enrollmentTypeId}) {
   return ProviderScope(
-    overrides: [
-      syllabusRepositoryProvider.overrideWithValue(repository),
-    ],
+    overrides: [syllabusRepositoryProvider.overrideWithValue(repository)],
     child: MaterialApp(
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      locale: const Locale('ru'),
       home: SyllabusDetailsScreen(
         syllabusId: 'syl-1',
         subject: 'Экономика',
@@ -56,7 +60,9 @@ Future<void> _openPlanSection(WidgetTester tester) async {
 }
 
 void main() {
-  testWidgets('shows a loading indicator while the syllabus is loading', (tester) async {
+  testWidgets('shows a loading indicator while the syllabus is loading', (
+    tester,
+  ) async {
     final completer = Completer<SyllabusDetails>();
     final repository = _FakeSyllabusRepository((_) => completer.future);
 
@@ -71,7 +77,9 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('network error shows a message and Retry loads again', (tester) async {
+  testWidgets('network error shows a message and Retry loads again', (
+    tester,
+  ) async {
     final repository = _FakeSyllabusRepository((call) async {
       if (call == 1) {
         throw const SyllabusFailure(SyllabusFailureKind.network);
@@ -82,30 +90,44 @@ void main() {
     await tester.pumpWidget(_app(repository, enrollmentTypeId: syntheticTypeA));
     await tester.pumpAndSettle();
 
-    expect(find.text('Нет соединения с сервером. Проверьте интернет.'), findsOneWidget);
+    expect(
+      find.text('Нет соединения с сервером. Проверьте интернет.'),
+      findsOneWidget,
+    );
     expect(repository.calls, 1);
 
     await tester.tap(find.text('Повторить'));
     await tester.pumpAndSettle();
 
     expect(repository.calls, 2);
-    expect(find.text('Нет соединения с сервером. Проверьте интернет.'), findsNothing);
+    expect(
+      find.text('Нет соединения с сервером. Проверьте интернет.'),
+      findsNothing,
+    );
     expect(find.text('Экономика'), findsWidgets);
     expect(tester.takeException(), isNull);
   });
 
   testWidgets('401 shows the session-expired message', (tester) async {
     final repository = _FakeSyllabusRepository(
-      (_) async => throw const SyllabusFailure(SyllabusFailureKind.unauthorized, statusCode: 401),
+      (_) async => throw const SyllabusFailure(
+        SyllabusFailureKind.unauthorized,
+        statusCode: 401,
+      ),
     );
 
     await tester.pumpWidget(_app(repository));
     await tester.pumpAndSettle();
 
-    expect(find.text('Сессия истекла. Войдите в приложение заново.'), findsOneWidget);
+    expect(
+      find.text('Сессия истекла. Войдите в приложение заново.'),
+      findsOneWidget,
+    );
   });
 
-  testWidgets('does not render an enrollment type selector block', (tester) async {
+  testWidgets('does not render an enrollment type selector block', (
+    tester,
+  ) async {
     final repository = _FakeSyllabusRepository((_) async => syntheticDetails());
 
     await tester.pumpWidget(_app(repository));
@@ -120,7 +142,9 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('known enrollment type shows only its own plan entry', (tester) async {
+  testWidgets('known enrollment type shows only its own plan entry', (
+    tester,
+  ) async {
     final repository = _FakeSyllabusRepository((_) async => syntheticDetails());
 
     await tester.pumpWidget(_app(repository, enrollmentTypeId: syntheticTypeA));

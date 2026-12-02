@@ -136,6 +136,616 @@
   "profilePhotoReplacementRequired": "Необходимо заменить фотографию профиля",
   "profileEditData": "Редактировать данные", "profileUsername": "Логин", "profilePhone": "Телефон", "profilePhoneEmptyHint": "Оставьте поле пустым, чтобы не менять номер", "profileUsernameTooShort": "Логин должен содержать не менее четырёх символов", "profileUsernameInvalid": "Используйте латинские буквы, цифры, точку, подчёркивание или дефис", "profilePhoneInvalid": "Введите номер в формате +7XXXXXXXXXX", "profileNoChanges": "Изменений нет", "profileSave": "Сохранить", "profileDataUpdated": "Данные профиля обновлены", "profileChangePassword": "Изменить пароль", "profileCurrentPassword": "Текущий пароль", "profileNewPassword": "Новый пароль", "profileConfirmPassword": "Подтверждение нового пароля", "profileCurrentPasswordRequired": "Введите текущий пароль", "profilePasswordTooShort": "Пароль должен содержать не менее шести символов", "profilePasswordsDoNotMatch": "Пароли не совпадают", "profilePasswordChanged": "Пароль изменён", "profileInvalidCurrentPassword": "Неверный текущий пароль", "profileUsernameTaken": "Этот логин уже занят", "profileSessionEnded": "Сессия завершена. Войдите снова.", "profileUpdateForbidden": "Нет доступа к изменению профиля", "profileUpdateRateLimited": "Слишком много попыток. Повторите позже.", "profileUpdateTimeout": "Сервер не ответил вовремя. Повторите попытку.", "profileUpdateConnection": "Нет подключения к серверу UTS", "profileUpdateServer": "Сервер временно недоступен", "profileUpdateFailed": "Не удалось обновить профиль", "profileUpdateSavedPendingSync": "Изменение сохранено, но обновить профиль сейчас не удалось.", "profileRetrySync": "Повторить обновление",
   
-  "scheduleLessonsTab": "Занятия", "attendanceOverall": "Общая статистика", "attendanceRate": "Посещаемость", "attendanceRateWithExcused": "С уважительными причинами", "attendanceMarkedCount": "Отметок", "attendancePresentCount": "Присутствовал", "attendanceLateCount": "Опоздал", "attendanceAbsentCount": "Отсутствовал", "attendanceExcusedCount": "Уважительно", "attendanceMadeUpCount": "Отработано", "attendanceBySubject": "По дисциплинам", "attendanceHistory": "История", "attendanceNoSubjectStats": "Статистики по дисциплинам пока нет", "attendanceNoHistory": "История пропусков пуста", "attendanceUnknownSubject": "Название дисциплины недоступно", "attendanceReferencesPartial": "Часть названий дисциплин временно недоступна.", "attendanceEmptyTitle": "Статистики пока нет", "attendanceEmptyMessage": "После появления отметок здесь отобразится посещаемость.", "attendanceSummaryUnauthorized": "Сессия истекла. Войдите снова.", "attendanceSummaryForbidden": "Нет доступа к статистике посещаемости.", "attendanceSummaryInvalid": "Сервер вернул некорректные данные.", "attendanceSummaryNetwork": "Не удалось загрузить статистику. Проверьте подключение.", "attendanceStatusAbsent": "Отсутствовал", "attendanceStatusLate": "Опоздал", "attendanceStatusExcused": "Уважительная причина", "attendanceStatusPresent": "Присутствовал", "attendanceStatusUnknown": "Неизвестный статус", "attendanceMadeUp": "Отработано", "attendanceWeek": "{week}-я неделя", "@attendanceWeek": {"placeholders": {"week": {"type": "int"}}}
+  "scheduleLessonsTab": "Занятия", "attendanceOverall": "Общая статистика", "attendanceRate": "Посещаемость", "attendanceRateWithExcused": "С уважительными причинами", "attendanceMarkedCount": "Отметок", "attendancePresentCount": "Присутствовал", "attendanceLateCount": "Опоздал", "attendanceAbsentCount": "Отсутствовал", "attendanceExcusedCount": "По уважительной причине", "attendanceMadeUpCount": "Отработано", "attendanceBySubject": "По дисциплинам", "attendanceHistory": "История", "attendanceNoSubjectStats": "Статистики по дисциплинам пока нет", "attendanceNoHistory": "История пропусков пуста", "attendanceUnknownSubject": "Название дисциплины недоступно", "attendanceReferencesPartial": "Часть названий дисциплин временно недоступна.", "attendanceEmptyTitle": "Статистики пока нет", "attendanceEmptyMessage": "После появления отметок здесь отобразится посещаемость.", "attendanceSummaryUnauthorized": "Сессия истекла. Войдите снова.", "attendanceSummaryForbidden": "Нет доступа к статистике посещаемости.", "attendanceSummaryInvalid": "Сервер вернул некорректные данные.", "attendanceSummaryNetwork": "Не удалось загрузить статистику. Проверьте подключение.", "attendanceStatusAbsent": "Отсутствовал", "attendanceStatusLate": "Опоздал", "attendanceStatusExcused": "Уважительная причина", "attendanceStatusPresent": "Присутствовал", "attendanceStatusUnknown": "Неизвестный статус", "attendanceMadeUp": "Отработано", "attendanceWeek": "{week}-я неделя", "@attendanceWeek": {"placeholders": {"week": {"type": "int"}}},
+  "studentUiRetry": "Повторить",
+  "studentUiCancel": "Отмена",
+  "studentUiSave": "Сохранить",
+  "studentUiClose": "Закрыть",
+  "studentUiEdit": "Редактировать",
+  "studentUiShow": "Показать",
+  "studentUiHide": "Скрыть",
+  "studentUiDelete": "Удалить",
+  "studentUiSend": "Отправить",
+  "studentUiUnspecified": "Не указано",
+  "studentUiNotSpecified": "не указано",
+  "studentUiNotSpecifiedMasculine": "не указан",
+  "studentUiNotFilled": "не заполнено",
+  "studentUiNotAssigned": "не назначена",
+  "studentUiPersonalData": "Личные данные",
+  "studentUiPersonalSummary": "ИИН, дата рождения, гражданство и др.",
+  "studentUiContacts": "Контакты",
+  "studentUiContactsSummary": "Телефон, почта и доп. контакты",
+  "studentUiIdentityDocument": "Документ, удостоверяющий личность",
+  "studentUiIdentitySummary": "Номер, серия, кем и когда выдан",
+  "studentUiStudy": "Учёба",
+  "studentUiStudySummary": "Программа, форма обучения, год поступления",
+  "studentUiEditUsername": "Изменить логин",
+  "studentUiUsername": "Логин",
+  "studentUiPhone": "Телефон",
+  "studentUiFullName": "ФИО",
+  "studentUiIin": "ИИН",
+  "studentUiNumber": "номер",
+  "studentUiReportError": "Сообщить об ошибке",
+  "studentUiLatinNames": "Имя латиницей, как в документе",
+  "studentUiLastName": "Фамилия",
+  "studentUiFirstName": "Имя",
+  "studentUiMiddleName": "Отчество",
+  "studentUiLatinNameHint": "Латинские буквы, как в документе. Пустое поле уберёт значение.",
+  "studentUiLatinHint": "Латинские буквы. Пустое поле уберёт значение.",
+  "studentUiPreviousNames": "Прежние имя и фамилия",
+  "studentUiPreviousLastName": "Прежняя фамилия",
+  "studentUiPreviousFirstName": "Прежнее имя",
+  "studentUiPreviousMiddleName": "Прежнее отчество",
+  "studentUiBasic": "Основное",
+  "studentUiBirthDate": "Дата рождения",
+  "studentUiSex": "Пол",
+  "studentUiNationality": "Национальность",
+  "studentUiCitizenship": "Гражданство",
+  "studentUiMaritalStatus": "Семейное положение",
+  "studentUiArrivalBirthplace": "Приезд и место рождения",
+  "studentUiArrivalFrom": "Откуда прибыл(а)",
+  "studentUiArrivalCountry": "Страна приезда",
+  "studentUiArrivalRegion": "Регион приезда",
+  "studentUiBirthplace": "Место рождения",
+  "studentUiBornAbroad": "Родился(ась) за рубежом",
+  "studentUiRegistration": "Прописка",
+  "studentUiLocality": "Населённый пункт",
+  "studentUiAddress": "Адрес",
+  "studentUiLatinOnly": "Только латинские буквы",
+  "studentUiClearValueHint": "Пустое поле уберёт значение.",
+  "studentUiNoReferenceValues": "В справочнике нет значений.",
+  "studentUiReferenceLoadFailed": "Не удалось загрузить справочник.",
+  "studentUiDocumentNumber": "Номер документа",
+  "studentUiNumberEmptyHint": "Пустое поле оставит номер не указанным.",
+  "studentUiDeleteNumber": "Удалить номер",
+  "studentUiCardNotLoaded": "Анкета ещё не загружена.",
+  "studentUiDocument": "Документ",
+  "studentUiDocumentUnavailable": "Документ сейчас недоступен: на сервере не настроен ключ данных.",
+  "studentUiDocumentKind": "Вид документа",
+  "studentUiSeries": "Серия",
+  "studentUiIssueDate": "Дата выдачи",
+  "studentUiValidUntil": "Действует до",
+  "studentUiIssuer": "Кем выдан",
+  "studentUiOtherIssuer": "Кем выдан, если нет в списке",
+  "studentUiPrimaryContacts": "Основные контакты",
+  "studentUiEmail": "Электронная почта",
+  "studentUiAdditionalEmail": "Дополнительная почта",
+  "studentUiAdditionalPhone": "Дополнительный телефон",
+  "studentUiAdditionalPhoneHint": "Например, +7XXXXXXXXXX. Пустое поле уберёт номер.",
+  "studentUiHomePhone": "Домашний телефон",
+  "studentUiResidence": "Место проживания",
+  "studentUiSocialNetworks": "Социальные сети",
+  "studentUiSocialHint": "Ник или ссылка. Пустое поле уберёт значение.",
+  "studentUiContactPersons": "Дополнительные контактные лица",
+  "studentUiNoContactPersons": "Контактные лица пока не добавлены",
+  "studentUiContactLimit": "Уже добавлено 8 контактных лиц.",
+  "studentUiAddContactPerson": "Добавить контактное лицо",
+  "studentUiGrant": "Грант",
+  "studentUiPaid": "Платное обучение",
+  "studentUiProgram": "Образовательная программа",
+  "studentUiProgramCode": "Код программы",
+  "studentUiProgramGroup": "Группа образовательных программ",
+  "studentUiDegree": "Академическая степень",
+  "studentUiGroup": "Группа",
+  "studentUiCourseYear": "Курс",
+  "studentUiLanguageOfInstruction": "Язык обучения",
+  "studentUiStudyMode": "Форма обучения",
+  "studentUiFunding": "Форма оплаты",
+  "studentUiAdmissionDate": "Дата поступления",
+  "studentUiAdmissionYear": "Учебный год поступления",
+  "studentUiDormitory": "Общежитие",
+  "studentUiEditDormitory": "Указать про общежитие",
+  "studentUiCardLoadFailed": "Не удалось загрузить анкету.",
+  "studentUiYourNotes": "Ваши обращения",
+  "studentUiWaitingReply": "Ждёт ответа учебного отдела",
+  "studentUiClosedNoReply": "Закрыто без ответа",
+  "studentUiRevealFailed": "Не удалось показать значение.",
+  "studentUiDescribeError": "Опишите ошибку: минимум 5 символов.",
+  "studentUiMaxNoteLength": "Не больше 1000 символов.",
+  "studentUiNoteSent": "Обращение отправлено в учебный отдел.",
+  "studentUiNoteHint": "Опишите, какое поле указано неверно. Обращение получит учебный отдел.",
+  "studentUiNoteExample": "Например: неверная дата рождения или фамилия",
+  "studentUiDormitoryQuestion": "Нужно ли вам место в общежитии?",
+  "studentUiNeeded": "Нуждаюсь",
+  "studentUiNotNeeded": "Не нуждаюсь",
+  "studentUiUsernameHint": "Минимум 4 символа: латинские буквы, цифры, точка, _ или -",
+  "studentUiUsernameShort": "Минимум 4 символа",
+  "studentUiUsernameInvalid": "Только латиница, цифры и . _ -",
+  "studentUiUsernameTaken": "Этот логин уже занят",
+  "studentUiTimeout": "Сервер не ответил вовремя",
+  "studentUiConnection": "Нет соединения с сервером",
+  "studentUiSaveUsernameFailed": "Не удалось сохранить логин",
+  "studentUiInvalidEmail": "Некорректный адрес почты",
+  "studentUiContactChanged": "Это контактное лицо уже изменено. Откройте список ещё раз.",
+  "studentUiEditPhone": "Изменить телефон",
+  "studentUiPhoneFormat": "Формат: +7XXXXXXXXXX",
+  "studentUiPhoneNumber": "Номер телефона",
+  "studentUiEnterPhone": "Введите номер в формате +7XXXXXXXXXX",
+  "studentUiInvalidPhone": "Некорректный номер телефона",
+  "studentUiSavePhoneFailed": "Не удалось сохранить телефон",
+  "studentUiEnterFullName": "Укажите ФИО",
+  "studentUiContactPerson": "Контактное лицо",
+  "studentUiNewContactPerson": "Новое контактное лицо",
+  "studentUiContactPersonHint": "Кем приходится, ФИО и как связаться. Остальные контакты не меняются.",
+  "studentUiRelationship": "Кем приходится",
+  "studentUiContactMethod": "Телефон или другой способ связи",
+  "studentUiOptionalChoiceHint": "Можно оставить «Не указано», чтобы убрать значение.",
+  "studentUiDateClearHint": "Дату можно убрать: поле останется пустым.",
+  "studentUiChooseDate": "Выбрать дату",
+  "studentUiRemoveDate": "Убрать дату",
+  "studentUiIinLength": "ИИН — 12 цифр",
+  "studentUiIinEmptyHint": "12 цифр. Пустое поле оставит ИИН не указанным.",
+  "studentUiDeleteIin": "Удалить ИИН",
+  "studentUiLocal": "Местный (из этого города)",
+  "studentUiCame": "Приехал(а) из другого города",
+  "studentUiYesAbroad": "Да, за рубежом",
+  "studentUiNo": "Нет",
+  "studentUiPersonalUnavailable": "Личные данные сейчас недоступны: на сервере не настроен ключ данных. Значения не показаны.",
+  "studentUiPersonalVerified": "Учебный отдел утвердил эти данные. Самостоятельно их уже не изменить. Ошибку можно сообщить кнопкой ниже.",
+  "studentUiPersonalLocked": "Сейчас изменить личные данные нельзя.",
+  "studentUiPersonalWaiting": "Обязательные поля заполнены. Анкета ждёт утверждения учебным отделом. До проверки каждое поле ещё можно исправить отдельно.",
+  "studentUiPersonalIntro": "Эти данные заполняете вы, каждое поле своим окном. Когда будут фамилия и имя латиницей, ИИН, дата рождения, пол, национальность и гражданство, анкета уйдёт на утверждение учебному отделу.",
+  "studentUiMale": "Мужской",
+  "studentUiFemale": "Женский",
+  "studentUiSingle": "Не женат / не замужем",
+  "studentUiMarried": "Женат / замужем",
+  "studentUiDivorced": "Разведён / разведена",
+  "studentUiWidowed": "Вдовец / вдова",
+  "studentUiIdentityCard": "Удостоверение личности",
+  "studentUiPassport": "Паспорт",
+  "studentUiResidencePermit": "Вид на жительство",
+  "studentUiBirthCertificate": "Свидетельство о рождении",
+  "studentUiOtherDocument": "Другой документ",
+  "studentUiMother": "Мама",
+  "studentUiFather": "Папа",
+  "studentUiGuardian": "Опекун",
+  "studentUiSpouse": "Супруг(а)",
+  "studentUiRelative": "Родственник",
+  "studentUiOther": "Другое",
+  "studentUiPlaceProvided": "Место предоставлено",
+  "studentUiKazakh": "Казахский",
+  "studentUiRussian": "Русский",
+  "studentUiEnglish": "Английский",
+  "studentUiEmptyRecord": "Не заполнено",
+  "studentUiIncompleteRecord": "Заполнено частично",
+  "studentUiWaitingRecord": "Ждёт утверждения учебным отделом",
+  "studentUiVerifiedRecord": "Проверено учебным отделом",
+  "studentUiSyllabusModule": "УМКД",
+  "studentUiSyllabiSubtitle": "Силлабусы дисциплин",
+  "studentUiSyllabiLoadFailed": "Не удалось загрузить силлабусы",
+  "studentUiNoSyllabi": "Силлабусы не найдены",
+  "studentUiSubject": "Дисциплина",
+  "studentUiSyllabusNotCreated": "Силлабус для этой дисциплины ещё не создан",
+  "studentUiChooseEnrollment": "Выберите тип зачисления",
+  "studentUiGeneralInfo": "Общие сведения",
+  "studentUiCurriculumExtract": "Выписка из учебного плана",
+  "studentUiTeachers": "Преподаватели",
+  "studentUiTeacher": "Преподаватель",
+  "studentUiSyllabusAuthor": "Автор силлабуса",
+  "studentUiLearningOutcomes": "Результаты обучения",
+  "studentUiLearningOutcome": "Результат обучения",
+  "studentUiAssessment": "Оценивание",
+  "studentUiLiterature": "Литература",
+  "studentUiExtraInfo": "Дополнительные сведения",
+  "studentUiTopicPlan": "Тематический план",
+  "studentUiSyllabusHeading": "СИЛЛАБУС",
+  "studentUiCredits": "Кредиты",
+  "studentUiDeliveryFormat": "Формат обучения",
+  "studentUiStatus": "Статус",
+  "studentUiVersion": "Версия",
+  "studentUiPrerequisites": "Пререквизиты",
+  "studentUiPostrequisites": "Постреквизиты",
+  "studentUiCourseAim": "Цель и задачи дисциплины",
+  "studentUiCourseDescription": "Описание дисциплины",
+  "studentUiCompetencies": "Компетенции",
+  "studentUiAssessmentMethods": "Методы оценивания",
+  "studentUiResearchTasks": "Задания по исследовательским навыкам",
+  "studentUiTeachingApproaches": "Методы и подходы к обучению",
+  "studentUiSpecialNeeds": "Поддержка обучающихся с особыми потребностями",
+  "studentUiCoursePolicy": "Политика курса",
+  "studentUiExtract": "Выписка",
+  "studentUiLectures": "Лекции",
+  "studentUiPractice": "Практика",
+  "studentUiLabs": "Лабораторные",
+  "studentUiLabAbbreviation": "Лаб.",
+  "studentUiIndependentWithTeacher": "СРОП",
+  "studentUiIndependentStudy": "СРО",
+  "studentUiTotalHours": "Всего часов",
+  "studentUiMaxPoints": "Макс. баллы",
+  "studentUiPracticalClasses": "Практические занятия",
+  "studentUiLaboratoryClasses": "Лабораторные занятия",
+  "studentUiIndependentWork": "Самостоятельная работа (СРО)",
+  "studentUiTeacherGuidedWork": "Работа с преподавателем (СРОП)",
+  "studentUiOtherClasses": "Другие занятия",
+  "studentUiTeachingMethod": "Метод обучения",
+  "studentUiDeadline": "Срок",
+  "studentUiSubmissionFormat": "Форма сдачи",
+  "studentUiHours": "Часы",
+  "studentUiUntitledTopic": "Тема без названия",
+  "studentUiResource": "Ресурс",
+  "studentUiTopicMaterial": "Материал к теме",
+  "studentUiOpenMaterial": "Открыть материал",
+  "studentUiLinkFailed": "Не удалось открыть ссылку",
+  "studentUiSyllabusExpired": "Сессия истекла. Войдите в приложение заново.",
+  "studentUiSyllabusForbidden": "Нет доступа к этому силлабусу.",
+  "studentUiSyllabusNotFound": "Силлабус не найден. Возможно, он был удалён или перемещён.",
+  "studentUiServerUnavailable": "Сервер временно недоступен. Попробуйте позже.",
+  "studentUiRequestRejected": "Сервер не смог выполнить запрос.",
+  "studentUiNoInternet": "Нет соединения с сервером. Проверьте интернет.",
+  "studentUiRequestTimeout": "Сервер не ответил вовремя. Повторите попытку.",
+  "studentUiRequestCancelled": "Запрос был отменён. Повторите попытку.",
+  "studentUiInvalidResponse": "Сервер вернул некорректные данные.",
+  "studentUiSyllabusLoadFailed": "Не удалось загрузить силлабус.",
+  "studentUiSectionEmpty": "В этом разделе пока нет данных",
+  "studentUiInPerson": "Очно",
+  "studentUiRemote": "Дистанционно",
+  "studentUiBlended": "Смешанный",
+  "studentUiDraft": "Черновик",
+  "studentUiUnderReview": "На проверке",
+  "studentUiApproved": "Утверждён",
+  "studentUiReturned": "Возвращён",
+  "studentUiArchived": "В архиве",
+  "studentUiRequiredReading": "Основная литература",
+  "studentUiFurtherReading": "Дополнительная литература",
+  "studentUiElectronicResource": "Электронный ресурс",
+  "studentUiStudyMaterial": "Учебный материал",
+  "studentUiLessonMaterial": "Материал занятия",
+  "studentUiDemoMaterial": "ДЕМО МАТЕРИАЛ",
+  "studentUiAboutMaterial": "О материале",
+  "studentUiDemoMaterialDescription": "Это пример оформления учебного материала. Здесь появятся конспект, материалы преподавателя и ссылки из силлабуса. Сейчас содержание заполнено демонстрационным текстом.",
+  "studentUiLessonGoals": "Цели занятия",
+  "studentUiGoalConcepts": "Разобраться в основных понятиях и терминах темы.",
+  "studentUiGoalPractice": "Увидеть, как теория применяется в учебной и практической работе.",
+  "studentUiGoalDiscussion": "Подготовиться к обсуждению и проверочным вопросам.",
+  "studentUiNotes": "Конспект",
+  "studentUiKeyIdea": "Ключевая идея",
+  "studentUiMaterialGuideTitle": "Как работать с материалом",
+  "studentUiMaterialGuide": "Прочитайте краткий конспект, выпишите незнакомые термины и ответьте на вопросы ниже. На занятии обсудите примеры с преподавателем и уточните спорные моменты.",
+  "studentUiFromSyllabus": "Из силлабуса",
+  "studentUiCheckYourself": "Проверьте себя",
+  "studentUiQuestionConcepts": "Какие понятия в этой теме являются основными?",
+  "studentUiQuestionExample": "Как объяснить идею темы на собственном примере?",
+  "studentUiQuestionFurther": "Какие вопросы требуют дополнительного изучения?",
+  "studentUiAssignment": "Задание",
+  "studentUiDemoAssignment": "Составьте краткий план темы и запишите три главных вывода. Подготовьте один пример для обсуждения на занятии.",
+  "studentUiCurriculum": "Учебный план",
+  "studentUiCurriculumLoadFailed": "Не удалось загрузить учебный план",
+  "studentUiCurriculumEmpty": "В учебном плане нет дисциплин",
+  "studentUiSemesterEmpty": "В этом семестре нет дисциплин",
+  "studentUiSemesterUnspecified": "Семестр не указан",
+  "studentUiCurrentSemester": "Текущий семестр",
+  "studentUiSyllabusNotApproved": "Силлабус для этой дисциплины ещё не утверждён",
+  "studentUiChooseSyllabus": "Выберите силлабус",
+  "studentUiNavigation": "Основная навигация",
+  "studentUiStudentEntry": "Вход в личный кабинет",
+  "studentUiLessonTypeUnknown": "Тип не указан",
+  "studentUiLecture": "Лекция",
+  "studentUiLaboratory": "Лабораторная",
+  "studentUiSeminar": "Семинар",
+  "studentUiTorchOff": "Выключить фонарик",
+  "studentUiTorchOn": "Включить фонарик",
+  "studentUiPointCamera": "Наведите камеру на QR-код в рамке",
+  "studentUiReferencesPartial": "Часть названий временно недоступна",
+  "studentUiWeekDatesMissing": "Даты недели недоступны",
+  "studentUiIncompleteGrid": "Сервер вернул неполную календарную сетку.",
+  "studentUiEmptyDayUnconfirmed": "Не удалось подтвердить пустой день",
+  "studentUiInvalidScheduleData": "Часть расписания содержит некорректные данные о датах или группах.",
+  "studentUiDayFree": "На выбранный день расписание свободно.",
+  "studentUiScheduleForbidden": "Нет доступа к расписанию",
+  "studentUiWeekUnavailable": "Недоступная учебная неделя",
+  "studentUiScheduleLoadFailed": "Не удалось загрузить расписание",
+  "studentUiScheduleHttpForbidden": "Сервер отклонил доступ (403).",
+  "studentUiScheduleHttpInvalid": "Сервер отклонил параметры запроса (400).",
+  "studentUiCheckConnectionRetry": "Проверьте подключение и повторите попытку.",
+  "studentUiLessonCancelled": "Отменено",
+  "studentUiLessonMoved": "Перенесено",
+  "studentUiSubjectLoading": "Название загружается…",
+  "studentUiSubjectReferencesUnavailable": "Справочник дисциплин недоступен",
+  "studentUiSubjectNameMissing": "Название дисциплины не найдено",
+  "studentUiRoomUnassigned": "Аудитория не назначена",
+  "studentUiRoomLoading": "Аудитория загружается…",
+  "studentUiRoomReferencesUnavailable": "Справочник аудиторий недоступен",
+  "studentUiRoomMissing": "Номер аудитории не найден",
+  "studentUiTeacherUnassigned": "Преподаватель не назначен",
+  "studentUiTeacherLoading": "Преподаватель загружается…",
+  "studentUiTeacherReferencesUnavailable": "Справочник преподавателей недоступен",
+  "studentUiTeacherMissing": "Имя преподавателя не найдено",
+  "studentUiGroupLoading": "Название группы загружается…",
+  "studentUiGroupReferencesUnavailable": "Справочник групп недоступен",
+  "studentUiGroupMissing": "Название группы не найдено",
+  "studentUiStudyGroup": "Учебная группа",
+  "studentUiAllSubgroups": " · Все активные подгруппы",
+  "studentUiSubgroup": " · Подгруппа",
+  "studentUiDateTime": "Дата и время",
+  "studentUiRoom": "Аудитория",
+  "studentUiStudyGroups": "Учебные группы",
+  "studentUiGroupsUnspecified": "Группы не указаны",
+  "studentUiSyllabusSearching": "Ищем силлабус дисциплины…",
+  "studentUiMaterialsLoadFailed": "Не удалось загрузить УМКД",
+  "studentUiSubjectSyllabusMissing": "Для этой дисциплины силлабус не найден",
+  "studentUiMultipleSyllabi": "Несколько вариантов. Выберите тип зачисления",
+  "studentUiOpenSubjectSyllabus": "Открыть силлабус дисциплины",
+  "studentUiLoginInvalidRequest": "Проверьте введённые данные.",
+  "studentUiLoginInvalidCredentials": "Неверный логин или пароль.",
+  "studentUiLoginForbidden": "Недостаточно прав для входа.",
+  "studentUiLoginUnavailable": "Сервис авторизации недоступен.",
+  "studentUiLoginRateLimited": "Слишком много попыток. Повторите вход немного позже.",
+  "studentUiLoginServer": "Сервер временно недоступен. Повторите позже.",
+  "studentUiLoginTimeout": "Сервер не ответил вовремя. Проверьте сеть.",
+  "studentUiLoginConnection": "Нет подключения к серверу UTS.",
+  "studentUiLoginTls": "Не удалось установить защищённое соединение.",
+  "studentUiLoginInvalidResponse": "Сервер вернул неподдерживаемый ответ.",
+  "studentUiLoginStudentOnly": "Этот раздел доступен только студенческим учётным записям.",
+  "studentUiLoginFailed": "Не удалось выполнить вход. Повторите попытку.",
+  "studentUiLoginTitle": "Вход в UTS",
+  "studentUiStudentAccount": "Студенческий кабинет",
+  "studentUiLoginDescription": "Используйте действующую учётную запись UTS.",
+  "studentUiEnterUsername": "Введите логин",
+  "studentUiPassword": "Пароль",
+  "studentUiShowPassword": "Показать пароль",
+  "studentUiHidePassword": "Скрыть пароль",
+  "studentUiEnterPassword": "Введите пароль",
+  "studentUiSignIn": "Войти",
+  "studentUiRetrySessionCheck": "Повторить проверку сессии",
+  "studentUiLatinLastName": "фамилия латиницей",
+  "studentUiLatinFirstName": "имя латиницей",
+  "studentUiLatinMiddleName": "отчество латиницей",
+  "studentUiPreviousLastNameField": "прежняя фамилия",
+  "studentUiPreviousFirstNameField": "прежнее имя",
+  "studentUiPreviousMiddleNameField": "прежнее отчество",
+  "studentUiBirthDateField": "дата рождения",
+  "studentUiSexField": "пол",
+  "studentUiNationalityField": "национальность",
+  "studentUiCitizenshipField": "гражданство",
+  "studentUiMaritalStatusField": "семейное положение",
+  "studentUiArrivalCountryField": "страна приезда",
+  "studentUiArrivalRegionField": "регион приезда",
+  "studentUiBirthplaceField": "место рождения",
+  "studentUiRegisteredLocality": "населённый пункт прописки",
+  "studentUiRegisteredAddress": "адрес прописки",
+  "studentUiDocumentKindField": "вид документа",
+  "studentUiDocumentNumberField": "номер документа",
+  "studentUiSeriesField": "серия",
+  "studentUiIssueDateField": "дата выдачи",
+  "studentUiValidityField": "срок действия",
+  "studentUiIssuerField": "кем выдан",
+  "studentUiEmailField": "электронная почта",
+  "studentUiOtherEmailField": "доп. почта",
+  "studentUiOtherPhoneField": "доп. телефон",
+  "studentUiHomePhoneField": "домашний телефон",
+  "studentUiResidentialLocality": "населённый пункт проживания",
+  "studentUiResidentialAddress": "адрес проживания",
+  "studentUiContactPersonsField": "контактные лица",
+  "studentUiDormitoryField": "общежитие",
+  "studentUiApprovalMissing": "{intro} Сейчас не хватает: {fields}.",
+  "@studentUiApprovalMissing": {
+    "placeholders": {
+      "intro": {
+        "type": "String"
+      },
+      "fields": {
+        "type": "String"
+      }
+    }
+  },
+  "studentUiExistingNumber": "Сейчас указан {value}. Пустое поле его не меняет.",
+  "@studentUiExistingNumber": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "studentUiGrantType": "Грант: {value}",
+  "@studentUiGrantType": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "studentUiVerifiedOn": "Утверждено {date}",
+  "@studentUiVerifiedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "studentUiReply": "Ответ: {text}",
+  "@studentUiReply": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "studentUiMaxContacts": "Не больше {count} контактных лиц.",
+  "@studentUiMaxContacts": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "studentUiInvalidIin": "Некорректный ИИН. Проверьте введённые цифры.",
+  "studentUiIinMismatch": "ИИН не соответствует дате рождения или полу. Проверьте эти данные.",
+  "studentUiIinTaken": "Этот ИИН уже указан в другой проверенной анкете.",
+  "studentUiCheckFields": "Проверьте заполнение полей.",
+  "studentUiTooManyNotes": "Уже отправлено три обращения. Дождитесь ответа учебного отдела.",
+  "studentUiActionForbidden": "Недостаточно прав для этого действия.",
+  "studentUiSaveFailed": "Не удалось сохранить. Попробуйте ещё раз.",
+  "studentUiInvalidFields": "Проверьте поля: {fields}.",
+  "@studentUiInvalidFields": {
+    "placeholders": {
+      "fields": {
+        "type": "String"
+      }
+    }
+  },
+  "studentUiCreditCount": "{count, plural, one{{count} кредит} few{{count} кредита} many{{count} кредитов} other{{count} кредита}}",
+  "@studentUiCreditCount": {
+    "placeholders": {
+      "count": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "studentUiSectionCount": "{count, plural, one{{count} раздел} few{{count} раздела} many{{count} разделов} other{{count} раздела}}",
+  "@studentUiSectionCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "studentUiDisciplineCount": "{count, plural, one{{count} дисциплина} few{{count} дисциплины} many{{count} дисциплин} other{{count} дисциплины}}",
+  "@studentUiDisciplineCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "studentUiSemesterNumber": "{number} семестр",
+  "@studentUiSemesterNumber": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "studentUiCreditValue": "Кредиты: {value}",
+  "@studentUiCreditValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "studentUiWeekLoadFailed": "Не удалось загрузить неделю. Проверьте подключение.",
+  "studentUiWeekHttpFailed": "Не удалось загрузить неделю (HTTP {status})",
+  "@studentUiWeekHttpFailed": {
+    "placeholders": {
+      "status": {
+        "type": "int"
+      }
+    }
+  },
+  "studentUiSemesterHeader": "Семестры: {value}",
+  "@studentUiSemesterHeader": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "studentUiVersionValue": "Версия {value}",
+  "@studentUiVersionValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "studentUiYearNumber": "{value} курс",
+  "@studentUiYearNumber": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "studentUiAssessmentForm": "Форма контроля: {value}",
+  "@studentUiAssessmentForm": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "studentUiWeekRange": "Недели {from}–{to}",
+  "@studentUiWeekRange": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "studentUiWeekNumber": "{value}-я неделя",
+  "@studentUiWeekNumber": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "studentUiHourValue": "{value} ч.",
+  "@studentUiHourValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "studentUiSemesterCredits": "{semester} · {credits}",
+  "@studentUiSemesterCredits": {
+    "placeholders": {
+      "semester": {
+        "type": "String"
+      },
+      "credits": {
+        "type": "String"
+      }
+    }
+  },
+  "studentUiVariant": "Вариант {number}",
+  "@studentUiVariant": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "studentUiTopicOverview": "Тема «{title}» рассматривается через основные определения, примеры и последовательность работы. Сначала изучите понятия, затем сопоставьте подходы и сформулируйте собственный вывод.",
+  "@studentUiTopicOverview": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "studentUiDeadlineValue": "Срок: {value}",
+  "@studentUiDeadlineValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "studentUiSyllabusNumber": "Силлабус {number}",
+  "@studentUiSyllabusNumber": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "studentUiToday": "Сегодня",
+  "studentUiTomorrow": "Завтра",
+  "studentUiLessonSlot": "Пара №{number}",
+  "@studentUiLessonSlot": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+
+  "studentUiCurriculumSubtitle": "Дисциплины и часы"
 
 }

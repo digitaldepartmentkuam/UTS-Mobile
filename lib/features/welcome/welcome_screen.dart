@@ -1,10 +1,9 @@
+import 'package:flutter_application_1/l10n/student_localizations.dart';
 import 'package:flutter/material.dart';
 
 import 'package:flutter_application_1/features/admissions/presentation/admissions_home_screen.dart';
 import 'package:flutter_application_1/features/auth/login_screen.dart';
 import 'package:flutter_application_1/core/constants/app_colors.dart';
-
-import 'package:flutter_application_1/l10n/app_localizations.dart';
 
 class WelcomeScreen extends StatelessWidget {
   const WelcomeScreen({super.key});
@@ -94,7 +93,9 @@ class WelcomeScreen extends StatelessWidget {
                                   child: _RoleCard(
                                     icon: Icons.menu_book_outlined,
                                     title: l10n.student,
-                                    subtitle: 'Вход в личный кабинет',
+                                    subtitle: context
+                                        .studentL10n
+                                        .studentUiStudentEntry,
                                     onTap: () {
                                       _openLogin(context);
                                     },
@@ -104,7 +105,8 @@ class WelcomeScreen extends StatelessWidget {
                                 _RoleCard(
                                   icon: Icons.menu_book_outlined,
                                   title: l10n.student,
-                                  subtitle: 'Вход в личный кабинет',
+                                  subtitle:
+                                      context.studentL10n.studentUiStudentEntry,
                                   onTap: () {
                                     _openLogin(context);
                                   },

@@ -1,10 +1,10 @@
+import 'package:flutter_application_1/l10n/student_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../shared/widgets/student_glass_card.dart';
 import '../application/syllabus_providers.dart';
-import '../domain/syllabus_json.dart';
 import '../domain/syllabus_models.dart';
 import 'syllabus_details_screen.dart';
 
@@ -60,7 +60,7 @@ class _CurriculumScreenState extends ConsumerState<CurriculumScreen> {
     return Scaffold(
       backgroundColor: _cream,
       appBar: AppBar(
-        title: const Text('Учебный план'),
+        title: Text(context.studentL10n.studentUiCurriculum),
         backgroundColor: Colors.transparent,
         surfaceTintColor: Colors.transparent,
       ),
@@ -78,10 +78,10 @@ class _CurriculumScreenState extends ConsumerState<CurriculumScreen> {
                   color: AppColors.primary,
                 ),
                 const SizedBox(height: 12),
-                const Text('Не удалось загрузить учебный план'),
+                Text(context.studentL10n.studentUiCurriculumLoadFailed),
                 TextButton(
                   onPressed: () => ref.invalidate(curriculumProvider),
-                  child: const Text('Повторить'),
+                  child: Text(context.studentL10n.studentUiRetry),
                 ),
               ],
             ),
@@ -139,7 +139,7 @@ class _PlanBody extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 110),
       children: [
-        if (_heading(list) case final heading?)
+        if (_heading(context, list) case final heading?)
           Padding(
             padding: const EdgeInsets.only(bottom: 12),
             child: Text(
@@ -159,14 +159,18 @@ class _PlanBody extends StatelessWidget {
             onCurrent: onCurrent,
           ),
         if (list.items.isEmpty)
-          const Padding(
+          Padding(
             padding: EdgeInsets.symmetric(vertical: 32),
-            child: Center(child: Text('В учебном плане нет дисциплин')),
+            child: Center(
+              child: Text(context.studentL10n.studentUiCurriculumEmpty),
+            ),
           )
         else if (disciplines.isEmpty)
-          const Padding(
+          Padding(
             padding: EdgeInsets.symmetric(vertical: 32),
-            child: Center(child: Text('В этом семестре нет дисциплин')),
+            child: Center(
+              child: Text(context.studentL10n.studentUiSemesterEmpty),
+            ),
           )
         else
           for (final discipline in disciplines)
@@ -215,8 +219,8 @@ class _SemesterSwitcher extends StatelessWidget {
                   children: [
                     Text(
                       semester == null
-                          ? 'Семестр не указан'
-                          : '$semester семестр',
+                          ? context.studentL10n.studentUiSemesterUnspecified
+                          : studentSemesterName(context, semester.toString()),
                       textAlign: TextAlign.center,
                       style: const TextStyle(
                         color: Color(0xFF111111),
@@ -226,7 +230,7 @@ class _SemesterSwitcher extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      _disciplineCount(count),
+                      _disciplineCount(context, count),
                       style: const TextStyle(
                         color: Color(0x9E111111),
                         fontSize: 12,
@@ -248,7 +252,7 @@ class _SemesterSwitcher extends StatelessWidget {
               key: const Key('curriculum-current-semester'),
               onPressed: onCurrent,
               icon: const Icon(Icons.today_outlined, size: 18),
-              label: const Text('Текущий семестр'),
+              label: Text(context.studentL10n.studentUiCurrentSemester),
             ),
         ],
       ),
@@ -281,26 +285,20 @@ class _NavButton extends StatelessWidget {
   );
 }
 
-String _disciplineCount(int count) {
-  final mod10 = count % 10;
-  final mod100 = count % 100;
-  if (mod10 == 1 && mod100 != 11) return '$count дисциплина';
-  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) {
-    return '$count дисциплины';
-  }
-  return '$count дисциплин';
-}
+String _disciplineCount(BuildContext context, int count) =>
+    context.studentL10n.studentUiDisciplineCount(count);
 
-String? _heading(StudentSyllabusList list) {
+String? _heading(BuildContext context, StudentSyllabusList list) {
   final programme = [
     list.programmeCode,
     list.programmeName,
   ].whereType<String>().where((part) => part.isNotEmpty).join(' · ');
   final parts = [
     if (programme.isNotEmpty) programme,
-    if (list.academicYear case final year?) year,
-    if (list.yearOfStudy case final year?) '$year курс',
-    if (list.enrollmentTypeName case final form?) form,
+    ?list.academicYear,
+    if (list.yearOfStudy case final year?)
+      context.studentL10n.studentUiYearNumber(studentNumber(context, year)),
+    ?list.enrollmentTypeName,
   ];
   return parts.isEmpty ? null : parts.join(' · ');
 }
@@ -313,24 +311,33 @@ class _DisciplineCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final name = discipline.subjectName ?? 'Дисциплина';
+    final name = discipline.subjectName ?? context.studentL10n.studentUiSubject;
     final summary = [
       if (discipline.credits case final credits?)
-        '${formatSyllabusNumber(credits)} кр.',
+        context.studentL10n.studentUiCreditCount(credits),
       if (discipline.hours case final hours?)
-        '${formatSyllabusNumber(hours)} ч.',
+        context.studentL10n.studentUiHourValue(studentNumber(context, hours)),
     ].join(' · ');
     final hours = [
       if (discipline.lectures case final value?)
-        ('Лекции', formatSyllabusNumber(value)),
+        (context.studentL10n.studentUiLectures, studentNumber(context, value)),
       if (discipline.seminars case final value?)
-        ('Практика', formatSyllabusNumber(value)),
+        (context.studentL10n.studentUiPractice, studentNumber(context, value)),
       if (discipline.labs case final value?)
-        ('Лаб.', formatSyllabusNumber(value)),
+        (
+          context.studentL10n.studentUiLabAbbreviation,
+          studentNumber(context, value),
+        ),
       if (discipline.srsp case final value?)
-        ('СРОП', formatSyllabusNumber(value)),
+        (
+          context.studentL10n.studentUiIndependentWithTeacher,
+          studentNumber(context, value),
+        ),
       if (discipline.srs case final value?)
-        ('СРО', formatSyllabusNumber(value)),
+        (
+          context.studentL10n.studentUiIndependentStudy,
+          studentNumber(context, value),
+        ),
     ];
     return StudentGlassCard(
       margin: const EdgeInsets.only(bottom: 12),
@@ -401,9 +408,7 @@ Future<void> _openSyllabus(
   final syllabi = discipline.syllabi;
   if (syllabi.isEmpty) {
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Силлабус для этой дисциплины ещё не утверждён'),
-      ),
+      SnackBar(content: Text(context.studentL10n.studentUiSyllabusNotApproved)),
     );
     return;
   }
@@ -415,7 +420,8 @@ Future<void> _openSyllabus(
           builder: (_) => _SyllabusPicker(syllabi: syllabi),
         );
   if (chosen == null || !context.mounted) return;
-  final subject = discipline.subjectName ?? 'Дисциплина';
+  final subject =
+      discipline.subjectName ?? context.studentL10n.studentUiSubject;
   await Navigator.of(context).push(
     MaterialPageRoute<void>(
       builder: (_) => SyllabusDetailsScreen(
@@ -438,10 +444,10 @@ class _SyllabusPicker extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Padding(
+        Padding(
           padding: EdgeInsets.fromLTRB(20, 4, 20, 8),
           child: Text(
-            'Выберите силлабус',
+            context.studentL10n.studentUiChooseSyllabus,
             style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
           ),
         ),
@@ -452,7 +458,7 @@ class _SyllabusPicker extends StatelessWidget {
               color: AppColors.primary,
             ),
             title: Text(
-              _syllabusLabel(syllabus, index),
+              _syllabusLabel(context, syllabus, index),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
             ),
@@ -463,17 +469,25 @@ class _SyllabusPicker extends StatelessWidget {
   );
 }
 
-String _syllabusLabel(CurriculumSyllabusRef syllabus, int index) {
+String _syllabusLabel(
+  BuildContext context,
+  CurriculumSyllabusRef syllabus,
+  int index,
+) {
   final language = switch (syllabus.languageTrack) {
-    0 => 'Казахский',
-    1 => 'Русский',
-    2 => 'Английский',
+    0 => context.studentL10n.studentUiKazakh,
+    1 => context.studentL10n.studentUiRussian,
+    2 => context.studentL10n.studentUiEnglish,
     _ => null,
   };
   final author = syllabus.authorNames.isEmpty
       ? null
       : syllabus.authorNames.first;
   final parts = [language, author].whereType<String>();
-  if (parts.isEmpty) return 'Силлабус ${index + 1}';
+  if (parts.isEmpty) {
+    return context.studentL10n.studentUiSyllabusNumber(
+      studentNumber(context, index + 1),
+    );
+  }
   return parts.join(' · ');
 }

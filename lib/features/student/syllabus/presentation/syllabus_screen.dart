@@ -1,3 +1,4 @@
+import 'package:flutter_application_1/l10n/student_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -17,7 +18,7 @@ class SyllabusScreen extends ConsumerWidget {
     return Scaffold(
       backgroundColor: const Color(0xFFF4F2ED),
       appBar: AppBar(
-        title: const Text('УМКД'),
+        title: Text(context.studentL10n.studentUiSyllabusModule),
         backgroundColor: Colors.transparent,
         surfaceTintColor: Colors.transparent,
       ),
@@ -35,10 +36,10 @@ class SyllabusScreen extends ConsumerWidget {
                   color: AppColors.primary,
                 ),
                 const SizedBox(height: 12),
-                const Text('Не удалось загрузить силлабусы'),
+                Text(context.studentL10n.studentUiSyllabiLoadFailed),
                 TextButton(
                   onPressed: () => ref.invalidate(syllabusListProvider),
-                  child: const Text('Повторить'),
+                  child: Text(context.studentL10n.studentUiRetry),
                 ),
               ],
             ),
@@ -47,15 +48,17 @@ class SyllabusScreen extends ConsumerWidget {
         data: (items) {
           // Лимит в 5 записей сохранён из предыдущей версии экрана.
           final visible = items.take(5).toList();
-          if (visible.isEmpty)
-            return const Center(child: Text('Силлабусы не найдены'));
+          if (visible.isEmpty) {
+            return Center(child: Text(context.studentL10n.studentUiNoSyllabi));
+          }
           return ListView.builder(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 110),
             itemCount: visible.length,
             itemBuilder: (context, index) {
               final item = visible[index];
               final subject =
-                  references.value?.subjects[item.subjectIdEnc] ?? 'Дисциплина';
+                  references.value?.subjects[item.subjectIdEnc] ??
+                  context.studentL10n.studentUiSubject;
               return _SyllabusListCard(item: item, subject: subject);
             },
           );
@@ -136,7 +139,10 @@ class _SyllabusListCard extends StatelessWidget {
               ),
               const SizedBox(height: 12),
               Text(
-                'Семестр $semester · $credits кредитов',
+                context.studentL10n.studentUiSemesterCredits(
+                  studentSemesterName(context, semester),
+                  studentCredits(context, credits),
+                ),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: Theme.of(context).textTheme.bodyMedium,
@@ -169,9 +175,7 @@ Future<void> _openSyllabus(
   final versions = item.syllabi;
   if (versions.isEmpty) {
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Силлабус для этой дисциплины ещё не создан'),
-      ),
+      SnackBar(content: Text(context.studentL10n.studentUiSyllabusNotCreated)),
     );
     return;
   }
@@ -213,10 +217,10 @@ class _EnrollmentPickerSheet extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Padding(
+        Padding(
           padding: EdgeInsets.fromLTRB(20, 4, 20, 8),
           child: Text(
-            'Выберите тип зачисления',
+            context.studentL10n.studentUiChooseEnrollment,
             style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
           ),
         ),
@@ -224,7 +228,10 @@ class _EnrollmentPickerSheet extends StatelessWidget {
           ListTile(
             leading: const Icon(Icons.badge_outlined, color: AppColors.primary),
             title: Text(
-              version.enrollmentTypeName ?? 'Вариант ${index + 1}',
+              version.enrollmentTypeName ??
+                  context.studentL10n.studentUiVariant(
+                    studentNumber(context, index + 1),
+                  ),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
             ),

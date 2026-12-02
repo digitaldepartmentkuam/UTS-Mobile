@@ -1,10 +1,11 @@
+import 'package:flutter_application_1/l10n/student_localizations.dart';
+
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
-import '../../../../l10n/app_localizations.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../shared/widgets/student_glass_card.dart';
 import '../../schedule/application/schedule_references_controller.dart';
@@ -69,18 +70,24 @@ class AttendanceSummaryScreen extends ConsumerWidget {
                         ),
                         enabledBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(14),
-                          borderSide: const BorderSide(color: Color(0x1A111111)),
+                          borderSide: const BorderSide(
+                            color: Color(0x1A111111),
+                          ),
                         ),
                         focusedBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(14),
-                          borderSide: const BorderSide(color: AppColors.primary),
+                          borderSide: const BorderSide(
+                            color: AppColors.primary,
+                          ),
                         ),
                       ),
                       items: terms
-                          .map((term) => DropdownMenuItem(
-                                value: term.idEnc,
-                                child: Text(term.name),
-                              ))
+                          .map(
+                            (term) => DropdownMenuItem(
+                              value: term.idEnc,
+                              child: Text(studentTermName(context, term.name)),
+                            ),
+                          )
                           .toList(),
                       onChanged: isChangingTerm || onTermSelected == null
                           ? null
@@ -94,7 +101,12 @@ class AttendanceSummaryScreen extends ConsumerWidget {
                     if (changeError != null)
                       Padding(
                         padding: const EdgeInsets.only(top: 8),
-                        child: Text(changeError!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+                        child: Text(
+                          studentWeekError(context, changeError!),
+                          style: TextStyle(
+                            color: Theme.of(context).colorScheme.error,
+                          ),
+                        ),
                       ),
                   ],
                 ),
@@ -106,7 +118,8 @@ class AttendanceSummaryScreen extends ConsumerWidget {
             loading: () => const Center(child: CircularProgressIndicator()),
             error: (error, _) => _ErrorState(
               error: error,
-              onRetry: () => ref.invalidate(myAttendanceSummaryProvider(termIdEnc)),
+              onRetry: () =>
+                  ref.invalidate(myAttendanceSummaryProvider(termIdEnc)),
             ),
             data: (data) => RefreshIndicator(
               onRefresh: () =>
@@ -151,7 +164,8 @@ class _SummaryContent extends StatelessWidget {
               ...summary.subjects.map(
                 (item) => _SubjectCard(
                   item: item,
-                  name: names[item.subjectIdEnc] ?? l10n.attendanceUnknownSubject,
+                  name:
+                      names[item.subjectIdEnc] ?? l10n.attendanceUnknownSubject,
                 ),
               ),
           ],
@@ -214,7 +228,10 @@ class _AttendanceScoreCardState extends State<_AttendanceScoreCard> {
     ];
     final total = counts.fold<int>(0, (sum, count) => sum + count);
     final percent = total == 0 ? null : counts[_selected] / total * 100;
-    final segments = List.generate(4, (index) => (counts[index], _colors[index]));
+    final segments = List.generate(
+      4,
+      (index) => (counts[index], _colors[index]),
+    );
 
     return StudentGlassCard(
       child: Padding(
@@ -240,7 +257,8 @@ class _AttendanceScoreCardState extends State<_AttendanceScoreCard> {
                   final position = details.localPosition - const Offset(78, 78);
                   final radius = position.distance;
                   if (radius < 53 || radius > 78) return;
-                  final angle = (math.atan2(position.dy, position.dx) +
+                  final angle =
+                      (math.atan2(position.dy, position.dx) +
                           math.pi / 2 +
                           2 * math.pi) %
                       (2 * math.pi);
@@ -299,9 +317,8 @@ class _AttendanceScoreCardState extends State<_AttendanceScoreCard> {
                         count: counts[row * 2 + column],
                         color: _colors[row * 2 + column],
                         selected: _selected == row * 2 + column,
-                        onTap: () => setState(
-                          () => _selected = row * 2 + column,
-                        ),
+                        onTap: () =>
+                            setState(() => _selected = row * 2 + column),
                       ),
                     ),
                   ],
@@ -355,7 +372,9 @@ class _LegendItem extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   fontSize: 11,
-                  color: selected ? const Color(0xFF111111) : const Color(0x9E111111),
+                  color: selected
+                      ? const Color(0xFF111111)
+                      : const Color(0x9E111111),
                   fontWeight: selected ? FontWeight.w700 : FontWeight.w400,
                 ),
               ),
@@ -540,19 +559,28 @@ class _HistoryCard extends StatelessWidget {
                     subjectName,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                   Text(
                     '${DateFormat.yMMMd(Localizations.localeOf(context).toString()).format(item.date)}'
                     ' · ${l10n.attendanceWeek(item.weekNo)}',
-                    style: const TextStyle(fontSize: 11, color: Color(0x9E111111)),
+                    style: const TextStyle(
+                      fontSize: 11,
+                      color: Color(0x9E111111),
+                    ),
                   ),
                   if (item.topicTitle != null)
                     Text(
                       item.topicTitle!,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 11, color: Color(0x9E111111)),
+                      style: const TextStyle(
+                        fontSize: 11,
+                        color: Color(0x9E111111),
+                      ),
                     ),
                 ],
               ),
@@ -563,7 +591,10 @@ class _HistoryCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 5,
+                  ),
                   decoration: BoxDecoration(
                     color: AppColors.primary.withValues(alpha: .09),
                     borderRadius: BorderRadius.circular(10),

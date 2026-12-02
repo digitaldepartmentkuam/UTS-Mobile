@@ -1,10 +1,10 @@
+import 'package:flutter_application_1/l10n/student_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/constants/app_colors.dart';
-import '../../../../l10n/app_localizations.dart';
 import '../application/schedule_controller.dart';
 import '../domain/attendance_models.dart';
 
@@ -50,15 +50,23 @@ class _AttendancePanelState extends ConsumerState<AttendancePanel> {
             children: [
               Text(
                 value.marked ? l10n.attendanceMarked : l10n.attendanceNotMarked,
-                style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: AppColors.primary),
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w800,
+                  color: AppColors.primary,
+                ),
               ),
               if (value.markedAt != null)
                 Text(
-                  DateFormat('dd.MM.yyyy HH:mm')
-                      .format(value.markedAt!.toLocal()),
+                  DateFormat.yMd(
+                    Localizations.localeOf(context).toLanguageTag(),
+                  ).add_jm().format(value.markedAt!.toLocal()),
                 ),
               const SizedBox(height: 5),
-              Text(_codeStateText(value, l10n), style: const TextStyle(fontSize: 12, color: Color(0x99111111))),
+              Text(
+                _codeStateText(value, l10n),
+                style: const TextStyle(fontSize: 12, color: Color(0x99111111)),
+              ),
             ],
           ),
         ),
@@ -74,7 +82,10 @@ class _AttendancePanelState extends ConsumerState<AttendancePanel> {
           ],
           decoration: InputDecoration(
             labelText: l10n.attendancePinLabel,
-            prefixIcon: const Icon(Icons.pin_outlined, color: AppColors.primary),
+            prefixIcon: const Icon(
+              Icons.pin_outlined,
+              color: AppColors.primary,
+            ),
             filled: true,
             fillColor: Colors.white.withValues(alpha: .7),
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
@@ -116,7 +127,7 @@ class _AttendancePanelState extends ConsumerState<AttendancePanel> {
     AttendanceCodeState.notYet =>
       status.codeOpensAt == null
           ? l10n.attendanceCodeNotYet
-          : '${l10n.attendanceCodeNotYet}: ${DateFormat('HH:mm').format(status.codeOpensAt!.toLocal())}',
+          : '${l10n.attendanceCodeNotYet}: ${DateFormat.jm(Localizations.localeOf(context).toLanguageTag()).format(status.codeOpensAt!.toLocal())}',
     AttendanceCodeState.closed => l10n.attendanceCodeClosed,
     AttendanceCodeState.off => l10n.attendanceCodeOff,
     AttendanceCodeState.unavailable => l10n.attendanceUnavailable,

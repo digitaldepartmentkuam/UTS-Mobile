@@ -409,6 +409,7 @@ void main() {
       ProviderScope(
         overrides: [scheduleRepositoryProvider.overrideWithValue(repository)],
         child: MaterialApp(
+          locale: const Locale('ru'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
@@ -436,6 +437,7 @@ void main() {
       ProviderScope(
         overrides: [scheduleRepositoryProvider.overrideWithValue(repository)],
         child: MaterialApp(
+          locale: const Locale('ru'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
@@ -463,6 +465,7 @@ void main() {
       ProviderScope(
         overrides: [scheduleRepositoryProvider.overrideWithValue(repository)],
         child: MaterialApp(
+          locale: const Locale('ru'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
@@ -509,6 +512,7 @@ void main() {
       ProviderScope(
         overrides: [scheduleRepositoryProvider.overrideWithValue(repository)],
         child: MaterialApp(
+          locale: const Locale('ru'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
@@ -548,7 +552,9 @@ void main() {
 
     expect(find.text(l10n.scheduleLessonCount(3)), findsOneWidget);
 
-    expect(find.text('Отменено'), findsOneWidget);
+    await tester.ensureVisible(find.byKey(const Key('lesson-card-cancelled')));
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.studentUiLessonCancelled), findsOneWidget);
 
     // День в недельном списке свёрнут: сначала открываем вторник, потом занятие.
     final movedFinder = find.byKey(const Key('lesson-card-moved'));
@@ -558,13 +564,21 @@ void main() {
         .descendant(of: contentFinder, matching: find.byType(Scrollable))
         .first;
 
-    await tester.scrollUntilVisible(tuesdayHeader, 200, scrollable: weekScrollable);
+    await tester.scrollUntilVisible(
+      tuesdayHeader,
+      200,
+      scrollable: weekScrollable,
+    );
     await tester.pumpAndSettle();
     expect(tuesdayHeader, findsOneWidget);
     await tester.tap(tuesdayHeader);
     await tester.pumpAndSettle();
 
-    await tester.scrollUntilVisible(movedFinder, 200, scrollable: weekScrollable);
+    await tester.scrollUntilVisible(
+      movedFinder,
+      200,
+      scrollable: weekScrollable,
+    );
     await tester.pumpAndSettle();
     expect(movedFinder, findsOneWidget);
     expect(find.text('Перенесено'), findsOneWidget);
@@ -650,6 +664,7 @@ void main() {
       ProviderScope(
         overrides: [scheduleRepositoryProvider.overrideWithValue(repository)],
         child: MaterialApp(
+          locale: const Locale('ru'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
@@ -688,6 +703,7 @@ void main() {
       ProviderScope(
         overrides: [scheduleRepositoryProvider.overrideWithValue(repository)],
         child: MaterialApp(
+          locale: const Locale('ru'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: MediaQuery(

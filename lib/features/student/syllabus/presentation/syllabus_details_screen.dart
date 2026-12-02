@@ -1,3 +1,5 @@
+import 'package:flutter_application_1/l10n/student_localizations.dart';
+
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
@@ -73,13 +75,13 @@ class _SyllabusContent extends StatelessWidget {
         _DocumentHeader(subject: subject, syllabus: syllabus, view: view),
         _SectionCard(
           number: 1,
-          title: 'Общие сведения',
+          title: context.studentL10n.studentUiGeneralInfo,
           icon: Icons.info_outline_rounded,
           child: _GeneralInfo(syllabus: syllabus),
         ),
         _SectionCard(
           number: 2,
-          title: 'Выписка из учебного плана',
+          title: context.studentL10n.studentUiCurriculumExtract,
           icon: Icons.view_list_outlined,
           child: _listOrEmpty(
             view.planEntries,
@@ -88,25 +90,28 @@ class _SyllabusContent extends StatelessWidget {
         ),
         _SectionCard(
           number: 3,
-          title: 'Преподаватели',
+          title: context.studentL10n.studentUiTeachers,
           icon: Icons.people_outline_rounded,
           child: _listOrEmpty(
             syllabus.instructors,
             (person) => _SubCard(
-              title: person.fullName ?? 'Преподаватель',
-              subtitle: person.role == 0 ? 'Автор силлабуса' : 'Преподаватель',
+              title: person.fullName ?? context.studentL10n.studentUiTeacher,
+              subtitle: person.role == 0
+                  ? context.studentL10n.studentUiSyllabusAuthor
+                  : context.studentL10n.studentUiTeacher,
               icon: Icons.person_outline_rounded,
             ),
           ),
         ),
         _SectionCard(
           number: 4,
-          title: 'Результаты обучения',
+          title: context.studentL10n.studentUiLearningOutcomes,
           icon: Icons.flag_outlined,
           child: _listOrEmpty(
             syllabus.outcomes,
             (outcome) => _SubCard(
-              title: outcome.code ?? 'Результат обучения',
+              title:
+                  outcome.code ?? context.studentL10n.studentUiLearningOutcome,
               subtitle: outcome.description ?? '',
               icon: Icons.check_circle_outline_rounded,
             ),
@@ -114,18 +119,21 @@ class _SyllabusContent extends StatelessWidget {
         ),
         _SectionCard(
           number: 5,
-          title: 'Оценивание',
+          title: context.studentL10n.studentUiAssessment,
           icon: Icons.assessment_outlined,
-          child: _listOrEmpty(syllabus.assessments, _assessmentTile),
+          child: _listOrEmpty(
+            syllabus.assessments,
+            (item) => _assessmentTile(context, item),
+          ),
         ),
         _SectionCard(
           number: 6,
-          title: 'Литература',
+          title: context.studentL10n.studentUiLiterature,
           icon: Icons.local_library_outlined,
           child: _listOrEmpty(
             syllabus.literature,
             (book) => _SubCard(
-              title: _literatureTypeLabel(book.type),
+              title: _literatureTypeLabel(context, book.type),
               subtitle: book.citation ?? book.title ?? '',
               icon: Icons.menu_book_outlined,
             ),
@@ -133,13 +141,13 @@ class _SyllabusContent extends StatelessWidget {
         ),
         _SectionCard(
           number: 7,
-          title: 'Дополнительные сведения',
+          title: context.studentL10n.studentUiExtraInfo,
           icon: Icons.notes_rounded,
           child: _ExtraInfo(syllabus: syllabus),
         ),
         _SectionCard(
           number: 8,
-          title: 'Тематический план',
+          title: context.studentL10n.studentUiTopicPlan,
           icon: Icons.topic_outlined,
           child: _TopicSection(view: view),
         ),
@@ -149,7 +157,11 @@ class _SyllabusContent extends StatelessWidget {
 }
 
 class _DocumentHeader extends StatelessWidget {
-  const _DocumentHeader({required this.subject, required this.syllabus, required this.view});
+  const _DocumentHeader({
+    required this.subject,
+    required this.syllabus,
+    required this.view,
+  });
 
   final String subject;
   final SyllabusDetails syllabus;
@@ -161,12 +173,13 @@ class _DocumentHeader extends StatelessWidget {
         .map((person) => person.fullName)
         .whereType<String>()
         .join(', ');
-    final semesters = view.planEntries
-        .map((entry) => entry.semester)
-        .whereType<String>()
-        .toSet()
-        .toList()
-      ..sort(_compareSemesters);
+    final semesters =
+        view.planEntries
+            .map((entry) => entry.semester)
+            .whereType<String>()
+            .toSet()
+            .toList()
+          ..sort(_compareSemesters);
     final semesterLabel = semesters.isEmpty ? null : semesters.join(', ');
     final credits = syllabus.credits;
     final version = syllabus.version;
@@ -176,27 +189,61 @@ class _DocumentHeader extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.primary,
         borderRadius: BorderRadius.circular(24),
-        boxShadow: const [BoxShadow(color: Color(0x241F6E77), blurRadius: 24, offset: Offset(0, 10))],
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x241F6E77),
+            blurRadius: 24,
+            offset: Offset(0, 10),
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('СИЛЛАБУС', style: TextStyle(color: Color(0xCFF7FBFC), fontSize: 11, fontWeight: FontWeight.w800, letterSpacing: 1.2)),
+          Text(
+            context.studentL10n.studentUiSyllabusHeading,
+            style: TextStyle(
+              color: Color(0xCFF7FBFC),
+              fontSize: 11,
+              fontWeight: FontWeight.w800,
+              letterSpacing: 1.2,
+            ),
+          ),
           const SizedBox(height: 8),
-          Text(subject, style: const TextStyle(color: Color(0xFFF7FBFC), fontSize: 20, height: 1.2, fontWeight: FontWeight.w800)),
+          Text(
+            subject,
+            style: const TextStyle(
+              color: Color(0xFFF7FBFC),
+              fontSize: 20,
+              height: 1.2,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
           const SizedBox(height: 12),
           Wrap(
             spacing: 8,
             runSpacing: 8,
             children: [
-              if (credits != null) _HeaderPill('$credits кредитов'),
-              if (semesterLabel != null) _HeaderPill('Семестр $semesterLabel'),
-              if (version != null) _HeaderPill('Версия $version'),
+              if (credits != null)
+                _HeaderPill(studentCredits(context, credits)),
+              if (semesterLabel != null)
+                _HeaderPill(
+                  context.studentL10n.studentUiSemesterHeader(semesterLabel),
+                ),
+              if (version != null)
+                _HeaderPill(context.studentL10n.studentUiVersionValue(version)),
             ],
           ),
           if (authors.isNotEmpty) ...[
             const SizedBox(height: 12),
-            Text(authors, style: const TextStyle(color: Color(0xE6F7FBFC), fontSize: 13, height: 1.4)),
+            Text(
+              authors,
+              style: const TextStyle(
+                color: Color(0xE6F7FBFC),
+                fontSize: 13,
+                height: 1.4,
+              ),
+            ),
           ],
         ],
       ),
@@ -214,8 +261,18 @@ class _HeaderPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-    decoration: BoxDecoration(color: Colors.white.withValues(alpha: .16), borderRadius: BorderRadius.circular(99)),
-    child: Text(text, style: const TextStyle(color: Color(0xFFF7FBFC), fontSize: 11, fontWeight: FontWeight.w700)),
+    decoration: BoxDecoration(
+      color: Colors.white.withValues(alpha: .16),
+      borderRadius: BorderRadius.circular(99),
+    ),
+    child: Text(
+      text,
+      style: const TextStyle(
+        color: Color(0xFFF7FBFC),
+        fontSize: 11,
+        fontWeight: FontWeight.w700,
+      ),
+    ),
   );
 }
 
@@ -244,7 +301,9 @@ class _GlassTile extends StatelessWidget {
       color: color,
       shape: RoundedRectangleBorder(
         borderRadius: borderRadius,
-        side: borderColor == null ? BorderSide.none : BorderSide(color: borderColor!),
+        side: borderColor == null
+            ? BorderSide.none
+            : BorderSide(color: borderColor!),
       ),
       child: child,
     ),
@@ -252,7 +311,12 @@ class _GlassTile extends StatelessWidget {
 }
 
 class _SectionCard extends StatelessWidget {
-  const _SectionCard({required this.number, required this.title, required this.icon, required this.child});
+  const _SectionCard({
+    required this.number,
+    required this.title,
+    required this.icon,
+    required this.child,
+  });
   final int number;
   final String title;
   final IconData icon;
@@ -263,7 +327,13 @@ class _SectionCard extends StatelessWidget {
     margin: const EdgeInsets.only(bottom: 9),
     decoration: BoxDecoration(
       borderRadius: BorderRadius.circular(20),
-      boxShadow: const [BoxShadow(color: Color(0x0D000000), blurRadius: 18, offset: Offset(0, 5))],
+      boxShadow: const [
+        BoxShadow(
+          color: Color(0x0D000000),
+          blurRadius: 18,
+          offset: Offset(0, 5),
+        ),
+      ],
     ),
     child: ClipRRect(
       borderRadius: BorderRadius.circular(20),
@@ -274,7 +344,10 @@ class _SectionCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(20),
           borderColor: Colors.white.withValues(alpha: .85),
           child: ExpansionTile(
-            tilePadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
+            tilePadding: const EdgeInsets.symmetric(
+              horizontal: 14,
+              vertical: 2,
+            ),
             childrenPadding: const EdgeInsets.fromLTRB(14, 0, 14, 12),
             iconColor: AppColors.primary,
             collapsedIconColor: AppColors.primary,
@@ -282,13 +355,25 @@ class _SectionCard extends StatelessWidget {
               width: 32,
               height: 32,
               alignment: Alignment.center,
-              decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: .10), borderRadius: BorderRadius.circular(11)),
+              decoration: BoxDecoration(
+                color: AppColors.primary.withValues(alpha: .10),
+                borderRadius: BorderRadius.circular(11),
+              ),
               child: Icon(icon, size: 18, color: AppColors.primary),
             ),
-            title: Text('$number. $title', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: Color(0xFF111111))),
+            title: Text(
+              '$number. $title',
+              style: const TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w800,
+                color: Color(0xFF111111),
+              ),
+            ),
             children: [
               ConstrainedBox(
-                constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * .55),
+                constraints: BoxConstraints(
+                  maxHeight: MediaQuery.sizeOf(context).height * .55,
+                ),
                 child: Scrollbar(
                   child: SingleChildScrollView(
                     primary: false,
@@ -312,22 +397,35 @@ class _GeneralInfo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final facts = <(String, String)>[
-      if (syllabus.credits case final value?) ('Кредиты', value),
-      if (_languageLabel(syllabus.languageTrack) case final value?) ('Язык обучения', value),
-      if (_deliveryLabel(syllabus.deliveryFormat) case final value?) ('Формат обучения', value),
-      if (_statusLabel(syllabus.status) case final value?) ('Статус', value),
-      if (syllabus.version case final value?) ('Версия', value),
+      if (syllabus.credits case final value?)
+        (context.studentL10n.studentUiCredits, value),
+      if (_languageLabel(context, syllabus.languageTrack) case final value?)
+        (context.studentL10n.studentUiLanguageOfInstruction, value),
+      if (_deliveryLabel(context, syllabus.deliveryFormat) case final value?)
+        (context.studentL10n.studentUiDeliveryFormat, value),
+      if (_statusLabel(context, syllabus.status) case final value?)
+        (context.studentL10n.studentUiStatus, value),
+      if (syllabus.version case final value?)
+        (context.studentL10n.studentUiVersion, value),
     ];
     final relations = <(String, String)>[
-      if (syllabus.prerequisites case final value?) ('Пререквизиты', value),
-      if (syllabus.postRequisites case final value?) ('Постреквизиты', value),
+      if (syllabus.prerequisites case final value?)
+        (context.studentL10n.studentUiPrerequisites, value),
+      if (syllabus.postRequisites case final value?)
+        (context.studentL10n.studentUiPostrequisites, value),
     ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _FactGrid(items: facts),
-        _TextFieldBlock(title: 'Цель и задачи дисциплины', text: syllabus.courseAim),
-        _TextFieldBlock(title: 'Описание дисциплины', text: syllabus.description),
+        _TextFieldBlock(
+          title: context.studentL10n.studentUiCourseAim,
+          text: syllabus.courseAim,
+        ),
+        _TextFieldBlock(
+          title: context.studentL10n.studentUiCourseDescription,
+          text: syllabus.description,
+        ),
         _FactGrid(items: relations),
       ],
     );
@@ -341,19 +439,29 @@ class _ExtraInfo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final blocks = <(String, String?)>[
-      ('Компетенции', syllabus.competencies),
-      ('Методы оценивания', syllabus.assessmentMethods),
-      ('Задания по исследовательским навыкам', syllabus.researchSkillsTasks),
-      ('Методы и подходы к обучению', syllabus.teachingApproaches),
-      ('Поддержка обучающихся с особыми потребностями', syllabus.specialNeedsSupport),
-      ('Политика курса', syllabus.coursePolicy),
+      (context.studentL10n.studentUiCompetencies, syllabus.competencies),
+      (
+        context.studentL10n.studentUiAssessmentMethods,
+        syllabus.assessmentMethods,
+      ),
+      (
+        context.studentL10n.studentUiResearchTasks,
+        syllabus.researchSkillsTasks,
+      ),
+      (
+        context.studentL10n.studentUiTeachingApproaches,
+        syllabus.teachingApproaches,
+      ),
+      (context.studentL10n.studentUiSpecialNeeds, syllabus.specialNeedsSupport),
+      (context.studentL10n.studentUiCoursePolicy, syllabus.coursePolicy),
     ];
     final present = blocks.where((block) => block.$2 != null).toList();
     if (present.isEmpty) return const _EmptyText();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        for (final (title, text) in present) _TextFieldBlock(title: title, text: text),
+        for (final (title, text) in present)
+          _TextFieldBlock(title: title, text: text),
       ],
     );
   }
@@ -366,8 +474,12 @@ class _PlanEntryTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final yearAndSemester = [
-      if (entry.courseYear case final year?) '$year курс',
-      if (entry.semester case final semester?) '$semester семестр',
+      if (entry.courseYear case final year?)
+        context.studentL10n.studentUiYearNumber(
+          studentNumericText(context, year),
+        ),
+      if (entry.semester case final semester?)
+        studentSemesterName(context, semester),
     ].join(' · ');
     final control = entry.controlFormLabel;
     return _GlassTile(
@@ -379,25 +491,59 @@ class _PlanEntryTile extends StatelessWidget {
         initiallyExpanded: false,
         tilePadding: const EdgeInsets.symmetric(horizontal: 12),
         childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 4),
-        leading: const Icon(Icons.calendar_month_outlined, size: 18, color: AppColors.primary),
+        leading: const Icon(
+          Icons.calendar_month_outlined,
+          size: 18,
+          color: AppColors.primary,
+        ),
         title: Text(
-          yearAndSemester.isEmpty ? 'Выписка' : yearAndSemester,
+          yearAndSemester.isEmpty
+              ? context.studentL10n.studentUiExtract
+              : yearAndSemester,
           style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
         ),
         subtitle: control == null
             ? null
-            : Text('Форма контроля: $control', style: const TextStyle(fontSize: 11)),
+            : Text(
+                context.studentL10n.studentUiAssessmentForm(control),
+                style: const TextStyle(fontSize: 11),
+              ),
         children: [
-          _FactGrid(items: [
-            if (entry.lectureHours case final value?) ('Лекции', _hours(value)),
-            if (entry.practiceHours case final value?) ('Практика', _hours(value)),
-            if (entry.labHours case final value?) ('Лабораторные', _hours(value)),
-            if (entry.sropHours case final value?) ('СРОП', _hours(value)),
-            if (entry.sroHours case final value?) ('СРО', _hours(value)),
-            if (entry.maxHours case final value?) ('Всего часов', _hours(value)),
-            if (entry.maxTotalPoints case final value?) ('Макс. баллы', formatSyllabusNumber(value)),
-            if (entry.credits case final value?) ('Кредиты', formatSyllabusNumber(value)),
-          ]),
+          _FactGrid(
+            items: [
+              if (entry.lectureHours case final value?)
+                (context.studentL10n.studentUiLectures, _hours(context, value)),
+              if (entry.practiceHours case final value?)
+                (context.studentL10n.studentUiPractice, _hours(context, value)),
+              if (entry.labHours case final value?)
+                (context.studentL10n.studentUiLabs, _hours(context, value)),
+              if (entry.sropHours case final value?)
+                (
+                  context.studentL10n.studentUiIndependentWithTeacher,
+                  _hours(context, value),
+                ),
+              if (entry.sroHours case final value?)
+                (
+                  context.studentL10n.studentUiIndependentStudy,
+                  _hours(context, value),
+                ),
+              if (entry.maxHours case final value?)
+                (
+                  context.studentL10n.studentUiTotalHours,
+                  _hours(context, value),
+                ),
+              if (entry.maxTotalPoints case final value?)
+                (
+                  context.studentL10n.studentUiMaxPoints,
+                  studentNumber(context, value),
+                ),
+              if (entry.credits case final value?)
+                (
+                  context.studentL10n.studentUiCredits,
+                  studentNumber(context, value),
+                ),
+            ],
+          ),
         ],
       ),
     );
@@ -419,20 +565,24 @@ class _TopicSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         for (final group in groups.entries)
-          _TopicGroup(title: _activityName(group.key), plans: group.value),
+          _TopicGroup(
+            title: _activityName(context, group.key),
+            plans: group.value,
+          ),
       ],
     );
   }
 }
 
-String _activityName(int activityType) => switch (activityType) {
-  0 => 'Лекции',
-  1 => 'Практические занятия',
-  2 => 'Лабораторные занятия',
-  3 => 'Самостоятельная работа (СРО)',
-  4 => 'Работа с преподавателем (СРОП)',
-  _ => 'Другие занятия',
-};
+String _activityName(BuildContext context, int activityType) =>
+    switch (activityType) {
+      0 => context.studentL10n.studentUiLectures,
+      1 => context.studentL10n.studentUiPracticalClasses,
+      2 => context.studentL10n.studentUiLaboratoryClasses,
+      3 => context.studentL10n.studentUiIndependentWork,
+      4 => context.studentL10n.studentUiTeacherGuidedWork,
+      _ => context.studentL10n.studentUiOtherClasses,
+    };
 
 class _TopicGroup extends StatelessWidget {
   const _TopicGroup({required this.title, required this.plans});
@@ -449,32 +599,42 @@ class _TopicGroup extends StatelessWidget {
       childrenPadding: const EdgeInsets.fromLTRB(10, 0, 10, 6),
       iconColor: AppColors.primary,
       collapsedIconColor: const Color(0x99111111),
-      title: Text(title, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800)),
-      subtitle: Text('${plans.length} разделов', style: const TextStyle(fontSize: 11)),
-      children: [
-        for (final plan in plans) _TopicTile(plan: plan, activityName: title),
-      ],
+      title: Text(
+        title,
+        style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800),
+      ),
+      subtitle: Text(
+        context.studentL10n.studentUiSectionCount(plans.length),
+        style: const TextStyle(fontSize: 11),
+      ),
+      children: [for (final plan in plans) _TopicTile(plan: plan)],
     ),
   );
 }
 
 class _TopicTile extends StatelessWidget {
-  const _TopicTile({required this.plan, required this.activityName});
+  const _TopicTile({required this.plan});
   final SyllabusTopicPlan plan;
-  final String activityName;
 
   @override
   Widget build(BuildContext context) {
     final topic = plan.topic;
-    final week = _weekLabel(topic.weekFrom, topic.weekTo);
-    final deadline = formatSyllabusDate(topic.deadline);
+    final week = _weekLabel(context, topic.weekFrom, topic.weekTo);
+    final deadline = studentSyllabusDate(context, topic.deadline);
     final facts = <(String, String)>[
-      if (topic.methodName case final value?) ('Метод обучения', value),
-      if (deadline != null) ('Срок', deadline),
-      if (topic.deliverableForm case final value?) ('Форма сдачи', value),
+      if (topic.methodName case final value?)
+        (context.studentL10n.studentUiTeachingMethod, value),
+      if (deadline != null) (context.studentL10n.studentUiDeadline, deadline),
+      if (topic.deliverableForm case final value?)
+        (context.studentL10n.studentUiSubmissionFormat, value),
       for (final allocation in plan.allocations) ...[
-        if (allocation.hours case final value?) ('Часы', _hours(value)),
-        if (allocation.maxPoints case final value?) ('Макс. баллы', formatSyllabusNumber(value)),
+        if (allocation.hours case final value?)
+          (context.studentL10n.studentUiHours, _hours(context, value)),
+        if (allocation.maxPoints case final value?)
+          (
+            context.studentL10n.studentUiMaxPoints,
+            studentNumber(context, value),
+          ),
       ],
     ];
     return _GlassTile(
@@ -484,21 +644,35 @@ class _TopicTile extends StatelessWidget {
       child: ExpansionTile(
         tilePadding: const EdgeInsets.symmetric(horizontal: 10),
         childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
-        title: Text(topic.title ?? 'Тема без названия', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
-        subtitle: week == null ? null : Text(week, style: const TextStyle(fontSize: 11, color: AppColors.primary)),
+        title: Text(
+          topic.title ?? context.studentL10n.studentUiUntitledTopic,
+          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+        ),
+        subtitle: week == null
+            ? null
+            : Text(
+                week,
+                style: const TextStyle(fontSize: 11, color: AppColors.primary),
+              ),
         children: [
           if (topic.description case final text?)
             Padding(
               padding: const EdgeInsets.only(bottom: 10),
-              child: SelectableText(text, style: const TextStyle(fontSize: 12, height: 1.45)),
+              child: SelectableText(
+                text,
+                style: const TextStyle(fontSize: 12, height: 1.45),
+              ),
             ),
           _FactGrid(items: facts),
           if (topic.resourceUrl case final url?) ...[
-            const _MiniHeading('Ресурс'),
-            _LinkRow(title: 'Материал к теме', url: url),
+            _MiniHeading(context.studentL10n.studentUiResource),
+            _LinkRow(
+              title: context.studentL10n.studentUiTopicMaterial,
+              url: url,
+            ),
           ],
           if (topic.literatureLinks.isNotEmpty) ...[
-            const _MiniHeading('Литература'),
+            _MiniHeading(context.studentL10n.studentUiLiterature),
             for (final link in topic.literatureLinks)
               _LinkRow(title: link.label, url: link.url),
           ],
@@ -510,12 +684,12 @@ class _TopicTile extends StatelessWidget {
                 MaterialPageRoute<void>(
                   builder: (_) => SyllabusMaterialScreen(
                     topic: topic,
-                    activityName: activityName,
+                    activityType: topic.activityType ?? -1,
                   ),
                 ),
               ),
               icon: const Icon(Icons.open_in_new_rounded, size: 17),
-              label: const Text('Открыть материал'),
+              label: Text(context.studentL10n.studentUiOpenMaterial),
             ),
           ),
         ],
@@ -533,7 +707,11 @@ class _MiniHeading extends StatelessWidget {
     padding: const EdgeInsets.only(bottom: 4),
     child: Text(
       text,
-      style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: Color(0x99111111)),
+      style: const TextStyle(
+        fontSize: 11,
+        fontWeight: FontWeight.w800,
+        color: Color(0x99111111),
+      ),
     ),
   );
 }
@@ -554,15 +732,34 @@ class _LinkRow extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(uri == null ? Icons.link_off_rounded : Icons.open_in_new_rounded, size: 16, color: color),
+          Icon(
+            uri == null ? Icons.link_off_rounded : Icons.open_in_new_rounded,
+            size: 16,
+            color: color,
+          ),
           const SizedBox(width: 8),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: TextStyle(fontSize: 12, height: 1.4, fontWeight: FontWeight.w600, color: color)),
+                Text(
+                  title,
+                  style: TextStyle(
+                    fontSize: 12,
+                    height: 1.4,
+                    fontWeight: FontWeight.w600,
+                    color: color,
+                  ),
+                ),
                 if (uri == null && url != null)
-                  Text(url!, style: const TextStyle(fontSize: 11, height: 1.4, color: Color(0x99111111))),
+                  Text(
+                    url!,
+                    style: const TextStyle(
+                      fontSize: 11,
+                      height: 1.4,
+                      color: Color(0x99111111),
+                    ),
+                  ),
               ],
             ),
           ),
@@ -591,7 +788,7 @@ Future<void> _openLink(BuildContext context, Uri uri) async {
     debugPrintStack(stackTrace: stackTrace, label: 'SYLLABUS link');
     if (!context.mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Не удалось открыть ссылку')),
+      SnackBar(content: Text(context.studentL10n.studentUiLinkFailed)),
     );
   }
 }
@@ -609,31 +806,47 @@ class _ErrorState extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.menu_book_outlined, size: 44, color: AppColors.primary),
+          const Icon(
+            Icons.menu_book_outlined,
+            size: 44,
+            color: AppColors.primary,
+          ),
           const SizedBox(height: 12),
           Text(
-            _failureMessage(failure),
+            _failureMessage(context, failure),
             textAlign: TextAlign.center,
             style: const TextStyle(fontSize: 14, height: 1.4),
           ),
-          TextButton(onPressed: onRetry, child: const Text('Повторить')),
+          TextButton(
+            onPressed: onRetry,
+            child: Text(context.studentL10n.studentUiRetry),
+          ),
         ],
       ),
     ),
   );
 }
 
-String _failureMessage(SyllabusFailure failure) => switch (failure.kind) {
-  SyllabusFailureKind.unauthorized => 'Сессия истекла. Войдите в приложение заново.',
-  SyllabusFailureKind.forbidden => 'Нет доступа к этому силлабусу.',
-  SyllabusFailureKind.notFound => 'Силлабус не найден. Возможно, он был удалён или перемещён.',
-  SyllabusFailureKind.server => 'Сервер временно недоступен. Попробуйте позже.',
-  SyllabusFailureKind.rejected => failure.serverMessage ?? 'Сервер не смог выполнить запрос.',
-  SyllabusFailureKind.network => 'Нет соединения с сервером. Проверьте интернет.',
-  SyllabusFailureKind.timeout => 'Сервер не ответил вовремя. Повторите попытку.',
-  SyllabusFailureKind.cancelled => 'Запрос был отменён. Повторите попытку.',
-  SyllabusFailureKind.invalidResponse => 'Сервер вернул некорректные данные.',
-  SyllabusFailureKind.unknown => 'Не удалось загрузить силлабус.',
+String _failureMessage(
+  BuildContext context,
+  SyllabusFailure failure,
+) => switch (failure.kind) {
+  SyllabusFailureKind.unauthorized =>
+    context.studentL10n.studentUiSyllabusExpired,
+  SyllabusFailureKind.forbidden =>
+    context.studentL10n.studentUiSyllabusForbidden,
+  SyllabusFailureKind.notFound => context.studentL10n.studentUiSyllabusNotFound,
+  SyllabusFailureKind.server => context.studentL10n.studentUiServerUnavailable,
+  SyllabusFailureKind.rejected =>
+    failure.serverMessage ?? context.studentL10n.studentUiRequestRejected,
+  SyllabusFailureKind.network => context.studentL10n.studentUiNoInternet,
+  SyllabusFailureKind.timeout => context.studentL10n.studentUiRequestTimeout,
+  SyllabusFailureKind.cancelled =>
+    context.studentL10n.studentUiRequestCancelled,
+  SyllabusFailureKind.invalidResponse =>
+    context.studentL10n.studentUiInvalidResponse,
+  SyllabusFailureKind.unknown =>
+    context.studentL10n.studentUiSyllabusLoadFailed,
 };
 
 class _FactGrid extends StatelessWidget {
@@ -645,29 +858,53 @@ class _FactGrid extends StatelessWidget {
     if (items.isEmpty) return const SizedBox.shrink();
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
-      child: LayoutBuilder(builder: (context, constraints) {
-        final columns = constraints.maxWidth >= 420 ? 3 : 2;
-        final width = (constraints.maxWidth - (columns - 1) * 8) / columns;
-        return Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: items.map((item) => SizedBox(
-            width: width,
-            child: Container(
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(color: const Color(0xFFF6F6F4), borderRadius: BorderRadius.circular(14)),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(item.$1, style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: Color(0x99111111))),
-                  const SizedBox(height: 4),
-                  Text(item.$2, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, height: 1.3, color: Color(0xFF111111))),
-                ],
-              ),
-            ),
-          )).toList(),
-        );
-      }),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final columns = constraints.maxWidth >= 420 ? 3 : 2;
+          final width = (constraints.maxWidth - (columns - 1) * 8) / columns;
+          return Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: items
+                .map(
+                  (item) => SizedBox(
+                    width: width,
+                    child: Container(
+                      padding: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFF6F6F4),
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            item.$1,
+                            style: const TextStyle(
+                              fontSize: 10,
+                              fontWeight: FontWeight.w700,
+                              color: Color(0x99111111),
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            item.$2,
+                            style: const TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                              height: 1.3,
+                              color: Color(0xFF111111),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                )
+                .toList(),
+          );
+        },
+      ),
     );
   }
 }
@@ -690,16 +927,42 @@ class _TextFieldBlock extends StatelessWidget {
       child: ExpansionTile(
         tilePadding: const EdgeInsets.symmetric(horizontal: 12),
         childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
-        title: Text(title, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: AppColors.primary)),
-        subtitle: Text(preview, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11, color: Color(0x99111111))),
-        children: [SelectableText(value, style: const TextStyle(fontSize: 13, height: 1.52, color: Color(0xE6111111)))],
+        title: Text(
+          title,
+          style: const TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w800,
+            color: AppColors.primary,
+          ),
+        ),
+        subtitle: Text(
+          preview,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(fontSize: 11, color: Color(0x99111111)),
+        ),
+        children: [
+          SelectableText(
+            value,
+            style: const TextStyle(
+              fontSize: 13,
+              height: 1.52,
+              color: Color(0xE6111111),
+            ),
+          ),
+        ],
       ),
     );
   }
 }
 
 class _SubCard extends StatelessWidget {
-  const _SubCard({required this.title, required this.subtitle, required this.icon, this.child});
+  const _SubCard({
+    required this.title,
+    required this.subtitle,
+    required this.icon,
+    this.child,
+  });
   final String title;
   final String subtitle;
   final IconData icon;
@@ -710,7 +973,11 @@ class _SubCard extends StatelessWidget {
     width: double.infinity,
     margin: const EdgeInsets.only(bottom: 8),
     padding: const EdgeInsets.all(12),
-    decoration: BoxDecoration(color: Colors.white.withValues(alpha: .58), borderRadius: BorderRadius.circular(16), border: Border.all(color: Colors.white.withValues(alpha: .85))),
+    decoration: BoxDecoration(
+      color: Colors.white.withValues(alpha: .58),
+      borderRadius: BorderRadius.circular(16),
+      border: Border.all(color: Colors.white.withValues(alpha: .85)),
+    ),
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -720,10 +987,24 @@ class _SubCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(title, style: const TextStyle(fontSize: 13, height: 1.35, fontWeight: FontWeight.w700)),
+              Text(
+                title,
+                style: const TextStyle(
+                  fontSize: 13,
+                  height: 1.35,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
               if (subtitle.trim().isNotEmpty) ...[
                 const SizedBox(height: 4),
-                Text(subtitle, style: const TextStyle(fontSize: 12, height: 1.45, color: Color(0xA6111111))),
+                Text(
+                  subtitle,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    height: 1.45,
+                    color: Color(0xA6111111),
+                  ),
+                ),
               ],
               if (child != null) ...[const SizedBox(height: 8), child!],
             ],
@@ -734,11 +1015,11 @@ class _SubCard extends StatelessWidget {
   );
 }
 
-Widget _assessmentTile(SyllabusAssessment assessment) {
+Widget _assessmentTile(BuildContext context, SyllabusAssessment assessment) {
   final weight = assessment.weight;
-  final name = assessment.typeName ?? 'Оценивание';
+  final name = assessment.typeName ?? context.studentL10n.studentUiAssessment;
   return _SubCard(
-    title: weight == null ? name : '$name · ${formatSyllabusNumber(weight)}%',
+    title: weight == null ? name : '$name · ${studentNumber(context, weight)}%',
     subtitle: assessment.description ?? '',
     icon: Icons.pie_chart_outline_rounded,
     child: weight == null
@@ -768,49 +1049,55 @@ class _EmptyText extends StatelessWidget {
   const _EmptyText();
 
   @override
-  Widget build(BuildContext context) => const Padding(
+  Widget build(BuildContext context) => Padding(
     padding: EdgeInsets.symmetric(vertical: 8),
     child: Text(
-      'В этом разделе пока нет данных',
+      context.studentL10n.studentUiSectionEmpty,
       style: TextStyle(fontSize: 13, color: Color(0x99111111)),
     ),
   );
 }
 
-String? _weekLabel(int? from, int? to) {
+String? _weekLabel(BuildContext context, int? from, int? to) {
   if (from == null) return null;
-  if (to != null && to != from) return '$from–$to неделя';
-  return '$from неделя';
+  if (to != null && to != from) {
+    return context.studentL10n.studentUiWeekRange(
+      studentNumber(context, from),
+      studentNumber(context, to),
+    );
+  }
+  return context.studentL10n.studentUiWeekNumber(studentNumber(context, from));
 }
 
-String _hours(double value) => '${formatSyllabusNumber(value)} ч.';
+String _hours(BuildContext context, double value) =>
+    context.studentL10n.studentUiHourValue(studentNumber(context, value));
 
-String? _languageLabel(int? code) => switch (code) {
-  0 => 'Қазақша',
-  1 => 'Русский',
-  2 => 'English',
+String? _languageLabel(BuildContext context, int? code) => switch (code) {
+  0 => context.studentL10n.studentUiKazakh,
+  1 => context.studentL10n.studentUiRussian,
+  2 => context.studentL10n.studentUiEnglish,
   _ => null,
 };
 
-String? _deliveryLabel(int? code) => switch (code) {
-  0 => 'Очно',
-  1 => 'Дистанционно',
-  2 => 'Смешанный',
+String? _deliveryLabel(BuildContext context, int? code) => switch (code) {
+  0 => context.studentL10n.studentUiInPerson,
+  1 => context.studentL10n.studentUiRemote,
+  2 => context.studentL10n.studentUiBlended,
   _ => null,
 };
 
-String? _statusLabel(int? code) => switch (code) {
-  0 => 'Черновик',
-  1 => 'На проверке',
-  2 => 'Утверждён',
-  3 => 'Возвращён',
-  4 => 'В архиве',
+String? _statusLabel(BuildContext context, int? code) => switch (code) {
+  0 => context.studentL10n.studentUiDraft,
+  1 => context.studentL10n.studentUiUnderReview,
+  2 => context.studentL10n.studentUiApproved,
+  3 => context.studentL10n.studentUiReturned,
+  4 => context.studentL10n.studentUiArchived,
   _ => null,
 };
 
-String _literatureTypeLabel(int? type) => switch (type) {
-  0 => 'Основная литература',
-  1 => 'Дополнительная литература',
-  2 => 'Электронный ресурс',
-  _ => 'Литература',
+String _literatureTypeLabel(BuildContext context, int? type) => switch (type) {
+  0 => context.studentL10n.studentUiRequiredReading,
+  1 => context.studentL10n.studentUiFurtherReading,
+  2 => context.studentL10n.studentUiElectronicResource,
+  _ => context.studentL10n.studentUiLiterature,
 };

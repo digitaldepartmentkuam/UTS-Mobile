@@ -1,3 +1,5 @@
+import 'package:flutter_application_1/l10n/student_localizations.dart';
+
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -7,7 +9,6 @@ import 'package:image_picker/image_picker.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../shared/widgets/student_glass_card.dart';
 import '../../../../core/providers/locale_provider.dart';
-import '../../../../l10n/app_localizations.dart';
 import '../../../auth/application/auth_controller.dart';
 import '../application/profile_photo_controller.dart';
 import '../data/api_profile_photo_repository.dart';
@@ -107,7 +108,7 @@ class StudentProfileScreen extends ConsumerWidget {
                     ? null
                     : IconButton(
                         key: const Key('profile-edit-data'),
-                        tooltip: 'Изменить логин',
+                        tooltip: context.studentL10n.studentUiEditUsername,
                         onPressed: () => showUsernameEditDialog(
                           context,
                           ref,
@@ -123,8 +124,8 @@ class StudentProfileScreen extends ConsumerWidget {
               ListTile(
                 key: const Key('profile-personal-data'),
                 leading: const Icon(Icons.person_outline_rounded),
-                title: const Text('Личные данные'),
-                subtitle: const Text('ИИН, дата рождения, гражданство и др.'),
+                title: Text(context.studentL10n.studentUiPersonalData),
+                subtitle: Text(context.studentL10n.studentUiPersonalSummary),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => Navigator.of(context).push(
                   MaterialPageRoute<void>(
@@ -135,10 +136,10 @@ class StudentProfileScreen extends ConsumerWidget {
               ListTile(
                 key: const Key('profile-contacts'),
                 leading: const Icon(Icons.contacts_outlined),
-                title: const Text('Контакты'),
+                title: Text(context.studentL10n.studentUiContacts),
                 subtitle: Text(
                   displayPhone(user?.phoneNumber).isEmpty
-                      ? 'Телефон, почта и доп. контакты'
+                      ? context.studentL10n.studentUiContactsSummary
                       : displayPhone(user?.phoneNumber),
                 ),
                 trailing: const Icon(Icons.chevron_right),
@@ -151,8 +152,8 @@ class StudentProfileScreen extends ConsumerWidget {
               ListTile(
                 key: const Key('profile-identity-document'),
                 leading: const Icon(Icons.badge_outlined),
-                title: const Text('Документ, удостоверяющий личность'),
-                subtitle: const Text('Номер, серия, кем и когда выдан'),
+                title: Text(context.studentL10n.studentUiIdentityDocument),
+                subtitle: Text(context.studentL10n.studentUiIdentitySummary),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => Navigator.of(context).push(
                   MaterialPageRoute<void>(
@@ -163,11 +164,11 @@ class StudentProfileScreen extends ConsumerWidget {
               ListTile(
                 key: const Key('profile-study'),
                 leading: const Icon(Icons.school_outlined),
-                title: const Text('Учёба'),
+                title: Text(context.studentL10n.studentUiStudy),
                 subtitle: Text(
                   user?.courseName?.trim().isNotEmpty == true
                       ? user!.courseName!
-                      : 'Программа, форма обучения, год поступления',
+                      : context.studentL10n.studentUiStudySummary,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -189,7 +190,9 @@ class StudentProfileScreen extends ConsumerWidget {
                 title: Text(l10n.appLanguage),
                 subtitle: SegmentedButton<String>(
                   style: SegmentedButton.styleFrom(
-                    selectedBackgroundColor: AppColors.primary.withValues(alpha: .12),
+                    selectedBackgroundColor: AppColors.primary.withValues(
+                      alpha: .12,
+                    ),
                     selectedForegroundColor: AppColors.primary,
                     side: const BorderSide(color: Color(0x18111111)),
                   ),
@@ -546,12 +549,20 @@ class _Section extends StatelessWidget {
           ),
         ),
         StudentGlassCard(
-          child: Column(children: [
-            for (var i = 0; i < children.length; i++) ...[
-              if (i > 0) const Divider(height: 1, indent: 54, endIndent: 16, color: Color(0x10111111)),
-              children[i],
+          child: Column(
+            children: [
+              for (var i = 0; i < children.length; i++) ...[
+                if (i > 0)
+                  const Divider(
+                    height: 1,
+                    indent: 54,
+                    endIndent: 16,
+                    color: Color(0x10111111),
+                  ),
+                children[i],
+              ],
             ],
-          ]),
+          ),
         ),
       ],
     ),

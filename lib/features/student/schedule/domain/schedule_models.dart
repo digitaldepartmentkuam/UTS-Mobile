@@ -1,14 +1,13 @@
 /// Нормализованный тип занятия для отображения и фильтрации.
 enum LessonType {
-  unknown(-1, 'Тип не указан'),
-  lecture(0, 'Лекция'),
-  practice(1, 'Практика'),
-  laboratory(2, 'Лабораторная'),
-  seminar(3, 'Семинар');
+  unknown(-1),
+  lecture(0),
+  practice(1),
+  laboratory(2),
+  seminar(3);
 
-  const LessonType(this.serverValue, this.label);
+  const LessonType(this.serverValue);
   final int serverValue;
-  final String label;
   static LessonType fromServer(Object? value) {
     final number = value is num ? value.toInt() : int.tryParse('$value');
     return values.firstWhere(
@@ -90,7 +89,7 @@ class AcademicTerm {
     final semester = (json['semesterNo'] as num?)?.toInt() ?? 0;
     return AcademicTerm(
       idEnc: json['termID_Enc'] as String? ?? '',
-      name: '$semester семестр',
+      name: '$semester',
       startDate: start,
       endDate: end,
       weeksCount: weeks,

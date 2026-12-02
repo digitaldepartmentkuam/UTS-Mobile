@@ -1,3 +1,5 @@
+import 'package:flutter_application_1/l10n/student_localizations.dart';
+
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -6,7 +8,6 @@ import 'package:mobile_scanner/mobile_scanner.dart';
 
 import '../../../../core/config/app_config.dart';
 import '../../../../core/constants/app_colors.dart';
-import '../../../../l10n/app_localizations.dart';
 import '../domain/attendance_models.dart';
 
 class CameraLease {
@@ -118,7 +119,9 @@ class _AttendanceQrScannerState extends State<AttendanceQrScanner>
         elevation: 0,
         actions: [
           IconButton(
-            tooltip: _torchOn ? 'Выключить фонарик' : 'Включить фонарик',
+            tooltip: _torchOn
+                ? context.studentL10n.studentUiTorchOff
+                : context.studentL10n.studentUiTorchOn,
             onPressed: _toggleTorch,
             icon: Icon(
               _torchOn ? Icons.flash_on_rounded : Icons.flash_off_rounded,
@@ -195,7 +198,7 @@ class _AttendanceQrScannerState extends State<AttendanceQrScanner>
                     child: Text(
                       _invalid
                           ? l10n.attendanceInvalidQr
-                          : 'Наведите камеру на QR-код в рамке',
+                          : context.studentL10n.studentUiPointCamera,
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         color: _invalid

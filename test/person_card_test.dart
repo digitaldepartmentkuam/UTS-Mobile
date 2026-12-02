@@ -1,3 +1,7 @@
+import 'package:flutter_application_1/l10n/app_localizations.dart';
+import 'package:flutter_application_1/features/student/profile/presentation/profile_labels.dart';
+import 'package:flutter/widgets.dart';
+
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -148,9 +152,18 @@ void main() {
   });
 
   test('labels: unknown codes are shown as they are', () {
-    expect(labelOf(sexLabels, 'Male'), 'Мужской');
-    expect(labelOf(sexLabels, 'Other'), 'Other');
-    expect(labelOf(sexLabels, null), isNull);
+    expect(
+      labelOf(sexLabels(lookupAppLocalizations(const Locale('ru'))), 'Male'),
+      'Мужской',
+    );
+    expect(
+      labelOf(sexLabels(lookupAppLocalizations(const Locale('ru'))), 'Other'),
+      'Other',
+    );
+    expect(
+      labelOf(sexLabels(lookupAppLocalizations(const Locale('ru'))), null),
+      isNull,
+    );
   });
 
   test('loads the card through the protected session policy', () async {

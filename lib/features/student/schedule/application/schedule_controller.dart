@@ -177,9 +177,9 @@ class ScheduleController extends AsyncNotifier<ScheduleState> {
   String _messageFor(Object error) {
     final status = error is ScheduleFailure ? error.statusCode : null;
     if (status != null) {
-      return 'Не удалось загрузить неделю (HTTP $status)';
+      return 'http:$status';
     }
-    return 'Не удалось загрузить неделю. Проверьте подключение.';
+    return 'network';
   }
 }
 

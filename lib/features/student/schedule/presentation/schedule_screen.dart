@@ -1,8 +1,8 @@
+import 'package:flutter_application_1/l10n/student_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/constants/app_colors.dart';
-import '../../../../l10n/app_localizations.dart';
 import '../../attendance/presentation/attendance_summary_screen.dart';
 import '../../shell/presentation/student_shell_navigation.dart';
 import '../application/schedule_controller.dart';
@@ -78,10 +78,14 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen> {
                   key: const Key('schedule-mode-switch'),
                   style: SegmentedButton.styleFrom(
                     backgroundColor: Colors.white.withValues(alpha: .55),
-                    selectedBackgroundColor: AppColors.primary.withValues(alpha: .12),
+                    selectedBackgroundColor: AppColors.primary.withValues(
+                      alpha: .12,
+                    ),
                     selectedForegroundColor: AppColors.primary,
                     foregroundColor: const Color(0xFF111111),
-                    side: BorderSide(color: Colors.white.withValues(alpha: .75)),
+                    side: BorderSide(
+                      color: Colors.white.withValues(alpha: .75),
+                    ),
                   ),
                   segments: [
                     ButtonSegment(
@@ -158,9 +162,7 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen> {
         hasUnmatchedSessions;
     return RefreshIndicator(
       onRefresh: () async {
-        final futures = <Future<Object?>>[
-          ref.refresh(scheduleProvider.future),
-        ];
+        final futures = <Future<Object?>>[ref.refresh(scheduleProvider.future)];
         final refs = ref.read(scheduleReferencesProvider);
         if (refs.hasError || refs.value?.failed.isNotEmpty == true) {
           futures.add(ref.read(scheduleReferencesProvider.notifier).reload());
@@ -177,12 +179,15 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen> {
             ),
           if (data.changeError case final message?)
             SliverToBoxAdapter(
-              child: _InlineNotice(message: message, error: true),
+              child: _InlineNotice(
+                message: studentWeekError(context, message),
+                error: true,
+              ),
             ),
           if (references.value?.failed.isNotEmpty == true)
             SliverToBoxAdapter(
               child: _InlineNotice(
-                message: 'Часть названий временно недоступна',
+                message: context.studentL10n.studentUiReferencesPartial,
                 action: () =>
                     ref.read(scheduleReferencesProvider.notifier).reload(),
               ),
@@ -194,7 +199,9 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen> {
                 key: const Key('schedule-view-mode-switch'),
                 style: SegmentedButton.styleFrom(
                   backgroundColor: Colors.white.withValues(alpha: .55),
-                  selectedBackgroundColor: AppColors.primary.withValues(alpha: .12),
+                  selectedBackgroundColor: AppColors.primary.withValues(
+                    alpha: .12,
+                  ),
                   selectedForegroundColor: AppColors.primary,
                   foregroundColor: const Color(0xFF111111),
                   side: BorderSide(color: Colors.white.withValues(alpha: .75)),
@@ -236,21 +243,21 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen> {
               ),
             ),
             if (data.dates.length < 6)
-              const SliverFillRemaining(
+              SliverFillRemaining(
                 hasScrollBody: false,
                 child: _EmptyState(
                   icon: Icons.event_busy_outlined,
-                  title: 'Даты недели недоступны',
-                  message: 'Сервер вернул неполную календарную сетку.',
+                  title: context.studentL10n.studentUiWeekDatesMissing,
+                  message: context.studentL10n.studentUiIncompleteGrid,
                 ),
               )
             else if (lessons.isEmpty && hasInvalidData)
-              const SliverFillRemaining(
+              SliverFillRemaining(
                 hasScrollBody: false,
                 child: _EmptyState(
                   icon: Icons.warning_amber_rounded,
-                  title: 'Не удалось подтвердить пустой день',
-                  message: 'Часть расписания содержит некорректные данные о датах или группах.',
+                  title: context.studentL10n.studentUiEmptyDayUnconfirmed,
+                  message: context.studentL10n.studentUiInvalidScheduleData,
                 ),
               )
             else if (lessons.isEmpty)
@@ -259,7 +266,7 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen> {
                 child: _EmptyState(
                   icon: Icons.free_breakfast_outlined,
                   title: AppLocalizations.of(context)!.scheduleNoLessons,
-                  message: 'На выбранный день расписание свободно.',
+                  message: context.studentL10n.studentUiDayFree,
                 ),
               )
             else
@@ -359,7 +366,10 @@ class _InlineNotice extends StatelessWidget {
         const SizedBox(width: 10),
         Expanded(child: Text(message)),
         if (action != null)
-          TextButton(onPressed: action, child: const Text('Повторить')),
+          TextButton(
+            onPressed: action,
+            child: Text(context.studentL10n.studentUiRetry),
+          ),
       ],
     ),
   );
@@ -449,10 +459,10 @@ class _ErrorView extends StatelessWidget {
               const SizedBox(height: 20),
               Text(
                 forbidden
-                    ? 'Нет доступа к расписанию'
+                    ? context.studentL10n.studentUiScheduleForbidden
                     : badRequest
-                    ? 'Недоступная учебная неделя'
-                    : 'Не удалось загрузить расписание',
+                    ? context.studentL10n.studentUiWeekUnavailable
+                    : context.studentL10n.studentUiScheduleLoadFailed,
                 style: Theme.of(context).textTheme.titleLarge
                     ?.copyWith(fontWeight: FontWeight.w700),
                 textAlign: TextAlign.center,
@@ -460,10 +470,10 @@ class _ErrorView extends StatelessWidget {
               const SizedBox(height: 8),
               Text(
                 forbidden
-                    ? 'Сервер отклонил доступ (403).'
+                    ? context.studentL10n.studentUiScheduleHttpForbidden
                     : badRequest
-                    ? 'Сервер отклонил параметры запроса (400).'
-                    : 'Проверьте подключение и повторите попытку.',
+                    ? context.studentL10n.studentUiScheduleHttpInvalid
+                    : context.studentL10n.studentUiCheckConnectionRetry,
                 textAlign: TextAlign.center,
                 style: const TextStyle(color: Color(0xFF68778C)),
               ),
@@ -471,7 +481,7 @@ class _ErrorView extends StatelessWidget {
               FilledButton.icon(
                 onPressed: onRetry,
                 icon: const Icon(Icons.refresh),
-                label: const Text('Повторить'),
+                label: Text(context.studentL10n.studentUiRetry),
               ),
             ],
           ),
