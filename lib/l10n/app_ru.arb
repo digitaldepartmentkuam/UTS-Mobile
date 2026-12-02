@@ -1,5 +1,12 @@
 
 {
+  "authRetryAfter": "Повторить можно через {seconds} с.",
+  "authSessionNotFound": "Сеанс уже завершён или не найден.",
+  "authSessionInvalid": "Не удалось определить сеанс. Обновите список.",
+  "authAccountUnavailable": "Учётная запись недоступна. Обратитесь в поддержку.",
+  "authRecoveryRequired": "Безопасное восстановление сеанса недоступно. Выполните вход повторно.",
+  "authUnknownDevice": "Неизвестное устройство",
+  "@authRetryAfter": {"placeholders": {"seconds": {"type": "int"}}},
   "@@locale": "ru",
   "appTitle": "UTS Mobile",
   "applicant": "Абитуриент",
@@ -15,6 +22,9 @@
   "authProfileSyncing": "Получаем данные профиля…",
   "authProfileSyncUnavailable": "Вход выполнен, но данные профиля временно недоступны.",
   "authCancelLogin": "Отменить вход",
+  "authPasswordChangeRequired": "Для входа в приложение сначала измените первоначальный пароль на сайте UTS.",
+  "authClientInvalid": "Ошибка конфигурации приложения. Обратитесь в службу поддержки.",
+  "authMobileSignInUnavailable": "Вход через мобильное приложение временно недоступен. Воспользуйтесь сайтом UTS.",
   "settingsTitle": "Настройки",
   "quickSettingsTitle": "Быстрые настройки",
   "appLanguage": "Язык приложения",

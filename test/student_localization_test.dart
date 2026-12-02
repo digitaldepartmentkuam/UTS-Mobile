@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_application_1/core/providers/locale_provider.dart';
 import 'package:flutter_application_1/features/auth/application/auth_controller.dart';
-import 'package:flutter_application_1/features/auth/login_screen.dart';
+import 'package:flutter_application_1/features/auth/presentation/login_screen.dart';
 import 'package:flutter_application_1/features/student/attendance/application/attendance_summary_provider.dart';
 import 'package:flutter_application_1/features/student/attendance/domain/attendance_summary.dart';
 import 'package:flutter_application_1/features/student/attendance/presentation/attendance_summary_screen.dart';
@@ -25,6 +25,7 @@ import 'package:flutter_application_1/l10n/localized_formatters.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
 import 'syllabus/syllabus_fixture.dart';
 
 class _Card extends PersonCardController {
@@ -80,6 +81,10 @@ void main() {
     final l10n = lookupAppLocalizations(locale);
 
     test('fixed codes and profile errors use $language', () {
+      expect(l10n.authRetryAfter(12), contains('12'));
+      expect(l10n.authRecoveryRequired, isNotEmpty);
+      expect(l10n.authSessionNotFound, isNotEmpty);
+      expect(l10n.authUnknownDevice, isNotEmpty);
       expect(sexLabels(l10n).keys, {'Male', 'Female'});
       expect(sexLabels(l10n)['Male'], l10n.studentUiMale);
       expect(documentKindLabels(l10n)['Passport'], l10n.studentUiPassport);

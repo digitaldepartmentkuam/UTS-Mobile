@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../../../auth/presentation/auth_error_localization.dart';
+
 import 'package:flutter_application_1/features/auth/application/auth_controller.dart';
 import 'package:flutter_application_1/features/auth/domain/auth_repository.dart';
 import 'package:flutter_application_1/features/auth/domain/auth_user.dart';
@@ -47,6 +50,7 @@ class _ProfileDetailsSheetState extends ConsumerState<ProfileDetailsSheet> {
   bool _submitting = false;
   bool _syncPending = false;
   AuthProfileUpdateIssue? _issue;
+  DateTime? _retryAt;
 
   @override
   void initState() {
@@ -75,9 +79,8 @@ class _ProfileDetailsSheetState extends ConsumerState<ProfileDetailsSheet> {
     if (changedUsername == null && changedPhone == null) {
       setState(() => _issue = null);
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(l10n.profileNoChanges)));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(l10n.profileNoChanges)));
       }
       return;
     }
@@ -99,12 +102,12 @@ class _ProfileDetailsSheetState extends ConsumerState<ProfileDetailsSheet> {
       _submitting = false;
       _syncPending = result.syncPending;
       _issue = result.issue;
+      _retryAt = result.retryAt;
     });
     if (result.isSuccess) {
       if (changedPhone != null) ref.invalidate(personCardProvider);
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(l10n.profileDataUpdated)));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(l10n.profileDataUpdated)));
       Navigator.pop(context);
     }
   }
@@ -120,6 +123,7 @@ class _ProfileDetailsSheetState extends ConsumerState<ProfileDetailsSheet> {
       _submitting = false;
       _syncPending = result.syncPending;
       _issue = result.issue;
+      _retryAt = result.retryAt;
     });
     if (result.isSuccess) {
       ref.invalidate(personCardProvider);
@@ -200,6 +204,8 @@ class _ProfileDetailsSheetState extends ConsumerState<ProfileDetailsSheet> {
                   style: TextStyle(color: Theme.of(context).colorScheme.error),
                 ),
               ],
+              if (_retryAt != null)
+                AuthRetryNotice(key: ValueKey(_retryAt), until: _retryAt!),
               if (_syncPending) ...[
                 const SizedBox(height: 8),
                 Text(
@@ -251,6 +257,7 @@ class _ChangePasswordSheetState extends ConsumerState<ChangePasswordSheet> {
   bool _submitting = false;
   bool _syncPending = false;
   AuthProfileUpdateIssue? _issue;
+  DateTime? _retryAt;
 
   @override
   void dispose() {
@@ -287,6 +294,7 @@ class _ChangePasswordSheetState extends ConsumerState<ChangePasswordSheet> {
       _submitting = false;
       _syncPending = result.syncPending;
       _issue = result.issue;
+      _retryAt = result.retryAt;
     });
     if (result.isSuccess) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -307,6 +315,7 @@ class _ChangePasswordSheetState extends ConsumerState<ChangePasswordSheet> {
       _submitting = false;
       _syncPending = result.syncPending;
       _issue = result.issue;
+      _retryAt = result.retryAt;
     });
     if (result.isSuccess) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -381,6 +390,8 @@ class _ChangePasswordSheetState extends ConsumerState<ChangePasswordSheet> {
                   style: TextStyle(color: Theme.of(context).colorScheme.error),
                 ),
               ],
+              if (_retryAt != null)
+                AuthRetryNotice(key: ValueKey(_retryAt), until: _retryAt!),
               if (_syncPending) ...[
                 const SizedBox(height: 12),
                 Text(

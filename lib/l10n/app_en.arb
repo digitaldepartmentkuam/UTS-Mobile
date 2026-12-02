@@ -1,5 +1,12 @@
 
 {
+  "authRetryAfter": "Try again in {seconds} s.",
+  "authSessionNotFound": "The session has ended or was not found.",
+  "authSessionInvalid": "Could not identify the session. Refresh the list.",
+  "authAccountUnavailable": "The account is unavailable. Contact support.",
+  "authRecoveryRequired": "The session cannot be recovered safely. Sign in again.",
+  "authUnknownDevice": "Unknown device",
+  "@authRetryAfter": {"placeholders": {"seconds": {"type": "int"}}},
   "@@locale": "en",
   "appTitle": "UTS Mobile",
   "applicant": "Applicant",
@@ -15,6 +22,9 @@
   "authProfileSyncing": "Loading profile data…",
   "authProfileSyncUnavailable": "You are signed in, but profile data is temporarily unavailable.",
   "authCancelLogin": "Cancel sign-in",
+  "authPasswordChangeRequired": "To sign in to the app, first change your initial password on the UTS website.",
+  "authClientInvalid": "Application configuration error. Please contact support.",
+  "authMobileSignInUnavailable": "Mobile sign-in is temporarily unavailable. Please use the UTS website.",
   "settingsTitle": "Settings",
   "quickSettingsTitle": "Quick settings",
   "appLanguage": "App language",

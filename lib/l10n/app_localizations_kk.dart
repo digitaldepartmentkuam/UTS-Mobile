@@ -10,6 +10,29 @@ class AppLocalizationsKk extends AppLocalizations {
   AppLocalizationsKk([String locale = 'kk']) : super(locale);
 
   @override
+  String authRetryAfter(int seconds) {
+    return '$seconds секундтан кейін қайталауға болады.';
+  }
+
+  @override
+  String get authSessionNotFound => 'Сессия аяқталған немесе табылмады.';
+
+  @override
+  String get authSessionInvalid =>
+      'Сессияны анықтау мүмкін болмады. Тізімді жаңартыңыз.';
+
+  @override
+  String get authAccountUnavailable =>
+      'Тіркелгі қолжетімсіз. Қолдау қызметіне хабарласыңыз.';
+
+  @override
+  String get authRecoveryRequired =>
+      'Сессияны қауіпсіз қалпына келтіру мүмкін емес. Қайта кіріңіз.';
+
+  @override
+  String get authUnknownDevice => 'Белгісіз құрылғы';
+
+  @override
   String get appTitle => 'UTS Mobile';
 
   @override
@@ -51,6 +74,18 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get authCancelLogin => 'Кіруден бас тарту';
+
+  @override
+  String get authPasswordChangeRequired =>
+      'Қолданбаға кіру үшін алдымен UTS сайтында бастапқы құпиясөзіңізді өзгертіңіз.';
+
+  @override
+  String get authClientInvalid =>
+      'Қолданба конфигурациясында қате бар. Қолдау қызметіне хабарласыңыз.';
+
+  @override
+  String get authMobileSignInUnavailable =>
+      'Мобильді қолданба арқылы кіру уақытша қолжетімсіз. UTS сайтын пайдаланыңыз.';
 
   @override
   String get settingsTitle => 'Баптаулар';

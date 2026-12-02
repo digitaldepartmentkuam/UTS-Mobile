@@ -1,6 +1,9 @@
+import 'auth_dto.dart';
+
 import 'package:flutter_application_1/core/network/api_client.dart';
 import 'package:flutter_application_1/core/network/api_handler.dart';
 import 'package:flutter_application_1/core/network/session_coordinator.dart';
+import 'package:flutter_application_1/core/network/token_store.dart';
 import 'package:flutter_application_1/core/security/device_identity_service.dart';
 import 'package:flutter_application_1/core/security/mobile_device_info_service.dart';
 import 'package:flutter_application_1/features/auth/domain/auth_failure.dart';
@@ -23,10 +26,24 @@ class ApiAuthRepository implements AuthRepository {
 
   @override
   Future<AuthUser?> restoreSession() async {
-    if (!await _client.hasRefreshToken()) return null;
-    if (!await _client.refreshAccessToken()) {
-      // Definitive rejection is propagated by SessionCoordinator; transient
-      // failures keep the refresh token and surface as a recoverable failure.
+    final result = await _client.restoreAccessToken();
+    if (result.status == RefreshStatus.noSession) return null;
+    if (!result.isSuccess) {
+      if (result.status == RefreshStatus.expired) {
+        throw const AuthFailure(AuthFailureType.sessionExpired);
+      }
+      if (result.status == RefreshStatus.recoveryRequired) {
+        throw const AuthFailure(AuthFailureType.recoveryRequired);
+      }
+      if (result.status == RefreshStatus.superseded) {
+        throw const AuthFailure(AuthFailureType.refreshSuperseded);
+      }
+      if (result.status == RefreshStatus.invalidResponse) {
+        throw const AuthFailure(AuthFailureType.invalidResponse);
+      }
+      if (result.error != null) {
+        throw _mapAuthenticatedFailure(_handler.classify(result.error!));
+      }
       throw const AuthFailure(AuthFailureType.connection);
     }
     return getCurrentUser();
@@ -50,10 +67,12 @@ class ApiAuthRepository implements AuthRepository {
         },
         options: sessionOptions(SessionRequestPolicy.login),
       );
-      final tokens = _parseTokens(response.data);
+      _checkedData(response.data, login: true);
+      final tokens = TokenRecord.fromResponse(response.data);
       await _client.acceptTokens(
-        accessToken: tokens.$1,
-        refreshToken: tokens.$2,
+        accessToken: tokens.accessToken,
+        refreshToken: tokens.refreshToken,
+        record: tokens,
       );
       // The repository owns the single post-login profile request.
       try {
@@ -72,22 +91,6 @@ class ApiAuthRepository implements AuthRepository {
     }
   }
 
-  (String, String) _parseTokens(Map<String, dynamic>? body) {
-    final data = body?['data'];
-    if (body?['success'] != true || data is! Map<String, dynamic>) {
-      throw const AuthFailure(AuthFailureType.invalidResponse);
-    }
-    final access = data['accessToken'];
-    final refresh = data['refreshToken'];
-    if (access is! String ||
-        refresh is! String ||
-        access.isEmpty ||
-        refresh.isEmpty) {
-      throw const AuthFailure(AuthFailureType.invalidResponse);
-    }
-    return (access, refresh);
-  }
-
   @override
   Future<AuthUser> getCurrentUser() async {
     try {
@@ -96,7 +99,7 @@ class ApiAuthRepository implements AuthRepository {
         method: 'GET',
         options: protectedSessionOptions,
       );
-      return _parseUser(response.data?['data']);
+      return _parseUser(_checkedData(response.data));
     } on ApiTransportException catch (error) {
       throw _mapAuthenticatedFailure(error);
     }
@@ -105,12 +108,13 @@ class ApiAuthRepository implements AuthRepository {
   @override
   Future<void> updateProfile(AuthProfileUpdate update) async {
     try {
-      await _handler.request<Map<String, dynamic>>(
+      final response = await _handler.request<Map<String, dynamic>>(
         '/api/auth/profile',
         method: 'PATCH',
         data: update.toJson(),
         options: protectedSessionOptions,
       );
+      _parseUser(_checkedData(response.data));
     } on ApiTransportException catch (error) {
       throw _mapAuthenticatedFailure(error);
     }
@@ -119,11 +123,12 @@ class ApiAuthRepository implements AuthRepository {
   @override
   Future<void> logout() async {
     try {
-      await _handler.request<void>(
+      final response = await _handler.request<Map<String, dynamic>>(
         '/api/auth/mobile/logout',
         method: 'POST',
         options: sessionOptions(SessionRequestPolicy.logout),
       );
+      _checkedData(response.data);
     } on ApiTransportException catch (error) {
       final failure = _mapAuthenticatedFailure(error);
       if (failure.type != AuthFailureType.sessionExpired) throw failure;
@@ -140,21 +145,21 @@ class ApiAuthRepository implements AuthRepository {
         method: 'GET',
         options: protectedSessionOptions,
       );
-      final data = response.data?['data'];
-      final items = data is List
-          ? data
-          : data is Map<String, dynamic>
-          ? data['items']
-          : null;
+      final items = _checkedData(response.data);
       if (items is! List) {
         throw const AuthFailure(AuthFailureType.invalidResponse);
       }
       return items
-          .whereType<Map>()
-          .map(
-            (item) => MobileSession.fromJson(Map<String, dynamic>.from(item)),
-          )
-          .where((item) => item.id.isNotEmpty)
+          .map((item) {
+            if (item is! Map<String, dynamic>) {
+              throw const AuthFailure(AuthFailureType.invalidResponse);
+            }
+            final session = mobileSessionFromJson(item);
+            if (session.id.isEmpty) {
+              throw const AuthFailure(AuthFailureType.invalidResponse);
+            }
+            return session;
+          })
           .toList(growable: false);
     } on ApiTransportException catch (error) {
       throw _mapAuthenticatedFailure(error);
@@ -163,22 +168,23 @@ class ApiAuthRepository implements AuthRepository {
 
   @override
   Future<void> revokeMobileSession(String sessionIdEnc) => _protectedAction(
-    '/api/auth/mobile/sessions/${Uri.encodeComponent(sessionIdEnc)}',
-    method: 'DELETE',
+    '/api/auth/mobile/sessions/revoke',
+    method: 'POST',
+    data: {'sessionIdEnc': sessionIdEnc},
   );
 
   @override
   Future<void> logoutAll(String currentPassword) => _protectedAction(
     '/api/auth/mobile/logout-all',
     method: 'POST',
-    data: {'currentPassword': currentPassword},
+    data: {'password': currentPassword},
   );
 
   @override
   Future<void> logoutOthers(String currentPassword) => _protectedAction(
     '/api/auth/mobile/logout-others',
     method: 'POST',
-    data: {'currentPassword': currentPassword},
+    data: {'password': currentPassword},
   );
 
   Future<void> _protectedAction(
@@ -187,12 +193,18 @@ class ApiAuthRepository implements AuthRepository {
     Object? data,
   }) async {
     try {
-      await _handler.request<void>(
+      final response = await _handler.request<Map<String, dynamic>>(
         path,
         method: method,
         data: data,
         options: protectedSessionOptions,
       );
+      final result = _checkedData(response.data);
+      if (path.endsWith('logout-all') || path.endsWith('logout-others')) {
+        if (result is! int || result < 0) {
+          throw const AuthFailure(AuthFailureType.invalidResponse);
+        }
+      }
     } on ApiTransportException catch (error) {
       throw _mapAuthenticatedFailure(error);
     }
@@ -201,11 +213,27 @@ class ApiAuthRepository implements AuthRepository {
   @override
   Future<void> clearLocalSession() => _client.clearSession();
 
+  Object? _checkedData(Map<String, dynamic>? body, {bool login = false}) {
+    if (body?['success'] != true) {
+      if (body?['success'] == false) {
+        throw (login ? _mapLoginFailure : _mapAuthenticatedFailure)(
+          ApiTransportException(
+            kind: ApiTransportFailureKind.http,
+            statusCode: body?['status'] is int ? body!['status'] as int : 500,
+            responseData: body,
+          ),
+        );
+      }
+      throw const AuthFailure(AuthFailureType.invalidResponse);
+    }
+    return body?['data'];
+  }
+
   AuthUser _parseUser(Object? value) {
     if (value is! Map<String, dynamic>) {
       throw const AuthFailure(AuthFailureType.invalidResponse);
     }
-    final user = AuthUser.fromJson(value);
+    final user = authUserFromJson(value);
     if (user.userType.isEmpty) {
       throw const AuthFailure(AuthFailureType.invalidResponse);
     }
@@ -222,10 +250,44 @@ class ApiAuthRepository implements AuthRepository {
     required AuthFailureType unauthorizedType,
   }) {
     final status = error.statusCode;
+    final body = error.responseData;
+
     if (status != null) {
-      final body = error.responseData;
-      return AuthFailure(
-        switch (status) {
+      final details = error.details;
+      final code = details.code;
+      final field = details.field;
+      final retryAfter = details.retryAfter;
+
+      final message = body is Map && body['message'] is String
+          ? body['message'] as String
+          : null;
+
+      final type = switch (code) {
+        'sign_in' => unauthorizedType,
+        'bad_id' => AuthFailureType.badSessionId,
+        'not_found' => AuthFailureType.sessionNotFound,
+        'account_not_found' => AuthFailureType.accountNotFound,
+        'not_for_app' => AuthFailureType.forbidden,
+        'error' => AuthFailureType.server,
+        'client_invalid' => AuthFailureType.clientInvalid,
+
+        'password_change_required' => AuthFailureType.passwordChangeRequired,
+
+        'too_many_attempts' => AuthFailureType.rateLimited,
+
+        'refresh_invalid' || 'session_ended' => AuthFailureType.sessionExpired,
+
+        'refresh_superseded' => AuthFailureType.refreshSuperseded,
+
+        'password_wrong' => AuthFailureType.passwordWrong,
+
+        'mobile_signin_unavailable' => AuthFailureType.mobileSignInUnavailable,
+
+        'credentials_required' => AuthFailureType.invalidRequest,
+
+        'invalid_credentials' => AuthFailureType.invalidCredentials,
+
+        _ => switch (status) {
           400 => AuthFailureType.invalidRequest,
           401 => unauthorizedType,
           403 => AuthFailureType.forbidden,
@@ -234,12 +296,18 @@ class ApiAuthRepository implements AuthRepository {
           >= 500 => AuthFailureType.server,
           _ => AuthFailureType.unknown,
         },
-        message: body is Map<String, dynamic>
-            ? body['message'] as String?
-            : null,
+      };
+
+      return AuthFailure(
+        type,
+        message: message,
         statusCode: status,
+        code: code,
+        field: field,
+        retryAfter: retryAfter,
       );
     }
+
     return AuthFailure(switch (error.kind) {
       ApiTransportFailureKind.timeout => AuthFailureType.timeout,
       ApiTransportFailureKind.connection => AuthFailureType.connection,

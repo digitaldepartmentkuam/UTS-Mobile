@@ -1,5 +1,12 @@
 
 {
+  "authRetryAfter": "{seconds} секундтан кейін қайталауға болады.",
+  "authSessionNotFound": "Сессия аяқталған немесе табылмады.",
+  "authSessionInvalid": "Сессияны анықтау мүмкін болмады. Тізімді жаңартыңыз.",
+  "authAccountUnavailable": "Тіркелгі қолжетімсіз. Қолдау қызметіне хабарласыңыз.",
+  "authRecoveryRequired": "Сессияны қауіпсіз қалпына келтіру мүмкін емес. Қайта кіріңіз.",
+  "authUnknownDevice": "Белгісіз құрылғы",
+  "@authRetryAfter": {"placeholders": {"seconds": {"type": "int"}}},
   "@@locale": "kk",
   "appTitle": "UTS Mobile",
   "applicant": "Талапкер",
@@ -15,6 +22,9 @@
   "authProfileSyncing": "Профиль деректері жүктелуде…",
   "authProfileSyncUnavailable": "Кіру орындалды, бірақ профиль деректері уақытша қолжетімсіз.",
   "authCancelLogin": "Кіруден бас тарту",
+  "authPasswordChangeRequired": "Қолданбаға кіру үшін алдымен UTS сайтында бастапқы құпиясөзіңізді өзгертіңіз.",
+  "authClientInvalid": "Қолданба конфигурациясында қате бар. Қолдау қызметіне хабарласыңыз.",
+  "authMobileSignInUnavailable": "Мобильді қолданба арқылы кіру уақытша қолжетімсіз. UTS сайтын пайдаланыңыз.",
   "settingsTitle": "Баптаулар",
   "quickSettingsTitle": "Жылдам баптаулар",
   "appLanguage": "Қолданба тілі",

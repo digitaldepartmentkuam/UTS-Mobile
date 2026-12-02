@@ -10,6 +10,29 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String authRetryAfter(int seconds) {
+    return 'Try again in $seconds s.';
+  }
+
+  @override
+  String get authSessionNotFound => 'The session has ended or was not found.';
+
+  @override
+  String get authSessionInvalid =>
+      'Could not identify the session. Refresh the list.';
+
+  @override
+  String get authAccountUnavailable =>
+      'The account is unavailable. Contact support.';
+
+  @override
+  String get authRecoveryRequired =>
+      'The session cannot be recovered safely. Sign in again.';
+
+  @override
+  String get authUnknownDevice => 'Unknown device';
+
+  @override
   String get appTitle => 'UTS Mobile';
 
   @override
@@ -51,6 +74,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get authCancelLogin => 'Cancel sign-in';
+
+  @override
+  String get authPasswordChangeRequired =>
+      'To sign in to the app, first change your initial password on the UTS website.';
+
+  @override
+  String get authClientInvalid =>
+      'Application configuration error. Please contact support.';
+
+  @override
+  String get authMobileSignInUnavailable =>
+      'Mobile sign-in is temporarily unavailable. Please use the UTS website.';
 
   @override
   String get settingsTitle => 'Settings';

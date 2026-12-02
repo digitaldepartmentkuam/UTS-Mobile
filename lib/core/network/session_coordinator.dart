@@ -27,13 +27,16 @@ class SessionExpiredEvent {
 /// Поколение монотонно увеличивается при очистке сессии. Запросы, storage
 /// operations и HTTP 401 от старых поколений не могут повлиять на новое.
 class SessionCoordinator {
+  static final process = SessionCoordinator();
   int _generation = 0;
   final _expired = StreamController<SessionExpiredEvent>.broadcast(sync: true);
+  final _generations = StreamController<int>.broadcast(sync: true);
   final Set<int> _reportedGenerations = <int>{};
-  Future<void> _storageTail = Future<void>.value();
+  static Future<void> _storageTail = Future<void>.value();
 
   int get generation => _generation;
   Stream<SessionExpiredEvent> get expiredSessions => _expired.stream;
+  Stream<int> get generations => _generations.stream;
 
   bool isCurrent(int generation) => generation == _generation;
 
@@ -46,6 +49,7 @@ class SessionCoordinator {
     if (!isCurrent(expectedGeneration)) return null;
     _generation++;
     _reportedGenerations.removeWhere((value) => value < _generation);
+    _generations.add(_generation);
     return _generation;
   }
 
@@ -65,5 +69,10 @@ class SessionCoordinator {
     return completer.future;
   }
 
-  Future<void> dispose() => _expired.close();
+  Future<void> dispose() async {
+    _generation++;
+    _generations.add(_generation);
+    await _generations.close();
+    await _expired.close();
+  }
 }

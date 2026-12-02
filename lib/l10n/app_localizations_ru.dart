@@ -10,6 +10,29 @@ class AppLocalizationsRu extends AppLocalizations {
   AppLocalizationsRu([String locale = 'ru']) : super(locale);
 
   @override
+  String authRetryAfter(int seconds) {
+    return 'Повторить можно через $seconds с.';
+  }
+
+  @override
+  String get authSessionNotFound => 'Сеанс уже завершён или не найден.';
+
+  @override
+  String get authSessionInvalid =>
+      'Не удалось определить сеанс. Обновите список.';
+
+  @override
+  String get authAccountUnavailable =>
+      'Учётная запись недоступна. Обратитесь в поддержку.';
+
+  @override
+  String get authRecoveryRequired =>
+      'Безопасное восстановление сеанса недоступно. Выполните вход повторно.';
+
+  @override
+  String get authUnknownDevice => 'Неизвестное устройство';
+
+  @override
   String get appTitle => 'UTS Mobile';
 
   @override
@@ -51,6 +74,18 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get authCancelLogin => 'Отменить вход';
+
+  @override
+  String get authPasswordChangeRequired =>
+      'Для входа в приложение сначала измените первоначальный пароль на сайте UTS.';
+
+  @override
+  String get authClientInvalid =>
+      'Ошибка конфигурации приложения. Обратитесь в службу поддержки.';
+
+  @override
+  String get authMobileSignInUnavailable =>
+      'Вход через мобильное приложение временно недоступен. Воспользуйтесь сайтом UTS.';
 
   @override
   String get settingsTitle => 'Настройки';

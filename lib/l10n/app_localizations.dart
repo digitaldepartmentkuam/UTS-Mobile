@@ -100,6 +100,42 @@ abstract class AppLocalizations {
     Locale('ru'),
   ];
 
+  /// No description provided for @authRetryAfter.
+  ///
+  /// In ru, this message translates to:
+  /// **'Повторить можно через {seconds} с.'**
+  String authRetryAfter(int seconds);
+
+  /// No description provided for @authSessionNotFound.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сеанс уже завершён или не найден.'**
+  String get authSessionNotFound;
+
+  /// No description provided for @authSessionInvalid.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось определить сеанс. Обновите список.'**
+  String get authSessionInvalid;
+
+  /// No description provided for @authAccountUnavailable.
+  ///
+  /// In ru, this message translates to:
+  /// **'Учётная запись недоступна. Обратитесь в поддержку.'**
+  String get authAccountUnavailable;
+
+  /// No description provided for @authRecoveryRequired.
+  ///
+  /// In ru, this message translates to:
+  /// **'Безопасное восстановление сеанса недоступно. Выполните вход повторно.'**
+  String get authRecoveryRequired;
+
+  /// No description provided for @authUnknownDevice.
+  ///
+  /// In ru, this message translates to:
+  /// **'Неизвестное устройство'**
+  String get authUnknownDevice;
+
   /// No description provided for @appTitle.
   ///
   /// In ru, this message translates to:
@@ -183,6 +219,24 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Отменить вход'**
   String get authCancelLogin;
+
+  /// No description provided for @authPasswordChangeRequired.
+  ///
+  /// In ru, this message translates to:
+  /// **'Для входа в приложение сначала измените первоначальный пароль на сайте UTS.'**
+  String get authPasswordChangeRequired;
+
+  /// No description provided for @authClientInvalid.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ошибка конфигурации приложения. Обратитесь в службу поддержки.'**
+  String get authClientInvalid;
+
+  /// No description provided for @authMobileSignInUnavailable.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вход через мобильное приложение временно недоступен. Воспользуйтесь сайтом UTS.'**
+  String get authMobileSignInUnavailable;
 
   /// No description provided for @settingsTitle.
   ///
