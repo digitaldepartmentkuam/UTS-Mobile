@@ -1,9 +1,10 @@
+import 'package:flutter_application_1/features/student/syllabus/presentation/syllabus_formatters.dart';
+
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_application_1/core/constants/app_colors.dart';
 import 'package:flutter_application_1/features/student/shared/academic_localizations.dart';
-import 'package:flutter_application_1/features/student/syllabus/domain/syllabus_json.dart';
 import 'package:flutter_application_1/features/student/syllabus/domain/syllabus_models.dart';
 import 'package:flutter_application_1/l10n/localization_extensions.dart';
 import 'package:flutter_application_1/l10n/localized_formatters.dart';
@@ -21,9 +22,10 @@ class SyllabusMaterialScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final title = jsonText(topic.title) ?? l10n.studentUiStudyMaterial;
+    final title =
+        displaySyllabusText(topic.title) ?? l10n.studentUiStudyMaterial;
     final week = topic.weekFrom?.toString();
-    final description = jsonText(topic.description) ?? '';
+    final description = displaySyllabusText(topic.description) ?? '';
     final deadline = localizedDate(context, topic.deadline) ?? '';
 
     return Scaffold(

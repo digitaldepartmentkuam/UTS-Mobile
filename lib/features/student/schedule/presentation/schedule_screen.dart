@@ -1,3 +1,5 @@
+import 'schedule_error_localization.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_application_1/core/constants/app_colors.dart';
 import 'package:flutter_application_1/features/student/attendance/presentation/attendance_summary_screen.dart';
@@ -12,10 +14,11 @@ import 'package:flutter_application_1/features/student/schedule/presentation/wid
 import 'package:flutter_application_1/features/student/schedule/presentation/widgets/schedule_day_strip.dart';
 import 'package:flutter_application_1/features/student/schedule/presentation/widgets/schedule_header.dart';
 import 'package:flutter_application_1/features/student/schedule/presentation/widgets/schedule_week_list.dart';
-import 'package:flutter_application_1/features/student/shared/academic_localizations.dart';
 import 'package:flutter_application_1/features/student/shell/presentation/student_shell_navigation.dart';
 import 'package:flutter_application_1/l10n/localization_extensions.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+part 'widgets/schedule_states.dart';
 
 class ScheduleScreen extends ConsumerStatefulWidget {
   const ScheduleScreen({
@@ -326,174 +329,6 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen> {
       useSafeArea: false,
       backgroundColor: Colors.transparent,
       builder: (_) => LessonDetailsSheet(session: session),
-    );
-  }
-}
-
-class _LoadingView extends StatelessWidget {
-  const _LoadingView({super.key});
-  @override
-  Widget build(BuildContext context) => ColoredBox(
-    color: AppColors.background,
-    child: Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const CircularProgressIndicator(color: AppColors.primary),
-          const SizedBox(height: 16),
-          Text(context.l10n.scheduleLoading),
-        ],
-      ),
-    ),
-  );
-}
-
-class _InlineNotice extends StatelessWidget {
-  const _InlineNotice({required this.message, this.error = false, this.action});
-  final String message;
-  final bool error;
-  final VoidCallback? action;
-  @override
-  Widget build(BuildContext context) => Container(
-    margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-    padding: const EdgeInsets.fromLTRB(14, 10, 8, 10),
-    decoration: BoxDecoration(
-      color: error ? const Color(0xFFFFECEC) : AppColors.primaryContainer,
-      borderRadius: BorderRadius.circular(14),
-    ),
-    child: Row(
-      children: [
-        Icon(
-          error ? Icons.error_outline : Icons.info_outline,
-          color: error ? const Color(0xFFB42318) : AppColors.primary,
-        ),
-        const SizedBox(width: 10),
-        Expanded(child: Text(message)),
-        if (action != null)
-          TextButton(
-            onPressed: action,
-            child: Text(context.l10n.studentUiRetry),
-          ),
-      ],
-    ),
-  );
-}
-
-class _EmptyState extends StatelessWidget {
-  const _EmptyState({
-    required this.icon,
-    required this.title,
-    required this.message,
-  });
-  final IconData icon;
-  final String title;
-  final String message;
-  @override
-  Widget build(BuildContext context) => Center(
-    child: Padding(
-      padding: const EdgeInsets.all(32),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 72,
-            height: 72,
-            decoration: const BoxDecoration(
-              color: AppColors.primaryContainer,
-              shape: BoxShape.circle,
-            ),
-            child: Icon(icon, size: 34, color: AppColors.primary),
-          ),
-          const SizedBox(height: 18),
-          Text(
-            title,
-            style: Theme.of(
-              context,
-            ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: 6),
-          Text(
-            message,
-            style: const TextStyle(color: Color(0xFF68778C)),
-            textAlign: TextAlign.center,
-          ),
-        ],
-      ),
-    ),
-  );
-}
-
-class _ErrorView extends StatelessWidget {
-  const _ErrorView({
-    super.key,
-    required this.statusCode,
-    required this.onRetry,
-  });
-  final int? statusCode;
-  final VoidCallback onRetry;
-  @override
-  Widget build(BuildContext context) {
-    final forbidden = statusCode == 403;
-    final badRequest = statusCode == 400;
-    final l10n = context.l10n;
-    return ColoredBox(
-      color: AppColors.background,
-      child: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(32),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 80,
-                height: 80,
-                decoration: const BoxDecoration(
-                  color: AppColors.primaryContainer,
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(
-                  forbidden
-                      ? Icons.lock_outline
-                      : badRequest
-                      ? Icons.event_busy_outlined
-                      : Icons.cloud_off_outlined,
-                  size: 38,
-                  color: AppColors.primary,
-                ),
-              ),
-              const SizedBox(height: 20),
-              Text(
-                forbidden
-                    ? l10n.studentUiScheduleForbidden
-                    : badRequest
-                    ? l10n.studentUiWeekUnavailable
-                    : l10n.studentUiScheduleLoadFailed,
-                style: Theme.of(
-                  context,
-                ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 8),
-              Text(
-                forbidden
-                    ? l10n.studentUiScheduleHttpForbidden
-                    : badRequest
-                    ? l10n.studentUiScheduleHttpInvalid
-                    : l10n.studentUiCheckConnectionRetry,
-                textAlign: TextAlign.center,
-                style: const TextStyle(color: Color(0xFF68778C)),
-              ),
-              const SizedBox(height: 20),
-              FilledButton.icon(
-                onPressed: onRetry,
-                icon: const Icon(Icons.refresh),
-                label: Text(l10n.studentUiRetry),
-              ),
-            ],
-          ),
-        ),
-      ),
     );
   }
 }

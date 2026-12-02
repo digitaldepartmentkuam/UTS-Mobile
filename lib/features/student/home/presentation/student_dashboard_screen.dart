@@ -1,10 +1,11 @@
+import '../application/upcoming_sessions.dart';
+
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_application_1/core/constants/app_colors.dart';
 import 'package:flutter_application_1/features/student/schedule/application/schedule_controller.dart';
 import 'package:flutter_application_1/features/student/schedule/application/schedule_references_controller.dart';
-import 'package:flutter_application_1/features/student/schedule/domain/schedule_models.dart';
 import 'package:flutter_application_1/features/student/schedule/presentation/widgets/lesson_card.dart';
 import 'package:flutter_application_1/features/student/schedule/presentation/widgets/lesson_details_sheet.dart';
 import 'package:flutter_application_1/features/student/shell/presentation/student_shell_navigation.dart';
@@ -55,9 +56,8 @@ class StudentDashboardScreen extends ConsumerWidget {
                     children: [
                       Text(
                         l10n.studentUniversityServices,
-                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                          fontWeight: FontWeight.w800,
-                        ),
+                        style: Theme.of(context).textTheme.titleLarge
+                            ?.copyWith(fontWeight: FontWeight.w800),
                       ),
                       const SizedBox(height: 12),
                       LayoutBuilder(
@@ -151,7 +151,10 @@ class StudentDashboardScreen extends ConsumerWidget {
                   ),
                 ),
                 data: (data) {
-                  final upcoming = _upcoming(data.sessions);
+                  final upcoming = upcomingSessions(
+                    data.sessions,
+                    DateTime.now(),
+                  );
                   if (upcoming.isEmpty) {
                     return SliverToBoxAdapter(
                       child: _Message(text: l10n.studentNoUpcomingLessons),
@@ -181,28 +184,6 @@ class StudentDashboardScreen extends ConsumerWidget {
         ),
       ),
     );
-  }
-
-  List<TimetableSession> _upcoming(List<TimetableSession> sessions) {
-    final now = DateTime.now();
-    final result =
-        sessions.where((session) {
-          final parts = session.slot.endTime.split(':');
-          final end = DateTime(
-            session.date.year,
-            session.date.month,
-            session.date.day,
-            int.tryParse(parts.first) ?? 23,
-            parts.length > 1 ? int.tryParse(parts[1]) ?? 59 : 59,
-          );
-          return end.isAfter(now);
-        }).toList()..sort((a, b) {
-          final date = a.date.compareTo(b.date);
-          return date == 0
-              ? a.slot.startTime.compareTo(b.slot.startTime)
-              : date;
-        });
-    return result.take(3).toList(growable: false);
   }
 }
 

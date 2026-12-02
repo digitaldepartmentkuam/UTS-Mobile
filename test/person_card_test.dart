@@ -1,3 +1,6 @@
+import 'package:flutter_application_1/features/student/profile/domain/person_card_failure.dart';
+import 'package:flutter_application_1/features/student/profile/domain/person_card_repository.dart';
+import 'package:flutter_application_1/features/student/profile/data/person_card_dto.dart';
 import 'package:flutter_application_1/l10n/app_localizations.dart';
 import 'package:flutter_application_1/features/student/profile/presentation/profile_labels.dart';
 import 'package:flutter/widgets.dart';
@@ -92,7 +95,7 @@ Map<String, Object?> _cardJson() => {
 
 void main() {
   test('parses the card and keeps unknown values as null', () {
-    final card = PersonCard.fromJson(_cardJson());
+    final card = PersonCardDto.fromJson(_cardJson());
 
     expect(card.state, 'Verified');
     expect(card.can.setDormitory, isTrue);
@@ -110,7 +113,7 @@ void main() {
   });
 
   test('contacts body keeps the account phone and relatives', () {
-    final card = PersonCard.fromJson(_cardJson());
+    final card = PersonCardDto.fromJson(_cardJson());
     final body = card.contacts.toRequestJson();
 
     expect(body['phone'], '77011234567');
@@ -120,7 +123,7 @@ void main() {
   });
 
   test('date-only values keep the calendar day written in the string', () {
-    final card = PersonCard.fromJson({
+    final card = PersonCardDto.fromJson({
       'personal': {'birthDate': '2005-01-02T00:00:00Z'},
       'document': {'issuedOn': '2020-12-31', 'validUntil': '2030-01-01'},
       'study': {'admissionDate': '2024-09-01'},
@@ -135,7 +138,7 @@ void main() {
   });
 
   test('personal body never sends the ИИН unless the form changes it', () {
-    final body = PersonCard.fromJson(_cardJson()).personal.toRequestJson();
+    final body = PersonCardDto.fromJson(_cardJson()).personal.toRequestJson();
 
     expect(body['iin'], isNull);
     expect(body['clearIin'], isFalse);
@@ -144,7 +147,7 @@ void main() {
   });
 
   test('document body never sends the number unless the form changes it', () {
-    final body = PersonCard.fromJson(_cardJson()).document.toRequestJson();
+    final body = PersonCardDto.fromJson(_cardJson()).document.toRequestJson();
 
     expect(body['number'], isNull);
     expect(body['clearNumber'], isFalse);
@@ -218,7 +221,9 @@ void main() {
     );
 
     await expectLater(
-      _repo(adapter).savePersonal({'iin': '050102300123'}),
+      _repo(adapter).savePersonal(
+        const CardUpdate(CardPersonal(), {CardField.iin: '050102300123'}),
+      ),
       throwsA(
         isA<PersonCardFailure>()
             .having((f) => f.type, 'type', PersonCardFailureType.iinMismatch)
@@ -235,7 +240,9 @@ void main() {
       }),
     );
     await expectLater(
-      _repo(locked).saveDocument({'kind': 'Passport'}),
+      _repo(locked).saveDocument(
+        const CardUpdate(CardDocument(), {CardField.kind: 'Passport'}),
+      ),
       throwsA(
         isA<PersonCardFailure>().having(
           (f) => f.type,
@@ -255,7 +262,9 @@ void main() {
       }),
     );
     await expectLater(
-      _repo(invalid).savePersonal({'lastNameLatin': 'Иванов'}),
+      _repo(invalid).savePersonal(
+        const CardUpdate(CardPersonal(), {CardField.lastNameLatin: 'Иванов'}),
+      ),
       throwsA(
         isA<PersonCardFailure>()
             .having((f) => f.type, 'type', PersonCardFailureType.invalid)

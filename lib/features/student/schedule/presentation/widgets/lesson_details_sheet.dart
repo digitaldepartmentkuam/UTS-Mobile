@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_application_1/core/constants/app_colors.dart';
 import 'package:flutter_application_1/features/student/schedule/application/schedule_references_controller.dart';
 import 'package:flutter_application_1/features/student/schedule/domain/schedule_models.dart';
-import 'package:flutter_application_1/features/student/schedule/presentation/attendance_panel.dart';
+import 'package:flutter_application_1/features/student/attendance/presentation/attendance_panel.dart';
 import 'package:flutter_application_1/features/student/schedule/presentation/widgets/lesson_card.dart';
 import 'package:flutter_application_1/features/student/shared/academic_localizations.dart';
 import 'package:flutter_application_1/features/student/syllabus/application/syllabus_providers.dart';

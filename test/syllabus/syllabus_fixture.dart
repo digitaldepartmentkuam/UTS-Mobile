@@ -1,3 +1,4 @@
+import 'package:flutter_application_1/features/student/syllabus/data/syllabus_dto.dart';
 // СИНТЕТИЧЕСКАЯ фикстура по списку полей из задания.
 // Это НЕ захват реального ответа сервера. Реальный API не проверялся: нет учётных данных.
 // Когда появится реальный JSON, его нужно сверить с этой структурой и заменить фикстуру.
@@ -88,11 +89,19 @@ Map<String, dynamic> syntheticSyllabusData() => {
     },
   ],
   'assessments': [
-    {'assessmentTypeName': 'Рубежный контроль', 'weight': 30, 'description': 'Тест'},
+    {
+      'assessmentTypeName': 'Рубежный контроль',
+      'weight': 30,
+      'description': 'Тест',
+    },
     {'assessmentType': 'Итоговый', 'weight': '70', 'description': null},
   ],
   'literature': [
-    {'literatureType': 0, 'title': 'Основная книга', 'citation': 'Автор. Книга. 2020.'},
+    {
+      'literatureType': 0,
+      'title': 'Основная книга',
+      'citation': 'Автор. Книга. 2020.',
+    },
   ],
   'planEntries': [
     {
@@ -136,4 +145,5 @@ Map<String, dynamic> syntheticEnvelope(Object? data) => {
 };
 
 /// Модель из синтетического JSON (для тестов, которым нужна уже разобранная модель).
-SyllabusDetails syntheticDetails() => SyllabusDetails.fromJson(syntheticSyllabusData());
+SyllabusDetails syntheticDetails() =>
+    SyllabusDetailsDto.fromJson(syntheticSyllabusData());

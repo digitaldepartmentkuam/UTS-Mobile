@@ -1,3 +1,5 @@
+import '../schedule/domain/schedule_models.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_application_1/l10n/localization_extensions.dart';
 import 'package:flutter_application_1/l10n/localized_formatters.dart';
@@ -18,12 +20,12 @@ String studentCredits(BuildContext context, String value) {
 
 String studentLessonType(BuildContext context, int code) {
   final l10n = context.l10n;
-  return switch (code) {
-    0 => l10n.studentUiLecture,
-    1 => l10n.studentUiPractice,
-    2 => l10n.studentUiLaboratory,
-    3 => l10n.studentUiSeminar,
-    _ => l10n.studentUiLessonTypeUnknown,
+  return switch (LessonType.fromServer(code)) {
+    LessonType.lecture => l10n.studentUiLecture,
+    LessonType.practice => l10n.studentUiPractice,
+    LessonType.laboratory => l10n.studentUiLaboratory,
+    LessonType.seminar => l10n.studentUiSeminar,
+    LessonType.unknown => l10n.studentUiLessonTypeUnknown,
   };
 }
 
@@ -37,12 +39,4 @@ String studentSyllabusActivity(BuildContext context, int code) {
     4 => l10n.studentUiTeacherGuidedWork,
     _ => l10n.studentUiOtherClasses,
   };
-}
-
-String studentWeekError(BuildContext context, String code) {
-  final status = int.tryParse(code.replaceFirst('http:', ''));
-  final l10n = context.l10n;
-  return status == null
-      ? l10n.studentUiWeekLoadFailed
-      : l10n.studentUiWeekHttpFailed(status);
 }

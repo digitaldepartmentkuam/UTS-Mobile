@@ -1,0 +1,144 @@
+import '../domain/schedule_models.dart';
+
+abstract final class StudentProfileDto {
+  static StudentProfile fromJson(Map<String, dynamic> json) => StudentProfile(
+    idEnc: json['studentID_Enc'] as String? ?? '',
+    fullName: json['fullName'] as String? ?? '',
+    groupIdEnc: json['groupID_Enc'] as String? ?? '',
+    groupName: json['groupName'] as String? ?? '',
+    subgroupIdsEnc: (json['subgroupIDs_Enc'] as List? ?? const [])
+        .whereType<String>()
+        .where((id) => id.isNotEmpty)
+        .toSet(),
+  );
+}
+
+abstract final class AcademicTermDto {
+  static AcademicTerm fromJson(Map<String, dynamic> json) {
+    final start = DateTime.tryParse('${json['dateStart'] ?? ''}');
+    final end = DateTime.tryParse('${json['dateEnd'] ?? ''}');
+    if (start == null || end == null) {
+      throw const FormatException('Invalid academic term dates');
+    }
+    final weeks = (json['weeksCount'] as num?)?.toInt() ?? 0;
+    if (weeks < 1 || weeks > 18) {
+      throw FormatException('Invalid academic term weeksCount: $weeks');
+    }
+    final semester = (json['semesterNo'] as num?)?.toInt() ?? 0;
+    return AcademicTerm(
+      idEnc: json['termID_Enc'] as String? ?? '',
+      name: '$semester',
+      startDate: start,
+      endDate: end,
+      weeksCount: weeks,
+      isActive: json['status'] == 1,
+    );
+  }
+}
+
+abstract final class LessonSlotDto {
+  static LessonSlot fromJson(Map<String, dynamic> json) => LessonSlot(
+    number: (json['slotNo'] as num?)?.toInt(),
+    startTime: json['timeStart'] as String? ?? '',
+    endTime: json['timeEnd'] as String? ?? '',
+  );
+}
+
+abstract final class SessionTeacherDto {
+  static SessionTeacher fromJson(Map<String, dynamic> json) => SessionTeacher(
+    idEnc: json['teacherID_Enc'] as String? ?? '',
+    isPrimary: json['isPrimary'] == true,
+    name: (json['fullName'] ?? json['teacherName']) as String?,
+  );
+}
+
+abstract final class SessionGroupDto {
+  static SessionGroup fromJson(Map<String, dynamic> json) => SessionGroup(
+    idEnc: json['groupID_Enc'] as String? ?? '',
+    name: json['groupName'] as String?,
+    subgroupIdEnc: json['subgroupID_Enc'] as String?,
+    isAllActive: json['isAllActive'] == true,
+  );
+}
+
+abstract final class TimetableSessionDto {
+  static TimetableSession? tryFromJson(Map<String, dynamic> json) {
+    final date = DateTime.tryParse('${json['date'] ?? ''}');
+    if (date == null) return null;
+    final teachers = (json['teachers'] as List? ?? const [])
+        .whereType<Map<String, dynamic>>()
+        .map(SessionTeacherDto.fromJson)
+        .toList(growable: false);
+    final groups = (json['groups'] as List? ?? const [])
+        .whereType<Map<String, dynamic>>()
+        .map(SessionGroupDto.fromJson)
+        .toList(growable: false);
+    return TimetableSession(
+      idEnc: json['sessionID_Enc'] as String? ?? '',
+      date: date,
+      dayOfWeek: (json['dayOfWeek'] as num?)?.toInt(),
+      weekNo: (json['weekNo'] as num?)?.toInt(),
+      slot: LessonSlotDto.fromJson(json),
+      subjectName: (json['subjectName'] ?? json['disciplineName']) as String?,
+      subjectIdEnc: json['subjectID_Enc'] as String? ?? '',
+      lessonType: LessonType.fromServer(json['activityType']),
+      roomName: (json['roomName'] ?? json['auditoriumName']) as String?,
+      roomIdEnc: json['roomID_Enc'] as String?,
+      topic: json['topicTitle'] as String?,
+      teachers: teachers,
+      groups: groups,
+      state: TimetableSessionState.fromServer(json['state']),
+      publishStatus: (json['publishStatus'] as num?)?.toInt(),
+      cancelReason: json['cancelReason'] as String?,
+      note: json['note'] as String?,
+      hasAttendance: json['hasAttendance'] == true,
+    );
+  }
+}
+
+abstract final class TimetableGridDto {
+  static TimetableGrid fromJson(Map<String, dynamic> json) {
+    if (json['dates'] is! List ||
+        json['sessions'] is! List ||
+        (json['weekNo'] != null && json['weekNo'] is! num)) {
+      throw const FormatException('Invalid timetable grid');
+    }
+    final dates = <DateTime>[];
+    var invalid = 0;
+    for (final value in (json['dates'] as List? ?? const [])) {
+      final date = DateTime.tryParse('$value');
+      if (date == null) {
+        invalid++;
+      } else {
+        dates.add(date);
+      }
+    }
+    final sessions = <TimetableSession>[];
+    final rawSessions = json['sessions'] as List? ?? const [];
+    for (final value in rawSessions) {
+      TimetableSession? session;
+      try {
+        if (value is Map<String, dynamic>) {
+          session = TimetableSessionDto.tryFromJson(value);
+        }
+      } on TypeError {
+        // Preserve valid rows and report malformed rows to the UI.
+      } on FormatException {
+        // Preserve valid rows and report malformed rows to the UI.
+      }
+      if (session == null) {
+        invalid++;
+      } else {
+        sessions.add(session);
+      }
+    }
+    dates.sort();
+    return TimetableGrid(
+      weekNo: (json['weekNo'] as num?)?.toInt(),
+      dates: dates,
+      sessions: sessions,
+      rawSessionCount: rawSessions.length,
+      invalidDateCount: invalid,
+    );
+  }
+}

@@ -180,22 +180,3 @@ class ApiProfilePhotoRepository implements ProfilePhotoRepository {
     }, message: map?['message'] as String?);
   }
 }
-
-String? profilePhotoFileName(String? photoUrl) {
-  final value = photoUrl?.trim();
-  if (value == null || value.isEmpty) return null;
-  final uri = Uri.tryParse(value);
-  if (uri == null ||
-      uri.hasScheme ||
-      uri.hasAuthority ||
-      uri.query.isNotEmpty) {
-    return null;
-  }
-  final segments = uri.pathSegments.where((segment) => segment.isNotEmpty);
-  if (segments.isEmpty) return null;
-  final name = segments.last;
-  if (name == '.' || name == '..' || name.contains('\\')) return null;
-  final extension = name.split('.').last.toLowerCase();
-  if (!{'jpg', 'jpeg', 'png', 'webp'}.contains(extension)) return null;
-  return name;
-}

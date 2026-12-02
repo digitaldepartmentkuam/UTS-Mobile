@@ -1,11 +1,12 @@
+import 'package:flutter_application_1/features/student/attendance/application/attendance_action_controller.dart';
+
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_application_1/core/constants/app_colors.dart';
-import 'package:flutter_application_1/features/student/schedule/application/schedule_controller.dart';
 import 'package:flutter_application_1/features/student/schedule/domain/schedule_models.dart';
 import 'package:flutter_application_1/features/student/schedule/domain/schedule_references.dart';
-import 'package:flutter_application_1/features/student/schedule/presentation/attendance_qr_scanner.dart';
+import 'package:flutter_application_1/features/student/attendance/presentation/attendance_qr_scanner.dart';
 import 'package:flutter_application_1/l10n/localization_extensions.dart';
 import 'package:flutter_application_1/l10n/localized_formatters.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -135,17 +136,17 @@ class LessonCard extends ConsumerWidget {
                                             dateLabel,
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
-                                            style: Theme.of(
-                                              context,
-                                            ).textTheme.bodySmall,
+                                            style: Theme.of(context)
+                                                .textTheme
+                                                .bodySmall,
                                           ),
                                         ),
                                         const SizedBox(width: 8),
                                         Text(
                                           time,
-                                          style: Theme.of(
-                                            context,
-                                          ).textTheme.bodySmall,
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .bodySmall,
                                         ),
                                       ],
                                     ),

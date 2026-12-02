@@ -1,3 +1,8 @@
+import 'package:flutter_application_1/features/student/attendance/data/attendance_dto.dart';
+import 'package:flutter_application_1/features/student/schedule/data/schedule_dto.dart';
+import 'package:flutter_application_1/features/student/attendance/domain/attendance_checkin_repository.dart';
+import 'package:flutter_application_1/features/student/schedule/domain/schedule_reference_repository.dart';
+
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -5,7 +10,6 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:image_picker/image_picker.dart';
 
 import 'package:flutter_application_1/features/auth/application/auth_controller.dart';
 import 'package:flutter_application_1/features/auth/domain/auth_repository.dart';
@@ -20,7 +24,7 @@ import 'package:flutter_application_1/features/student/profile/domain/profile_ph
 import 'package:flutter_application_1/features/student/profile/domain/profile_photo_repository.dart';
 import 'package:flutter_application_1/features/student/profile/presentation/student_profile_screen.dart';
 import 'package:flutter_application_1/features/student/schedule/application/schedule_controller.dart';
-import 'package:flutter_application_1/features/student/schedule/domain/attendance_models.dart';
+import 'package:flutter_application_1/features/student/attendance/domain/attendance_models.dart';
 import 'package:flutter_application_1/features/student/schedule/domain/schedule_models.dart';
 import 'package:flutter_application_1/features/student/schedule/domain/schedule_references.dart';
 import 'package:flutter_application_1/features/student/schedule/domain/schedule_repository.dart';
@@ -124,14 +128,19 @@ class _PhotoRepo implements ProfilePhotoRepository {
 
 class _Picker implements ProfileImagePicker {
   @override
-  Future<ProfilePhotoFile?> pick(ImageSource source) async => ProfilePhotoFile(
-    bytes: Uint8List.fromList([0xff, 0xd8, 0xff]),
-    fileName: 'avatar.jpg',
-    mimeType: 'image/jpeg',
-  );
+  Future<ProfilePhotoFile?> pick(ProfileImageSource source) async =>
+      ProfilePhotoFile(
+        bytes: Uint8List.fromList([0xff, 0xd8, 0xff]),
+        fileName: 'avatar.jpg',
+        mimeType: 'image/jpeg',
+      );
 }
 
-class _ScheduleRepo implements ScheduleRepository {
+class _ScheduleRepo
+    implements
+        ScheduleRepository,
+        ScheduleReferenceRepository,
+        AttendanceCheckinRepository {
   @override
   Future<StudentProfile> getStudent() async => const StudentProfile(
     idEnc: 'student',
@@ -158,7 +167,7 @@ class _ScheduleRepo implements ScheduleRepository {
     required String termIdEnc,
     required String groupIdEnc,
     required int week,
-  }) async => TimetableGrid.fromJson({
+  }) async => TimetableGridDto.fromJson({
     'weekNo': week,
     'dates': ['2026-10-26'],
     'sessions': const [],
@@ -198,7 +207,7 @@ class _ScheduleRepo implements ScheduleRepository {
 class _SummaryRepo implements AttendanceSummaryRepository {
   @override
   Future<MyAttendanceSummary> getMySummary(String termIdEnc) async =>
-      MyAttendanceSummary.fromJson({
+      MyAttendanceSummaryDto.fromJson({
         'termID_Enc': termIdEnc,
         'subjects': const [],
         'absences': const [],

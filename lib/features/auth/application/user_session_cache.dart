@@ -1,3 +1,4 @@
+import 'package:flutter_application_1/features/student/attendance/application/attendance_action_controller.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'mobile_sessions_controller.dart';
@@ -12,6 +13,7 @@ import '../../student/syllabus/application/syllabus_providers.dart';
 void invalidateUserSessionCache(Ref ref) {
   ref.invalidate(mobileSessionsProvider);
   ref.invalidate(scheduleProvider);
+  ref.invalidate(currentScheduleProvider);
   ref.invalidate(scheduleReferencesProvider);
   ref.invalidate(attendanceStatusProvider);
   ref.invalidate(attendanceActionProvider);

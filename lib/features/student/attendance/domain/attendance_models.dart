@@ -58,20 +58,6 @@ class MyAttendanceStatus {
   final DateTime? codeOpensAt;
   final DateTime? codeClosesAt;
   final int? codeSecondsToChange;
-
-  factory MyAttendanceStatus.fromJson(Map<String, dynamic> json) =>
-      MyAttendanceStatus(
-        marked: json['marked'] == true,
-        status: (json['status'] as num?)?.toInt(),
-        source: (json['source'] as num?)?.toInt(),
-        isMadeUp: json['isMadeUp'] == true,
-        markedAt: DateTime.tryParse('${json['markedAt'] ?? ''}'),
-        codeState: AttendanceCodeState.fromServer(json['codeState']),
-        codeWindowMin: (json['codeWindowMin'] as num?)?.toInt() ?? 0,
-        codeOpensAt: DateTime.tryParse('${json['codeOpensAt'] ?? ''}'),
-        codeClosesAt: DateTime.tryParse('${json['codeClosesAt'] ?? ''}'),
-        codeSecondsToChange: (json['codeSecondsToChange'] as num?)?.toInt(),
-      );
 }
 
 /// Подтверждённый сервером результат QR/PIN check-in.
@@ -84,11 +70,6 @@ class CheckinResult {
   final int status;
   final CheckinVerdict verdict;
   final int? previousStatus;
-  factory CheckinResult.fromJson(Map<String, dynamic> json) => CheckinResult(
-    status: (json['status'] as num?)?.toInt() ?? -1,
-    verdict: CheckinVerdict.fromServer(json['verdict']),
-    previousStatus: (json['previousStatus'] as num?)?.toInt(),
-  );
 }
 
 /// Контекстная ошибка attendance endpoint.

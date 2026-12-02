@@ -1,6 +1,8 @@
+import 'package:flutter_application_1/features/student/syllabus/presentation/syllabus_formatters.dart';
+import 'package:flutter_application_1/features/student/syllabus/data/syllabus_json.dart';
+import 'package:flutter_application_1/features/student/syllabus/data/syllabus_dto.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:flutter_application_1/features/student/syllabus/domain/syllabus_json.dart';
 import 'package:flutter_application_1/features/student/syllabus/domain/syllabus_models.dart';
 
 import 'syllabus_fixture.dart';
@@ -94,9 +96,9 @@ void main() {
     });
   });
 
-  group('SyllabusLink.parseAll', () {
+  group('SyllabusLinkDto.parseAll', () {
     test('accepts strings and maps, drops empty and unsupported items', () {
-      final links = SyllabusLink.parseAll([
+      final links = SyllabusLinkDto.parseAll([
         'https://example.org/a',
         'Конспект лекций',
         {'title': 'Учебник', 'url': 'javascript:alert(1)'},
@@ -122,16 +124,16 @@ void main() {
 
     test('a non-list value is treated as one item', () {
       expect(
-        SyllabusLink.parseAll('https://example.org').single.url,
+        SyllabusLinkDto.parseAll('https://example.org').single.url,
         'https://example.org',
       );
-      expect(SyllabusLink.parseAll(null), isEmpty);
+      expect(SyllabusLinkDto.parseAll(null), isEmpty);
     });
   });
 
-  group('SyllabusDetails.fromJson', () {
+  group('SyllabusDetailsDto.fromJson', () {
     test('an empty object produces nulls and empty lists without throwing', () {
-      final details = SyllabusDetails.fromJson(const {});
+      final details = SyllabusDetailsDto.fromJson(const {});
 
       expect(details.credits, isNull);
       expect(details.version, isNull);
@@ -142,7 +144,7 @@ void main() {
     });
 
     test('wrong collection types become empty and bad items are skipped', () {
-      final details = SyllabusDetails.fromJson({
+      final details = SyllabusDetailsDto.fromJson({
         'topics': 'не список',
         'instructors': [
           1,
@@ -214,7 +216,9 @@ void main() {
     });
 
     test('control form label falls back to controlForm', () {
-      final entry = SyllabusPlanEntry.fromJson(const {'controlForm': 'exam'});
+      final entry = SyllabusPlanEntryDto.fromJson(const {
+        'controlForm': 'exam',
+      });
 
       expect(entry.controlFormLabel, 'exam');
     });
@@ -231,9 +235,9 @@ void main() {
     );
   });
 
-  group('SyllabusListItem.parseAll', () {
+  group('SyllabusListItemDto.parseAll', () {
     test('skips items without subject id and versions without syllabus id', () {
-      final items = SyllabusListItem.parseAll([
+      final items = SyllabusListItemDto.parseAll([
         {
           'subjectID_Enc': 'subject-1',
           'lineSemester': '1',
@@ -267,7 +271,7 @@ void main() {
     test(
       'falls back to top-level syllabusID_Enc when syllabi array is absent',
       () {
-        final items = SyllabusListItem.parseAll([
+        final items = SyllabusListItemDto.parseAll([
           {
             'subjectID_Enc': 'subject-2',
             'syllabusID_Enc': 'syl-top',
@@ -284,13 +288,13 @@ void main() {
     );
 
     test('non-list payload gives an empty list', () {
-      expect(SyllabusListItem.parseAll({'items': 'no'}), isEmpty);
-      expect(SyllabusListItem.parseAll(null), isEmpty);
+      expect(SyllabusListItemDto.parseAll({'items': 'no'}), isEmpty);
+      expect(SyllabusListItemDto.parseAll(null), isEmpty);
     });
   });
 
   test('several approved syllabi stay a choice instead of the first one', () {
-    final items = SyllabusListItem.parseAll([
+    final items = SyllabusListItemDto.parseAll([
       {
         'subjectID_Enc': 'math',
         'syllabi': [
@@ -319,7 +323,7 @@ void main() {
       'distance',
     ]);
 
-    final onlyDrafts = SyllabusListItem.parseAll([
+    final onlyDrafts = SyllabusListItemDto.parseAll([
       {
         'subjectID_Enc': 'math',
         'syllabi': [
@@ -334,7 +338,7 @@ void main() {
   });
 
   test('study plan keeps hours and groups disciplines by semester', () {
-    final list = StudentSyllabusList.fromJson({
+    final list = StudentSyllabusListDto.fromJson({
       'yearOfStudy': 2,
       'semesters': [3, 4],
       'currentSemester': 3,

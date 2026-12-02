@@ -1,3 +1,6 @@
+import 'package:flutter_application_1/features/student/profile/presentation/profile_labels.dart';
+import 'package:flutter_application_1/features/student/profile/data/person_card_dto.dart';
+
 import 'dart:async';
 
 import 'package:flutter_application_1/l10n/app_localizations.dart';
@@ -24,7 +27,7 @@ class _Card extends PersonCardController {
   final Map<String, Object?> json;
 
   @override
-  Future<PersonCard> build() async => PersonCard.fromJson(json);
+  Future<PersonCard> build() async => PersonCardDto.fromJson(json);
 }
 
 Future<void> _pump(

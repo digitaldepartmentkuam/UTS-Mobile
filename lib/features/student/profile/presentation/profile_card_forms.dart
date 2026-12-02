@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/providers/locale_provider.dart';
-import '../data/api_person_card_repository.dart';
+import '../domain/person_card_failure.dart';
 import '../../../../l10n/app_localizations.dart';
 import 'profile_labels.dart';
 
@@ -14,6 +14,8 @@ String cardLanguageCode(BuildContext context, WidgetRef ref) =>
 /// Formats known profile errors using the selected app locale.
 String cardFailureText(PersonCardFailure failure, AppLocalizations l10n) =>
     switch (failure.type) {
+      PersonCardFailureType.tooManyRelatives => l10n.studentUiMaxContacts(8),
+      PersonCardFailureType.relativeChanged => l10n.studentUiContactChanged,
       PersonCardFailureType.locked => l10n.studentUiPersonalVerified,
       PersonCardFailureType.iinInvalid => l10n.studentUiInvalidIin,
       PersonCardFailureType.iinMismatch => l10n.studentUiIinMismatch,

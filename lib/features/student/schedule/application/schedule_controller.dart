@@ -1,16 +1,11 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/providers/api_providers.dart';
-import '../data/api_schedule_repository.dart';
 import '../domain/schedule_models.dart';
 import '../domain/schedule_repository.dart';
-import '../domain/attendance_models.dart';
-import '../../attendance/application/attendance_summary_provider.dart';
 
-final scheduleRepositoryProvider = Provider<ScheduleRepository>((ref) {
-  return ApiScheduleRepository.withHandler(ref.watch(apiHandlerProvider));
-});
+import 'schedule_repository_providers.dart';
+export 'schedule_repository_providers.dart' show scheduleRepositoryProvider;
 
 final scheduleProvider =
     AsyncNotifierProvider<ScheduleController, ScheduleState>(
@@ -58,21 +53,23 @@ class ScheduleState {
   final int invalidDateCount;
   final int undeterminedCount;
   final bool isChangingWeek;
-  final String? changeError;
+  final ScheduleFailure? changeError;
 
-  ScheduleState copyWith({bool? isChangingWeek, String? changeError}) =>
-      ScheduleState(
-        student: student,
-        terms: terms,
-        term: term,
-        week: week,
-        sessions: sessions,
-        dates: dates,
-        invalidDateCount: invalidDateCount,
-        undeterminedCount: undeterminedCount,
-        isChangingWeek: isChangingWeek ?? this.isChangingWeek,
-        changeError: changeError,
-      );
+  ScheduleState copyWith({
+    bool? isChangingWeek,
+    ScheduleFailure? changeError,
+  }) => ScheduleState(
+    student: student,
+    terms: terms,
+    term: term,
+    week: week,
+    sessions: sessions,
+    dates: dates,
+    invalidDateCount: invalidDateCount,
+    undeterminedCount: undeterminedCount,
+    isChangingWeek: isChangingWeek ?? this.isChangingWeek,
+    changeError: changeError,
+  );
 }
 
 /// Загружает расписание студента и управляет навигацией по учебным неделям.
@@ -133,77 +130,14 @@ class ScheduleController extends AsyncNotifier<ScheduleState> {
       if (ref.mounted && requestId == _requestId) state = AsyncData(result);
     } catch (error) {
       if (ref.mounted && requestId == _requestId) {
-        state = AsyncData(current.copyWith(changeError: _messageFor(error)));
+        state = AsyncData(
+          current.copyWith(
+            changeError: error is ScheduleFailure
+                ? error
+                : ScheduleFailure(null, error),
+          ),
+        );
       }
-    }
-  }
-
-  String _messageFor(Object error) {
-    final status = error is ScheduleFailure ? error.statusCode : null;
-    if (status != null) {
-      return 'http:$status';
-    }
-    return 'network';
-  }
-}
-
-final attendanceStatusProvider =
-    FutureProvider.family<MyAttendanceStatus, String>((ref, sessionId) {
-      return ref
-          .watch(scheduleRepositoryProvider)
-          .getAttendanceStatus(sessionId);
-    }, retry: (_, _) => null);
-
-final attendanceActionProvider =
-    NotifierProvider<
-      AttendanceActionController,
-      Map<String, AsyncValue<CheckinResult?>>
-    >(AttendanceActionController.new);
-
-/// Выполняет QR/PIN check-in и защищает UI от параллельной отправки.
-class AttendanceActionController
-    extends Notifier<Map<String, AsyncValue<CheckinResult?>>> {
-  @override
-  Map<String, AsyncValue<CheckinResult?>> build() => const {};
-
-  Future<CheckinResult?> submitPin(String sessionId, String code) => _submit(
-    sessionId,
-    () => ref
-        .read(scheduleRepositoryProvider)
-        .checkinWithPin(sessionIdEnc: sessionId, code: code),
-  );
-
-  Future<CheckinResult?> submitQr(String sessionId, String token) => _submit(
-    sessionId,
-    () => ref
-        .read(scheduleRepositoryProvider)
-        .checkinWithQr(sessionIdEnc: sessionId, token: token),
-  );
-
-  Future<CheckinResult?> _submit(
-    String sessionId,
-    Future<CheckinResult> Function() request,
-  ) async {
-    if (state[sessionId]?.isLoading == true) return null;
-    state = {...state, sessionId: const AsyncLoading()};
-    try {
-      final result = await request();
-      if (!ref.mounted) return result;
-      state = {...state, sessionId: AsyncData(result)};
-      ref.invalidate(attendanceStatusProvider(sessionId));
-      ref.invalidate(myAttendanceSummaryProvider);
-      // A failed status refresh must not undo an accepted check-in.
-      try {
-        await ref.read(attendanceStatusProvider(sessionId).future);
-      } catch (_) {
-        // The status provider retains its own error and can be retried.
-      }
-      return result;
-    } catch (error, stackTrace) {
-      if (ref.mounted) {
-        state = {...state, sessionId: AsyncError(error, stackTrace)};
-      }
-      return null;
     }
   }
 }

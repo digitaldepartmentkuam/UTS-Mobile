@@ -4,7 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_application_1/core/config/app_config.dart';
 import 'package:flutter_application_1/core/constants/app_colors.dart';
-import 'package:flutter_application_1/features/student/schedule/domain/attendance_models.dart';
+import 'package:flutter_application_1/features/student/attendance/domain/attendance_models.dart';
 import 'package:flutter_application_1/l10n/localization_extensions.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
@@ -91,9 +91,8 @@ class _AttendanceQrScannerState extends State<AttendanceQrScanner>
     _appActive = state == AppLifecycleState.resumed;
     if (!_controller.value.hasCameraPermission) return;
     unawaited(
-      _updateCamera(
-        _appActive && !_sending,
-      ).catchError((Object error, StackTrace stack) {}),
+      _updateCamera(_appActive && !_sending)
+          .catchError((Object error, StackTrace stack) {}),
     );
   }
 

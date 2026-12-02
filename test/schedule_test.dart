@@ -1,3 +1,9 @@
+import 'package:flutter_application_1/features/student/attendance/data/attendance_dto.dart';
+import 'package:flutter_application_1/features/student/schedule/data/schedule_dto.dart';
+import 'package:flutter_application_1/features/student/schedule/application/schedule_repository_providers.dart';
+import 'package:flutter_application_1/features/student/attendance/domain/attendance_checkin_repository.dart';
+import 'package:flutter_application_1/features/student/schedule/domain/schedule_reference_repository.dart';
+
 import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
@@ -11,7 +17,7 @@ import 'package:flutter_application_1/features/student/schedule/application/sche
 import 'package:flutter_application_1/features/student/schedule/application/schedule_references_controller.dart';
 import 'package:flutter_application_1/features/student/schedule/data/api_schedule_repository.dart';
 import 'package:flutter_application_1/features/student/schedule/domain/schedule_models.dart';
-import 'package:flutter_application_1/features/student/schedule/domain/attendance_models.dart';
+import 'package:flutter_application_1/features/student/attendance/domain/attendance_models.dart';
 import 'package:flutter_application_1/features/student/schedule/domain/schedule_repository.dart';
 import 'package:flutter_application_1/features/student/schedule/domain/schedule_references.dart';
 import 'package:flutter_application_1/features/student/schedule/presentation/schedule_screen.dart';
@@ -51,7 +57,11 @@ class _Adapter implements HttpClientAdapter {
   void close({bool force = false}) {}
 }
 
-class _FailingRepository implements ScheduleRepository {
+class _FailingRepository
+    implements
+        ScheduleRepository,
+        ScheduleReferenceRepository,
+        AttendanceCheckinRepository {
   int calls = 0;
   @override
   Future<StudentProfile> getStudent() async {
@@ -93,7 +103,11 @@ class _FailingRepository implements ScheduleRepository {
   Future<Map<String, String>> getTeachers() => throw UnimplementedError();
 }
 
-class _ReferencesRepository implements ScheduleRepository {
+class _ReferencesRepository
+    implements
+        ScheduleRepository,
+        ScheduleReferenceRepository,
+        AttendanceCheckinRepository {
   _ReferencesRepository({this.sessions});
 
   final List<Map<String, dynamic>>? sessions;
@@ -157,7 +171,7 @@ class _ReferencesRepository implements ScheduleRepository {
     required int week,
   }) async {
     gridCalls++;
-    return TimetableGrid.fromJson({
+    return TimetableGridDto.fromJson({
       'weekNo': week,
       'dates': [
         '2026-10-26',
@@ -194,7 +208,7 @@ class _ReferencesRepository implements ScheduleRepository {
   );
 }
 
-MyAttendanceStatus _status() => MyAttendanceStatus.fromJson({
+MyAttendanceStatus _status() => MyAttendanceStatusDto.fromJson({
   'marked': true,
   'status': 1,
   'source': 2,
@@ -279,7 +293,7 @@ class _DelayedRepository extends _ReferencesRepository {
   }
 }
 
-TimetableGrid _gridFor(int week) => TimetableGrid.fromJson({
+TimetableGrid _gridFor(int week) => TimetableGridDto.fromJson({
   'weekNo': week,
   'dates': ['2026-12-02'],
   'sessions': <Object>[],
@@ -291,7 +305,11 @@ void main() {
     () async {
       final repo = _ReferencesRepository();
       final container = ProviderContainer(
-        overrides: [scheduleRepositoryProvider.overrideWithValue(repo)],
+        overrides: [
+          scheduleRepositoryProvider.overrideWithValue(repo),
+          scheduleReferenceRepositoryProvider.overrideWithValue(repo),
+          attendanceCheckinRepositoryProvider.overrideWithValue(repo),
+        ],
       );
       addTearDown(container.dispose);
       final dashboard = await container.read(currentScheduleProvider.future);
@@ -334,7 +352,11 @@ void main() {
       () async {
         final repo = _DelayedRepository();
         final container = ProviderContainer(
-          overrides: [scheduleRepositoryProvider.overrideWithValue(repo)],
+          overrides: [
+            scheduleRepositoryProvider.overrideWithValue(repo),
+            scheduleReferenceRepositoryProvider.overrideWithValue(repo),
+            attendanceCheckinRepositoryProvider.overrideWithValue(repo),
+          ],
         );
         addTearDown(container.dispose);
         final initial = await container.read(scheduleProvider.future);
@@ -369,7 +391,11 @@ void main() {
   test('refresh discards a pending browse request', () async {
     final repo = _DelayedRepository();
     final container = ProviderContainer(
-      overrides: [scheduleRepositoryProvider.overrideWithValue(repo)],
+      overrides: [
+        scheduleRepositoryProvider.overrideWithValue(repo),
+        scheduleReferenceRepositoryProvider.overrideWithValue(repo),
+        attendanceCheckinRepositoryProvider.overrideWithValue(repo),
+      ],
     );
     addTearDown(container.dispose);
     final initial = await container.read(scheduleProvider.future);
@@ -388,7 +414,11 @@ void main() {
   test('pending schedule request is safe after disposal', () async {
     final repo = _DelayedRepository();
     final container = ProviderContainer(
-      overrides: [scheduleRepositoryProvider.overrideWithValue(repo)],
+      overrides: [
+        scheduleRepositoryProvider.overrideWithValue(repo),
+        scheduleReferenceRepositoryProvider.overrideWithValue(repo),
+        attendanceCheckinRepositoryProvider.overrideWithValue(repo),
+      ],
     );
     final initial = await container.read(scheduleProvider.future);
     repo.delay = true;
@@ -435,7 +465,7 @@ void main() {
   });
 
   test('counts malformed rows and preserves valid timetable rows', () {
-    final grid = TimetableGrid.fromJson({
+    final grid = TimetableGridDto.fromJson({
       'dates': ['2026-12-02'],
       'sessions': [
         null,
@@ -451,7 +481,7 @@ void main() {
   });
 
   test('parses the confirmed GridDTO and October 2026 week dates', () {
-    final grid = TimetableGrid.fromJson({
+    final grid = TimetableGridDto.fromJson({
       'weekNo': 9,
       'dates': [
         '2026-10-26',
@@ -472,7 +502,7 @@ void main() {
   });
 
   test('parses multiple teachers and selects primary teacher', () {
-    final session = TimetableSession.tryFromJson(
+    final session = TimetableSessionDto.tryFromJson(
       _classDto(
         teachers: [
           {'teacherID_Enc': 'teacher-1', 'isPrimary': false},
@@ -542,7 +572,11 @@ void main() {
     () async {
       final repository = _ReferencesRepository()..failRooms = true;
       final container = ProviderContainer(
-        overrides: [scheduleRepositoryProvider.overrideWithValue(repository)],
+        overrides: [
+          scheduleRepositoryProvider.overrideWithValue(repository),
+          scheduleReferenceRepositoryProvider.overrideWithValue(repository),
+          attendanceCheckinRepositoryProvider.overrideWithValue(repository),
+        ],
       );
       addTearDown(container.dispose);
       final references = await container.read(
@@ -561,7 +595,11 @@ void main() {
   test('switching schedule week does not reload reference catalogs', () async {
     final repository = _ReferencesRepository();
     final container = ProviderContainer(
-      overrides: [scheduleRepositoryProvider.overrideWithValue(repository)],
+      overrides: [
+        scheduleRepositoryProvider.overrideWithValue(repository),
+        scheduleReferenceRepositoryProvider.overrideWithValue(repository),
+        attendanceCheckinRepositoryProvider.overrideWithValue(repository),
+      ],
     );
     addTearDown(container.dispose);
     await container.read(scheduleReferencesProvider.future);
@@ -600,7 +638,11 @@ void main() {
     final repository = _ReferencesRepository();
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [scheduleRepositoryProvider.overrideWithValue(repository)],
+        overrides: [
+          scheduleRepositoryProvider.overrideWithValue(repository),
+          scheduleReferenceRepositoryProvider.overrideWithValue(repository),
+          attendanceCheckinRepositoryProvider.overrideWithValue(repository),
+        ],
         child: MaterialApp(
           locale: const Locale('ru'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -628,7 +670,11 @@ void main() {
     final repository = _ReferencesRepository();
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [scheduleRepositoryProvider.overrideWithValue(repository)],
+        overrides: [
+          scheduleRepositoryProvider.overrideWithValue(repository),
+          scheduleReferenceRepositoryProvider.overrideWithValue(repository),
+          attendanceCheckinRepositoryProvider.overrideWithValue(repository),
+        ],
         child: MaterialApp(
           locale: const Locale('ru'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -656,7 +702,11 @@ void main() {
     final repository = _ReferencesRepository();
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [scheduleRepositoryProvider.overrideWithValue(repository)],
+        overrides: [
+          scheduleRepositoryProvider.overrideWithValue(repository),
+          scheduleReferenceRepositoryProvider.overrideWithValue(repository),
+          attendanceCheckinRepositoryProvider.overrideWithValue(repository),
+        ],
         child: MaterialApp(
           locale: const Locale('ru'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -703,7 +753,11 @@ void main() {
 
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [scheduleRepositoryProvider.overrideWithValue(repository)],
+        overrides: [
+          scheduleRepositoryProvider.overrideWithValue(repository),
+          scheduleReferenceRepositoryProvider.overrideWithValue(repository),
+          attendanceCheckinRepositoryProvider.overrideWithValue(repository),
+        ],
         child: MaterialApp(
           locale: const Locale('ru'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -855,7 +909,11 @@ void main() {
     final repository = _ReferencesRepository(sessions: const []);
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [scheduleRepositoryProvider.overrideWithValue(repository)],
+        overrides: [
+          scheduleRepositoryProvider.overrideWithValue(repository),
+          scheduleReferenceRepositoryProvider.overrideWithValue(repository),
+          attendanceCheckinRepositoryProvider.overrideWithValue(repository),
+        ],
         child: MaterialApp(
           locale: const Locale('ru'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -894,7 +952,11 @@ void main() {
     final repository = _ReferencesRepository();
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [scheduleRepositoryProvider.overrideWithValue(repository)],
+        overrides: [
+          scheduleRepositoryProvider.overrideWithValue(repository),
+          scheduleReferenceRepositoryProvider.overrideWithValue(repository),
+          attendanceCheckinRepositoryProvider.overrideWithValue(repository),
+        ],
         child: MaterialApp(
           locale: const Locale('ru'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -919,7 +981,7 @@ void main() {
   });
 
   test('filters matching subgroup and rejects another subgroup', () {
-    final mine = TimetableSession.tryFromJson(
+    final mine = TimetableSessionDto.tryFromJson(
       _classDto(
         id: 'mine',
         groups: [
@@ -931,7 +993,7 @@ void main() {
         ],
       ),
     )!;
-    final other = TimetableSession.tryFromJson(
+    final other = TimetableSessionDto.tryFromJson(
       _classDto(
         id: 'other',
         groups: [
@@ -950,14 +1012,14 @@ void main() {
   });
 
   test('isAllActive includes the lesson even without student subgroups', () {
-    final session = TimetableSession.tryFromJson(_classDto())!;
+    final session = TimetableSessionDto.tryFromJson(_classDto())!;
     expect(filterForStudent([session], _student(subgroups: {})).sessions, [
       session,
     ]);
   });
 
   test('empty student subgroup list still retains a whole-group lesson', () {
-    final session = TimetableSession.tryFromJson(
+    final session = TimetableSessionDto.tryFromJson(
       _classDto(
         groups: [
           {
@@ -976,7 +1038,7 @@ void main() {
   test(
     'combined groups include own group and exclude a foreign-only lesson',
     () {
-      final combined = TimetableSession.tryFromJson(
+      final combined = TimetableSessionDto.tryFromJson(
         _classDto(
           id: 'combined',
           groups: [
@@ -993,7 +1055,7 @@ void main() {
           ],
         ),
       )!;
-      final foreign = TimetableSession.tryFromJson(
+      final foreign = TimetableSessionDto.tryFromJson(
         _classDto(
           id: 'foreign',
           groups: [
@@ -1017,17 +1079,17 @@ void main() {
 
   test('recognizes cancelled and moved state values', () {
     expect(
-      TimetableSession.tryFromJson(_classDto(state: 1))!.state,
+      TimetableSessionDto.tryFromJson(_classDto(state: 1))!.state,
       TimetableSessionState.cancelled,
     );
     expect(
-      TimetableSession.tryFromJson(_classDto(state: 2))!.state,
+      TimetableSessionDto.tryFromJson(_classDto(state: 2))!.state,
       TimetableSessionState.moved,
     );
   });
 
   test('empty schedule stays valid', () {
-    final grid = TimetableGrid.fromJson({
+    final grid = TimetableGridDto.fromJson({
       'weekNo': 9,
       'dates': ['2026-10-26'],
       'sessions': const [],
@@ -1038,14 +1100,16 @@ void main() {
 
   test('groups by full server dates and sorts each day by start time', () {
     final sessions = [
-      TimetableSession.tryFromJson(_classDto(id: 'late', startTime: '12:00'))!,
-      TimetableSession.tryFromJson(
+      TimetableSessionDto.tryFromJson(
+        _classDto(id: 'late', startTime: '12:00'),
+      )!,
+      TimetableSessionDto.tryFromJson(
         _classDto(id: 'moved', date: '2026-10-27', state: 2),
       )!,
-      TimetableSession.tryFromJson(
+      TimetableSessionDto.tryFromJson(
         _classDto(id: 'early', startTime: '08:00', state: 1),
       )!,
-      TimetableSession.tryFromJson(
+      TimetableSessionDto.tryFromJson(
         _classDto(id: 'outside', date: '2026-11-02'),
       )!,
     ];
@@ -1067,7 +1131,7 @@ void main() {
   });
 
   test('invalid dates are counted and never converted to year 2000', () {
-    final grid = TimetableGrid.fromJson({
+    final grid = TimetableGridDto.fromJson({
       'weekNo': 9,
       'dates': ['bad-date'],
       'sessions': [_classDto(date: 'bad-date')],
@@ -1078,7 +1142,7 @@ void main() {
   });
 
   test('missing group membership is reported as undetermined data', () {
-    final session = TimetableSession.tryFromJson(_classDto(groups: []))!;
+    final session = TimetableSessionDto.tryFromJson(_classDto(groups: []))!;
     final result = filterForStudent([session], _student());
     expect(result.sessions, isEmpty);
     expect(result.undeterminedCount, 1);
@@ -1105,7 +1169,11 @@ void main() {
   test('Riverpod does not automatically retry a rejected request', () async {
     final repository = _FailingRepository();
     final container = ProviderContainer(
-      overrides: [scheduleRepositoryProvider.overrideWithValue(repository)],
+      overrides: [
+        scheduleRepositoryProvider.overrideWithValue(repository),
+        scheduleReferenceRepositoryProvider.overrideWithValue(repository),
+        attendanceCheckinRepositoryProvider.overrideWithValue(repository),
+      ],
     );
     addTearDown(container.dispose);
     await expectLater(

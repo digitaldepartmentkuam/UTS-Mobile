@@ -26,12 +26,6 @@ String displayPhone(String? value) {
   return phone.startsWith('+') ? phone : '+$phone';
 }
 
-/// Номер для тела анкеты. Сервер хранит цифры без «+» и записывает их в аккаунт.
-String? accountPhoneForCard(String? value) {
-  final phone = value?.trim() ?? '';
-  if (phone.isEmpty) return null;
-  return phone.startsWith('+') ? phone.substring(1) : phone;
-}
 
 class ProfileDetailsSheet extends ConsumerStatefulWidget {
   const ProfileDetailsSheet({super.key, required this.user});

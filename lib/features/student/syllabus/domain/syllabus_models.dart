@@ -1,10 +1,3 @@
-import 'syllabus_json.dart';
-
-List<T> _parseMany<T>(
-  Object? value,
-  T Function(Map<String, dynamic> json) parse,
-) => [for (final json in jsonMapList(value)) parse(json)];
-
 /// Полный силлабус из ответа `GET /api/syllabus/student/view/{id}`.
 ///
 /// Отсутствующие поля и поля неожиданного типа становятся `null`, коллекции —
@@ -33,32 +26,6 @@ class SyllabusDetails {
     required this.literature,
     required this.planEntries,
   });
-
-  factory SyllabusDetails.fromJson(
-    Map<String, dynamic> json,
-  ) => SyllabusDetails(
-    credits: jsonText(json['credits']),
-    languageTrack: jsonInt(json['languageTrack']),
-    deliveryFormat: jsonInt(json['deliveryFormat']),
-    status: jsonInt(json['status']),
-    version: jsonText(json['version']),
-    courseAim: jsonText(json['courseAim']),
-    description: jsonText(json['description']),
-    prerequisites: jsonText(json['prerequisites']),
-    postRequisites: jsonText(json['postRequisites']),
-    competencies: jsonText(json['competencies']),
-    assessmentMethods: jsonText(json['assessmentMethods']),
-    researchSkillsTasks: jsonText(json['researchSkillsTasks']),
-    teachingApproaches: jsonText(json['teachingApproaches']),
-    specialNeedsSupport: jsonText(json['specialNeedsSupport']),
-    coursePolicy: jsonText(json['coursePolicy']),
-    instructors: _parseMany(json['instructors'], SyllabusInstructor.fromJson),
-    outcomes: _parseMany(json['outcomes'], SyllabusOutcome.fromJson),
-    topics: _parseMany(json['topics'], SyllabusTopic.fromJson),
-    assessments: _parseMany(json['assessments'], SyllabusAssessment.fromJson),
-    literature: _parseMany(json['literature'], SyllabusLiterature.fromJson),
-    planEntries: _parseMany(json['planEntries'], SyllabusPlanEntry.fromJson),
-  );
 
   /// Кредиты как текст: сервер может прислать число или строку.
   final String? credits;
@@ -95,12 +62,6 @@ class SyllabusDetails {
 class SyllabusInstructor {
   const SyllabusInstructor({required this.fullName, required this.role});
 
-  factory SyllabusInstructor.fromJson(Map<String, dynamic> json) =>
-      SyllabusInstructor(
-        fullName: jsonText(json['fullName']),
-        role: jsonInt(json['role']),
-      );
-
   final String? fullName;
 
   /// Роль: 0 — автор силлабуса.
@@ -109,12 +70,6 @@ class SyllabusInstructor {
 
 class SyllabusOutcome {
   const SyllabusOutcome({required this.code, required this.description});
-
-  factory SyllabusOutcome.fromJson(Map<String, dynamic> json) =>
-      SyllabusOutcome(
-        code: jsonText(json['outcomeCode']),
-        description: jsonText(json['description']),
-      );
 
   final String? code;
   final String? description;
@@ -126,15 +81,6 @@ class SyllabusAssessment {
     required this.weight,
     required this.description,
   });
-
-  factory SyllabusAssessment.fromJson(Map<String, dynamic> json) =>
-      SyllabusAssessment(
-        typeName:
-            jsonText(json['assessmentTypeName']) ??
-            jsonText(json['assessmentType']),
-        weight: jsonNumber(json['weight']),
-        description: jsonText(json['description']),
-      );
 
   final String? typeName;
 
@@ -150,13 +96,6 @@ class SyllabusLiterature {
     required this.citation,
   });
 
-  factory SyllabusLiterature.fromJson(Map<String, dynamic> json) =>
-      SyllabusLiterature(
-        type: jsonInt(json['literatureType']),
-        title: jsonText(json['title']),
-        citation: jsonText(json['citation']),
-      );
-
   /// Тип литературы: 0 — основная, 1 — дополнительная, 2 — электронный ресурс.
   final int? type;
   final String? title;
@@ -168,41 +107,6 @@ class SyllabusLink {
   const SyllabusLink({this.title, this.url});
 
   /// Принимает строку, объект или список из них. Элементы без текста и URL отбрасываются.
-  static List<SyllabusLink> parseAll(Object? value) {
-    final items = value is List ? value : [value];
-    final links = <SyllabusLink>[];
-    for (final item in items) {
-      final link = switch (item) {
-        String() => _fromText(item),
-        Map() => _fromMap(jsonMap(item) ?? const {}),
-        _ => null,
-      };
-      if (link != null) links.add(link);
-    }
-    return links;
-  }
-
-  static SyllabusLink? _fromText(String text) {
-    final value = jsonText(text);
-    if (value == null) return null;
-    return SyllabusLink(
-      title: value,
-      url: safeWebUri(value) == null ? null : value,
-    );
-  }
-
-  static SyllabusLink? _fromMap(Map<String, dynamic> json) {
-    final title =
-        jsonText(json['title']) ??
-        jsonText(json['name']) ??
-        jsonText(json['description']);
-    final url =
-        jsonText(json['url']) ??
-        jsonText(json['link']) ??
-        jsonText(json['resourceUrl']);
-    if (title == null && url == null) return null;
-    return SyllabusLink(title: title, url: url);
-  }
 
   final String? title;
   final String? url;
@@ -227,22 +131,6 @@ class SyllabusTopic {
     required this.deliverableForm,
     required this.allocations,
   });
-
-  factory SyllabusTopic.fromJson(Map<String, dynamic> json) => SyllabusTopic(
-    title: jsonText(json['title']),
-    description: jsonText(json['description']),
-    activityType: jsonInt(json['activityType']),
-    displayOrder: jsonInt(json['displayOrder']),
-    weekFrom: jsonInt(json['weekFrom']),
-    weekTo: jsonInt(json['weekTo']),
-    methodName: jsonText(json['methodName']),
-    methodIdEnc: jsonText(json['methodID_Enc']),
-    deadline: jsonText(json['deadline']),
-    resourceUrl: jsonText(json['resourceUrl']),
-    literatureLinks: SyllabusLink.parseAll(json['literatureLinks']),
-    deliverableForm: jsonText(json['deliverableForm']),
-    allocations: _parseMany(json['allocations'], SyllabusAllocation.fromJson),
-  );
 
   final String? title;
   final String? description;
@@ -274,14 +162,6 @@ class SyllabusAllocation {
     required this.maxPoints,
   });
 
-  factory SyllabusAllocation.fromJson(Map<String, dynamic> json) =>
-      SyllabusAllocation(
-        enrollmentTypeIdEnc: jsonText(json['enrollmentTypeID_Enc']),
-        enrollmentTypeName: jsonText(json['enrollmentTypeName']),
-        hours: jsonNumber(json['hours']),
-        maxPoints: jsonNumber(json['maxPoints']),
-      );
-
   final String? enrollmentTypeIdEnc;
   final String? enrollmentTypeName;
   final double? hours;
@@ -306,24 +186,6 @@ class SyllabusPlanEntry {
     required this.maxHours,
     required this.credits,
   });
-
-  factory SyllabusPlanEntry.fromJson(Map<String, dynamic> json) =>
-      SyllabusPlanEntry(
-        enrollmentTypeIdEnc: jsonText(json['enrollmentTypeID_Enc']),
-        enrollmentTypeName: jsonText(json['enrollmentTypeName']),
-        courseYear: jsonText(json['courseYear']),
-        semester: jsonText(json['semester']),
-        lectureHours: jsonNumber(json['lectureHours']),
-        practiceHours: jsonNumber(json['practiceHours']),
-        labHours: jsonNumber(json['labHours']),
-        sropHours: jsonNumber(json['sropHours']),
-        sroHours: jsonNumber(json['sroHours']),
-        controlFormName: jsonText(json['controlFormName']),
-        controlForm: jsonText(json['controlForm']),
-        maxTotalPoints: jsonNumber(json['maxTotalPoints']),
-        maxHours: jsonNumber(json['maxHours']),
-        credits: jsonNumber(json['credits']),
-      );
 
   final String? enrollmentTypeIdEnc;
   final String? enrollmentTypeName;
@@ -355,40 +217,6 @@ class SyllabusListItem {
   });
 
   /// Разбирает элементы списка. Элементы без `subjectID_Enc` пропускаются.
-  static List<SyllabusListItem> parseAll(Object? items) {
-    final result = <SyllabusListItem>[];
-    for (final json in jsonMapList(items)) {
-      final subjectId = jsonText(json['subjectID_Enc']);
-      if (subjectId == null) continue;
-      final versions = SyllabusVersionRef.parseAll(json['syllabi']);
-      final topId = jsonText(json['syllabusID_Enc']);
-      result.add(
-        SyllabusListItem(
-          subjectIdEnc: subjectId,
-          lineSemester: jsonText(json['lineSemester']),
-          credits: jsonText(json['credits']),
-          authorNames: [
-            for (final author in jsonMapList(json['authors']))
-              ?jsonText(author['fullName']),
-          ],
-          syllabi: versions.isNotEmpty
-              ? versions
-              : [
-                  if (topId != null)
-                    SyllabusVersionRef(
-                      syllabusIdEnc: topId,
-                      enrollmentTypeIdEnc: jsonText(
-                        json['enrollmentTypeID_Enc'],
-                      ),
-                      enrollmentTypeName: jsonText(json['enrollmentTypeName']),
-                      status: jsonInt(json['status']),
-                    ),
-                ],
-        ),
-      );
-    }
-    return result;
-  }
 
   final String subjectIdEnc;
   final String? lineSemester;
@@ -409,16 +237,6 @@ class SyllabusVersionRef {
   });
 
   /// Пропускает элементы без `syllabusID_Enc`: без него открыть силлабус нельзя.
-  static List<SyllabusVersionRef> parseAll(Object? value) => [
-    for (final json in jsonMapList(value))
-      if (jsonText(json['syllabusID_Enc']) case final id?)
-        SyllabusVersionRef(
-          syllabusIdEnc: id,
-          enrollmentTypeIdEnc: jsonText(json['enrollmentTypeID_Enc']),
-          enrollmentTypeName: jsonText(json['enrollmentTypeName']),
-          status: jsonInt(json['status']),
-        ),
-  ];
 
   final String syllabusIdEnc;
   final String? enrollmentTypeIdEnc;
@@ -461,28 +279,6 @@ class StudentSyllabusList {
     this.items = const [],
   });
 
-  factory StudentSyllabusList.fromJson(Map<String, dynamic> json) =>
-      StudentSyllabusList(
-        yearOfStudy: jsonInt(json['yearOfStudy']),
-        semesters: [
-          for (final value
-              in json['semesters'] is List
-                  ? json['semesters'] as List
-                  : const [])
-            ?jsonInt(value),
-        ],
-        currentSemester: jsonInt(json['currentSemester']),
-        academicYear: jsonText(json['academicYear']),
-        programmeCode: jsonText(json['programmeCode']),
-        programmeName: jsonText(json['programmeName']),
-        enrollmentTypeIdEnc: jsonText(json['enrollmentTypeID_Enc']),
-        enrollmentTypeName: jsonText(json['enrollmentTypeName']),
-        items: [
-          for (final item in jsonMapList(json['items']))
-            ?CurriculumDiscipline.tryFromJson(item),
-        ],
-      );
-
   /// Курс, 1–5. Пусто, если сервер его не прислал.
   final int? yearOfStudy;
 
@@ -516,26 +312,6 @@ class CurriculumDiscipline {
   });
 
   /// Пропускает строку без `subjectID_Enc`: такую дисциплину не открыть.
-  static CurriculumDiscipline? tryFromJson(Map<String, dynamic> json) {
-    final subjectId = jsonText(json['subjectID_Enc']);
-    if (subjectId == null) return null;
-    return CurriculumDiscipline(
-      semester: jsonInt(json['semester']),
-      subjectIdEnc: subjectId,
-      subjectName: jsonText(json['subjectName']),
-      credits: jsonNumber(json['credits']),
-      hours: jsonNumber(json['hours']),
-      lectures: jsonNumber(json['lectures']),
-      seminars: jsonNumber(json['seminars']),
-      labs: jsonNumber(json['labs']),
-      srsp: jsonNumber(json['srsp']),
-      srs: jsonNumber(json['srs']),
-      syllabi: [
-        for (final item in jsonMapList(json['syllabi']))
-          ?CurriculumSyllabusRef.tryFromJson(item),
-      ],
-    );
-  }
 
   final int? semester;
   final String subjectIdEnc;
@@ -559,20 +335,6 @@ class CurriculumSyllabusRef {
     this.authorNames = const [],
   });
 
-  static CurriculumSyllabusRef? tryFromJson(Map<String, dynamic> json) {
-    final id = jsonText(json['syllabusID_Enc']);
-    if (id == null) return null;
-    return CurriculumSyllabusRef(
-      syllabusIdEnc: id,
-      version: jsonInt(json['version']),
-      languageTrack: jsonInt(json['languageTrack']),
-      authorNames: [
-        for (final author in jsonMapList(json['authors']))
-          ?jsonText(author['fullName']),
-      ],
-    );
-  }
-
   final String syllabusIdEnc;
   final int? version;
 
@@ -594,4 +356,13 @@ List<int?> curriculumSemesters(StudentSyllabusList list) {
       if (semester != null && !known.contains(semester)) semester,
   ]..sort();
   return [...ordered, ...extra, if (present.contains(null)) null];
+}
+
+/// Абсолютный http/https адрес или `null`. Другие схемы (`javascript:`, `intent:`, относительные пути) не открываются.
+Uri? safeWebUri(String? raw) {
+  final text = raw?.trim();
+  if (text == null || text.isEmpty || text == 'null') return null;
+  final uri = Uri.tryParse(text);
+  if (uri == null || uri.host.isEmpty) return null;
+  return uri.scheme == 'https' || uri.scheme == 'http' ? uri : null;
 }

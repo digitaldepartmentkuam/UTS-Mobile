@@ -1,3 +1,8 @@
+import 'package:flutter_application_1/features/student/attendance/data/attendance_dto.dart';
+import 'package:flutter_application_1/features/student/schedule/data/schedule_dto.dart';
+import 'package:flutter_application_1/features/student/attendance/domain/attendance_checkin_repository.dart';
+import 'package:flutter_application_1/features/student/schedule/domain/schedule_reference_repository.dart';
+
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -19,7 +24,7 @@ import 'package:flutter_application_1/features/student/profile/application/profi
 import 'package:flutter_application_1/features/student/profile/domain/profile_photo.dart';
 import 'package:flutter_application_1/features/student/profile/domain/profile_photo_repository.dart';
 import 'package:flutter_application_1/features/student/profile/presentation/student_profile_screen.dart';
-import 'package:flutter_application_1/features/student/schedule/domain/attendance_models.dart';
+import 'package:flutter_application_1/features/student/attendance/domain/attendance_models.dart';
 import 'package:flutter_application_1/features/student/schedule/domain/schedule_models.dart';
 import 'package:flutter_application_1/features/student/schedule/domain/schedule_references.dart';
 import 'package:flutter_application_1/features/student/schedule/domain/schedule_repository.dart';
@@ -65,7 +70,11 @@ class _AuthRepo implements AuthRepository {
   Future<void> logoutOthers(String currentPassword) async {}
 }
 
-class _ScheduleRepo implements ScheduleRepository {
+class _ScheduleRepo
+    implements
+        ScheduleRepository,
+        ScheduleReferenceRepository,
+        AttendanceCheckinRepository {
   int gridCalls = 0;
   int studentCalls = 0;
   int termCalls = 0;
@@ -104,7 +113,7 @@ class _ScheduleRepo implements ScheduleRepository {
     required int week,
   }) async {
     gridCalls++;
-    return TimetableGrid.fromJson({
+    return TimetableGridDto.fromJson({
       'weekNo': week,
       'dates': [
         '2026-10-26',
@@ -152,7 +161,7 @@ class _ScheduleRepo implements ScheduleRepository {
 
   @override
   Future<MyAttendanceStatus> getAttendanceStatus(String sessionIdEnc) async =>
-      MyAttendanceStatus.fromJson({
+      MyAttendanceStatusDto.fromJson({
         'marked': false,
         'codeState': 'off',
         'codeWindowMin': 0,
@@ -174,7 +183,7 @@ class _SummaryRepo implements AttendanceSummaryRepository {
   @override
   Future<MyAttendanceSummary> getMySummary(String termIdEnc) async {
     calls++;
-    return MyAttendanceSummary.fromJson({
+    return MyAttendanceSummaryDto.fromJson({
       'termID_Enc': termIdEnc,
       'subjects': const [],
       'absences': const [],

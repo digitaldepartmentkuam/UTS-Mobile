@@ -1,3 +1,5 @@
+import 'package:flutter_application_1/features/student/attendance/data/attendance_dto.dart';
+import 'package:flutter_application_1/features/student/schedule/data/schedule_dto.dart';
 import 'package:flutter/foundation.dart';
 import 'package:dio/dio.dart';
 
@@ -6,14 +8,21 @@ import '../../../../core/network/session_coordinator.dart';
 
 import '../domain/schedule_models.dart';
 import '../domain/schedule_repository.dart';
+import '../domain/schedule_reference_repository.dart';
+import '../../attendance/domain/attendance_checkin_repository.dart';
 import '../domain/schedule_references.dart';
-import '../domain/attendance_models.dart';
+
+import 'package:flutter_application_1/features/student/attendance/domain/attendance_models.dart';
 
 /// Dio-реализация расписания и check-in с endpoint-specific parsing.
 ///
 /// Выполнение HTTP унифицировано через ApiHandler, а parsing verdict и
 /// feature-specific failures остаются в этом репозитории.
-class ApiScheduleRepository implements ScheduleRepository {
+class ApiScheduleRepository
+    implements
+        ScheduleRepository,
+        ScheduleReferenceRepository,
+        AttendanceCheckinRepository {
   ApiScheduleRepository(Dio dio) : this.withHandler(ApiHandler(dio));
   ApiScheduleRepository.withHandler(this._handler);
   final ApiHandler _handler;
@@ -47,7 +56,7 @@ class ApiScheduleRepository implements ScheduleRepository {
   @override
   Future<StudentProfile> getStudent() async {
     try {
-      return StudentProfile.fromJson(
+      return StudentProfileDto.fromJson(
         _data(
           await _handler.request<Map<String, dynamic>>(
             '/api/student/me',
@@ -73,7 +82,7 @@ class ApiScheduleRepository implements ScheduleRepository {
       final list = _rows(value);
       return list
           .whereType<Map<String, dynamic>>()
-          .map(AcademicTerm.fromJson)
+          .map(AcademicTermDto.fromJson)
           .toList();
     } on ApiTransportException catch (e) {
       throw ScheduleFailure(e.statusCode, e);
@@ -98,7 +107,7 @@ class ApiScheduleRepository implements ScheduleRepository {
         },
         options: protectedSessionOptions,
       );
-      final grid = TimetableGrid.fromJson(_data(response));
+      final grid = TimetableGridDto.fromJson(_data(response));
       if (kDebugMode) {
         debugPrint(
           '[schedule] gridStatus=${response.statusCode} '
@@ -130,7 +139,7 @@ class ApiScheduleRepository implements ScheduleRepository {
       if (value is! Map<String, dynamic>) {
         throw const AttendanceFailure(statusCode: null);
       }
-      return MyAttendanceStatus.fromJson(value);
+      return MyAttendanceStatusDto.fromJson(value);
     } on ApiTransportException catch (e) {
       throw _attendanceFailure(e);
     }
@@ -166,7 +175,7 @@ class ApiScheduleRepository implements ScheduleRepository {
       if (value is! Map<String, dynamic>) {
         throw const AttendanceFailure(statusCode: null);
       }
-      final result = CheckinResult.fromJson(value);
+      final result = CheckinResultDto.fromJson(value);
       if (result.verdict == CheckinVerdict.unknown) {
         throw const AttendanceFailure(
           statusCode: 200,

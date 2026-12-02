@@ -1,8 +1,14 @@
+import 'package:flutter_application_1/features/student/attendance/data/attendance_dto.dart';
+import 'package:flutter_application_1/features/student/schedule/application/schedule_repository_providers.dart';
+import 'package:flutter_application_1/features/student/attendance/domain/attendance_checkin_repository.dart';
+import 'package:flutter_application_1/features/student/schedule/domain/schedule_reference_repository.dart';
+import 'package:flutter_application_1/features/student/attendance/application/attendance_action_controller.dart';
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_application_1/l10n/app_localizations.dart';
-import 'package:flutter_application_1/features/student/schedule/presentation/attendance_panel.dart';
+import 'package:flutter_application_1/features/student/attendance/presentation/attendance_panel.dart';
 
 import 'dart:convert';
 import 'dart:typed_data';
@@ -11,13 +17,12 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:flutter_application_1/features/student/schedule/application/schedule_controller.dart';
 import 'package:flutter_application_1/features/student/schedule/data/api_schedule_repository.dart';
-import 'package:flutter_application_1/features/student/schedule/domain/attendance_models.dart';
+import 'package:flutter_application_1/features/student/attendance/domain/attendance_models.dart';
 import 'package:flutter_application_1/features/student/schedule/domain/schedule_models.dart';
 import 'package:flutter_application_1/features/student/schedule/domain/schedule_references.dart';
 import 'package:flutter_application_1/features/student/schedule/domain/schedule_repository.dart';
-import 'package:flutter_application_1/features/student/schedule/presentation/attendance_qr_scanner.dart';
+import 'package:flutter_application_1/features/student/attendance/presentation/attendance_qr_scanner.dart';
 
 class _Spec {
   const _Spec(this.status, this.body);
@@ -50,7 +55,11 @@ class _Adapter implements HttpClientAdapter {
   void close({bool force = false}) {}
 }
 
-class _AttendanceRepo implements ScheduleRepository {
+class _AttendanceRepo
+    implements
+        ScheduleRepository,
+        ScheduleReferenceRepository,
+        AttendanceCheckinRepository {
   int checkins = 0;
   int statusLoads = 0;
   bool failStatus = false;
@@ -59,7 +68,7 @@ class _AttendanceRepo implements ScheduleRepository {
   Future<MyAttendanceStatus> getAttendanceStatus(String sessionIdEnc) async {
     statusLoads++;
     if (failStatus) throw const ScheduleFailure(503);
-    return MyAttendanceStatus.fromJson({
+    return MyAttendanceStatusDto.fromJson({
       'marked': checkins > 0,
       'codeState': 'open',
       'codeWindowMin': 10,
@@ -131,7 +140,9 @@ void main() {
   ) async {
     final repository = _PendingAttendanceRepo();
     final container = ProviderContainer(
-      overrides: [scheduleRepositoryProvider.overrideWithValue(repository)],
+      overrides: [
+        attendanceCheckinRepositoryProvider.overrideWithValue(repository),
+      ],
     );
     addTearDown(container.dispose);
     await tester.pumpWidget(
@@ -168,7 +179,9 @@ void main() {
     for (final useQr in [false, true]) {
       final repository = _AttendanceRepo()..failStatus = true;
       final container = ProviderContainer(
-        overrides: [scheduleRepositoryProvider.overrideWithValue(repository)],
+        overrides: [
+          attendanceCheckinRepositoryProvider.overrideWithValue(repository),
+        ],
       );
       final action = container.read(attendanceActionProvider.notifier);
       final result = await (useQr
@@ -268,7 +281,7 @@ void main() {
   });
 
   test('parses MyStatusDTO and every code state', () {
-    final status = MyAttendanceStatus.fromJson({
+    final status = MyAttendanceStatusDto.fromJson({
       'marked': true,
       'status': 1,
       'source': 2,
@@ -383,7 +396,9 @@ void main() {
     () async {
       final repository = _AttendanceRepo();
       final container = ProviderContainer(
-        overrides: [scheduleRepositoryProvider.overrideWithValue(repository)],
+        overrides: [
+          attendanceCheckinRepositoryProvider.overrideWithValue(repository),
+        ],
       );
       addTearDown(container.dispose);
       await container.read(attendanceStatusProvider('session').future);

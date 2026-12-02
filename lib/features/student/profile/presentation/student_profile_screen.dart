@@ -5,7 +5,6 @@ import 'package:flutter_application_1/core/constants/app_colors.dart';
 import 'package:flutter_application_1/core/providers/locale_provider.dart';
 import 'package:flutter_application_1/features/auth/application/auth_controller.dart';
 import 'package:flutter_application_1/features/student/profile/application/profile_photo_controller.dart';
-import 'package:flutter_application_1/features/student/profile/data/api_profile_photo_repository.dart';
 import 'package:flutter_application_1/features/student/profile/domain/profile_photo.dart';
 import 'package:flutter_application_1/features/student/profile/presentation/profile_detail_screens.dart';
 import 'package:flutter_application_1/features/student/profile/presentation/profile_edit_forms.dart';
@@ -13,7 +12,7 @@ import 'package:flutter_application_1/features/student/schedule/application/sche
 import 'package:flutter_application_1/l10n/localization_extensions.dart';
 import 'package:flutter_application_1/shared/widgets/student_glass_card.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:image_picker/image_picker.dart';
+
 import 'package:flutter_application_1/features/student/profile/presentation/mobile_sessions_screen.dart';
 
 class StudentProfileScreen extends ConsumerWidget {
@@ -25,11 +24,15 @@ class StudentProfileScreen extends ConsumerWidget {
     final l10n = context.l10n;
     final user = ref.watch(authStateProvider).user;
     final photoFileName = profilePhotoFileName(user?.photoUrl);
-    final photo = photoFileName == null ? null : ref.watch(profilePhotoBytesProvider(photoFileName));
+    final photo = photoFileName == null
+        ? null
+        : ref.watch(profilePhotoBytesProvider(photoFileName));
     final photoAction = ref.watch(profilePhotoControllerProvider);
     final photoRequirement = ref.watch(profilePhotoRequirementProvider);
     final student = ref.watch(scheduleProvider).value?.student;
-    final locale = ref.watch(localeProvider)?.languageCode ?? Localizations.localeOf(context).languageCode;
+    final locale =
+        ref.watch(localeProvider)?.languageCode ??
+        Localizations.localeOf(context).languageCode;
 
     return Scaffold(
       backgroundColor: const Color(0xFFF4F2ED),
@@ -71,7 +74,8 @@ class StudentProfileScreen extends ConsumerWidget {
                     const SizedBox(height: 12),
                     MaterialBanner(
                       content: Text(
-                        photoRequirement.value?.reason?.trim().isNotEmpty == true
+                        photoRequirement.value?.reason?.trim().isNotEmpty ==
+                                true
                             ? '${l10n.profilePhotoReplacementRequired}: ${photoRequirement.value!.reason}'
                             : l10n.profilePhotoReplacementRequired,
                       ),
@@ -84,9 +88,8 @@ class StudentProfileScreen extends ConsumerWidget {
                         ? student!.fullName
                         : user?.displayName ?? l10n.student,
                     textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.w800,
-                    ),
+                    style: Theme.of(context).textTheme.titleLarge
+                        ?.copyWith(fontWeight: FontWeight.w800),
                   ),
                   if ((student?.groupName.trim().isNotEmpty == true
                           ? student!.groupName
@@ -290,7 +293,7 @@ class StudentProfileScreen extends ConsumerWidget {
               title: Text(l10n.profilePhotoChooseGallery),
               onTap: () {
                 Navigator.pop(sheetContext);
-                _pickAndUpload(context, ref, ImageSource.gallery);
+                _pickAndUpload(context, ref, ProfileImageSource.gallery);
               },
             ),
             ListTile(
@@ -299,7 +302,7 @@ class StudentProfileScreen extends ConsumerWidget {
               title: Text(l10n.profilePhotoTakePhoto),
               onTap: () {
                 Navigator.pop(sheetContext);
-                _pickAndUpload(context, ref, ImageSource.camera);
+                _pickAndUpload(context, ref, ProfileImageSource.camera);
               },
             ),
             if (hasPhoto)
@@ -327,7 +330,7 @@ class StudentProfileScreen extends ConsumerWidget {
   Future<void> _pickAndUpload(
     BuildContext context,
     WidgetRef ref,
-    ImageSource source,
+    ProfileImageSource source,
   ) async {
     try {
       final file = await ref.read(profileImagePickerProvider).pick(source);
@@ -376,9 +379,8 @@ class StudentProfileScreen extends ConsumerWidget {
         .delete();
     if (!context.mounted) return;
     if (success) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(l10n.profilePhotoDeleted)));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(l10n.profilePhotoDeleted)));
     } else {
       await _showPhotoFailure(
         context,
@@ -559,9 +561,8 @@ class _Section extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
           child: Text(
             title,
-            style: Theme.of(
-              context,
-            ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+            style: Theme.of(context).textTheme.titleMedium
+                ?.copyWith(fontWeight: FontWeight.w800),
           ),
         ),
         StudentGlassCard(

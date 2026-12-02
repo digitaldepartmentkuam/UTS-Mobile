@@ -1,3 +1,5 @@
+import '../domain/person_card.dart';
+
 import 'package:flutter_application_1/l10n/app_localizations.dart';
 
 Map<String, String> sexLabels(AppLocalizations l10n) => {
@@ -84,3 +86,15 @@ Map<String, String> cardFieldLabels(AppLocalizations l10n) => {
   'relatives': l10n.studentUiContactPersonsField,
   'dormitoryNeed': l10n.studentUiDormitoryField,
 };
+
+String? labelOf(Map<String, String> labels, String? key) =>
+    key == null ? null : (labels[key] ?? key);
+
+extension RefItemLabel on RefItem {
+  /// Название на языке интерфейса; если перевода нет — русское.
+  String localizedName(String languageCode) => switch (languageCode) {
+    'kk' => (nameKz?.trim().isNotEmpty ?? false) ? nameKz!.trim() : nameRu,
+    'en' => (nameEn?.trim().isNotEmpty ?? false) ? nameEn!.trim() : nameRu,
+    _ => nameRu,
+  };
+}

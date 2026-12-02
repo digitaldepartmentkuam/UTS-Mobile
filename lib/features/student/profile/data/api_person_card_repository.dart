@@ -1,78 +1,64 @@
 import '../../../../core/network/api_handler.dart';
 import '../../../../core/network/session_coordinator.dart';
 import '../domain/person_card.dart';
-
-/// Причина, по которой сервер не принял или не отдал анкету.
-enum PersonCardFailureType {
-  unauthorized,
-  forbidden,
-  notFound,
-  invalid,
-  iinInvalid,
-  iinMismatch,
-  iinTaken,
-  locked,
-  tooManyNotes,
-  dataKeyUnavailable,
-  timeout,
-  connection,
-  server,
-  invalidResponse,
-  unknown,
-}
-
-class PersonCardFailure implements Exception {
-  const PersonCardFailure(
-    this.type, {
-    this.message,
-    this.fields = const {},
-    this.differs = const [],
-  });
-
-  final PersonCardFailureType type;
-  final String? message;
-
-  /// Поля, которые сервер отверг (`card_invalid`): имя поля → причина.
-  final Map<String, String> fields;
-
-  /// Какие поля не сходятся с ИИН (`card_iin_mismatch`): `birthDate`, `sex`.
-  final List<String> differs;
-
-  @override
-  String toString() => 'PersonCardFailure($type, $message)';
-}
+import '../domain/person_card_failure.dart';
+import '../domain/person_card_repository.dart';
+import 'person_card_dto.dart';
 
 /// Анкета студента поверх `/api/auth/card/**` (см. PersonCardController на сервере).
 ///
 /// Все запросы идут через [ApiHandler] и protected-политику сессии. Каждое
 /// сохранение возвращает карточку целиком — её и отдаём наверх.
-class ApiPersonCardRepository {
+class ApiPersonCardRepository implements PersonCardRepository {
   ApiPersonCardRepository(this._handler);
 
   final ApiHandler _handler;
 
+  @override
   Future<PersonCard> getMine() async =>
-      PersonCard.fromJson(_map(await _send('/api/auth/card', 'GET')));
+      PersonCardDto.fromJson(_map(await _send('/api/auth/card', 'GET')));
 
-  Future<PersonCard> saveContacts(Map<String, Object?> body) async =>
-      PersonCard.fromJson(
-        _map(await _send('/api/auth/card/contacts', 'PUT', body: body)),
+  @override
+  Future<PersonCard> saveContacts(CardUpdate<CardContacts> update) async =>
+      PersonCardDto.fromJson(
+        _map(
+          await _send(
+            '/api/auth/card/contacts',
+            'PUT',
+            body: cardRequest(update.current.toRequestJson(), update.changes),
+          ),
+        ),
       );
 
-  Future<PersonCard> savePersonal(Map<String, Object?> body) async =>
-      PersonCard.fromJson(
-        _map(await _send('/api/auth/card/personal', 'PUT', body: body)),
+  @override
+  Future<PersonCard> savePersonal(CardUpdate<CardPersonal> update) async =>
+      PersonCardDto.fromJson(
+        _map(
+          await _send(
+            '/api/auth/card/personal',
+            'PUT',
+            body: cardRequest(update.current.toRequestJson(), update.changes),
+          ),
+        ),
       );
 
-  Future<PersonCard> saveDocument(Map<String, Object?> body) async =>
-      PersonCard.fromJson(
-        _map(await _send('/api/auth/card/document', 'PUT', body: body)),
+  @override
+  Future<PersonCard> saveDocument(CardUpdate<CardDocument> update) async =>
+      PersonCardDto.fromJson(
+        _map(
+          await _send(
+            '/api/auth/card/document',
+            'PUT',
+            body: cardRequest(update.current.toRequestJson(), update.changes),
+          ),
+        ),
       );
 
   /// `Needed` — «Нуждаюсь», `NotNeeded` — «Не нуждаюсь», null — «не указано».
   /// Значения передаются по имени enum; `Provided` ставит только учебный отдел.
+  @override
   Future<PersonCard> saveDormitory(String? dormitoryNeed) async =>
-      PersonCard.fromJson(
+      PersonCardDto.fromJson(
         _map(
           await _send(
             '/api/auth/card/dormitory',
@@ -82,11 +68,13 @@ class ApiPersonCardRepository {
         ),
       );
 
-  Future<PersonCard> writeNote(String text) async => PersonCard.fromJson(
+  @override
+  Future<PersonCard> writeNote(String text) async => PersonCardDto.fromJson(
     _map(await _send('/api/auth/card/notes', 'POST', body: {'text': text})),
   );
 
   /// Полный ИИН (`iin`) или номер документа (`documentNumber`).
+  @override
   Future<String> reveal(String field) async {
     final value = _map(
       await _send('/api/auth/card/reveal', 'POST', body: {'field': field}),
@@ -97,6 +85,7 @@ class ApiPersonCardRepository {
     return value;
   }
 
+  @override
   Future<List<RefItem>> lists(List<String> kinds) async {
     final data = await _send(
       '/api/auth/card/lists',
@@ -108,7 +97,7 @@ class ApiPersonCardRepository {
     }
     return data
         .whereType<Map>()
-        .map((item) => RefItem.fromJson(Map<String, dynamic>.from(item)))
+        .map((item) => RefItemDto.fromJson(Map<String, dynamic>.from(item)))
         .toList(growable: false);
   }
 

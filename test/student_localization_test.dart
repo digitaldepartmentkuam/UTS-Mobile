@@ -1,3 +1,7 @@
+import 'package:flutter_application_1/features/student/schedule/data/schedule_dto.dart';
+import 'package:flutter_application_1/features/student/syllabus/data/syllabus_dto.dart';
+import 'package:flutter_application_1/features/student/profile/domain/person_card_failure.dart';
+import 'package:flutter_application_1/features/student/profile/data/person_card_dto.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_application_1/core/providers/locale_provider.dart';
 import 'package:flutter_application_1/features/auth/application/auth_controller.dart';
@@ -6,18 +10,15 @@ import 'package:flutter_application_1/features/student/attendance/application/at
 import 'package:flutter_application_1/features/student/attendance/domain/attendance_summary.dart';
 import 'package:flutter_application_1/features/student/attendance/presentation/attendance_summary_screen.dart';
 import 'package:flutter_application_1/features/student/profile/application/person_card_controller.dart';
-import 'package:flutter_application_1/features/student/profile/data/api_person_card_repository.dart';
 import 'package:flutter_application_1/features/student/profile/domain/person_card.dart';
 import 'package:flutter_application_1/features/student/profile/presentation/profile_card_forms.dart';
 import 'package:flutter_application_1/features/student/profile/presentation/profile_detail_screens.dart';
 import 'package:flutter_application_1/features/student/profile/presentation/profile_labels.dart';
 import 'package:flutter_application_1/features/student/schedule/application/schedule_references_controller.dart';
-import 'package:flutter_application_1/features/student/schedule/domain/schedule_models.dart';
 import 'package:flutter_application_1/features/student/schedule/domain/schedule_references.dart';
 import 'package:flutter_application_1/features/student/schedule/presentation/widgets/lesson_card.dart';
 import 'package:flutter_application_1/features/student/shared/academic_localizations.dart';
 import 'package:flutter_application_1/features/student/syllabus/application/syllabus_providers.dart';
-import 'package:flutter_application_1/features/student/syllabus/domain/syllabus_models.dart';
 import 'package:flutter_application_1/features/student/syllabus/presentation/syllabus_details_screen.dart';
 import 'package:flutter_application_1/features/student/syllabus/presentation/syllabus_material_screen.dart';
 import 'package:flutter_application_1/l10n/app_localizations.dart';
@@ -30,7 +31,7 @@ import 'syllabus/syllabus_fixture.dart';
 
 class _Card extends PersonCardController {
   @override
-  Future<PersonCard> build() async => PersonCard.fromJson({
+  Future<PersonCard> build() async => PersonCardDto.fromJson({
     'state': 'Incomplete',
     'can': {'editContacts': true},
     'personal': {'firstNameLatin': 'Ali', 'sex': 'Male'},
@@ -57,7 +58,7 @@ Widget _app(Locale locale, Widget home) => ProviderScope(
     scheduleReferencesProvider.overrideWith(_References.new),
     authStateProvider.overrideWith(_LoginTextState.new),
     syllabusDetailsProvider('test').overrideWith(
-      (ref) async => SyllabusDetails.fromJson(syntheticSyllabusData()),
+      (ref) async => SyllabusDetailsDto.fromJson(syntheticSyllabusData()),
     ),
     myAttendanceSummaryProvider('term').overrideWith(
       (ref) async => const MyAttendanceSummary(
@@ -163,7 +164,7 @@ void main() {
     });
 
     testWidgets('schedule labels and formatting use $language', (tester) async {
-      final session = TimetableSession.tryFromJson({
+      final session = TimetableSessionDto.tryFromJson({
         'sessionID_Enc': 'class-1',
         'date': '2026-12-15',
         'timeStart': '13:05',
@@ -245,7 +246,7 @@ void main() {
     ) async {
       await tester.binding.setSurfaceSize(const Size(340, 760));
       addTearDown(() => tester.binding.setSurfaceSize(null));
-      final topic = SyllabusTopic.fromJson({
+      final topic = SyllabusTopicDto.fromJson({
         'title': 'Ұзақ тақырып / A long subject title ' * 5,
         'activityType': 0,
         'weekFrom': 2,

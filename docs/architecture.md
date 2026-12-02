@@ -167,16 +167,18 @@ UTS envelope обязательно проверяется `success`. `success: 
 
 ## Авторизация и восстановление сессии
 
-`AuthController.checkSession()` читает Refresh Token, выполняет mobile refresh и подтверждает
-пользователя через `GET /api/auth/me`.
+`AuthController.checkSession()` делегирует восстановление в
+`AuthRepository.restoreSession()`. Реализация использует
+`ApiClient.restoreAccessToken()`, затем подтверждает пользователя через
+`GET /api/auth/me`. Controller проверяет актуальность операции и роль полного
+профиля; при необходимости завершает неподдерживаемую сессию.
 
-Вход выполняется последовательно:
-
-1. `POST /api/auth/mobile/login`;
-2. проверка предварительной роли `STUDENT`;
-3. `GET /api/auth/me`;
-4. проверка поколения и роли полного профиля;
-5. публикация `AuthState.authenticated`.
+При входе controller начинает новое поколение сессии, а
+`ApiAuthRepository.login()` отправляет mobile login с метаданными устройства,
+принимает токены и выполняет единственный последующий GET `/api/auth/me`.
+Предварительная роль из login не публикуется как подтверждённая авторизация.
+Временный отказ GET после успешного login передаётся как
+`AuthLoginProfileSyncFailure`; повтор синхронизации не повторяет login.
 
 Timeout, HTTP 429/5xx или потеря сети при refresh не удаляют Refresh Token.
 Состояние `profileSyncFailed` предлагает повторить только GET `/api/auth/me` или
@@ -201,9 +203,20 @@ Timeout, HTTP 429/5xx или потеря сети при refresh не удал�
 
 ## Расписание и посещаемость
 
-`ScheduleRepository` объединяет загрузку student profile, terms, timetable,
-справочников и attendance actions. `ScheduleController` управляет неделей и
-локальными фильтрами. `AttendanceActionController` сериализует QR/PIN check-in.
+`ScheduleRepository` отвечает за student profile, terms и timetable.
+`ScheduleReferenceRepository` — за независимые справочники.
+`AttendanceCheckinRepository` — за статус и QR/PIN check-in. Один
+`ApiScheduleRepository` реализует три контракта; provider wiring в
+`schedule_repository_providers.dart` создаёт один адаптер общего ApiHandler.
+Отдельные HTTP-клиенты не создаются.
+
+`ScheduleController` управляет неделей/семестром и сохраняет fencing ответов
+по request ID. Ошибка смены недели — `ScheduleFailure`, её локализация принадлежит
+Schedule Presentation. `AttendanceActionController` находится в Attendance
+Application и сериализует отправки по занятию. Статус и результат сбрасываются
+централизованной очисткой сессии. Там же сбрасывается `currentScheduleProvider`:
+снимок главной не переносится в следующую сессию. DTO расписания и посещаемости
+находятся в соответствующих Data-каталогах.
 
 QR payload сначала локально проверяется `AttendanceQrPayload`; повторная
 отправка ограничивается `QrSubmissionGate`. Check-in является изменяющей
@@ -215,14 +228,51 @@ QR payload сначала локально проверяется `AttendanceQrP
 
 ## Профиль и фотографии
 
-Изменение текстовых данных выполняется через `AuthRepository.updateProfile`,
+Изменение логина и телефона аккаунта выполняется через `AuthRepository.updateProfile`,
 после чего профиль повторно подтверждается `/api/auth/me`. Если PATCH сохранён,
 но GET временно недоступен, UI может повторить только синхронизацию.
+
+Анкета, документы, контакты, общежитие, заметки и раскрытие закрытых полей
+используют `PersonCardRepository`. Контракт и typed failures принадлежат Domain.
+`PersonCardController` передаёт `CardUpdate<T>`: снимок секции и изменения
+с ключами `CardField`. Полный JSON заменяемой сервером секции, даты, flags очистки
+и контактные лица сериализуются только в `person_card_dto.dart`. Application
+сохраняет текущий телефон аккаунта, передаваемый UI как входное значение,
+координирует изменения места прибытия и контактных лиц. Локализованные сообщения
+остаются в Presentation.
+
+`ProfileImagePicker` и `ProfileImageSource` — независимый контракт выбора файла.
+`DeviceProfileImagePicker` в Data инкапсулирует image_picker и прежние параметры
+размера/качества. ProfilePhotoController не импортирует plugin.
 
 `ProfilePhotoRepository` сохраняет отдельные правила binary download,
 multipart upload, модерации и удаления. Upload не повторяется автоматически.
 После мутации `ProfilePhotoController` синхронизирует `AuthUser`, чтобы dashboard
 и profile screen наблюдали один источник данных.
+
+## Силлабусы, Home и общие компоненты
+
+`syllabus_models.dart` содержит независимые модели и правила выбора вариантов,
+`syllabus_enrollment_view.dart` — фильтрацию по типу зачисления.
+`syllabus_dto.dart` и `syllabus_json.dart` в Data разбирают ответы сервера.
+Форматирование и подписи языков находятся в Syllabus Presentation.
+Providers сохраняют прежние ключи кеша, отсутствие автоматического retry и
+централизованную очистку при завершении сессии.
+
+`upcomingSessions(sessions, now)` в Home Application выбирает прежние три ещё
+не завершившихся занятия без изменения входного списка. UI передаёт время.
+Home использует снимок текущей недели независимо от просмотра недель расписания.
+
+Большие Profile, Schedule, Attendance и Syllabus экраны разделены на части
+библиотек: screens, dialogs и группы widgets. Dart `part` сохраняет приватные
+формы и компоненты внутри библиотеки и прежние публичные маршруты.
+Эти части не являются отдельными слоями и не импортируют Data.
+
+Глобальные настройки остаются в `lib/shared/widgets`; академические подписи
+студента — в `features/student/shared`. `StudentGlassCard` намеренно остаётся
+по согласованному пути `lib/shared/widgets/student_glass_card.dart`.
+Существующие варианты стеклянных секций с другими параметрами сохранены,
+чтобы не менять дизайн. FloatingGlassDock и его поведение не изменялись.
 
 ## Локализация
 
@@ -230,6 +280,12 @@ multipart upload, модерации и удаления. Upload не повто
 `app_en.arb`. Новые пользовательские сообщения добавляются во все три файла.
 `app_localizations*.dart` генерируются Flutter gen-l10n; ARB остаются источником
 истины.
+
+В студенческих экранах используется context.l10n; повторные обращения кешируются
+локально. Подписи LessonType используют существующий enum, подписи языка
+силлабуса разделяются учебным планом и деталями. Ошибки локализуются внутри
+соответствующего feature. Мобильные сессии, пароль и другие сценарии Auth
+исключены из этого рефакторинга.
 
 ## Добавление API-репозитория
 
@@ -249,3 +305,210 @@ multipart upload, модерации и удаления. Upload не повто
 
 В логах и тестовых fixtures запрещены реальные JWT, cookie, пароли, PIN,
 QR-token и персональные данные.
+
+## Автоматический контроль студенческих границ
+
+`flutter test test/student_architecture_test.dart` проверяет Domain, Data,
+Presentation и разрешённые точки provider wiring, отсутствие JSON-конвертации
+в Domain/Presentation и циклов import/export внутри студенческих модулей.
+Проверяются относительные и package URI. Guard имеет отрицательные тесты.
+Это статическая проверка исходников без сторонних зависимостей, не полный
+анализатор Dart. Новые правила не распространяются на Auth или Admissions.
+Связи с Auth за пределами student-графа не объявляются проверенными на отсутствие
+циклов: существующая очистка кешей и синхронизация фото сохранены.
+
+Дополнительные регрессионные проверки:
+`person_card_controller_test.dart` — координация анкеты и состояние при отказе;
+`upcoming_sessions_test.dart` — время, сортировка, лимит и неизменность входа.
+Существующие тесты перенесены на DTO/контракты без удаления сценариев и assertions.
+
+## Результат рефакторинга 2026-12-02
+
+Аудит A01–A14 отсутствует. Статус каждого из A01, A02, A03, A04, A05, A06, A07,
+A08, A09, A10, A11, A12, A13, A14: не сопоставлен; исправление конкретного замечания
+не заявляется. Основание работ — эта документация, задание и зависимости кода.
+
+Единственное изменение кода вне student и тестов —
+`lib/features/auth/application/user_session_cache.dart`: импорт перемещённого
+AttendanceActionController и сброс currentScheduleProvider. Оно необходимо для
+provider wiring и изоляции студенческого кеша; алгоритмы AuthController,
+репозитории Auth, TokenStore, ApiClient, ApiHandler и SessionCoordinator не менялись.
+Admissions, backend, зависимости, API-пути/методы/payload и политики запросов
+не изменялись. Новый retry изменяющих операций не добавлялся.
+Проверки не заменяют ручную проверку на реальном устройстве и staging API.
+
+### Итоговое дерево и перечень файлов
+
+M — изменён, A — добавлен, R — перенесён; без отметки — существующий неизменённый файл.
+Дерево одновременно служит полным перечнем изменений внутри student.
+
+```text
+lib/features/student/
+├── attendance/
+│   ├── application/
+│   │   ├── attendance_action_controller.dart [A]
+│   │   └── attendance_summary_provider.dart
+│   ├── data/
+│   │   ├── api_attendance_summary_repository.dart [M]
+│   │   └── attendance_dto.dart [A]
+│   ├── domain/
+│   │   ├── attendance_checkin_repository.dart [A]
+│   │   ├── attendance_models.dart [R]
+│   │   ├── attendance_summary_repository.dart
+│   │   └── attendance_summary.dart [M]
+│   └── presentation/
+│       ├── widgets/
+│       │   ├── attendance_score_card.dart [A]
+│       │   ├── attendance_summary_content.dart [A]
+│       │   └── attendance_summary_sections.dart [A]
+│       ├── attendance_panel.dart [R]
+│       ├── attendance_qr_scanner.dart [R]
+│       └── attendance_summary_screen.dart [M]
+├── home/
+│   ├── application/
+│   │   └── upcoming_sessions.dart [A]
+│   └── presentation/
+│       └── student_dashboard_screen.dart [M]
+├── profile/
+│   ├── application/
+│   │   ├── person_card_controller.dart [M]
+│   │   └── profile_photo_controller.dart [M]
+│   ├── data/
+│   │   ├── api_person_card_repository.dart [M]
+│   │   ├── api_profile_photo_repository.dart [M]
+│   │   ├── device_profile_image_picker.dart [A]
+│   │   └── person_card_dto.dart [A]
+│   ├── domain/
+│   │   ├── person_card_failure.dart [A]
+│   │   ├── person_card_repository.dart [A]
+│   │   ├── person_card.dart [M]
+│   │   ├── profile_image_picker.dart [A]
+│   │   ├── profile_photo_repository.dart
+│   │   └── profile_photo.dart [M]
+│   └── presentation/
+│       ├── dialogs/
+│       │   ├── profile_account_dialogs.dart [A]
+│       │   └── profile_field_dialogs.dart [A]
+│       ├── screens/
+│       │   ├── profile_contacts_screen.dart [A]
+│       │   ├── profile_document_screen.dart [A]
+│       │   ├── profile_personal_screen.dart [A]
+│       │   └── profile_study_screen.dart [A]
+│       ├── widgets/
+│       │   ├── profile_contact_fields.dart [A]
+│       │   ├── profile_detail_rows.dart [A]
+│       │   ├── profile_detail_sections.dart [A]
+│       │   ├── profile_identity_fields.dart [A]
+│       │   └── profile_identity_notice.dart [A]
+│       ├── mobile_sessions_screen.dart
+│       ├── profile_card_forms.dart [M]
+│       ├── profile_detail_screens.dart [M]
+│       ├── profile_edit_forms.dart [M]
+│       ├── profile_labels.dart [M]
+│       └── student_profile_screen.dart [M]
+├── schedule/
+│   ├── application/
+│   │   ├── schedule_controller.dart [M]
+│   │   ├── schedule_references_controller.dart [M]
+│   │   └── schedule_repository_providers.dart [A]
+│   ├── data/
+│   │   ├── api_schedule_repository.dart [M]
+│   │   └── schedule_dto.dart [A]
+│   ├── domain/
+│   │   ├── schedule_models.dart [M]
+│   │   ├── schedule_reference_repository.dart [A]
+│   │   ├── schedule_references.dart
+│   │   └── schedule_repository.dart [M]
+│   └── presentation/
+│       ├── widgets/
+│       │   ├── lesson_card.dart [M]
+│       │   ├── lesson_details_sheet.dart [M]
+│       │   ├── schedule_day_strip.dart
+│       │   ├── schedule_header.dart
+│       │   ├── schedule_states.dart [A]
+│       │   └── schedule_week_list.dart
+│       ├── schedule_error_localization.dart [A]
+│       ├── schedule_screen.dart [M]
+│       └── schedule_view_mode.dart
+├── shared/
+│   └── academic_localizations.dart [M]
+├── shell/
+│   └── presentation/
+│       ├── floating_glass_dock.dart
+│       ├── student_shell_navigation.dart
+│       └── student_shell.dart
+└── syllabus/
+    ├── application/
+    │   └── syllabus_providers.dart
+    ├── data/
+    │   ├── api_syllabus_repository.dart [M]
+    │   ├── syllabus_dto.dart [A]
+    │   └── syllabus_json.dart [A]
+    ├── domain/
+    │   ├── syllabus_enrollment_view.dart
+    │   ├── syllabus_failure.dart
+    │   ├── syllabus_models.dart [M]
+    │   └── syllabus_repository.dart
+    └── presentation/
+        ├── widgets/
+        │   ├── curriculum_discipline.dart [A]
+        │   ├── curriculum_plan.dart [A]
+        │   ├── syllabus_content.dart [A]
+        │   ├── syllabus_detail_elements.dart [A]
+        │   ├── syllabus_document_header.dart [A]
+        │   ├── syllabus_information.dart [A]
+        │   ├── syllabus_section_layout.dart [A]
+        │   └── syllabus_topics.dart [A]
+        ├── curriculum_screen.dart [M]
+        ├── syllabus_details_screen.dart [M]
+        ├── syllabus_formatters.dart [A]
+        ├── syllabus_labels.dart [A]
+        ├── syllabus_material_screen.dart [M]
+        └── syllabus_screen.dart
+```
+
+Перемещения:
+
+- `lib/features/student/schedule/domain/attendance_models.dart` → `lib/features/student/attendance/domain/attendance_models.dart`.
+- `lib/features/student/schedule/presentation/attendance_panel.dart` → `lib/features/student/attendance/presentation/attendance_panel.dart`.
+- `lib/features/student/schedule/presentation/attendance_qr_scanner.dart` → `lib/features/student/attendance/presentation/attendance_qr_scanner.dart`.
+
+Удалённые исходные файлы после разделения ответственности:
+
+- `lib/features/student/syllabus/domain/syllabus_json.dart` — преобразования распределены между Data, Presentation и чистой проверкой ссылок в Domain.
+
+Изменения вне дерева student:
+
+```text
+M docs/architecture.md
+M lib/features/auth/application/user_session_cache.dart
+M test/attendance_summary_test.dart
+M test/attendance_test.dart
+M test/person_card_test.dart
+M test/profile_contacts_screen_test.dart
+M test/profile_personal_screen_test.dart
+M test/profile_photo_test.dart
+M test/schedule_test.dart
+M test/student_localization_test.dart
+M test/student_shell_test.dart
+M test/syllabus/syllabus_enrollment_view_test.dart
+M test/syllabus/syllabus_fixture.dart
+M test/syllabus/syllabus_models_test.dart
+A test/person_card_controller_test.dart
+A test/student_architecture_test.dart
+A test/upcoming_sessions_test.dart
+```
+
+### Итоговые проверки
+
+- `flutter gen-l10n` — успешно; изменений ARB/сгенерированных Dart нет.
+- `flutter analyze` — No issues found.
+- `flutter test` — 368 passed: 358 исходных + 10 новых; сценарии не удалены.
+- `git diff --check` — без ошибок.
+- `git status` — только перечисленные изменения; commit/push/merge не выполнялись.
+
+Ограничения: A01–A14 недоступны для сопоставления; статический guard проверяет
+student-граф, а не исключённые модули и все возможности синтаксиса Dart.
+Визуальная регрессия на физических телефонах/планшетах и интеграция с реальным
+сервером не запускались; сохранность UI/API подтверждается переносом без смены
+контрактов и существующими widget/repository/QR/session тестами.
