@@ -19,18 +19,29 @@ class ApiScheduleRepository implements ScheduleRepository {
   final ApiHandler _handler;
 
   Map<String, dynamic> _data(Response<Map<String, dynamic>> response) {
-    final value = response.data?['data'];
+    final value = _payload(response);
     if (value is Map<String, dynamic>) return value;
     throw const ScheduleFailure(null, 'Invalid response');
   }
 
+  Object? _payload(Response<Map<String, dynamic>> response) {
+    final body = response.data;
+    if (body == null ||
+        (body.containsKey('success') && body['success'] != true) ||
+        !body.containsKey('data')) {
+      throw const ScheduleFailure(null, 'Invalid response');
+    }
+    return body['data'];
+  }
+
   List<Map<String, dynamic>> _rows(Object? value) {
-    final raw = value is List
-        ? value
-        : value is Map<String, dynamic>
-        ? (value['items'] ?? value['rows']) as List? ?? const []
-        : const [];
-    return raw.whereType<Map<String, dynamic>>().toList(growable: false);
+    final raw = value is Map<String, dynamic>
+        ? (value['items'] ?? value['rows'])
+        : value;
+    if (raw is! List || raw.any((row) => row is! Map<String, dynamic>)) {
+      throw const ScheduleFailure(null, 'Invalid response');
+    }
+    return raw.cast<Map<String, dynamic>>().toList(growable: false);
   }
 
   @override
@@ -58,12 +69,8 @@ class ApiScheduleRepository implements ScheduleRepository {
         method: 'GET',
         options: protectedSessionOptions,
       );
-      final value = response.data?['data'];
-      final list = value is List
-          ? value
-          : value is Map<String, dynamic>
-          ? (value['items'] as List? ?? const [])
-          : const [];
+      final value = _payload(response);
+      final list = _rows(value);
       return list
           .whereType<Map<String, dynamic>>()
           .map(AcademicTerm.fromJson)
@@ -119,7 +126,7 @@ class ApiScheduleRepository implements ScheduleRepository {
         queryParameters: {'sessionIdEnc': sessionIdEnc},
         options: protectedSessionOptions,
       );
-      final value = response.data?['data'];
+      final value = _payload(response);
       if (value is! Map<String, dynamic>) {
         throw const AttendanceFailure(statusCode: null);
       }
@@ -155,7 +162,7 @@ class ApiScheduleRepository implements ScheduleRepository {
         data: body,
         options: protectedSessionOptions,
       );
-      final value = response.data?['data'];
+      final value = _payload(response);
       if (value is! Map<String, dynamic>) {
         throw const AttendanceFailure(statusCode: null);
       }
@@ -201,7 +208,7 @@ class ApiScheduleRepository implements ScheduleRepository {
         },
         options: protectedSessionOptions,
       );
-      final data = response.data?['data'];
+      final data = _payload(response);
       final container = data is Map<String, dynamic>
           ? data
           : const <String, dynamic>{};
@@ -236,7 +243,7 @@ class ApiScheduleRepository implements ScheduleRepository {
         options: protectedSessionOptions,
       );
       return _mapReferences(
-        _rows(response.data?['data']),
+        _rows(_payload(response)),
         idField: 'roomID_Enc',
         nameFor: (row) => row['roomNumber']?.toString(),
       );
@@ -254,7 +261,7 @@ class ApiScheduleRepository implements ScheduleRepository {
         options: protectedSessionOptions,
       );
       return _mapReferences(
-        _rows(response.data?['data']),
+        _rows(_payload(response)),
         idField: 'staffID_Enc',
         nameFor: (row) {
           final fullName = row['fullName'] as String?;
@@ -276,7 +283,7 @@ class ApiScheduleRepository implements ScheduleRepository {
         options: protectedSessionOptions,
       );
       return _mapReferences(
-        _rows(response.data?['data']),
+        _rows(_payload(response)),
         idField: 'groupID_Enc',
         nameFor: (row) => row['groupName'] as String?,
       );

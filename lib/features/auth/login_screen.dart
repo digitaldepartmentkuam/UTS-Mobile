@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-
 import 'package:flutter_application_1/app/app_navigator_observer.dart';
 import 'package:flutter_application_1/features/auth/application/auth_controller.dart';
 import 'package:flutter_application_1/features/auth/presentation/student_home_screen.dart';
 import 'package:flutter_application_1/l10n/app_localizations.dart';
+import 'package:flutter_application_1/l10n/localization_extensions.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
@@ -67,20 +67,19 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   }
 
   String _errorText(AuthMessage? message) => switch (message) {
-    AuthMessage.invalidRequest => 'Проверьте введённые данные.',
-    AuthMessage.invalidCredentials => 'Неверный логин или пароль.',
-    AuthMessage.forbidden => 'Недостаточно прав для входа.',
-    AuthMessage.routeUnavailable => 'Сервис авторизации недоступен.',
-    AuthMessage.rateLimited =>
-      'Слишком много попыток. Повторите вход немного позже.',
-    AuthMessage.server => 'Сервер временно недоступен. Повторите позже.',
-    AuthMessage.timeout => 'Сервер не ответил вовремя. Проверьте сеть.',
-    AuthMessage.connection => 'Нет подключения к серверу UTS.',
-    AuthMessage.tls => 'Не удалось установить защищённое соединение.',
-    AuthMessage.invalidResponse => 'Сервер вернул неподдерживаемый ответ.',
-    AuthMessage.notStudent =>
-      'Этот раздел доступен только студенческим учётным записям.',
-    _ => 'Не удалось выполнить вход. Повторите попытку.',
+    AuthMessage.invalidRequest => context.l10n.studentUiLoginInvalidRequest,
+    AuthMessage.invalidCredentials =>
+      context.l10n.studentUiLoginInvalidCredentials,
+    AuthMessage.forbidden => context.l10n.studentUiLoginForbidden,
+    AuthMessage.routeUnavailable => context.l10n.studentUiLoginUnavailable,
+    AuthMessage.rateLimited => context.l10n.studentUiLoginRateLimited,
+    AuthMessage.server => context.l10n.studentUiLoginServer,
+    AuthMessage.timeout => context.l10n.studentUiLoginTimeout,
+    AuthMessage.connection => context.l10n.studentUiLoginConnection,
+    AuthMessage.tls => context.l10n.studentUiLoginTls,
+    AuthMessage.invalidResponse => context.l10n.studentUiLoginInvalidResponse,
+    AuthMessage.notStudent => context.l10n.studentUiLoginStudentOnly,
+    _ => context.l10n.studentUiLoginFailed,
   };
 
   @override
@@ -103,7 +102,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final profileSyncFailed = authState.status == AuthStatus.profileSyncFailed;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Вход в UTS')),
+      appBar: AppBar(title: Text(context.l10n.studentUiLoginTitle)),
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -158,13 +157,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           const Icon(Icons.account_circle_outlined, size: 64),
                           const SizedBox(height: 16),
                           Text(
-                            'Студенческий кабинет',
+                            context.l10n.studentUiStudentAccount,
                             textAlign: TextAlign.center,
                             style: Theme.of(context).textTheme.headlineSmall,
                           ),
                           const SizedBox(height: 8),
-                          const Text(
-                            'Используйте действующую учётную запись UTS.',
+                          Text(
+                            context.l10n.studentUiLoginDescription,
                             textAlign: TextAlign.center,
                           ),
                           const SizedBox(height: 28),
@@ -174,13 +173,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             enabled: !loading,
                             textInputAction: TextInputAction.next,
                             autofillHints: const [AutofillHints.username],
-                            decoration: const InputDecoration(
-                              labelText: 'Логин',
+                            decoration: InputDecoration(
+                              labelText: context.l10n.studentUiUsername,
                               border: OutlineInputBorder(),
                               prefixIcon: Icon(Icons.person_outline),
                             ),
                             validator: (value) => value?.trim().isEmpty ?? true
-                                ? 'Введите логин'
+                                ? context.l10n.studentUiEnterUsername
                                 : null,
                           ),
                           const SizedBox(height: 16),
@@ -193,13 +192,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             autofillHints: const [AutofillHints.password],
                             onFieldSubmitted: (_) => _submit(),
                             decoration: InputDecoration(
-                              labelText: 'Пароль',
+                              labelText: context.l10n.studentUiPassword,
                               border: const OutlineInputBorder(),
                               prefixIcon: const Icon(Icons.lock_outline),
                               suffixIcon: IconButton(
                                 tooltip: _obscurePassword
-                                    ? 'Показать пароль'
-                                    : 'Скрыть пароль',
+                                    ? context.l10n.studentUiShowPassword
+                                    : context.l10n.studentUiHidePassword,
                                 onPressed: loading
                                     ? null
                                     : () => setState(
@@ -214,7 +213,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                               ),
                             ),
                             validator: (value) => value?.isEmpty ?? true
-                                ? 'Введите пароль'
+                                ? context.l10n.studentUiEnterPassword
                                 : null,
                           ),
                           if (authState.status == AuthStatus.error) ...[
@@ -241,7 +240,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                       strokeWidth: 2,
                                     ),
                                   )
-                                : const Text('Войти'),
+                                : Text(context.l10n.studentUiSignIn),
                           ),
                           if (authState.status == AuthStatus.error &&
                               authState.message !=
@@ -254,7 +253,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                   : () => ref
                                         .read(authStateProvider.notifier)
                                         .checkSession(),
-                              child: const Text('Повторить проверку сессии'),
+                              child: Text(
+                                context.l10n.studentUiRetrySessionCheck,
+                              ),
                             ),
                           ],
                         ],

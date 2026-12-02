@@ -133,8 +133,13 @@ class AttendanceQrPayload {
   }
 }
 
-/// Не допускает повторную отправку одного QR token в коротком интервале.
+/// Помнит QR, который сервер уже принял или который не удалось разобрать,
+/// чтобы камера не слала его снова. Отказ сервера сюда не попадает:
+/// тот же код можно показать ещё раз.
 class QrSubmissionGate {
   final Set<String> _seen = {};
-  bool accept(String raw) => _seen.add(raw);
+
+  bool alreadyHandled(String raw) => _seen.contains(raw);
+
+  void remember(String raw) => _seen.add(raw);
 }

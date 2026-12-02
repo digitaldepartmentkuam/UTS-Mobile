@@ -118,5 +118,616 @@
   "profilePhotoReplacementRequired": "Your profile photo must be replaced",
   "profileEditData": "Edit profile data", "profileUsername": "Username", "profilePhone": "Phone", "profilePhoneEmptyHint": "Leave empty to keep the current number", "profileUsernameTooShort": "Username must contain at least four characters", "profileUsernameInvalid": "Use Latin letters, digits, dot, underscore or hyphen", "profilePhoneInvalid": "Enter the number as +7XXXXXXXXXX", "profileNoChanges": "No changes", "profileSave": "Save", "profileDataUpdated": "Profile data updated", "profileChangePassword": "Change password", "profileCurrentPassword": "Current password", "profileNewPassword": "New password", "profileConfirmPassword": "Confirm new password", "profileCurrentPasswordRequired": "Enter your current password", "profilePasswordTooShort": "Password must contain at least six characters", "profilePasswordsDoNotMatch": "Passwords do not match", "profilePasswordChanged": "Password changed", "profileInvalidCurrentPassword": "Current password is incorrect", "profileUsernameTaken": "This username is already taken", "profileSessionEnded": "Your session ended. Sign in again.", "profileUpdateForbidden": "You do not have access to update the profile", "profileUpdateRateLimited": "Too many attempts. Try again later.", "profileUpdateTimeout": "The server did not respond in time. Try again.", "profileUpdateConnection": "Could not connect to the UTS server", "profileUpdateServer": "The server is temporarily unavailable", "profileUpdateFailed": "Could not update the profile", "profileUpdateSavedPendingSync": "Your change was saved, but the profile could not be refreshed yet.", "profileRetrySync": "Retry refresh",
   
-  "scheduleLessonsTab": "Lessons", "attendanceOverall": "Overall statistics", "attendanceRate": "Attendance", "attendanceRateWithExcused": "Including excused", "attendanceMarkedCount": "Marks", "attendancePresentCount": "Present", "attendanceLateCount": "Late", "attendanceAbsentCount": "Absent", "attendanceExcusedCount": "Excused", "attendanceMadeUpCount": "Made up", "attendanceBySubject": "By subject", "attendanceHistory": "History", "attendanceNoSubjectStats": "No subject statistics yet", "attendanceNoHistory": "Absence history is empty", "attendanceUnknownSubject": "Subject name unavailable", "attendanceReferencesPartial": "Some subject names are temporarily unavailable.", "attendanceEmptyTitle": "No statistics yet", "attendanceEmptyMessage": "Attendance will appear here after marks are recorded.", "attendanceSummaryUnauthorized": "Your session expired. Sign in again.", "attendanceSummaryForbidden": "You do not have access to attendance statistics.", "attendanceSummaryInvalid": "The server returned invalid data.", "attendanceSummaryNetwork": "Could not load statistics. Check your connection.", "attendanceStatusAbsent": "Absent", "attendanceStatusLate": "Late", "attendanceStatusExcused": "Excused", "attendanceStatusPresent": "Present", "attendanceStatusUnknown": "Unknown status", "attendanceMadeUp": "Made up", "attendanceWeek": "Week {week}", "@attendanceWeek": {"placeholders": {"week": {"type": "int"}}}
+  "scheduleLessonsTab": "Lessons", "attendanceOverall": "Overall statistics", "attendanceRate": "Attendance", "attendanceRateWithExcused": "Including excused", "attendanceMarkedCount": "Attendance records", "attendancePresentCount": "Present", "attendanceLateCount": "Late", "attendanceAbsentCount": "Absent", "attendanceExcusedCount": "Excused", "attendanceMadeUpCount": "Made up", "attendanceBySubject": "By subject", "attendanceHistory": "History", "attendanceNoSubjectStats": "No subject statistics yet", "attendanceNoHistory": "Absence history is empty", "attendanceUnknownSubject": "Subject name unavailable", "attendanceReferencesPartial": "Some subject names are temporarily unavailable.", "attendanceEmptyTitle": "No statistics yet", "attendanceEmptyMessage": "Attendance will appear here after marks are recorded.", "attendanceSummaryUnauthorized": "Your session expired. Sign in again.", "attendanceSummaryForbidden": "You do not have access to attendance statistics.", "attendanceSummaryInvalid": "The server returned invalid data.", "attendanceSummaryNetwork": "Could not load statistics. Check your connection.", "attendanceStatusAbsent": "Absent", "attendanceStatusLate": "Late", "attendanceStatusExcused": "Excused", "attendanceStatusPresent": "Present", "attendanceStatusUnknown": "Unknown status", "attendanceMadeUp": "Made up", "attendanceWeek": "Week {week}", "@attendanceWeek": {"placeholders": {"week": {"type": "int"}}},
+  "studentUiRetry": "Retry",
+  "studentUiCancel": "Cancel",
+  "studentUiSave": "Save",
+  "studentUiClose": "Close",
+  "studentUiEdit": "Edit",
+  "studentUiShow": "Show",
+  "studentUiHide": "Hide",
+  "studentUiDelete": "Delete",
+  "studentUiSend": "Send",
+  "studentUiUnspecified": "Not specified",
+  "studentUiNotSpecified": "not specified",
+  "studentUiNotSpecifiedMasculine": "not specified",
+  "studentUiNotFilled": "not completed",
+  "studentUiNotAssigned": "not assigned",
+  "studentUiPersonalData": "Personal details",
+  "studentUiPersonalSummary": "IIN, date of birth, citizenship and more",
+  "studentUiContacts": "Contact details",
+  "studentUiContactsSummary": "Phone, email and additional contacts",
+  "studentUiIdentityDocument": "Identity document",
+  "studentUiIdentitySummary": "Number, series, issuer and issue date",
+  "studentUiStudy": "Study information",
+  "studentUiStudySummary": "Program, mode of study and entry year",
+  "studentUiEditUsername": "Change username",
+  "studentUiUsername": "Username",
+  "studentUiPhone": "Phone",
+  "studentUiFullName": "Full name",
+  "studentUiIin": "IIN",
+  "studentUiNumber": "number",
+  "studentUiReportError": "Report an error",
+  "studentUiLatinNames": "Name in Latin letters, as in your document",
+  "studentUiLastName": "Last name",
+  "studentUiFirstName": "First name",
+  "studentUiMiddleName": "Patronymic",
+  "studentUiLatinNameHint": "Use Latin letters as in your document. Leave blank to remove the value.",
+  "studentUiLatinHint": "Use Latin letters. Leave blank to remove the value.",
+  "studentUiPreviousNames": "Previous names",
+  "studentUiPreviousLastName": "Previous last name",
+  "studentUiPreviousFirstName": "Previous first name",
+  "studentUiPreviousMiddleName": "Previous patronymic",
+  "studentUiBasic": "Basic information",
+  "studentUiBirthDate": "Date of birth",
+  "studentUiSex": "Sex",
+  "studentUiNationality": "Ethnicity",
+  "studentUiCitizenship": "Citizenship",
+  "studentUiMaritalStatus": "Marital status",
+  "studentUiArrivalBirthplace": "Arrival and place of birth",
+  "studentUiArrivalFrom": "Place of origin",
+  "studentUiArrivalCountry": "Country of origin",
+  "studentUiArrivalRegion": "Region of origin",
+  "studentUiBirthplace": "Place of birth",
+  "studentUiBornAbroad": "Born abroad",
+  "studentUiRegistration": "Registered address",
+  "studentUiLocality": "Locality",
+  "studentUiAddress": "Address",
+  "studentUiLatinOnly": "Use Latin letters only",
+  "studentUiClearValueHint": "Leave blank to remove the value.",
+  "studentUiNoReferenceValues": "No reference values are available.",
+  "studentUiReferenceLoadFailed": "Could not load reference data.",
+  "studentUiDocumentNumber": "Document number",
+  "studentUiNumberEmptyHint": "Leave blank to keep the number unspecified.",
+  "studentUiDeleteNumber": "Remove number",
+  "studentUiCardNotLoaded": "Personal record has not loaded yet.",
+  "studentUiDocument": "Document",
+  "studentUiDocumentUnavailable": "The document is unavailable because the server data key is not configured.",
+  "studentUiDocumentKind": "Document type",
+  "studentUiSeries": "Series",
+  "studentUiIssueDate": "Date of issue",
+  "studentUiValidUntil": "Valid until",
+  "studentUiIssuer": "Issuing authority",
+  "studentUiOtherIssuer": "Issuing authority, if not listed",
+  "studentUiPrimaryContacts": "Primary contacts",
+  "studentUiEmail": "Email",
+  "studentUiAdditionalEmail": "Additional email",
+  "studentUiAdditionalPhone": "Additional phone",
+  "studentUiAdditionalPhoneHint": "For example, +7XXXXXXXXXX. Leave blank to remove the number.",
+  "studentUiHomePhone": "Home phone",
+  "studentUiResidence": "Place of residence",
+  "studentUiSocialNetworks": "Social media",
+  "studentUiSocialHint": "Username or link. Leave blank to remove the value.",
+  "studentUiContactPersons": "Additional contact persons",
+  "studentUiNoContactPersons": "No contact persons added yet",
+  "studentUiContactLimit": "Eight contact persons have already been added.",
+  "studentUiAddContactPerson": "Add contact person",
+  "studentUiGrant": "Educational grant",
+  "studentUiPaid": "Fee-paying",
+  "studentUiProgram": "Degree program",
+  "studentUiProgramCode": "Program code",
+  "studentUiProgramGroup": "Group of degree programs",
+  "studentUiDegree": "Academic degree",
+  "studentUiGroup": "Group",
+  "studentUiCourseYear": "Year of study",
+  "studentUiLanguageOfInstruction": "Language of instruction",
+  "studentUiStudyMode": "Mode of study",
+  "studentUiFunding": "Funding type",
+  "studentUiAdmissionDate": "Admission date",
+  "studentUiAdmissionYear": "Academic year of admission",
+  "studentUiDormitory": "Dormitory",
+  "studentUiEditDormitory": "Update dormitory requirement",
+  "studentUiCardLoadFailed": "Could not load your personal record.",
+  "studentUiYourNotes": "Your requests",
+  "studentUiWaitingReply": "Awaiting a response from the academic office",
+  "studentUiClosedNoReply": "Closed without a response",
+  "studentUiRevealFailed": "Could not display the value.",
+  "studentUiDescribeError": "Describe the error using at least 5 characters.",
+  "studentUiMaxNoteLength": "Use no more than 1000 characters.",
+  "studentUiNoteSent": "Your request was sent to the academic office.",
+  "studentUiNoteHint": "Describe which field is incorrect. Your request will be sent to the academic office.",
+  "studentUiNoteExample": "For example: incorrect date of birth or last name",
+  "studentUiDormitoryQuestion": "Do you need a place in a dormitory?",
+  "studentUiNeeded": "Required",
+  "studentUiNotNeeded": "Not required",
+  "studentUiUsernameHint": "At least 4 characters: Latin letters, digits, a dot, _ or -",
+  "studentUiUsernameShort": "Enter at least 4 characters",
+  "studentUiUsernameInvalid": "Use only Latin letters, digits and . _ -",
+  "studentUiUsernameTaken": "This username is already taken",
+  "studentUiTimeout": "The server did not respond in time",
+  "studentUiConnection": "Could not connect to the server",
+  "studentUiSaveUsernameFailed": "Could not save the username",
+  "studentUiInvalidEmail": "Invalid email address",
+  "studentUiContactChanged": "This contact person has changed. Open the list again.",
+  "studentUiEditPhone": "Change phone number",
+  "studentUiPhoneFormat": "Format: +7XXXXXXXXXX",
+  "studentUiPhoneNumber": "Phone number",
+  "studentUiEnterPhone": "Enter the number as +7XXXXXXXXXX",
+  "studentUiInvalidPhone": "Invalid phone number",
+  "studentUiSavePhoneFailed": "Could not save the phone number",
+  "studentUiEnterFullName": "Enter a full name",
+  "studentUiContactPerson": "Contact person",
+  "studentUiNewContactPerson": "New contact person",
+  "studentUiContactPersonHint": "Specify the relationship, full name and contact details. Other contacts will not change.",
+  "studentUiRelationship": "Relationship",
+  "studentUiContactMethod": "Phone or another way to contact",
+  "studentUiOptionalChoiceHint": "Choose “Not specified” to remove the value.",
+  "studentUiDateClearHint": "You can remove the date to leave the field empty.",
+  "studentUiChooseDate": "Choose a date",
+  "studentUiRemoveDate": "Remove date",
+  "studentUiIinLength": "IIN must contain 12 digits",
+  "studentUiIinEmptyHint": "12 digits. Leave blank to keep the IIN unspecified.",
+  "studentUiDeleteIin": "Remove IIN",
+  "studentUiLocal": "Local (from this city)",
+  "studentUiCame": "From another city",
+  "studentUiYesAbroad": "Yes, abroad",
+  "studentUiNo": "No",
+  "studentUiPersonalUnavailable": "Personal data is unavailable because the server data key is not configured. Values are hidden.",
+  "studentUiPersonalVerified": "The academic office has approved these details. You can no longer edit them yourself. Use the button below to report an error.",
+  "studentUiPersonalLocked": "Personal details cannot be edited at the moment.",
+  "studentUiPersonalWaiting": "Required fields are complete. Your record is awaiting approval by the academic office. You can still edit each field until it is reviewed.",
+  "studentUiPersonalIntro": "Complete each field in its own dialog. Once your Latin name, IIN, date of birth, sex, ethnicity and citizenship are entered, your record will be sent to the academic office for approval.",
+  "studentUiMale": "Male",
+  "studentUiFemale": "Female",
+  "studentUiSingle": "Single",
+  "studentUiMarried": "Married",
+  "studentUiDivorced": "Divorced",
+  "studentUiWidowed": "Widowed",
+  "studentUiIdentityCard": "Identity card",
+  "studentUiPassport": "Passport",
+  "studentUiResidencePermit": "Residence permit",
+  "studentUiBirthCertificate": "Birth certificate",
+  "studentUiOtherDocument": "Other document",
+  "studentUiMother": "Mother",
+  "studentUiFather": "Father",
+  "studentUiGuardian": "Guardian",
+  "studentUiSpouse": "Spouse",
+  "studentUiRelative": "Relative",
+  "studentUiOther": "Other",
+  "studentUiPlaceProvided": "Place provided",
+  "studentUiKazakh": "Kazakh",
+  "studentUiRussian": "Russian",
+  "studentUiEnglish": "English",
+  "studentUiEmptyRecord": "Not completed",
+  "studentUiIncompleteRecord": "Partially completed",
+  "studentUiWaitingRecord": "Awaiting approval by the academic office",
+  "studentUiVerifiedRecord": "Verified by the academic office",
+  "studentUiSyllabusModule": "Course materials",
+  "studentUiSyllabiSubtitle": "Course syllabi",
+  "studentUiSyllabiLoadFailed": "Could not load syllabi",
+  "studentUiNoSyllabi": "No syllabi found",
+  "studentUiSubject": "Subject",
+  "studentUiSyllabusNotCreated": "A syllabus has not been created for this subject yet",
+  "studentUiChooseEnrollment": "Select enrollment type",
+  "studentUiGeneralInfo": "General information",
+  "studentUiCurriculumExtract": "Curriculum extract",
+  "studentUiTeachers": "Instructors",
+  "studentUiTeacher": "Instructor",
+  "studentUiSyllabusAuthor": "Syllabus author",
+  "studentUiLearningOutcomes": "Learning outcomes",
+  "studentUiLearningOutcome": "Learning outcome",
+  "studentUiAssessment": "Assessment",
+  "studentUiLiterature": "Reading list",
+  "studentUiExtraInfo": "Additional information",
+  "studentUiTopicPlan": "Topic outline",
+  "studentUiSyllabusHeading": "SYLLABUS",
+  "studentUiCredits": "Credits",
+  "studentUiDeliveryFormat": "Delivery format",
+  "studentUiStatus": "Status",
+  "studentUiVersion": "Version",
+  "studentUiPrerequisites": "Prerequisites",
+  "studentUiPostrequisites": "Postrequisites",
+  "studentUiCourseAim": "Course aims and objectives",
+  "studentUiCourseDescription": "Course description",
+  "studentUiCompetencies": "Competencies",
+  "studentUiAssessmentMethods": "Assessment methods",
+  "studentUiResearchTasks": "Research skills assignments",
+  "studentUiTeachingApproaches": "Teaching methods and approaches",
+  "studentUiSpecialNeeds": "Support for students with additional needs",
+  "studentUiCoursePolicy": "Course policy",
+  "studentUiExtract": "Extract",
+  "studentUiLectures": "Lectures",
+  "studentUiPractice": "Practical classes",
+  "studentUiLabs": "Laboratory classes",
+  "studentUiLabAbbreviation": "Lab",
+  "studentUiIndependentWithTeacher": "Instructor-guided independent study",
+  "studentUiIndependentStudy": "Independent study",
+  "studentUiTotalHours": "Total hours",
+  "studentUiMaxPoints": "Maximum points",
+  "studentUiPracticalClasses": "Practical classes",
+  "studentUiLaboratoryClasses": "Laboratory classes",
+  "studentUiIndependentWork": "Independent study",
+  "studentUiTeacherGuidedWork": "Instructor-guided independent study",
+  "studentUiOtherClasses": "Other classes",
+  "studentUiTeachingMethod": "Teaching method",
+  "studentUiDeadline": "Deadline",
+  "studentUiSubmissionFormat": "Submission format",
+  "studentUiHours": "Hours",
+  "studentUiUntitledTopic": "Untitled topic",
+  "studentUiResource": "Resource",
+  "studentUiTopicMaterial": "Topic material",
+  "studentUiOpenMaterial": "Open material",
+  "studentUiLinkFailed": "Could not open the link",
+  "studentUiSyllabusExpired": "Your session expired. Sign in again.",
+  "studentUiSyllabusForbidden": "You do not have access to this syllabus.",
+  "studentUiSyllabusNotFound": "Syllabus not found. It may have been removed or moved.",
+  "studentUiServerUnavailable": "The server is temporarily unavailable. Try again later.",
+  "studentUiRequestRejected": "The server could not complete the request.",
+  "studentUiNoInternet": "Could not connect to the server. Check your internet connection.",
+  "studentUiRequestTimeout": "The server did not respond in time. Try again.",
+  "studentUiRequestCancelled": "The request was cancelled. Try again.",
+  "studentUiInvalidResponse": "The server returned invalid data.",
+  "studentUiSyllabusLoadFailed": "Could not load the syllabus.",
+  "studentUiSectionEmpty": "No data in this section yet",
+  "studentUiInPerson": "In person",
+  "studentUiRemote": "Online",
+  "studentUiBlended": "Blended",
+  "studentUiDraft": "Draft",
+  "studentUiUnderReview": "Under review",
+  "studentUiApproved": "Approved",
+  "studentUiReturned": "Returned",
+  "studentUiArchived": "Archived",
+  "studentUiRequiredReading": "Required reading",
+  "studentUiFurtherReading": "Further reading",
+  "studentUiElectronicResource": "Electronic resource",
+  "studentUiStudyMaterial": "Learning material",
+  "studentUiLessonMaterial": "Class material",
+  "studentUiDemoMaterial": "DEMO MATERIAL",
+  "studentUiAboutMaterial": "About this material",
+  "studentUiDemoMaterialDescription": "This is a sample learning material layout. Notes, instructor materials and syllabus links will appear here. The current content is for demonstration.",
+  "studentUiLessonGoals": "Class objectives",
+  "studentUiGoalConcepts": "Understand the main concepts and terms of the topic.",
+  "studentUiGoalPractice": "Explore how theory applies to learning and practical work.",
+  "studentUiGoalDiscussion": "Prepare for discussion and review questions.",
+  "studentUiNotes": "Notes",
+  "studentUiKeyIdea": "Key idea",
+  "studentUiMaterialGuideTitle": "How to use this material",
+  "studentUiMaterialGuide": "Read the brief notes, write down unfamiliar terms and answer the questions below. Discuss examples with your instructor and clarify any uncertainties in class.",
+  "studentUiFromSyllabus": "From the syllabus",
+  "studentUiCheckYourself": "Check your understanding",
+  "studentUiQuestionConcepts": "What are the main concepts in this topic?",
+  "studentUiQuestionExample": "How would you explain the topic using your own example?",
+  "studentUiQuestionFurther": "Which questions need further study?",
+  "studentUiAssignment": "Assignment",
+  "studentUiDemoAssignment": "Outline the topic and write down three main conclusions. Prepare one example for discussion in class.",
+  "studentUiCurriculum": "Curriculum",
+  "studentUiCurriculumLoadFailed": "Could not load the curriculum",
+  "studentUiCurriculumEmpty": "No subjects in the curriculum",
+  "studentUiSemesterEmpty": "No subjects in this semester",
+  "studentUiSemesterUnspecified": "Semester not specified",
+  "studentUiCurrentSemester": "Current semester",
+  "studentUiSyllabusNotApproved": "The syllabus for this subject has not been approved yet",
+  "studentUiChooseSyllabus": "Select a syllabus",
+  "studentUiNavigation": "Main navigation",
+  "studentUiStudentEntry": "Sign in to your account",
+  "studentUiLessonTypeUnknown": "Class type not specified",
+  "studentUiLecture": "Lecture",
+  "studentUiLaboratory": "Laboratory class",
+  "studentUiSeminar": "Seminar",
+  "studentUiTorchOff": "Turn flashlight off",
+  "studentUiTorchOn": "Turn flashlight on",
+  "studentUiPointCamera": "Point the camera at the QR code inside the frame",
+  "studentUiReferencesPartial": "Some names are temporarily unavailable",
+  "studentUiWeekDatesMissing": "Week dates unavailable",
+  "studentUiIncompleteGrid": "The server returned an incomplete calendar grid.",
+  "studentUiEmptyDayUnconfirmed": "Could not confirm that the day is free",
+  "studentUiInvalidScheduleData": "Some schedule entries contain invalid dates or groups.",
+  "studentUiDayFree": "There are no classes on the selected day.",
+  "studentUiScheduleForbidden": "You do not have access to the schedule",
+  "studentUiWeekUnavailable": "Academic week unavailable",
+  "studentUiScheduleLoadFailed": "Could not load the schedule",
+  "studentUiScheduleHttpForbidden": "The server denied access (403).",
+  "studentUiScheduleHttpInvalid": "The server rejected the request parameters (400).",
+  "studentUiCheckConnectionRetry": "Check your connection and try again.",
+  "studentUiLessonCancelled": "Cancelled",
+  "studentUiLessonMoved": "Rescheduled",
+  "studentUiSubjectLoading": "Loading subject name…",
+  "studentUiSubjectReferencesUnavailable": "Subject reference data unavailable",
+  "studentUiSubjectNameMissing": "Subject name not found",
+  "studentUiRoomUnassigned": "Room not assigned",
+  "studentUiRoomLoading": "Loading room…",
+  "studentUiRoomReferencesUnavailable": "Room reference data unavailable",
+  "studentUiRoomMissing": "Room number not found",
+  "studentUiTeacherUnassigned": "Instructor not assigned",
+  "studentUiTeacherLoading": "Loading instructor…",
+  "studentUiTeacherReferencesUnavailable": "Instructor reference data unavailable",
+  "studentUiTeacherMissing": "Instructor name not found",
+  "studentUiGroupLoading": "Loading group name…",
+  "studentUiGroupReferencesUnavailable": "Group reference data unavailable",
+  "studentUiGroupMissing": "Group name not found",
+  "studentUiStudyGroup": "Study group",
+  "studentUiAllSubgroups": " · All active subgroups",
+  "studentUiSubgroup": " · Subgroup",
+  "studentUiDateTime": "Date and time",
+  "studentUiRoom": "Room",
+  "studentUiStudyGroups": "Study groups",
+  "studentUiGroupsUnspecified": "Groups not specified",
+  "studentUiSyllabusSearching": "Looking for the subject syllabus…",
+  "studentUiMaterialsLoadFailed": "Could not load course materials",
+  "studentUiSubjectSyllabusMissing": "No syllabus found for this subject",
+  "studentUiMultipleSyllabi": "Multiple versions. Select an enrollment type",
+  "studentUiOpenSubjectSyllabus": "Open the subject syllabus",
+  "studentUiLoginInvalidRequest": "Check the details you entered.",
+  "studentUiLoginInvalidCredentials": "Incorrect username or password.",
+  "studentUiLoginForbidden": "You do not have permission to sign in.",
+  "studentUiLoginUnavailable": "The sign-in service is unavailable.",
+  "studentUiLoginRateLimited": "Too many attempts. Try signing in again later.",
+  "studentUiLoginServer": "The server is temporarily unavailable. Try again later.",
+  "studentUiLoginTimeout": "The server did not respond in time. Check your connection.",
+  "studentUiLoginConnection": "Could not connect to the UTS server.",
+  "studentUiLoginTls": "Could not establish a secure connection.",
+  "studentUiLoginInvalidResponse": "The server returned an unsupported response.",
+  "studentUiLoginStudentOnly": "This section is available to student accounts only.",
+  "studentUiLoginFailed": "Could not sign in. Try again.",
+  "studentUiLoginTitle": "Sign in to UTS",
+  "studentUiStudentAccount": "Student account",
+  "studentUiLoginDescription": "Use your existing UTS account.",
+  "studentUiEnterUsername": "Enter your username",
+  "studentUiPassword": "Password",
+  "studentUiShowPassword": "Show password",
+  "studentUiHidePassword": "Hide password",
+  "studentUiEnterPassword": "Enter your password",
+  "studentUiSignIn": "Sign in",
+  "studentUiRetrySessionCheck": "Check session again",
+  "studentUiLatinLastName": "last name in Latin letters",
+  "studentUiLatinFirstName": "first name in Latin letters",
+  "studentUiLatinMiddleName": "patronymic in Latin letters",
+  "studentUiPreviousLastNameField": "previous last name",
+  "studentUiPreviousFirstNameField": "previous first name",
+  "studentUiPreviousMiddleNameField": "previous patronymic",
+  "studentUiBirthDateField": "date of birth",
+  "studentUiSexField": "sex",
+  "studentUiNationalityField": "ethnicity",
+  "studentUiCitizenshipField": "citizenship",
+  "studentUiMaritalStatusField": "marital status",
+  "studentUiArrivalCountryField": "country of origin",
+  "studentUiArrivalRegionField": "region of origin",
+  "studentUiBirthplaceField": "place of birth",
+  "studentUiRegisteredLocality": "registered locality",
+  "studentUiRegisteredAddress": "registered address",
+  "studentUiDocumentKindField": "document type",
+  "studentUiDocumentNumberField": "document number",
+  "studentUiSeriesField": "series",
+  "studentUiIssueDateField": "date of issue",
+  "studentUiValidityField": "validity period",
+  "studentUiIssuerField": "issuing authority",
+  "studentUiEmailField": "email",
+  "studentUiOtherEmailField": "additional email",
+  "studentUiOtherPhoneField": "additional phone",
+  "studentUiHomePhoneField": "home phone",
+  "studentUiResidentialLocality": "residential locality",
+  "studentUiResidentialAddress": "residential address",
+  "studentUiContactPersonsField": "contact persons",
+  "studentUiDormitoryField": "dormitory",
+  "studentUiApprovalMissing": "{intro} Still required: {fields}.",
+  "@studentUiApprovalMissing": {
+    "placeholders": {
+      "intro": {
+        "type": "String"
+      },
+      "fields": {
+        "type": "String"
+      }
+    }
+  },
+  "studentUiExistingNumber": "Current value: {value}. Leaving the field blank keeps it.",
+  "@studentUiExistingNumber": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "studentUiGrantType": "Grant: {value}",
+  "@studentUiGrantType": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "studentUiVerifiedOn": "Approved on {date}",
+  "@studentUiVerifiedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "studentUiReply": "Response: {text}",
+  "@studentUiReply": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "studentUiMaxContacts": "No more than {count} contact persons.",
+  "@studentUiMaxContacts": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "studentUiInvalidIin": "Invalid IIN. Check the digits you entered.",
+  "studentUiIinMismatch": "The IIN does not match the date of birth or sex. Check these details.",
+  "studentUiIinTaken": "This IIN is already used in another verified record.",
+  "studentUiCheckFields": "Check the information in the fields.",
+  "studentUiTooManyNotes": "Three requests have already been sent. Wait for the academic office to respond.",
+  "studentUiActionForbidden": "You do not have permission to perform this action.",
+  "studentUiSaveFailed": "Could not save. Try again.",
+  "studentUiInvalidFields": "Check these fields: {fields}.",
+  "@studentUiInvalidFields": {
+    "placeholders": {
+      "fields": {
+        "type": "String"
+      }
+    }
+  },
+  "studentUiCreditCount": "{count, plural, one{{count} credit} other{{count} credits}}",
+  "@studentUiCreditCount": {
+    "placeholders": {
+      "count": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "studentUiSectionCount": "{count, plural, one{{count} section} other{{count} sections}}",
+  "@studentUiSectionCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "studentUiDisciplineCount": "{count, plural, one{{count} subject} other{{count} subjects}}",
+  "@studentUiDisciplineCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "studentUiSemesterNumber": "Semester {number}",
+  "@studentUiSemesterNumber": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "studentUiCreditValue": "Credits: {value}",
+  "@studentUiCreditValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "studentUiWeekLoadFailed": "Could not load the week. Check your connection.",
+  "studentUiWeekHttpFailed": "Could not load the week (HTTP {status})",
+  "@studentUiWeekHttpFailed": {
+    "placeholders": {
+      "status": {
+        "type": "int"
+      }
+    }
+  },
+  "studentUiSemesterHeader": "Semesters: {value}",
+  "@studentUiSemesterHeader": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "studentUiVersionValue": "Version {value}",
+  "@studentUiVersionValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "studentUiYearNumber": "Year {value}",
+  "@studentUiYearNumber": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "studentUiAssessmentForm": "Assessment type: {value}",
+  "@studentUiAssessmentForm": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "studentUiWeekRange": "Weeks {from}–{to}",
+  "@studentUiWeekRange": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "studentUiWeekNumber": "Week {value}",
+  "@studentUiWeekNumber": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "studentUiHourValue": "{value} h",
+  "@studentUiHourValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "studentUiSemesterCredits": "{semester} · {credits}",
+  "@studentUiSemesterCredits": {
+    "placeholders": {
+      "semester": {
+        "type": "String"
+      },
+      "credits": {
+        "type": "String"
+      }
+    }
+  },
+  "studentUiVariant": "Version {number}",
+  "@studentUiVariant": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "studentUiTopicOverview": "The topic “{title}” is explored through key definitions, examples and a sequence of activities. Study the concepts, compare approaches and draw your own conclusion.",
+  "@studentUiTopicOverview": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "studentUiDeadlineValue": "Deadline: {value}",
+  "@studentUiDeadlineValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "studentUiSyllabusNumber": "Syllabus {number}",
+  "@studentUiSyllabusNumber": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "studentUiToday": "Today",
+  "studentUiTomorrow": "Tomorrow",
+  "studentUiLessonSlot": "Class period {number}",
+  "@studentUiLessonSlot": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+
+  "studentUiCurriculumSubtitle": "Subjects and hours"
+
 }

@@ -56,10 +56,16 @@ class ApiAuthRepository implements AuthRepository {
         refreshToken: tokens.$2,
       );
       // The repository owns the single post-login profile request.
-      return await getCurrentUser();
+      try {
+        return await getCurrentUser();
+      } on AuthFailure catch (failure) {
+        throw AuthLoginProfileSyncFailure(failure);
+      }
     } on ApiTransportException catch (error) {
       throw _mapLoginFailure(error);
     } on AuthFailure {
+      rethrow;
+    } on AuthLoginProfileSyncFailure {
       rethrow;
     } catch (_) {
       throw const AuthFailure(AuthFailureType.invalidResponse);

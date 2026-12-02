@@ -172,6 +172,20 @@ class AuthController extends Notifier<AuthState> {
       }
       state = AuthState.authenticated(loginUser);
       return loginUser;
+    } on AuthLoginProfileSyncFailure catch (error) {
+      if (!ref.read(sessionCoordinatorProvider).isCurrent(generation)) {
+        return null;
+      }
+
+      final failure = error.failure;
+
+      if (failure.type == AuthFailureType.sessionExpired) {
+        await _endSession(generation, notifyServer: false);
+      } else {
+        state = AuthState.profileSyncFailed(_messageFor(failure.type));
+      }
+
+      return null;
     } on AuthFailure catch (failure) {
       if (!ref.read(sessionCoordinatorProvider).isCurrent(generation)) {
         return null;
@@ -214,6 +228,7 @@ class AuthController extends Notifier<AuthState> {
         await _discardNonStudentSession(repository);
         return null;
       }
+      invalidateUserSessionCache(ref);
       state = AuthState.authenticated(user);
       return user;
     } on AuthFailure catch (failure) {

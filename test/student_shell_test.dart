@@ -18,6 +18,7 @@ import 'package:flutter_application_1/features/student/schedule/application/sche
 import 'package:flutter_application_1/features/student/profile/application/profile_photo_controller.dart';
 import 'package:flutter_application_1/features/student/profile/domain/profile_photo.dart';
 import 'package:flutter_application_1/features/student/profile/domain/profile_photo_repository.dart';
+import 'package:flutter_application_1/features/student/profile/presentation/student_profile_screen.dart';
 import 'package:flutter_application_1/features/student/schedule/domain/attendance_models.dart';
 import 'package:flutter_application_1/features/student/schedule/domain/schedule_models.dart';
 import 'package:flutter_application_1/features/student/schedule/domain/schedule_references.dart';
@@ -28,6 +29,12 @@ import 'package:flutter_application_1/features/student/shell/presentation/studen
 import 'package:flutter_application_1/l10n/app_localizations.dart';
 import 'package:flutter_application_1/shared/widgets/global_settings_button.dart';
 import 'package:flutter_application_1/shared/widgets/global_settings_overlay.dart';
+
+/// Прокрутка вниз прячет нижнюю панель. Она возвращается сама через две секунды.
+Future<void> _revealDock(WidgetTester tester) async {
+  await tester.pump(const Duration(seconds: 2));
+  await tester.pumpAndSettle();
+}
 
 class _AuthRepo implements AuthRepository {
   int logoutCalls = 0;
@@ -223,8 +230,33 @@ Future<(ProviderContainer, _AuthRepo, _ScheduleRepo, _SummaryRepo)> _pumpShell(
 }
 
 void main() {
+  testWidgets('existing Dock stays usable on wide screens and after resizing', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(1280, 900);
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final (container, _, repo, _) = await _pumpShell(tester);
+    addTearDown(container.dispose);
+    expect(find.byKey(const Key('student-navigation-bar')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('student-tab-schedule')));
+    await tester.pumpAndSettle();
+    final calls = repo.gridCalls;
+    await tester.tap(find.byKey(const Key('student-tab-profile')));
+    await tester.pumpAndSettle();
+    expect(find.text('Test Student'), findsWidgets);
+    tester.view.physicalSize = const Size(390, 844);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('student-navigation-bar')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('student-tab-schedule')));
+    await tester.pumpAndSettle();
+    expect(repo.gridCalls, calls);
+    expect(tester.takeException(), isNull);
+  });
+
   test('uses the centralized UTS brand color', () {
-    expect(AppColors.primary, const Color(0xFF2456B8));
+    expect(AppColors.primary, const Color(0xFF0F52BA));
   });
 
   testWidgets('switches three tabs and keeps schedule state without reload', (
@@ -232,10 +264,36 @@ void main() {
   ) async {
     final (container, _, repository, _) = await _pumpShell(tester);
     addTearDown(container.dispose);
-    expect(find.byType(NavigationBar), findsOneWidget);
+    final dock = find.byKey(const Key('student-navigation-bar'));
+    expect(dock, findsOneWidget);
+    final dockRect = tester.getRect(dock);
+    expect(
+      dockRect.bottom,
+      closeTo(
+        tester.view.physicalSize.height / tester.view.devicePixelRatio - 10,
+        1,
+      ),
+    );
+    expect(dockRect.left, greaterThanOrEqualTo(24));
+    final scheduleTile = tester.getRect(
+      find.byKey(const Key('dashboard-schedule-service')),
+    );
+    final attendanceTile = tester.getRect(
+      find.byKey(const Key('dashboard-attendance-service')),
+    );
+    final addTile = tester.getRect(
+      find.byKey(const Key('dashboard-curriculum-service')),
+    );
+    expect(scheduleTile.width, closeTo(attendanceTile.width, .1));
+    expect(addTile.width, closeTo(scheduleTile.width, .1));
+    expect(attendanceTile.top, closeTo(scheduleTile.top, .1));
+    expect(addTile.top, closeTo(scheduleTile.top, .1));
+    expect(addTile.left, greaterThan(attendanceTile.right));
     await tester.tap(find.byKey(const Key('student-tab-schedule')));
     await tester.pumpAndSettle();
     final initialCalls = repository.gridCalls;
+    await tester.tap(find.byKey(const Key('schedule-view-day')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('schedule-day-0')));
     await tester.pump();
     expect(
@@ -278,11 +336,18 @@ void main() {
     await tester.scrollUntilVisible(
       find.byKey(const Key('profile-language')),
       300,
+      scrollable: find
+          .descendant(
+            of: find.byType(StudentProfileScreen),
+            matching: find.byType(Scrollable),
+          )
+          .first,
     );
     await tester.pumpAndSettle();
     await tester.tap(find.text('ҚАЗ'));
     await tester.pumpAndSettle();
     expect(container.read(localeProvider)?.languageCode, 'kk');
+    await _revealDock(tester);
     await tester.tap(find.byKey(const Key('student-tab-home')));
     await tester.pumpAndSettle();
     expect(find.text('Университет сервистері'), findsOneWidget);
@@ -343,6 +408,8 @@ void main() {
 
       await tester.tap(find.byKey(const Key('schedule-next-week')));
       await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('schedule-view-day')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('schedule-day-0')));
       await tester.pump();
       await tester.drag(
@@ -362,6 +429,7 @@ void main() {
       final selectedWeek = container.read(scheduleProvider).requireValue.week;
       expect(schedule.gridCalls, initialGridCalls + 1);
 
+      await _revealDock(tester);
       await tester.tap(find.byKey(const Key('student-tab-home')));
       await tester.pumpAndSettle();
       await tester.ensureVisible(
@@ -434,7 +502,7 @@ void main() {
     addTearDown(container.dispose);
     await tester.tap(find.byKey(const Key('student-tab-schedule')));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('schedule-view-week-list')));
+    await tester.tap(find.byKey(const Key('schedule-view-day')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('student-tab-profile')));
     await tester.pumpAndSettle();
@@ -462,7 +530,7 @@ void main() {
             find.byKey(const Key('schedule-view-mode-switch')),
           )
           .selected,
-      {ScheduleViewMode.day},
+      {ScheduleViewMode.weekList},
     );
   });
 

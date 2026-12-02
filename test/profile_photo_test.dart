@@ -74,7 +74,7 @@ class _AuthRepo implements AuthRepository {
   }
 
   @override
-  Future<AuthUser?> restoreSession() async => user;
+  Future<AuthUser?> restoreSession() async => getCurrentUser();
 
   @override
   Future<AuthUser> login(String username, String password) async => user;
@@ -212,6 +212,47 @@ final _file = ProfilePhotoFile(
 );
 
 void main() {
+  for (final body in <Object>[
+    {},
+    {'data': null},
+    {'data': {}},
+    {'data': []},
+    {
+      'data': {'photoChangeRequested': 'false'},
+    },
+    {
+      'data': {'replacementRequired': false, 'reason': 5},
+    },
+    {
+      'success': false,
+      'data': {'replacementRequired': false},
+    },
+  ]) {
+    test(
+      'photo state rejects unknown or malformed data ${jsonEncode(body)}',
+      () async {
+        final adapter = _Adapter((_) async => _json(200, body));
+        await expectLater(
+          ApiProfilePhotoRepository(_dio(adapter)).getState(),
+          throwsA(isA<ProfilePhotoFailure>()),
+        );
+      },
+    );
+  }
+  test('explicit negative photo state remains valid', () async {
+    final adapter = _Adapter(
+      (_) async => _json(200, {
+        'data': {'photoChangeRequested': false},
+      }),
+    );
+    expect(
+      (await ApiProfilePhotoRepository(
+        _dio(adapter),
+      ).getState()).replacementRequired,
+      isFalse,
+    );
+  });
+
   test('extracts only safe image file names from relative photoUrl', () {
     expect(
       profilePhotoFileName('/uploads/profile/student.webp'),

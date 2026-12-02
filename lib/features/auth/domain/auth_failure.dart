@@ -22,3 +22,9 @@ class AuthFailure implements Exception {
   final String? message;
   final int? statusCode;
 }
+
+class AuthLoginProfileSyncFailure implements Exception {
+  const AuthLoginProfileSyncFailure(this.failure);
+
+  final AuthFailure failure;
+}

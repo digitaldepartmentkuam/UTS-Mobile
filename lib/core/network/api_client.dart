@@ -6,15 +6,20 @@ import 'package:flutter_application_1/core/network/token_store.dart';
 
 /// Единственный HTTP-клиент приложения, привязанный к поколению сессии.
 class ApiClient {
-  ApiClient({TokenStore? tokenStore, SessionCoordinator? coordinator})
-    : tokenStore = tokenStore ?? SecureTokenStore(),
-      coordinator = coordinator ?? SessionCoordinator() {
+  ApiClient({
+    TokenStore? tokenStore,
+    SessionCoordinator? coordinator,
+    Dio? refreshDio,
+  }) : tokenStore = tokenStore ?? SecureTokenStore(),
+       coordinator = coordinator ?? SessionCoordinator(),
+       _refreshDio = refreshDio ?? Dio(_baseOptions()) {
     generation = this.coordinator.generation;
     dio = Dio(_baseOptions());
     dio.interceptors.add(_authInterceptor());
   }
 
   late final Dio dio;
+  final Dio _refreshDio;
   final TokenStore tokenStore;
   final SessionCoordinator coordinator;
   late final int generation;
@@ -155,7 +160,7 @@ class ApiClient {
     }
     if (_ambiguousRefreshToken == refreshToken) return false;
     try {
-      final response = await Dio(_baseOptions()).post<Map<String, dynamic>>(
+      final response = await _refreshDio.post<Map<String, dynamic>>(
         '/api/auth/mobile/refresh',
         data: {'refreshToken': refreshToken},
       );
@@ -215,5 +220,8 @@ class ApiClient {
     error: 'Request belongs to an expired session generation',
   );
 
-  void dispose() => dio.close(force: true);
+  void dispose() {
+    dio.close(force: true);
+    _refreshDio.close(force: true);
+  }
 }

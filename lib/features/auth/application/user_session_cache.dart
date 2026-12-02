@@ -1,9 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../student/attendance/application/attendance_summary_provider.dart';
+import '../../student/profile/application/person_card_controller.dart';
 import '../../student/profile/application/profile_photo_controller.dart';
 import '../../student/schedule/application/schedule_controller.dart';
 import '../../student/schedule/application/schedule_references_controller.dart';
+import '../../student/syllabus/application/syllabus_providers.dart';
 
 void invalidateUserSessionCache(Ref ref) {
   ref.invalidate(scheduleProvider);
@@ -14,4 +16,9 @@ void invalidateUserSessionCache(Ref ref) {
   ref.invalidate(profilePhotoBytesProvider);
   ref.invalidate(profilePhotoRequirementProvider);
   ref.invalidate(profilePhotoControllerProvider);
+  ref.invalidate(personCardProvider);
+  ref.invalidate(cardListsProvider);
+  ref.invalidate(syllabusListProvider);
+  ref.invalidate(curriculumProvider);
+  ref.invalidate(syllabusDetailsProvider);
 }

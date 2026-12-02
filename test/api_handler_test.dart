@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:flutter_application_1/core/network/api_client.dart';
 import 'package:flutter_application_1/core/network/api_handler.dart';
+import 'package:flutter_application_1/core/network/token_store.dart';
 import 'package:flutter_application_1/core/network/session_coordinator.dart';
 import 'package:flutter_application_1/features/admissions/programs/data/api_program_repository.dart';
 
@@ -334,6 +335,7 @@ void main() {
       final coordinator = SessionCoordinator();
       addTearDown(coordinator.dispose);
       final client = ApiClient(
+        tokenStore: MemoryTokenStore(),
         coordinator: coordinator,
       );
       final adapter = _DeferredAdapter();

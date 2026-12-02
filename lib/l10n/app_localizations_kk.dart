@@ -874,7 +874,7 @@ class AppLocalizationsKk extends AppLocalizations {
   String get attendanceAbsentCount => 'Қатыспады';
 
   @override
-  String get attendanceExcusedCount => 'Себепті';
+  String get attendanceExcusedCount => 'Себепті босату';
 
   @override
   String get attendanceMadeUpCount => 'Өтелді';
@@ -926,7 +926,7 @@ class AppLocalizationsKk extends AppLocalizations {
   String get attendanceStatusLate => 'Кешікті';
 
   @override
-  String get attendanceStatusExcused => 'Себепті';
+  String get attendanceStatusExcused => 'Себепті босату';
 
   @override
   String get attendanceStatusPresent => 'Қатысты';
@@ -941,4 +941,1386 @@ class AppLocalizationsKk extends AppLocalizations {
   String attendanceWeek(int week) {
     return '$week-апта';
   }
+
+  @override
+  String get studentUiRetry => 'Қайталау';
+
+  @override
+  String get studentUiCancel => 'Бас тарту';
+
+  @override
+  String get studentUiSave => 'Сақтау';
+
+  @override
+  String get studentUiClose => 'Жабу';
+
+  @override
+  String get studentUiEdit => 'Өзгерту';
+
+  @override
+  String get studentUiShow => 'Көрсету';
+
+  @override
+  String get studentUiHide => 'Жасыру';
+
+  @override
+  String get studentUiDelete => 'Жою';
+
+  @override
+  String get studentUiSend => 'Жіберу';
+
+  @override
+  String get studentUiUnspecified => 'Көрсетілмеген';
+
+  @override
+  String get studentUiNotSpecified => 'көрсетілмеген';
+
+  @override
+  String get studentUiNotSpecifiedMasculine => 'көрсетілмеген';
+
+  @override
+  String get studentUiNotFilled => 'толтырылмаған';
+
+  @override
+  String get studentUiNotAssigned => 'тағайындалмаған';
+
+  @override
+  String get studentUiPersonalData => 'Жеке деректер';
+
+  @override
+  String get studentUiPersonalSummary =>
+      'ЖСН, туған күні, азаматтығы және т.б.';
+
+  @override
+  String get studentUiContacts => 'Байланыс деректері';
+
+  @override
+  String get studentUiContactsSummary =>
+      'Телефон, пошта және қосымша байланыс деректері';
+
+  @override
+  String get studentUiIdentityDocument => 'Жеке басты куәландыратын құжат';
+
+  @override
+  String get studentUiIdentitySummary =>
+      'Нөмірі, сериясы, берген орган және берілген күні';
+
+  @override
+  String get studentUiStudy => 'Оқу туралы мәліметтер';
+
+  @override
+  String get studentUiStudySummary =>
+      'Бағдарлама, оқу нысаны, оқуға түскен жыл';
+
+  @override
+  String get studentUiEditUsername => 'Логинді өзгерту';
+
+  @override
+  String get studentUiUsername => 'Логин';
+
+  @override
+  String get studentUiPhone => 'Телефон';
+
+  @override
+  String get studentUiFullName => 'Аты-жөні';
+
+  @override
+  String get studentUiIin => 'ЖСН';
+
+  @override
+  String get studentUiNumber => 'нөмір';
+
+  @override
+  String get studentUiReportError => 'Қате туралы хабарлау';
+
+  @override
+  String get studentUiLatinNames =>
+      'Құжаттағыдай латын әріптерімен жазылған аты-жөні';
+
+  @override
+  String get studentUiLastName => 'Тегі';
+
+  @override
+  String get studentUiFirstName => 'Аты';
+
+  @override
+  String get studentUiMiddleName => 'Әкесінің аты';
+
+  @override
+  String get studentUiLatinNameHint =>
+      'Құжаттағыдай латын әріптерімен жазыңыз. Өрісті бос қалдырсаңыз, мәні жойылады.';
+
+  @override
+  String get studentUiLatinHint =>
+      'Латын әріптерімен жазыңыз. Өрісті бос қалдырсаңыз, мәні жойылады.';
+
+  @override
+  String get studentUiPreviousNames => 'Бұрынғы аты-жөні';
+
+  @override
+  String get studentUiPreviousLastName => 'Бұрынғы тегі';
+
+  @override
+  String get studentUiPreviousFirstName => 'Бұрынғы аты';
+
+  @override
+  String get studentUiPreviousMiddleName => 'Бұрынғы әкесінің аты';
+
+  @override
+  String get studentUiBasic => 'Негізгі мәліметтер';
+
+  @override
+  String get studentUiBirthDate => 'Туған күні';
+
+  @override
+  String get studentUiSex => 'Жынысы';
+
+  @override
+  String get studentUiNationality => 'Ұлты';
+
+  @override
+  String get studentUiCitizenship => 'Азаматтығы';
+
+  @override
+  String get studentUiMaritalStatus => 'Отбасылық жағдайы';
+
+  @override
+  String get studentUiArrivalBirthplace => 'Келген жері және туған жері';
+
+  @override
+  String get studentUiArrivalFrom => 'Қай жерден келді';
+
+  @override
+  String get studentUiArrivalCountry => 'Келген елі';
+
+  @override
+  String get studentUiArrivalRegion => 'Келген өңірі';
+
+  @override
+  String get studentUiBirthplace => 'Туған жері';
+
+  @override
+  String get studentUiBornAbroad => 'Шетелде туған';
+
+  @override
+  String get studentUiRegistration => 'Тіркелген мекенжайы';
+
+  @override
+  String get studentUiLocality => 'Елді мекен';
+
+  @override
+  String get studentUiAddress => 'Мекенжай';
+
+  @override
+  String get studentUiLatinOnly => 'Тек латын әріптерін енгізіңіз';
+
+  @override
+  String get studentUiClearValueHint =>
+      'Өрісті бос қалдырсаңыз, мәні жойылады.';
+
+  @override
+  String get studentUiNoReferenceValues => 'Анықтамалықта мәндер жоқ.';
+
+  @override
+  String get studentUiReferenceLoadFailed =>
+      'Анықтамалықты жүктеу мүмкін болмады.';
+
+  @override
+  String get studentUiDocumentNumber => 'Құжат нөмірі';
+
+  @override
+  String get studentUiNumberEmptyHint => 'Өріс бос болса, нөмір көрсетілмейді.';
+
+  @override
+  String get studentUiDeleteNumber => 'Нөмірді жою';
+
+  @override
+  String get studentUiCardNotLoaded => 'Жеке деректер әлі жүктелмеді.';
+
+  @override
+  String get studentUiDocument => 'Құжат';
+
+  @override
+  String get studentUiDocumentUnavailable =>
+      'Құжат қазір қолжетімсіз: серверде деректер кілті бапталмаған.';
+
+  @override
+  String get studentUiDocumentKind => 'Құжат түрі';
+
+  @override
+  String get studentUiSeries => 'Сериясы';
+
+  @override
+  String get studentUiIssueDate => 'Берілген күні';
+
+  @override
+  String get studentUiValidUntil => 'Жарамдылық мерзімі';
+
+  @override
+  String get studentUiIssuer => 'Берген орган';
+
+  @override
+  String get studentUiOtherIssuer => 'Тізімде болмаса, берген орган';
+
+  @override
+  String get studentUiPrimaryContacts => 'Негізгі байланыс деректері';
+
+  @override
+  String get studentUiEmail => 'Электрондық пошта';
+
+  @override
+  String get studentUiAdditionalEmail => 'Қосымша электрондық пошта';
+
+  @override
+  String get studentUiAdditionalPhone => 'Қосымша телефон';
+
+  @override
+  String get studentUiAdditionalPhoneHint =>
+      'Мысалы, +7XXXXXXXXXX. Өрісті бос қалдырсаңыз, нөмір жойылады.';
+
+  @override
+  String get studentUiHomePhone => 'Үй телефоны';
+
+  @override
+  String get studentUiResidence => 'Тұрғылықты жері';
+
+  @override
+  String get studentUiSocialNetworks => 'Әлеуметтік желілер';
+
+  @override
+  String get studentUiSocialHint =>
+      'Пайдаланушы аты немесе сілтеме. Өрісті бос қалдырсаңыз, мәні жойылады.';
+
+  @override
+  String get studentUiContactPersons => 'Қосымша байланыс тұлғалары';
+
+  @override
+  String get studentUiNoContactPersons => 'Байланыс тұлғалары әлі қосылмаған';
+
+  @override
+  String get studentUiContactLimit => '8 байланыс тұлғасы қосылған.';
+
+  @override
+  String get studentUiAddContactPerson => 'Байланыс тұлғасын қосу';
+
+  @override
+  String get studentUiGrant => 'Білім беру гранты';
+
+  @override
+  String get studentUiPaid => 'Ақылы оқу';
+
+  @override
+  String get studentUiProgram => 'Білім беру бағдарламасы';
+
+  @override
+  String get studentUiProgramCode => 'Бағдарлама коды';
+
+  @override
+  String get studentUiProgramGroup => 'Білім беру бағдарламаларының тобы';
+
+  @override
+  String get studentUiDegree => 'Академиялық дәреже';
+
+  @override
+  String get studentUiGroup => 'Тобы';
+
+  @override
+  String get studentUiCourseYear => 'Курс';
+
+  @override
+  String get studentUiLanguageOfInstruction => 'Оқыту тілі';
+
+  @override
+  String get studentUiStudyMode => 'Оқу нысаны';
+
+  @override
+  String get studentUiFunding => 'Қаржыландыру түрі';
+
+  @override
+  String get studentUiAdmissionDate => 'Оқуға түскен күні';
+
+  @override
+  String get studentUiAdmissionYear => 'Оқуға түскен оқу жылы';
+
+  @override
+  String get studentUiDormitory => 'Жатақхана';
+
+  @override
+  String get studentUiEditDormitory => 'Жатақхана қажеттілігін көрсету';
+
+  @override
+  String get studentUiCardLoadFailed =>
+      'Жеке деректерді жүктеу мүмкін болмады.';
+
+  @override
+  String get studentUiYourNotes => 'Сіздің өтініштеріңіз';
+
+  @override
+  String get studentUiWaitingReply => 'Оқу бөлімінің жауабы күтілуде';
+
+  @override
+  String get studentUiClosedNoReply => 'Жауапсыз жабылды';
+
+  @override
+  String get studentUiRevealFailed => 'Мәнді көрсету мүмкін болмады.';
+
+  @override
+  String get studentUiDescribeError => 'Қатені сипаттаңыз: кемінде 5 таңба.';
+
+  @override
+  String get studentUiMaxNoteLength => '1000 таңбадан асырмаңыз.';
+
+  @override
+  String get studentUiNoteSent => 'Өтініш оқу бөліміне жіберілді.';
+
+  @override
+  String get studentUiNoteHint =>
+      'Қай өрісте қате бар екенін сипаттаңыз. Өтініш оқу бөліміне жіберіледі.';
+
+  @override
+  String get studentUiNoteExample => 'Мысалы: туған күні немесе тегі қате';
+
+  @override
+  String get studentUiDormitoryQuestion => 'Сізге жатақханадан орын қажет пе?';
+
+  @override
+  String get studentUiNeeded => 'Қажет';
+
+  @override
+  String get studentUiNotNeeded => 'Қажет емес';
+
+  @override
+  String get studentUiUsernameHint =>
+      'Кемінде 4 таңба: латын әріптері, цифрлар, нүкте, _ немесе -';
+
+  @override
+  String get studentUiUsernameShort => 'Кемінде 4 таңба енгізіңіз';
+
+  @override
+  String get studentUiUsernameInvalid =>
+      'Тек латын әріптері, цифрлар және . _ -';
+
+  @override
+  String get studentUiUsernameTaken => 'Бұл логин қолданыста';
+
+  @override
+  String get studentUiTimeout => 'Сервер уақытында жауап бермеді';
+
+  @override
+  String get studentUiConnection => 'Сервермен байланыс жоқ';
+
+  @override
+  String get studentUiSaveUsernameFailed => 'Логинді сақтау мүмкін болмады';
+
+  @override
+  String get studentUiInvalidEmail => 'Электрондық пошта мекенжайы қате';
+
+  @override
+  String get studentUiContactChanged =>
+      'Бұл байланыс тұлғасының деректері өзгертілген. Тізімді қайта ашыңыз.';
+
+  @override
+  String get studentUiEditPhone => 'Телефон нөмірін өзгерту';
+
+  @override
+  String get studentUiPhoneFormat => 'Пішімі: +7XXXXXXXXXX';
+
+  @override
+  String get studentUiPhoneNumber => 'Телефон нөмірі';
+
+  @override
+  String get studentUiEnterPhone => 'Нөмірді +7XXXXXXXXXX пішімінде енгізіңіз';
+
+  @override
+  String get studentUiInvalidPhone => 'Телефон нөмірі қате';
+
+  @override
+  String get studentUiSavePhoneFailed =>
+      'Телефон нөмірін сақтау мүмкін болмады';
+
+  @override
+  String get studentUiEnterFullName => 'Аты-жөнін енгізіңіз';
+
+  @override
+  String get studentUiContactPerson => 'Байланыс тұлғасы';
+
+  @override
+  String get studentUiNewContactPerson => 'Жаңа байланыс тұлғасы';
+
+  @override
+  String get studentUiContactPersonHint =>
+      'Туыстық қатынасын, аты-жөнін және байланыс деректерін көрсетіңіз. Басқа байланыс тұлғалары өзгермейді.';
+
+  @override
+  String get studentUiRelationship => 'Туыстық қатынасы';
+
+  @override
+  String get studentUiContactMethod => 'Телефон немесе басқа байланыс тәсілі';
+
+  @override
+  String get studentUiOptionalChoiceHint =>
+      'Мәнді жою үшін «Көрсетілмеген» тармағын таңдауға болады.';
+
+  @override
+  String get studentUiDateClearHint => 'Күнді жоюға болады: өріс бос қалады.';
+
+  @override
+  String get studentUiChooseDate => 'Күнді таңдау';
+
+  @override
+  String get studentUiRemoveDate => 'Күнді жою';
+
+  @override
+  String get studentUiIinLength => 'ЖСН 12 цифрдан тұрады';
+
+  @override
+  String get studentUiIinEmptyHint =>
+      '12 цифр. Өріс бос болса, ЖСН көрсетілмейді.';
+
+  @override
+  String get studentUiDeleteIin => 'ЖСН-ді жою';
+
+  @override
+  String get studentUiLocal => 'Жергілікті (осы қаладан)';
+
+  @override
+  String get studentUiCame => 'Басқа қаладан келген';
+
+  @override
+  String get studentUiYesAbroad => 'Иә, шетелде';
+
+  @override
+  String get studentUiNo => 'Жоқ';
+
+  @override
+  String get studentUiPersonalUnavailable =>
+      'Жеке деректер қазір қолжетімсіз: серверде деректер кілті бапталмаған. Мәндер көрсетілмейді.';
+
+  @override
+  String get studentUiPersonalVerified =>
+      'Оқу бөлімі бұл деректерді растады. Оларды өз бетіңізше өзгерту мүмкін емес. Қате туралы төмендегі батырма арқылы хабарлауға болады.';
+
+  @override
+  String get studentUiPersonalLocked =>
+      'Жеке деректерді қазір өзгерту мүмкін емес.';
+
+  @override
+  String get studentUiPersonalWaiting =>
+      'Міндетті өрістер толтырылған. Деректер оқу бөлімінің растауын күтуде. Тексерілгенге дейін әр өрісті бөлек түзетуге болады.';
+
+  @override
+  String get studentUiPersonalIntro =>
+      'Әр өрісті жеке терезеде толтырыңыз. Латын әріптерімен жазылған тегі мен аты, ЖСН, туған күні, жынысы, ұлты және азаматтығы көрсетілгеннен кейін деректер оқу бөліміне растауға жіберіледі.';
+
+  @override
+  String get studentUiMale => 'Ер';
+
+  @override
+  String get studentUiFemale => 'Әйел';
+
+  @override
+  String get studentUiSingle => 'Некеде тұрмаған';
+
+  @override
+  String get studentUiMarried => 'Некеде тұрған';
+
+  @override
+  String get studentUiDivorced => 'Ажырасқан';
+
+  @override
+  String get studentUiWidowed => 'Жесір';
+
+  @override
+  String get studentUiIdentityCard => 'Жеке куәлік';
+
+  @override
+  String get studentUiPassport => 'Паспорт';
+
+  @override
+  String get studentUiResidencePermit => 'Тұруға ықтиярхат';
+
+  @override
+  String get studentUiBirthCertificate => 'Туу туралы куәлік';
+
+  @override
+  String get studentUiOtherDocument => 'Басқа құжат';
+
+  @override
+  String get studentUiMother => 'Анасы';
+
+  @override
+  String get studentUiFather => 'Әкесі';
+
+  @override
+  String get studentUiGuardian => 'Қамқоршысы';
+
+  @override
+  String get studentUiSpouse => 'Жұбайы';
+
+  @override
+  String get studentUiRelative => 'Туысы';
+
+  @override
+  String get studentUiOther => 'Басқа';
+
+  @override
+  String get studentUiPlaceProvided => 'Орын берілген';
+
+  @override
+  String get studentUiKazakh => 'Қазақ тілі';
+
+  @override
+  String get studentUiRussian => 'Орыс тілі';
+
+  @override
+  String get studentUiEnglish => 'Ағылшын тілі';
+
+  @override
+  String get studentUiEmptyRecord => 'Толтырылмаған';
+
+  @override
+  String get studentUiIncompleteRecord => 'Ішінара толтырылған';
+
+  @override
+  String get studentUiWaitingRecord => 'Оқу бөлімінің растауын күтуде';
+
+  @override
+  String get studentUiVerifiedRecord => 'Оқу бөлімі тексерген';
+
+  @override
+  String get studentUiSyllabusModule => 'ПОӘК';
+
+  @override
+  String get studentUiSyllabiSubtitle => 'Пәндердің силлабустары';
+
+  @override
+  String get studentUiSyllabiLoadFailed =>
+      'Силлабустарды жүктеу мүмкін болмады';
+
+  @override
+  String get studentUiNoSyllabi => 'Силлабустар табылмады';
+
+  @override
+  String get studentUiSubject => 'Пән';
+
+  @override
+  String get studentUiSyllabusNotCreated =>
+      'Бұл пәннің силлабусы әлі жасалмаған';
+
+  @override
+  String get studentUiChooseEnrollment => 'Қабылдану түрін таңдаңыз';
+
+  @override
+  String get studentUiGeneralInfo => 'Жалпы мәліметтер';
+
+  @override
+  String get studentUiCurriculumExtract => 'Оқу жоспарынан үзінді';
+
+  @override
+  String get studentUiTeachers => 'Оқытушылар';
+
+  @override
+  String get studentUiTeacher => 'Оқытушы';
+
+  @override
+  String get studentUiSyllabusAuthor => 'Силлабус авторы';
+
+  @override
+  String get studentUiLearningOutcomes => 'Оқыту нәтижелері';
+
+  @override
+  String get studentUiLearningOutcome => 'Оқыту нәтижесі';
+
+  @override
+  String get studentUiAssessment => 'Бағалау';
+
+  @override
+  String get studentUiLiterature => 'Әдебиеттер';
+
+  @override
+  String get studentUiExtraInfo => 'Қосымша мәліметтер';
+
+  @override
+  String get studentUiTopicPlan => 'Тақырыптық жоспар';
+
+  @override
+  String get studentUiSyllabusHeading => 'СИЛЛАБУС';
+
+  @override
+  String get studentUiCredits => 'Кредиттер';
+
+  @override
+  String get studentUiDeliveryFormat => 'Оқыту форматы';
+
+  @override
+  String get studentUiStatus => 'Мәртебесі';
+
+  @override
+  String get studentUiVersion => 'Нұсқасы';
+
+  @override
+  String get studentUiPrerequisites => 'Пререквизиттер';
+
+  @override
+  String get studentUiPostrequisites => 'Постреквизиттер';
+
+  @override
+  String get studentUiCourseAim => 'Пәннің мақсаты мен міндеттері';
+
+  @override
+  String get studentUiCourseDescription => 'Пәннің сипаттамасы';
+
+  @override
+  String get studentUiCompetencies => 'Құзыреттер';
+
+  @override
+  String get studentUiAssessmentMethods => 'Бағалау әдістері';
+
+  @override
+  String get studentUiResearchTasks => 'Зерттеу дағдыларын дамыту тапсырмалары';
+
+  @override
+  String get studentUiTeachingApproaches => 'Оқыту әдістері мен тәсілдері';
+
+  @override
+  String get studentUiSpecialNeeds =>
+      'Ерекше қажеттіліктері бар білім алушыларды қолдау';
+
+  @override
+  String get studentUiCoursePolicy => 'Курс саясаты';
+
+  @override
+  String get studentUiExtract => 'Үзінді';
+
+  @override
+  String get studentUiLectures => 'Дәрістер';
+
+  @override
+  String get studentUiPractice => 'Практикалық сабақтар';
+
+  @override
+  String get studentUiLabs => 'Зертханалық сабақтар';
+
+  @override
+  String get studentUiLabAbbreviation => 'Зерт.';
+
+  @override
+  String get studentUiIndependentWithTeacher => 'ОБӨЖ';
+
+  @override
+  String get studentUiIndependentStudy => 'БӨЖ';
+
+  @override
+  String get studentUiTotalHours => 'Жалпы сағат саны';
+
+  @override
+  String get studentUiMaxPoints => 'Ең жоғары балл';
+
+  @override
+  String get studentUiPracticalClasses => 'Практикалық сабақтар';
+
+  @override
+  String get studentUiLaboratoryClasses => 'Зертханалық сабақтар';
+
+  @override
+  String get studentUiIndependentWork => 'Білім алушының өзіндік жұмысы (БӨЖ)';
+
+  @override
+  String get studentUiTeacherGuidedWork =>
+      'Оқытушының басшылығымен өзіндік жұмыс (ОБӨЖ)';
+
+  @override
+  String get studentUiOtherClasses => 'Басқа сабақтар';
+
+  @override
+  String get studentUiTeachingMethod => 'Оқыту әдісі';
+
+  @override
+  String get studentUiDeadline => 'Мерзімі';
+
+  @override
+  String get studentUiSubmissionFormat => 'Тапсыру нысаны';
+
+  @override
+  String get studentUiHours => 'Сағаттар';
+
+  @override
+  String get studentUiUntitledTopic => 'Атауы көрсетілмеген тақырып';
+
+  @override
+  String get studentUiResource => 'Ресурс';
+
+  @override
+  String get studentUiTopicMaterial => 'Тақырып материалы';
+
+  @override
+  String get studentUiOpenMaterial => 'Материалды ашу';
+
+  @override
+  String get studentUiLinkFailed => 'Сілтемені ашу мүмкін болмады';
+
+  @override
+  String get studentUiSyllabusExpired =>
+      'Сессия аяқталды. Қолданбаға қайта кіріңіз.';
+
+  @override
+  String get studentUiSyllabusForbidden => 'Бұл силлабусқа қолжетімділік жоқ.';
+
+  @override
+  String get studentUiSyllabusNotFound =>
+      'Силлабус табылмады. Ол жойылған немесе көшірілген болуы мүмкін.';
+
+  @override
+  String get studentUiServerUnavailable =>
+      'Сервер уақытша қолжетімсіз. Кейін қайталап көріңіз.';
+
+  @override
+  String get studentUiRequestRejected => 'Сервер сұрауды орындай алмады.';
+
+  @override
+  String get studentUiNoInternet =>
+      'Сервермен байланыс жоқ. Интернет қосылымын тексеріңіз.';
+
+  @override
+  String get studentUiRequestTimeout =>
+      'Сервер уақытында жауап бермеді. Қайталап көріңіз.';
+
+  @override
+  String get studentUiRequestCancelled => 'Сұрау тоқтатылды. Қайталап көріңіз.';
+
+  @override
+  String get studentUiInvalidResponse => 'Сервер қате деректер қайтарды.';
+
+  @override
+  String get studentUiSyllabusLoadFailed => 'Силлабусты жүктеу мүмкін болмады.';
+
+  @override
+  String get studentUiSectionEmpty => 'Бұл бөлімде әзірге деректер жоқ';
+
+  @override
+  String get studentUiInPerson => 'Күндізгі';
+
+  @override
+  String get studentUiRemote => 'Қашықтан';
+
+  @override
+  String get studentUiBlended => 'Аралас';
+
+  @override
+  String get studentUiDraft => 'Жоба';
+
+  @override
+  String get studentUiUnderReview => 'Тексерілуде';
+
+  @override
+  String get studentUiApproved => 'Бекітілген';
+
+  @override
+  String get studentUiReturned => 'Қайтарылған';
+
+  @override
+  String get studentUiArchived => 'Мұрағатта';
+
+  @override
+  String get studentUiRequiredReading => 'Негізгі әдебиеттер';
+
+  @override
+  String get studentUiFurtherReading => 'Қосымша әдебиеттер';
+
+  @override
+  String get studentUiElectronicResource => 'Электрондық ресурс';
+
+  @override
+  String get studentUiStudyMaterial => 'Оқу материалы';
+
+  @override
+  String get studentUiLessonMaterial => 'Сабақ материалы';
+
+  @override
+  String get studentUiDemoMaterial => 'ДЕМО МАТЕРИАЛ';
+
+  @override
+  String get studentUiAboutMaterial => 'Материал туралы';
+
+  @override
+  String get studentUiDemoMaterialDescription =>
+      'Бұл — оқу материалын рәсімдеу үлгісі. Мұнда конспект, оқытушы материалдары және силлабус сілтемелері көрсетіледі. Қазір демонстрациялық мәтін берілген.';
+
+  @override
+  String get studentUiLessonGoals => 'Сабақтың мақсаттары';
+
+  @override
+  String get studentUiGoalConcepts =>
+      'Тақырыптың негізгі ұғымдары мен терминдерін түсіну.';
+
+  @override
+  String get studentUiGoalPractice =>
+      'Теорияның оқу және практикалық жұмыста қолданылуын қарастыру.';
+
+  @override
+  String get studentUiGoalDiscussion =>
+      'Талқылауға және бақылау сұрақтарына дайындалу.';
+
+  @override
+  String get studentUiNotes => 'Конспект';
+
+  @override
+  String get studentUiKeyIdea => 'Негізгі идея';
+
+  @override
+  String get studentUiMaterialGuideTitle => 'Материалмен жұмыс істеу тәртібі';
+
+  @override
+  String get studentUiMaterialGuide =>
+      'Қысқаша конспектіні оқып, бейтаныс терминдерді жазып алыңыз және төмендегі сұрақтарға жауап беріңіз. Сабақта мысалдарды оқытушымен талқылап, түсініксіз тұстарын нақтылаңыз.';
+
+  @override
+  String get studentUiFromSyllabus => 'Силлабустан';
+
+  @override
+  String get studentUiCheckYourself => 'Өзіңізді тексеріңіз';
+
+  @override
+  String get studentUiQuestionConcepts =>
+      'Осы тақырыптағы негізгі ұғымдар қандай?';
+
+  @override
+  String get studentUiQuestionExample =>
+      'Тақырыптың идеясын өз мысалыңызбен қалай түсіндіруге болады?';
+
+  @override
+  String get studentUiQuestionFurther =>
+      'Қандай сұрақтарды қосымша зерделеу қажет?';
+
+  @override
+  String get studentUiAssignment => 'Тапсырма';
+
+  @override
+  String get studentUiDemoAssignment =>
+      'Тақырыптың қысқаша жоспарын құрып, негізгі үш қорытындыны жазыңыз. Сабақта талқылау үшін бір мысал дайындаңыз.';
+
+  @override
+  String get studentUiCurriculum => 'Оқу жоспары';
+
+  @override
+  String get studentUiCurriculumLoadFailed =>
+      'Оқу жоспарын жүктеу мүмкін болмады';
+
+  @override
+  String get studentUiCurriculumEmpty => 'Оқу жоспарында пәндер жоқ';
+
+  @override
+  String get studentUiSemesterEmpty => 'Бұл семестрде пәндер жоқ';
+
+  @override
+  String get studentUiSemesterUnspecified => 'Семестр көрсетілмеген';
+
+  @override
+  String get studentUiCurrentSemester => 'Ағымдағы семестр';
+
+  @override
+  String get studentUiSyllabusNotApproved =>
+      'Бұл пәннің силлабусы әлі бекітілмеген';
+
+  @override
+  String get studentUiChooseSyllabus => 'Силлабусты таңдаңыз';
+
+  @override
+  String get studentUiNavigation => 'Негізгі навигация';
+
+  @override
+  String get studentUiStudentEntry => 'Жеке кабинетке кіру';
+
+  @override
+  String get studentUiLessonTypeUnknown => 'Сабақ түрі көрсетілмеген';
+
+  @override
+  String get studentUiLecture => 'Дәріс';
+
+  @override
+  String get studentUiLaboratory => 'Зертханалық сабақ';
+
+  @override
+  String get studentUiSeminar => 'Семинар';
+
+  @override
+  String get studentUiTorchOff => 'Шамды өшіру';
+
+  @override
+  String get studentUiTorchOn => 'Шамды қосу';
+
+  @override
+  String get studentUiPointCamera =>
+      'Камераны жақтау ішіндегі QR-кодқа бағыттаңыз';
+
+  @override
+  String get studentUiReferencesPartial => 'Кейбір атаулар уақытша қолжетімсіз';
+
+  @override
+  String get studentUiWeekDatesMissing => 'Апта күндері қолжетімсіз';
+
+  @override
+  String get studentUiIncompleteGrid =>
+      'Сервер толық емес күнтізбелік тор қайтарды.';
+
+  @override
+  String get studentUiEmptyDayUnconfirmed =>
+      'Бұл күні сабақ жоқ екенін растау мүмкін болмады';
+
+  @override
+  String get studentUiInvalidScheduleData =>
+      'Кестенің бір бөлігінде күндер немесе топтар туралы деректер қате.';
+
+  @override
+  String get studentUiDayFree => 'Таңдалған күні сабақ жоқ.';
+
+  @override
+  String get studentUiScheduleForbidden => 'Сабақ кестесіне қолжетімділік жоқ';
+
+  @override
+  String get studentUiWeekUnavailable => 'Оқу аптасы қолжетімсіз';
+
+  @override
+  String get studentUiScheduleLoadFailed =>
+      'Сабақ кестесін жүктеу мүмкін болмады';
+
+  @override
+  String get studentUiScheduleHttpForbidden =>
+      'Сервер қолжетімділікті шектеді (403).';
+
+  @override
+  String get studentUiScheduleHttpInvalid =>
+      'Сервер сұрау параметрлерін қабылдамады (400).';
+
+  @override
+  String get studentUiCheckConnectionRetry =>
+      'Қосылымды тексеріп, қайталап көріңіз.';
+
+  @override
+  String get studentUiLessonCancelled => 'Күші жойылған';
+
+  @override
+  String get studentUiLessonMoved => 'Уақыты ауыстырылған';
+
+  @override
+  String get studentUiSubjectLoading => 'Пән атауы жүктелуде…';
+
+  @override
+  String get studentUiSubjectReferencesUnavailable =>
+      'Пәндер анықтамалығы қолжетімсіз';
+
+  @override
+  String get studentUiSubjectNameMissing => 'Пән атауы табылмады';
+
+  @override
+  String get studentUiRoomUnassigned => 'Аудитория тағайындалмаған';
+
+  @override
+  String get studentUiRoomLoading => 'Аудитория деректері жүктелуде…';
+
+  @override
+  String get studentUiRoomReferencesUnavailable =>
+      'Аудиториялар анықтамалығы қолжетімсіз';
+
+  @override
+  String get studentUiRoomMissing => 'Аудитория нөмірі табылмады';
+
+  @override
+  String get studentUiTeacherUnassigned => 'Оқытушы тағайындалмаған';
+
+  @override
+  String get studentUiTeacherLoading => 'Оқытушы деректері жүктелуде…';
+
+  @override
+  String get studentUiTeacherReferencesUnavailable =>
+      'Оқытушылар анықтамалығы қолжетімсіз';
+
+  @override
+  String get studentUiTeacherMissing => 'Оқытушының аты-жөні табылмады';
+
+  @override
+  String get studentUiGroupLoading => 'Топ атауы жүктелуде…';
+
+  @override
+  String get studentUiGroupReferencesUnavailable =>
+      'Топтар анықтамалығы қолжетімсіз';
+
+  @override
+  String get studentUiGroupMissing => 'Топ атауы табылмады';
+
+  @override
+  String get studentUiStudyGroup => 'Оқу тобы';
+
+  @override
+  String get studentUiAllSubgroups => ' · Барлық белсенді кіші топтар';
+
+  @override
+  String get studentUiSubgroup => ' · Кіші топ';
+
+  @override
+  String get studentUiDateTime => 'Күні мен уақыты';
+
+  @override
+  String get studentUiRoom => 'Аудитория';
+
+  @override
+  String get studentUiStudyGroups => 'Оқу топтары';
+
+  @override
+  String get studentUiGroupsUnspecified => 'Топтар көрсетілмеген';
+
+  @override
+  String get studentUiSyllabusSearching => 'Пәннің силлабусы ізделуде…';
+
+  @override
+  String get studentUiMaterialsLoadFailed => 'ПОӘКн жүктеу мүмкін болмады';
+
+  @override
+  String get studentUiSubjectSyllabusMissing =>
+      'Бұл пәннің силлабусы табылмады';
+
+  @override
+  String get studentUiMultipleSyllabi =>
+      'Бірнеше нұсқа бар. Қабылдану түрін таңдаңыз';
+
+  @override
+  String get studentUiOpenSubjectSyllabus => 'Пәннің силлабусын ашу';
+
+  @override
+  String get studentUiLoginInvalidRequest =>
+      'Енгізілген деректерді тексеріңіз.';
+
+  @override
+  String get studentUiLoginInvalidCredentials => 'Логин немесе құпиясөз қате.';
+
+  @override
+  String get studentUiLoginForbidden => 'Кіруге құқық жеткіліксіз.';
+
+  @override
+  String get studentUiLoginUnavailable => 'Жүйеге кіру сервисі қолжетімсіз.';
+
+  @override
+  String get studentUiLoginRateLimited =>
+      'Әрекет саны тым көп. Біраз уақыттан кейін қайта кіріп көріңіз.';
+
+  @override
+  String get studentUiLoginServer =>
+      'Сервер уақытша қолжетімсіз. Кейін қайталап көріңіз.';
+
+  @override
+  String get studentUiLoginTimeout =>
+      'Сервер уақытында жауап бермеді. Желі қосылымын тексеріңіз.';
+
+  @override
+  String get studentUiLoginConnection => 'UTS серверімен байланыс жоқ.';
+
+  @override
+  String get studentUiLoginTls => 'Қорғалған қосылым орнатылмады.';
+
+  @override
+  String get studentUiLoginInvalidResponse =>
+      'Сервер қолдау көрсетілмейтін жауап қайтарды.';
+
+  @override
+  String get studentUiLoginStudentOnly =>
+      'Бұл бөлім тек студенттердің есептік жазбаларына қолжетімді.';
+
+  @override
+  String get studentUiLoginFailed =>
+      'Жүйеге кіру мүмкін болмады. Қайталап көріңіз.';
+
+  @override
+  String get studentUiLoginTitle => 'UTS жүйесіне кіру';
+
+  @override
+  String get studentUiStudentAccount => 'Студенттің жеке кабинеті';
+
+  @override
+  String get studentUiLoginDescription =>
+      'Қолданыстағы UTS есептік жазбасын пайдаланыңыз.';
+
+  @override
+  String get studentUiEnterUsername => 'Логинді енгізіңіз';
+
+  @override
+  String get studentUiPassword => 'Құпиясөз';
+
+  @override
+  String get studentUiShowPassword => 'Құпиясөзді көрсету';
+
+  @override
+  String get studentUiHidePassword => 'Құпиясөзді жасыру';
+
+  @override
+  String get studentUiEnterPassword => 'Құпиясөзді енгізіңіз';
+
+  @override
+  String get studentUiSignIn => 'Кіру';
+
+  @override
+  String get studentUiRetrySessionCheck => 'Сессияны қайта тексеру';
+
+  @override
+  String get studentUiLatinLastName => 'латын әріптерімен тегі';
+
+  @override
+  String get studentUiLatinFirstName => 'латын әріптерімен аты';
+
+  @override
+  String get studentUiLatinMiddleName => 'латын әріптерімен әкесінің аты';
+
+  @override
+  String get studentUiPreviousLastNameField => 'бұрынғы тегі';
+
+  @override
+  String get studentUiPreviousFirstNameField => 'бұрынғы аты';
+
+  @override
+  String get studentUiPreviousMiddleNameField => 'бұрынғы әкесінің аты';
+
+  @override
+  String get studentUiBirthDateField => 'туған күні';
+
+  @override
+  String get studentUiSexField => 'жынысы';
+
+  @override
+  String get studentUiNationalityField => 'ұлты';
+
+  @override
+  String get studentUiCitizenshipField => 'азаматтығы';
+
+  @override
+  String get studentUiMaritalStatusField => 'отбасылық жағдайы';
+
+  @override
+  String get studentUiArrivalCountryField => 'келген елі';
+
+  @override
+  String get studentUiArrivalRegionField => 'келген өңірі';
+
+  @override
+  String get studentUiBirthplaceField => 'туған жері';
+
+  @override
+  String get studentUiRegisteredLocality => 'тіркелген елді мекені';
+
+  @override
+  String get studentUiRegisteredAddress => 'тіркелген мекенжайы';
+
+  @override
+  String get studentUiDocumentKindField => 'құжат түрі';
+
+  @override
+  String get studentUiDocumentNumberField => 'құжат нөмірі';
+
+  @override
+  String get studentUiSeriesField => 'сериясы';
+
+  @override
+  String get studentUiIssueDateField => 'берілген күні';
+
+  @override
+  String get studentUiValidityField => 'жарамдылық мерзімі';
+
+  @override
+  String get studentUiIssuerField => 'берген орган';
+
+  @override
+  String get studentUiEmailField => 'электрондық пошта';
+
+  @override
+  String get studentUiOtherEmailField => 'қосымша электрондық пошта';
+
+  @override
+  String get studentUiOtherPhoneField => 'қосымша телефон';
+
+  @override
+  String get studentUiHomePhoneField => 'үй телефоны';
+
+  @override
+  String get studentUiResidentialLocality => 'тұратын елді мекені';
+
+  @override
+  String get studentUiResidentialAddress => 'тұрғылықты мекенжайы';
+
+  @override
+  String get studentUiContactPersonsField => 'байланыс тұлғалары';
+
+  @override
+  String get studentUiDormitoryField => 'жатақхана';
+
+  @override
+  String studentUiApprovalMissing(String intro, String fields) {
+    return '$intro Қазір жетіспейтін деректер: $fields.';
+  }
+
+  @override
+  String studentUiExistingNumber(String value) {
+    return 'Қазір $value көрсетілген. Бос өріс оны өзгертпейді.';
+  }
+
+  @override
+  String studentUiGrantType(String value) {
+    return 'Грант: $value';
+  }
+
+  @override
+  String studentUiVerifiedOn(String date) {
+    return '$date күні расталған';
+  }
+
+  @override
+  String studentUiReply(String text) {
+    return 'Жауап: $text';
+  }
+
+  @override
+  String studentUiMaxContacts(int count) {
+    return 'Байланыс тұлғаларының саны $count адамнан аспауы тиіс.';
+  }
+
+  @override
+  String get studentUiInvalidIin =>
+      'ЖСН қате. Енгізілген цифрларды тексеріңіз.';
+
+  @override
+  String get studentUiIinMismatch =>
+      'ЖСН туған күніне немесе жынысына сәйкес келмейді. Осы деректерді тексеріңіз.';
+
+  @override
+  String get studentUiIinTaken =>
+      'Бұл ЖСН басқа тексерілген жеке жазбада көрсетілген.';
+
+  @override
+  String get studentUiCheckFields =>
+      'Өрістердің дұрыс толтырылғанын тексеріңіз.';
+
+  @override
+  String get studentUiTooManyNotes =>
+      'Үш өтініш жіберілген. Оқу бөлімінің жауабын күтіңіз.';
+
+  @override
+  String get studentUiActionForbidden =>
+      'Бұл әрекетті орындауға құқық жеткіліксіз.';
+
+  @override
+  String get studentUiSaveFailed => 'Сақтау мүмкін болмады. Қайталап көріңіз.';
+
+  @override
+  String studentUiInvalidFields(String fields) {
+    return 'Өрістерді тексеріңіз: $fields.';
+  }
+
+  @override
+  String studentUiCreditCount(num count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString кредит';
+  }
+
+  @override
+  String studentUiSectionCount(int count) {
+    return '$count бөлім';
+  }
+
+  @override
+  String studentUiDisciplineCount(int count) {
+    return '$count пән';
+  }
+
+  @override
+  String studentUiSemesterNumber(String number) {
+    return '$number-семестр';
+  }
+
+  @override
+  String studentUiCreditValue(String value) {
+    return 'Кредиттер: $value';
+  }
+
+  @override
+  String get studentUiWeekLoadFailed =>
+      'Аптаны жүктеу мүмкін болмады. Қосылымды тексеріңіз.';
+
+  @override
+  String studentUiWeekHttpFailed(int status) {
+    return 'Аптаны жүктеу мүмкін болмады (HTTP $status)';
+  }
+
+  @override
+  String studentUiSemesterHeader(String value) {
+    return 'Семестрлер: $value';
+  }
+
+  @override
+  String studentUiVersionValue(String value) {
+    return '$value нұсқасы';
+  }
+
+  @override
+  String studentUiYearNumber(String value) {
+    return '$value-курс';
+  }
+
+  @override
+  String studentUiAssessmentForm(String value) {
+    return 'Бақылау нысаны: $value';
+  }
+
+  @override
+  String studentUiWeekRange(String from, String to) {
+    return '$from–$to-апталар';
+  }
+
+  @override
+  String studentUiWeekNumber(String value) {
+    return '$value-апта';
+  }
+
+  @override
+  String studentUiHourValue(String value) {
+    return '$value сағ.';
+  }
+
+  @override
+  String studentUiSemesterCredits(String semester, String credits) {
+    return '$semester · $credits';
+  }
+
+  @override
+  String studentUiVariant(String number) {
+    return '$number-нұсқа';
+  }
+
+  @override
+  String studentUiTopicOverview(String title) {
+    return '«$title» тақырыбы негізгі анықтамалар, мысалдар және жұмыс реті арқылы қарастырылады. Алдымен ұғымдарды зерделеп, тәсілдерді салыстырыңыз және өз қорытындыңызды тұжырымдаңыз.';
+  }
+
+  @override
+  String studentUiDeadlineValue(String value) {
+    return 'Мерзімі: $value';
+  }
+
+  @override
+  String studentUiSyllabusNumber(String number) {
+    return '$number-силлабус';
+  }
+
+  @override
+  String get studentUiToday => 'Бүгін';
+
+  @override
+  String get studentUiTomorrow => 'Ертең';
+
+  @override
+  String studentUiLessonSlot(String number) {
+    return '$number-сабақ';
+  }
+
+  @override
+  String get studentUiCurriculumSubtitle => 'Пәндер мен сағаттар';
 }

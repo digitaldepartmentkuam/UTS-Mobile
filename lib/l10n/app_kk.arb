@@ -118,6 +118,616 @@
   "profilePhotoReplacementRequired": "Профиль фотосуретін ауыстыру қажет",
   "profileEditData": "Деректерді өзгерту", "profileUsername": "Логин", "profilePhone": "Телефон", "profilePhoneEmptyHint": "Нөмірді өзгертпеу үшін өрісті бос қалдырыңыз", "profileUsernameTooShort": "Логин кемінде төрт таңбадан тұруы керек", "profileUsernameInvalid": "Латын әріптерін, сандарды, нүктені, астыңғы сызықты немесе дефисті пайдаланыңыз", "profilePhoneInvalid": "Нөмірді +7XXXXXXXXXX форматында енгізіңіз", "profileNoChanges": "Өзгерістер жоқ", "profileSave": "Сақтау", "profileDataUpdated": "Профиль деректері жаңартылды", "profileChangePassword": "Құпиясөзді өзгерту", "profileCurrentPassword": "Ағымдағы құпиясөз", "profileNewPassword": "Жаңа құпиясөз", "profileConfirmPassword": "Жаңа құпиясөзді растау", "profileCurrentPasswordRequired": "Ағымдағы құпиясөзді енгізіңіз", "profilePasswordTooShort": "Құпиясөз кемінде алты таңбадан тұруы керек", "profilePasswordsDoNotMatch": "Құпиясөздер сәйкес келмейді", "profilePasswordChanged": "Құпиясөз өзгертілді", "profileInvalidCurrentPassword": "Ағымдағы құпиясөз қате", "profileUsernameTaken": "Бұл логин бос емес", "profileSessionEnded": "Сессия аяқталды. Қайта кіріңіз.", "profileUpdateForbidden": "Профильді өзгертуге рұқсат жоқ", "profileUpdateRateLimited": "Әрекет тым көп. Кейінірек қайталаңыз.", "profileUpdateTimeout": "Сервер уақытында жауап бермеді. Қайталап көріңіз.", "profileUpdateConnection": "UTS серверіне қосылу мүмкін емес", "profileUpdateServer": "Сервер уақытша қолжетімсіз", "profileUpdateFailed": "Профильді жаңарту мүмкін болмады", "profileUpdateSavedPendingSync": "Өзгеріс сақталды, бірақ профильді қазір жаңарту мүмкін болмады.", "profileRetrySync": "Жаңартуды қайталау",
   
-  "scheduleLessonsTab": "Сабақтар", "attendanceOverall": "Жалпы статистика", "attendanceRate": "Қатысу", "attendanceRateWithExcused": "Себепті жағдайлармен", "attendanceMarkedCount": "Белгі", "attendancePresentCount": "Қатысты", "attendanceLateCount": "Кешікті", "attendanceAbsentCount": "Қатыспады", "attendanceExcusedCount": "Себепті", "attendanceMadeUpCount": "Өтелді", "attendanceBySubject": "Пәндер бойынша", "attendanceHistory": "Тарих", "attendanceNoSubjectStats": "Пәндер бойынша статистика әлі жоқ", "attendanceNoHistory": "Қатыспау тарихы бос", "attendanceUnknownSubject": "Пән атауы қолжетімсіз", "attendanceReferencesPartial": "Кейбір пән атаулары уақытша қолжетімсіз.", "attendanceEmptyTitle": "Статистика әлі жоқ", "attendanceEmptyMessage": "Белгілер қойылғаннан кейін қатысу осында көрсетіледі.", "attendanceSummaryUnauthorized": "Сессия аяқталды. Қайта кіріңіз.", "attendanceSummaryForbidden": "Қатысу статистикасына қолжетімділік жоқ.", "attendanceSummaryInvalid": "Сервер қате дерек қайтарды.", "attendanceSummaryNetwork": "Статистика жүктелмеді. Байланысты тексеріңіз.", "attendanceStatusAbsent": "Қатыспады", "attendanceStatusLate": "Кешікті", "attendanceStatusExcused": "Себепті", "attendanceStatusPresent": "Қатысты", "attendanceStatusUnknown": "Белгісіз мәртебе", "attendanceMadeUp": "Өтелді", "attendanceWeek": "{week}-апта", "@attendanceWeek": {"placeholders": {"week": {"type": "int"}}}
+  "scheduleLessonsTab": "Сабақтар", "attendanceOverall": "Жалпы статистика", "attendanceRate": "Қатысу", "attendanceRateWithExcused": "Себепті жағдайлармен", "attendanceMarkedCount": "Белгі", "attendancePresentCount": "Қатысты", "attendanceLateCount": "Кешікті", "attendanceAbsentCount": "Қатыспады", "attendanceExcusedCount": "Себепті босату", "attendanceMadeUpCount": "Өтелді", "attendanceBySubject": "Пәндер бойынша", "attendanceHistory": "Тарих", "attendanceNoSubjectStats": "Пәндер бойынша статистика әлі жоқ", "attendanceNoHistory": "Қатыспау тарихы бос", "attendanceUnknownSubject": "Пән атауы қолжетімсіз", "attendanceReferencesPartial": "Кейбір пән атаулары уақытша қолжетімсіз.", "attendanceEmptyTitle": "Статистика әлі жоқ", "attendanceEmptyMessage": "Белгілер қойылғаннан кейін қатысу осында көрсетіледі.", "attendanceSummaryUnauthorized": "Сессия аяқталды. Қайта кіріңіз.", "attendanceSummaryForbidden": "Қатысу статистикасына қолжетімділік жоқ.", "attendanceSummaryInvalid": "Сервер қате дерек қайтарды.", "attendanceSummaryNetwork": "Статистика жүктелмеді. Байланысты тексеріңіз.", "attendanceStatusAbsent": "Қатыспады", "attendanceStatusLate": "Кешікті", "attendanceStatusExcused": "Себепті босату", "attendanceStatusPresent": "Қатысты", "attendanceStatusUnknown": "Белгісіз мәртебе", "attendanceMadeUp": "Өтелді", "attendanceWeek": "{week}-апта", "@attendanceWeek": {"placeholders": {"week": {"type": "int"}}},
+  "studentUiRetry": "Қайталау",
+  "studentUiCancel": "Бас тарту",
+  "studentUiSave": "Сақтау",
+  "studentUiClose": "Жабу",
+  "studentUiEdit": "Өзгерту",
+  "studentUiShow": "Көрсету",
+  "studentUiHide": "Жасыру",
+  "studentUiDelete": "Жою",
+  "studentUiSend": "Жіберу",
+  "studentUiUnspecified": "Көрсетілмеген",
+  "studentUiNotSpecified": "көрсетілмеген",
+  "studentUiNotSpecifiedMasculine": "көрсетілмеген",
+  "studentUiNotFilled": "толтырылмаған",
+  "studentUiNotAssigned": "тағайындалмаған",
+  "studentUiPersonalData": "Жеке деректер",
+  "studentUiPersonalSummary": "ЖСН, туған күні, азаматтығы және т.б.",
+  "studentUiContacts": "Байланыс деректері",
+  "studentUiContactsSummary": "Телефон, пошта және қосымша байланыс деректері",
+  "studentUiIdentityDocument": "Жеке басты куәландыратын құжат",
+  "studentUiIdentitySummary": "Нөмірі, сериясы, берген орган және берілген күні",
+  "studentUiStudy": "Оқу туралы мәліметтер",
+  "studentUiStudySummary": "Бағдарлама, оқу нысаны, оқуға түскен жыл",
+  "studentUiEditUsername": "Логинді өзгерту",
+  "studentUiUsername": "Логин",
+  "studentUiPhone": "Телефон",
+  "studentUiFullName": "Аты-жөні",
+  "studentUiIin": "ЖСН",
+  "studentUiNumber": "нөмір",
+  "studentUiReportError": "Қате туралы хабарлау",
+  "studentUiLatinNames": "Құжаттағыдай латын әріптерімен жазылған аты-жөні",
+  "studentUiLastName": "Тегі",
+  "studentUiFirstName": "Аты",
+  "studentUiMiddleName": "Әкесінің аты",
+  "studentUiLatinNameHint": "Құжаттағыдай латын әріптерімен жазыңыз. Өрісті бос қалдырсаңыз, мәні жойылады.",
+  "studentUiLatinHint": "Латын әріптерімен жазыңыз. Өрісті бос қалдырсаңыз, мәні жойылады.",
+  "studentUiPreviousNames": "Бұрынғы аты-жөні",
+  "studentUiPreviousLastName": "Бұрынғы тегі",
+  "studentUiPreviousFirstName": "Бұрынғы аты",
+  "studentUiPreviousMiddleName": "Бұрынғы әкесінің аты",
+  "studentUiBasic": "Негізгі мәліметтер",
+  "studentUiBirthDate": "Туған күні",
+  "studentUiSex": "Жынысы",
+  "studentUiNationality": "Ұлты",
+  "studentUiCitizenship": "Азаматтығы",
+  "studentUiMaritalStatus": "Отбасылық жағдайы",
+  "studentUiArrivalBirthplace": "Келген жері және туған жері",
+  "studentUiArrivalFrom": "Қай жерден келді",
+  "studentUiArrivalCountry": "Келген елі",
+  "studentUiArrivalRegion": "Келген өңірі",
+  "studentUiBirthplace": "Туған жері",
+  "studentUiBornAbroad": "Шетелде туған",
+  "studentUiRegistration": "Тіркелген мекенжайы",
+  "studentUiLocality": "Елді мекен",
+  "studentUiAddress": "Мекенжай",
+  "studentUiLatinOnly": "Тек латын әріптерін енгізіңіз",
+  "studentUiClearValueHint": "Өрісті бос қалдырсаңыз, мәні жойылады.",
+  "studentUiNoReferenceValues": "Анықтамалықта мәндер жоқ.",
+  "studentUiReferenceLoadFailed": "Анықтамалықты жүктеу мүмкін болмады.",
+  "studentUiDocumentNumber": "Құжат нөмірі",
+  "studentUiNumberEmptyHint": "Өріс бос болса, нөмір көрсетілмейді.",
+  "studentUiDeleteNumber": "Нөмірді жою",
+  "studentUiCardNotLoaded": "Жеке деректер әлі жүктелмеді.",
+  "studentUiDocument": "Құжат",
+  "studentUiDocumentUnavailable": "Құжат қазір қолжетімсіз: серверде деректер кілті бапталмаған.",
+  "studentUiDocumentKind": "Құжат түрі",
+  "studentUiSeries": "Сериясы",
+  "studentUiIssueDate": "Берілген күні",
+  "studentUiValidUntil": "Жарамдылық мерзімі",
+  "studentUiIssuer": "Берген орган",
+  "studentUiOtherIssuer": "Тізімде болмаса, берген орган",
+  "studentUiPrimaryContacts": "Негізгі байланыс деректері",
+  "studentUiEmail": "Электрондық пошта",
+  "studentUiAdditionalEmail": "Қосымша электрондық пошта",
+  "studentUiAdditionalPhone": "Қосымша телефон",
+  "studentUiAdditionalPhoneHint": "Мысалы, +7XXXXXXXXXX. Өрісті бос қалдырсаңыз, нөмір жойылады.",
+  "studentUiHomePhone": "Үй телефоны",
+  "studentUiResidence": "Тұрғылықты жері",
+  "studentUiSocialNetworks": "Әлеуметтік желілер",
+  "studentUiSocialHint": "Пайдаланушы аты немесе сілтеме. Өрісті бос қалдырсаңыз, мәні жойылады.",
+  "studentUiContactPersons": "Қосымша байланыс тұлғалары",
+  "studentUiNoContactPersons": "Байланыс тұлғалары әлі қосылмаған",
+  "studentUiContactLimit": "8 байланыс тұлғасы қосылған.",
+  "studentUiAddContactPerson": "Байланыс тұлғасын қосу",
+  "studentUiGrant": "Білім беру гранты",
+  "studentUiPaid": "Ақылы оқу",
+  "studentUiProgram": "Білім беру бағдарламасы",
+  "studentUiProgramCode": "Бағдарлама коды",
+  "studentUiProgramGroup": "Білім беру бағдарламаларының тобы",
+  "studentUiDegree": "Академиялық дәреже",
+  "studentUiGroup": "Тобы",
+  "studentUiCourseYear": "Курс",
+  "studentUiLanguageOfInstruction": "Оқыту тілі",
+  "studentUiStudyMode": "Оқу нысаны",
+  "studentUiFunding": "Қаржыландыру түрі",
+  "studentUiAdmissionDate": "Оқуға түскен күні",
+  "studentUiAdmissionYear": "Оқуға түскен оқу жылы",
+  "studentUiDormitory": "Жатақхана",
+  "studentUiEditDormitory": "Жатақхана қажеттілігін көрсету",
+  "studentUiCardLoadFailed": "Жеке деректерді жүктеу мүмкін болмады.",
+  "studentUiYourNotes": "Сіздің өтініштеріңіз",
+  "studentUiWaitingReply": "Оқу бөлімінің жауабы күтілуде",
+  "studentUiClosedNoReply": "Жауапсыз жабылды",
+  "studentUiRevealFailed": "Мәнді көрсету мүмкін болмады.",
+  "studentUiDescribeError": "Қатені сипаттаңыз: кемінде 5 таңба.",
+  "studentUiMaxNoteLength": "1000 таңбадан асырмаңыз.",
+  "studentUiNoteSent": "Өтініш оқу бөліміне жіберілді.",
+  "studentUiNoteHint": "Қай өрісте қате бар екенін сипаттаңыз. Өтініш оқу бөліміне жіберіледі.",
+  "studentUiNoteExample": "Мысалы: туған күні немесе тегі қате",
+  "studentUiDormitoryQuestion": "Сізге жатақханадан орын қажет пе?",
+  "studentUiNeeded": "Қажет",
+  "studentUiNotNeeded": "Қажет емес",
+  "studentUiUsernameHint": "Кемінде 4 таңба: латын әріптері, цифрлар, нүкте, _ немесе -",
+  "studentUiUsernameShort": "Кемінде 4 таңба енгізіңіз",
+  "studentUiUsernameInvalid": "Тек латын әріптері, цифрлар және . _ -",
+  "studentUiUsernameTaken": "Бұл логин қолданыста",
+  "studentUiTimeout": "Сервер уақытында жауап бермеді",
+  "studentUiConnection": "Сервермен байланыс жоқ",
+  "studentUiSaveUsernameFailed": "Логинді сақтау мүмкін болмады",
+  "studentUiInvalidEmail": "Электрондық пошта мекенжайы қате",
+  "studentUiContactChanged": "Бұл байланыс тұлғасының деректері өзгертілген. Тізімді қайта ашыңыз.",
+  "studentUiEditPhone": "Телефон нөмірін өзгерту",
+  "studentUiPhoneFormat": "Пішімі: +7XXXXXXXXXX",
+  "studentUiPhoneNumber": "Телефон нөмірі",
+  "studentUiEnterPhone": "Нөмірді +7XXXXXXXXXX пішімінде енгізіңіз",
+  "studentUiInvalidPhone": "Телефон нөмірі қате",
+  "studentUiSavePhoneFailed": "Телефон нөмірін сақтау мүмкін болмады",
+  "studentUiEnterFullName": "Аты-жөнін енгізіңіз",
+  "studentUiContactPerson": "Байланыс тұлғасы",
+  "studentUiNewContactPerson": "Жаңа байланыс тұлғасы",
+  "studentUiContactPersonHint": "Туыстық қатынасын, аты-жөнін және байланыс деректерін көрсетіңіз. Басқа байланыс тұлғалары өзгермейді.",
+  "studentUiRelationship": "Туыстық қатынасы",
+  "studentUiContactMethod": "Телефон немесе басқа байланыс тәсілі",
+  "studentUiOptionalChoiceHint": "Мәнді жою үшін «Көрсетілмеген» тармағын таңдауға болады.",
+  "studentUiDateClearHint": "Күнді жоюға болады: өріс бос қалады.",
+  "studentUiChooseDate": "Күнді таңдау",
+  "studentUiRemoveDate": "Күнді жою",
+  "studentUiIinLength": "ЖСН 12 цифрдан тұрады",
+  "studentUiIinEmptyHint": "12 цифр. Өріс бос болса, ЖСН көрсетілмейді.",
+  "studentUiDeleteIin": "ЖСН-ді жою",
+  "studentUiLocal": "Жергілікті (осы қаладан)",
+  "studentUiCame": "Басқа қаладан келген",
+  "studentUiYesAbroad": "Иә, шетелде",
+  "studentUiNo": "Жоқ",
+  "studentUiPersonalUnavailable": "Жеке деректер қазір қолжетімсіз: серверде деректер кілті бапталмаған. Мәндер көрсетілмейді.",
+  "studentUiPersonalVerified": "Оқу бөлімі бұл деректерді растады. Оларды өз бетіңізше өзгерту мүмкін емес. Қате туралы төмендегі батырма арқылы хабарлауға болады.",
+  "studentUiPersonalLocked": "Жеке деректерді қазір өзгерту мүмкін емес.",
+  "studentUiPersonalWaiting": "Міндетті өрістер толтырылған. Деректер оқу бөлімінің растауын күтуде. Тексерілгенге дейін әр өрісті бөлек түзетуге болады.",
+  "studentUiPersonalIntro": "Әр өрісті жеке терезеде толтырыңыз. Латын әріптерімен жазылған тегі мен аты, ЖСН, туған күні, жынысы, ұлты және азаматтығы көрсетілгеннен кейін деректер оқу бөліміне растауға жіберіледі.",
+  "studentUiMale": "Ер",
+  "studentUiFemale": "Әйел",
+  "studentUiSingle": "Некеде тұрмаған",
+  "studentUiMarried": "Некеде тұрған",
+  "studentUiDivorced": "Ажырасқан",
+  "studentUiWidowed": "Жесір",
+  "studentUiIdentityCard": "Жеке куәлік",
+  "studentUiPassport": "Паспорт",
+  "studentUiResidencePermit": "Тұруға ықтиярхат",
+  "studentUiBirthCertificate": "Туу туралы куәлік",
+  "studentUiOtherDocument": "Басқа құжат",
+  "studentUiMother": "Анасы",
+  "studentUiFather": "Әкесі",
+  "studentUiGuardian": "Қамқоршысы",
+  "studentUiSpouse": "Жұбайы",
+  "studentUiRelative": "Туысы",
+  "studentUiOther": "Басқа",
+  "studentUiPlaceProvided": "Орын берілген",
+  "studentUiKazakh": "Қазақ тілі",
+  "studentUiRussian": "Орыс тілі",
+  "studentUiEnglish": "Ағылшын тілі",
+  "studentUiEmptyRecord": "Толтырылмаған",
+  "studentUiIncompleteRecord": "Ішінара толтырылған",
+  "studentUiWaitingRecord": "Оқу бөлімінің растауын күтуде",
+  "studentUiVerifiedRecord": "Оқу бөлімі тексерген",
+  "studentUiSyllabusModule": "ПОӘК",
+  "studentUiSyllabiSubtitle": "Пәндердің силлабустары",
+  "studentUiSyllabiLoadFailed": "Силлабустарды жүктеу мүмкін болмады",
+  "studentUiNoSyllabi": "Силлабустар табылмады",
+  "studentUiSubject": "Пән",
+  "studentUiSyllabusNotCreated": "Бұл пәннің силлабусы әлі жасалмаған",
+  "studentUiChooseEnrollment": "Қабылдану түрін таңдаңыз",
+  "studentUiGeneralInfo": "Жалпы мәліметтер",
+  "studentUiCurriculumExtract": "Оқу жоспарынан үзінді",
+  "studentUiTeachers": "Оқытушылар",
+  "studentUiTeacher": "Оқытушы",
+  "studentUiSyllabusAuthor": "Силлабус авторы",
+  "studentUiLearningOutcomes": "Оқыту нәтижелері",
+  "studentUiLearningOutcome": "Оқыту нәтижесі",
+  "studentUiAssessment": "Бағалау",
+  "studentUiLiterature": "Әдебиеттер",
+  "studentUiExtraInfo": "Қосымша мәліметтер",
+  "studentUiTopicPlan": "Тақырыптық жоспар",
+  "studentUiSyllabusHeading": "СИЛЛАБУС",
+  "studentUiCredits": "Кредиттер",
+  "studentUiDeliveryFormat": "Оқыту форматы",
+  "studentUiStatus": "Мәртебесі",
+  "studentUiVersion": "Нұсқасы",
+  "studentUiPrerequisites": "Пререквизиттер",
+  "studentUiPostrequisites": "Постреквизиттер",
+  "studentUiCourseAim": "Пәннің мақсаты мен міндеттері",
+  "studentUiCourseDescription": "Пәннің сипаттамасы",
+  "studentUiCompetencies": "Құзыреттер",
+  "studentUiAssessmentMethods": "Бағалау әдістері",
+  "studentUiResearchTasks": "Зерттеу дағдыларын дамыту тапсырмалары",
+  "studentUiTeachingApproaches": "Оқыту әдістері мен тәсілдері",
+  "studentUiSpecialNeeds": "Ерекше қажеттіліктері бар білім алушыларды қолдау",
+  "studentUiCoursePolicy": "Курс саясаты",
+  "studentUiExtract": "Үзінді",
+  "studentUiLectures": "Дәрістер",
+  "studentUiPractice": "Практикалық сабақтар",
+  "studentUiLabs": "Зертханалық сабақтар",
+  "studentUiLabAbbreviation": "Зерт.",
+  "studentUiIndependentWithTeacher": "ОБӨЖ",
+  "studentUiIndependentStudy": "БӨЖ",
+  "studentUiTotalHours": "Жалпы сағат саны",
+  "studentUiMaxPoints": "Ең жоғары балл",
+  "studentUiPracticalClasses": "Практикалық сабақтар",
+  "studentUiLaboratoryClasses": "Зертханалық сабақтар",
+  "studentUiIndependentWork": "Білім алушының өзіндік жұмысы (БӨЖ)",
+  "studentUiTeacherGuidedWork": "Оқытушының басшылығымен өзіндік жұмыс (ОБӨЖ)",
+  "studentUiOtherClasses": "Басқа сабақтар",
+  "studentUiTeachingMethod": "Оқыту әдісі",
+  "studentUiDeadline": "Мерзімі",
+  "studentUiSubmissionFormat": "Тапсыру нысаны",
+  "studentUiHours": "Сағаттар",
+  "studentUiUntitledTopic": "Атауы көрсетілмеген тақырып",
+  "studentUiResource": "Ресурс",
+  "studentUiTopicMaterial": "Тақырып материалы",
+  "studentUiOpenMaterial": "Материалды ашу",
+  "studentUiLinkFailed": "Сілтемені ашу мүмкін болмады",
+  "studentUiSyllabusExpired": "Сессия аяқталды. Қолданбаға қайта кіріңіз.",
+  "studentUiSyllabusForbidden": "Бұл силлабусқа қолжетімділік жоқ.",
+  "studentUiSyllabusNotFound": "Силлабус табылмады. Ол жойылған немесе көшірілген болуы мүмкін.",
+  "studentUiServerUnavailable": "Сервер уақытша қолжетімсіз. Кейін қайталап көріңіз.",
+  "studentUiRequestRejected": "Сервер сұрауды орындай алмады.",
+  "studentUiNoInternet": "Сервермен байланыс жоқ. Интернет қосылымын тексеріңіз.",
+  "studentUiRequestTimeout": "Сервер уақытында жауап бермеді. Қайталап көріңіз.",
+  "studentUiRequestCancelled": "Сұрау тоқтатылды. Қайталап көріңіз.",
+  "studentUiInvalidResponse": "Сервер қате деректер қайтарды.",
+  "studentUiSyllabusLoadFailed": "Силлабусты жүктеу мүмкін болмады.",
+  "studentUiSectionEmpty": "Бұл бөлімде әзірге деректер жоқ",
+  "studentUiInPerson": "Күндізгі",
+  "studentUiRemote": "Қашықтан",
+  "studentUiBlended": "Аралас",
+  "studentUiDraft": "Жоба",
+  "studentUiUnderReview": "Тексерілуде",
+  "studentUiApproved": "Бекітілген",
+  "studentUiReturned": "Қайтарылған",
+  "studentUiArchived": "Мұрағатта",
+  "studentUiRequiredReading": "Негізгі әдебиеттер",
+  "studentUiFurtherReading": "Қосымша әдебиеттер",
+  "studentUiElectronicResource": "Электрондық ресурс",
+  "studentUiStudyMaterial": "Оқу материалы",
+  "studentUiLessonMaterial": "Сабақ материалы",
+  "studentUiDemoMaterial": "ДЕМО МАТЕРИАЛ",
+  "studentUiAboutMaterial": "Материал туралы",
+  "studentUiDemoMaterialDescription": "Бұл — оқу материалын рәсімдеу үлгісі. Мұнда конспект, оқытушы материалдары және силлабус сілтемелері көрсетіледі. Қазір демонстрациялық мәтін берілген.",
+  "studentUiLessonGoals": "Сабақтың мақсаттары",
+  "studentUiGoalConcepts": "Тақырыптың негізгі ұғымдары мен терминдерін түсіну.",
+  "studentUiGoalPractice": "Теорияның оқу және практикалық жұмыста қолданылуын қарастыру.",
+  "studentUiGoalDiscussion": "Талқылауға және бақылау сұрақтарына дайындалу.",
+  "studentUiNotes": "Конспект",
+  "studentUiKeyIdea": "Негізгі идея",
+  "studentUiMaterialGuideTitle": "Материалмен жұмыс істеу тәртібі",
+  "studentUiMaterialGuide": "Қысқаша конспектіні оқып, бейтаныс терминдерді жазып алыңыз және төмендегі сұрақтарға жауап беріңіз. Сабақта мысалдарды оқытушымен талқылап, түсініксіз тұстарын нақтылаңыз.",
+  "studentUiFromSyllabus": "Силлабустан",
+  "studentUiCheckYourself": "Өзіңізді тексеріңіз",
+  "studentUiQuestionConcepts": "Осы тақырыптағы негізгі ұғымдар қандай?",
+  "studentUiQuestionExample": "Тақырыптың идеясын өз мысалыңызбен қалай түсіндіруге болады?",
+  "studentUiQuestionFurther": "Қандай сұрақтарды қосымша зерделеу қажет?",
+  "studentUiAssignment": "Тапсырма",
+  "studentUiDemoAssignment": "Тақырыптың қысқаша жоспарын құрып, негізгі үш қорытындыны жазыңыз. Сабақта талқылау үшін бір мысал дайындаңыз.",
+  "studentUiCurriculum": "Оқу жоспары",
+  "studentUiCurriculumLoadFailed": "Оқу жоспарын жүктеу мүмкін болмады",
+  "studentUiCurriculumEmpty": "Оқу жоспарында пәндер жоқ",
+  "studentUiSemesterEmpty": "Бұл семестрде пәндер жоқ",
+  "studentUiSemesterUnspecified": "Семестр көрсетілмеген",
+  "studentUiCurrentSemester": "Ағымдағы семестр",
+  "studentUiSyllabusNotApproved": "Бұл пәннің силлабусы әлі бекітілмеген",
+  "studentUiChooseSyllabus": "Силлабусты таңдаңыз",
+  "studentUiNavigation": "Негізгі навигация",
+  "studentUiStudentEntry": "Жеке кабинетке кіру",
+  "studentUiLessonTypeUnknown": "Сабақ түрі көрсетілмеген",
+  "studentUiLecture": "Дәріс",
+  "studentUiLaboratory": "Зертханалық сабақ",
+  "studentUiSeminar": "Семинар",
+  "studentUiTorchOff": "Шамды өшіру",
+  "studentUiTorchOn": "Шамды қосу",
+  "studentUiPointCamera": "Камераны жақтау ішіндегі QR-кодқа бағыттаңыз",
+  "studentUiReferencesPartial": "Кейбір атаулар уақытша қолжетімсіз",
+  "studentUiWeekDatesMissing": "Апта күндері қолжетімсіз",
+  "studentUiIncompleteGrid": "Сервер толық емес күнтізбелік тор қайтарды.",
+  "studentUiEmptyDayUnconfirmed": "Бұл күні сабақ жоқ екенін растау мүмкін болмады",
+  "studentUiInvalidScheduleData": "Кестенің бір бөлігінде күндер немесе топтар туралы деректер қате.",
+  "studentUiDayFree": "Таңдалған күні сабақ жоқ.",
+  "studentUiScheduleForbidden": "Сабақ кестесіне қолжетімділік жоқ",
+  "studentUiWeekUnavailable": "Оқу аптасы қолжетімсіз",
+  "studentUiScheduleLoadFailed": "Сабақ кестесін жүктеу мүмкін болмады",
+  "studentUiScheduleHttpForbidden": "Сервер қолжетімділікті шектеді (403).",
+  "studentUiScheduleHttpInvalid": "Сервер сұрау параметрлерін қабылдамады (400).",
+  "studentUiCheckConnectionRetry": "Қосылымды тексеріп, қайталап көріңіз.",
+  "studentUiLessonCancelled": "Күші жойылған",
+  "studentUiLessonMoved": "Уақыты ауыстырылған",
+  "studentUiSubjectLoading": "Пән атауы жүктелуде…",
+  "studentUiSubjectReferencesUnavailable": "Пәндер анықтамалығы қолжетімсіз",
+  "studentUiSubjectNameMissing": "Пән атауы табылмады",
+  "studentUiRoomUnassigned": "Аудитория тағайындалмаған",
+  "studentUiRoomLoading": "Аудитория деректері жүктелуде…",
+  "studentUiRoomReferencesUnavailable": "Аудиториялар анықтамалығы қолжетімсіз",
+  "studentUiRoomMissing": "Аудитория нөмірі табылмады",
+  "studentUiTeacherUnassigned": "Оқытушы тағайындалмаған",
+  "studentUiTeacherLoading": "Оқытушы деректері жүктелуде…",
+  "studentUiTeacherReferencesUnavailable": "Оқытушылар анықтамалығы қолжетімсіз",
+  "studentUiTeacherMissing": "Оқытушының аты-жөні табылмады",
+  "studentUiGroupLoading": "Топ атауы жүктелуде…",
+  "studentUiGroupReferencesUnavailable": "Топтар анықтамалығы қолжетімсіз",
+  "studentUiGroupMissing": "Топ атауы табылмады",
+  "studentUiStudyGroup": "Оқу тобы",
+  "studentUiAllSubgroups": " · Барлық белсенді кіші топтар",
+  "studentUiSubgroup": " · Кіші топ",
+  "studentUiDateTime": "Күні мен уақыты",
+  "studentUiRoom": "Аудитория",
+  "studentUiStudyGroups": "Оқу топтары",
+  "studentUiGroupsUnspecified": "Топтар көрсетілмеген",
+  "studentUiSyllabusSearching": "Пәннің силлабусы ізделуде…",
+  "studentUiMaterialsLoadFailed": "ПОӘКн жүктеу мүмкін болмады",
+  "studentUiSubjectSyllabusMissing": "Бұл пәннің силлабусы табылмады",
+  "studentUiMultipleSyllabi": "Бірнеше нұсқа бар. Қабылдану түрін таңдаңыз",
+  "studentUiOpenSubjectSyllabus": "Пәннің силлабусын ашу",
+  "studentUiLoginInvalidRequest": "Енгізілген деректерді тексеріңіз.",
+  "studentUiLoginInvalidCredentials": "Логин немесе құпиясөз қате.",
+  "studentUiLoginForbidden": "Кіруге құқық жеткіліксіз.",
+  "studentUiLoginUnavailable": "Жүйеге кіру сервисі қолжетімсіз.",
+  "studentUiLoginRateLimited": "Әрекет саны тым көп. Біраз уақыттан кейін қайта кіріп көріңіз.",
+  "studentUiLoginServer": "Сервер уақытша қолжетімсіз. Кейін қайталап көріңіз.",
+  "studentUiLoginTimeout": "Сервер уақытында жауап бермеді. Желі қосылымын тексеріңіз.",
+  "studentUiLoginConnection": "UTS серверімен байланыс жоқ.",
+  "studentUiLoginTls": "Қорғалған қосылым орнатылмады.",
+  "studentUiLoginInvalidResponse": "Сервер қолдау көрсетілмейтін жауап қайтарды.",
+  "studentUiLoginStudentOnly": "Бұл бөлім тек студенттердің есептік жазбаларына қолжетімді.",
+  "studentUiLoginFailed": "Жүйеге кіру мүмкін болмады. Қайталап көріңіз.",
+  "studentUiLoginTitle": "UTS жүйесіне кіру",
+  "studentUiStudentAccount": "Студенттің жеке кабинеті",
+  "studentUiLoginDescription": "Қолданыстағы UTS есептік жазбасын пайдаланыңыз.",
+  "studentUiEnterUsername": "Логинді енгізіңіз",
+  "studentUiPassword": "Құпиясөз",
+  "studentUiShowPassword": "Құпиясөзді көрсету",
+  "studentUiHidePassword": "Құпиясөзді жасыру",
+  "studentUiEnterPassword": "Құпиясөзді енгізіңіз",
+  "studentUiSignIn": "Кіру",
+  "studentUiRetrySessionCheck": "Сессияны қайта тексеру",
+  "studentUiLatinLastName": "латын әріптерімен тегі",
+  "studentUiLatinFirstName": "латын әріптерімен аты",
+  "studentUiLatinMiddleName": "латын әріптерімен әкесінің аты",
+  "studentUiPreviousLastNameField": "бұрынғы тегі",
+  "studentUiPreviousFirstNameField": "бұрынғы аты",
+  "studentUiPreviousMiddleNameField": "бұрынғы әкесінің аты",
+  "studentUiBirthDateField": "туған күні",
+  "studentUiSexField": "жынысы",
+  "studentUiNationalityField": "ұлты",
+  "studentUiCitizenshipField": "азаматтығы",
+  "studentUiMaritalStatusField": "отбасылық жағдайы",
+  "studentUiArrivalCountryField": "келген елі",
+  "studentUiArrivalRegionField": "келген өңірі",
+  "studentUiBirthplaceField": "туған жері",
+  "studentUiRegisteredLocality": "тіркелген елді мекені",
+  "studentUiRegisteredAddress": "тіркелген мекенжайы",
+  "studentUiDocumentKindField": "құжат түрі",
+  "studentUiDocumentNumberField": "құжат нөмірі",
+  "studentUiSeriesField": "сериясы",
+  "studentUiIssueDateField": "берілген күні",
+  "studentUiValidityField": "жарамдылық мерзімі",
+  "studentUiIssuerField": "берген орган",
+  "studentUiEmailField": "электрондық пошта",
+  "studentUiOtherEmailField": "қосымша электрондық пошта",
+  "studentUiOtherPhoneField": "қосымша телефон",
+  "studentUiHomePhoneField": "үй телефоны",
+  "studentUiResidentialLocality": "тұратын елді мекені",
+  "studentUiResidentialAddress": "тұрғылықты мекенжайы",
+  "studentUiContactPersonsField": "байланыс тұлғалары",
+  "studentUiDormitoryField": "жатақхана",
+  "studentUiApprovalMissing": "{intro} Қазір жетіспейтін деректер: {fields}.",
+  "@studentUiApprovalMissing": {
+    "placeholders": {
+      "intro": {
+        "type": "String"
+      },
+      "fields": {
+        "type": "String"
+      }
+    }
+  },
+  "studentUiExistingNumber": "Қазір {value} көрсетілген. Бос өріс оны өзгертпейді.",
+  "@studentUiExistingNumber": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "studentUiGrantType": "Грант: {value}",
+  "@studentUiGrantType": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "studentUiVerifiedOn": "{date} күні расталған",
+  "@studentUiVerifiedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "studentUiReply": "Жауап: {text}",
+  "@studentUiReply": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "studentUiMaxContacts": "Байланыс тұлғаларының саны {count} адамнан аспауы тиіс.",
+  "@studentUiMaxContacts": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "studentUiInvalidIin": "ЖСН қате. Енгізілген цифрларды тексеріңіз.",
+  "studentUiIinMismatch": "ЖСН туған күніне немесе жынысына сәйкес келмейді. Осы деректерді тексеріңіз.",
+  "studentUiIinTaken": "Бұл ЖСН басқа тексерілген жеке жазбада көрсетілген.",
+  "studentUiCheckFields": "Өрістердің дұрыс толтырылғанын тексеріңіз.",
+  "studentUiTooManyNotes": "Үш өтініш жіберілген. Оқу бөлімінің жауабын күтіңіз.",
+  "studentUiActionForbidden": "Бұл әрекетті орындауға құқық жеткіліксіз.",
+  "studentUiSaveFailed": "Сақтау мүмкін болмады. Қайталап көріңіз.",
+  "studentUiInvalidFields": "Өрістерді тексеріңіз: {fields}.",
+  "@studentUiInvalidFields": {
+    "placeholders": {
+      "fields": {
+        "type": "String"
+      }
+    }
+  },
+  "studentUiCreditCount": "{count} кредит",
+  "@studentUiCreditCount": {
+    "placeholders": {
+      "count": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "studentUiSectionCount": "{count} бөлім",
+  "@studentUiSectionCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "studentUiDisciplineCount": "{count} пән",
+  "@studentUiDisciplineCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "studentUiSemesterNumber": "{number}-семестр",
+  "@studentUiSemesterNumber": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "studentUiCreditValue": "Кредиттер: {value}",
+  "@studentUiCreditValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "studentUiWeekLoadFailed": "Аптаны жүктеу мүмкін болмады. Қосылымды тексеріңіз.",
+  "studentUiWeekHttpFailed": "Аптаны жүктеу мүмкін болмады (HTTP {status})",
+  "@studentUiWeekHttpFailed": {
+    "placeholders": {
+      "status": {
+        "type": "int"
+      }
+    }
+  },
+  "studentUiSemesterHeader": "Семестрлер: {value}",
+  "@studentUiSemesterHeader": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "studentUiVersionValue": "{value} нұсқасы",
+  "@studentUiVersionValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "studentUiYearNumber": "{value}-курс",
+  "@studentUiYearNumber": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "studentUiAssessmentForm": "Бақылау нысаны: {value}",
+  "@studentUiAssessmentForm": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "studentUiWeekRange": "{from}–{to}-апталар",
+  "@studentUiWeekRange": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "studentUiWeekNumber": "{value}-апта",
+  "@studentUiWeekNumber": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "studentUiHourValue": "{value} сағ.",
+  "@studentUiHourValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "studentUiSemesterCredits": "{semester} · {credits}",
+  "@studentUiSemesterCredits": {
+    "placeholders": {
+      "semester": {
+        "type": "String"
+      },
+      "credits": {
+        "type": "String"
+      }
+    }
+  },
+  "studentUiVariant": "{number}-нұсқа",
+  "@studentUiVariant": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "studentUiTopicOverview": "«{title}» тақырыбы негізгі анықтамалар, мысалдар және жұмыс реті арқылы қарастырылады. Алдымен ұғымдарды зерделеп, тәсілдерді салыстырыңыз және өз қорытындыңызды тұжырымдаңыз.",
+  "@studentUiTopicOverview": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "studentUiDeadlineValue": "Мерзімі: {value}",
+  "@studentUiDeadlineValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "studentUiSyllabusNumber": "{number}-силлабус",
+  "@studentUiSyllabusNumber": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "studentUiToday": "Бүгін",
+  "studentUiTomorrow": "Ертең",
+  "studentUiLessonSlot": "{number}-сабақ",
+  "@studentUiLessonSlot": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+
+  "studentUiCurriculumSubtitle": "Пәндер мен сағаттар"
 
 }
