@@ -1,4 +1,3 @@
-
 import 'education_program.dart';
 
 class ProgramsPage {
@@ -22,21 +21,20 @@ class ProgramsPage {
     }
 
     return ProgramsPage(
-      items: rawItems.map((item) {
-        if (item is! Map) {
-          throw const FormatException('Expected program object');
-        }
+      items: rawItems
+          .map((item) {
+            if (item is! Map) {
+              throw const FormatException('Expected program object');
+            }
 
-        return EducationProgram.fromJson(
-          Map<String, dynamic>.from(item),
-        );
-      }).toList(growable: false),
+            return EducationProgram.fromJson(Map<String, dynamic>.from(item));
+          })
+          .toList(growable: false),
       totalCount: (json['totalCount'] as num).toInt(),
       pageNumber: (json['pageNumber'] as num).toInt(),
       pageSize: (json['pageSize'] as num).toInt(),
     );
   }
 
-  bool get hasMore =>
-      pageSize > 0 && pageNumber * pageSize < totalCount;
+  bool get hasMore => pageSize > 0 && pageNumber * pageSize < totalCount;
 }

@@ -1,4 +1,3 @@
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:flutter_application_1/core/config/data_source.dart';
@@ -20,15 +19,15 @@ final programRepositoryProvider = Provider<ProgramRepository>((ref) {
   };
 });
 
-final programsProvider =
-    FutureProvider.family<ProgramsPage, int>((ref, page) {
-  return ref.watch(programRepositoryProvider).getPrograms(
-    page: page,
-    pageSize: 20,
-  );
+final programsProvider = FutureProvider.family<ProgramsPage, int>((ref, page) {
+  return ref
+      .watch(programRepositoryProvider)
+      .getPrograms(page: page, pageSize: 20);
 });
 
-final programDetailsProvider =
-    FutureProvider.family<EducationProgram, String>((ref, id) {
+final programDetailsProvider = FutureProvider.family<EducationProgram, String>((
+  ref,
+  id,
+) {
   return ref.watch(programRepositoryProvider).getProgram(id);
 });

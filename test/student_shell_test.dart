@@ -10,6 +10,7 @@ import 'package:flutter_application_1/core/constants/app_colors.dart';
 import 'package:flutter_application_1/features/auth/application/auth_controller.dart';
 import 'package:flutter_application_1/features/auth/domain/auth_repository.dart';
 import 'package:flutter_application_1/features/auth/domain/auth_user.dart';
+import 'package:flutter_application_1/features/auth/domain/mobile_session.dart';
 import 'package:flutter_application_1/features/student/attendance/application/attendance_summary_provider.dart';
 import 'package:flutter_application_1/features/student/attendance/domain/attendance_summary.dart';
 import 'package:flutter_application_1/features/student/attendance/domain/attendance_summary_repository.dart';
@@ -38,7 +39,7 @@ Future<void> _revealDock(WidgetTester tester) async {
 class _AuthRepo implements AuthRepository {
   int logoutCalls = 0;
   @override
-  Future<bool> hasSession() async => true;
+  Future<AuthUser?> restoreSession() => getCurrentUser();
   @override
   Future<AuthUser> getCurrentUser() async =>
       const AuthUser(userType: 'STUDENT', fullName: 'Test Student');
@@ -54,6 +55,14 @@ class _AuthRepo implements AuthRepository {
 
   @override
   Future<void> clearLocalSession() async {}
+  @override
+  Future<List<MobileSession>> getMobileSessions() async => const [];
+  @override
+  Future<void> revokeMobileSession(String sessionIdEnc) async {}
+  @override
+  Future<void> logoutAll(String currentPassword) async {}
+  @override
+  Future<void> logoutOthers(String currentPassword) async {}
 }
 
 class _ScheduleRepo implements ScheduleRepository {

@@ -406,6 +406,66 @@ abstract class AppLocalizations {
   /// **'Закрыть'**
   String get calendarClose;
 
+  /// No description provided for @mobileSessionsTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Активные мобильные сеансы'**
+  String get mobileSessionsTitle;
+
+  /// No description provided for @mobileSessionsRetry.
+  ///
+  /// In ru, this message translates to:
+  /// **'Повторить'**
+  String get mobileSessionsRetry;
+
+  /// No description provided for @mobileSessionsEmpty.
+  ///
+  /// In ru, this message translates to:
+  /// **'Активных сеансов нет'**
+  String get mobileSessionsEmpty;
+
+  /// No description provided for @mobileSessionsLogoutOthers.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выйти на других устройствах'**
+  String get mobileSessionsLogoutOthers;
+
+  /// No description provided for @mobileSessionsLogoutAll.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выйти на всех устройствах'**
+  String get mobileSessionsLogoutAll;
+
+  /// No description provided for @mobileSessionsPassword.
+  ///
+  /// In ru, this message translates to:
+  /// **'Текущий пароль'**
+  String get mobileSessionsPassword;
+
+  /// No description provided for @mobileSessionsConfirm.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подтвердить'**
+  String get mobileSessionsConfirm;
+
+  /// No description provided for @mobileSessionsCurrent.
+  ///
+  /// In ru, this message translates to:
+  /// **'Это устройство'**
+  String get mobileSessionsCurrent;
+
+  /// No description provided for @mobileSessionsRevoke.
+  ///
+  /// In ru, this message translates to:
+  /// **'Завершить сеанс'**
+  String get mobileSessionsRevoke;
+
+  /// No description provided for @mobileSessionsActionFailed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось обновить сеансы'**
+  String get mobileSessionsActionFailed;
+
   /// No description provided for @calendarTypeDocuments.
   ///
   /// In ru, this message translates to:

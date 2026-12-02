@@ -1,4 +1,5 @@
 import 'auth_user.dart';
+import 'mobile_session.dart';
 
 /// Разрешённые изменения профиля, отправляемые только для заданных полей.
 class AuthProfileUpdate {
@@ -29,10 +30,14 @@ class AuthProfileUpdate {
 /// Реализация обязана сохранять различие между login 401 и protected 401 и не
 /// должна обходить session policies существующего ApiClient.
 abstract interface class AuthRepository {
-  Future<bool> hasSession();
+  Future<AuthUser?> restoreSession();
   Future<AuthUser> login(String username, String password);
   Future<AuthUser> getCurrentUser();
   Future<void> updateProfile(AuthProfileUpdate update);
   Future<void> logout();
   Future<void> clearLocalSession();
+  Future<List<MobileSession>> getMobileSessions();
+  Future<void> revokeMobileSession(String sessionIdEnc);
+  Future<void> logoutAll(String currentPassword);
+  Future<void> logoutOthers(String currentPassword);
 }

@@ -54,6 +54,7 @@
   "calendarNoUpcoming": "Алдағы іс-шаралар жоқ",
   "calendarLocation": "Өтетін орны",
   "calendarClose": "Жабу",
+  "mobileSessionsTitle": "Белсенді мобильді сессиялар", "mobileSessionsRetry": "Қайталау", "mobileSessionsEmpty": "Белсенді сессиялар жоқ", "mobileSessionsLogoutOthers": "Басқа құрылғылардан шығу", "mobileSessionsLogoutAll": "Барлық құрылғылардан шығу", "mobileSessionsPassword": "Ағымдағы құпиясөз", "mobileSessionsConfirm": "Растау", "mobileSessionsCurrent": "Осы құрылғы", "mobileSessionsRevoke": "Сессияны аяқтау", "mobileSessionsActionFailed": "Сессияларды жаңарту мүмкін болмады",
   "calendarTypeDocuments": "Құжаттарды қабылдау",
   "calendarTypeExam": "Қабылдау емтихандары",
   "calendarTypeConsultation": "Кеңес",

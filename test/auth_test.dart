@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
@@ -10,8 +9,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:flutter_application_1/core/network/api_client.dart';
-import 'package:flutter_application_1/core/network/session_cookie_store.dart';
+import 'package:flutter_application_1/core/network/token_store.dart';
 import 'package:flutter_application_1/core/network/session_coordinator.dart';
+import 'package:flutter_application_1/core/security/device_identity_service.dart';
+import 'package:flutter_application_1/core/security/mobile_device_info_service.dart';
 import 'package:flutter_application_1/features/auth/application/auth_controller.dart';
 import 'package:flutter_application_1/features/auth/data/api_auth_repository.dart';
 import 'package:flutter_application_1/features/auth/domain/auth_failure.dart';
@@ -19,6 +20,7 @@ import 'package:flutter_application_1/features/auth/domain/auth_repository.dart'
 import 'package:flutter_application_1/features/auth/domain/auth_user.dart';
 import 'package:flutter_application_1/features/auth/login_screen.dart';
 import 'package:flutter_application_1/features/auth/presentation/student_home_screen.dart';
+import 'package:flutter_application_1/features/auth/domain/mobile_session.dart';
 import 'package:flutter_application_1/l10n/app_localizations.dart';
 
 const _student = AuthUser(
@@ -59,15 +61,37 @@ class _FakeAuthRepository implements AuthRepository {
   }
 
   @override
-  Future<bool> hasSession() async => session;
+  Future<AuthUser?> restoreSession() async =>
+      session ? await getCurrentUser() : null;
+
+  @override
+  Future<List<MobileSession>> getMobileSessions() async => const [];
+  @override
+  Future<void> revokeMobileSession(String sessionIdEnc) async =>
+      throw UnimplementedError();
+  @override
+  Future<void> logoutAll(String currentPassword) async =>
+      throw UnimplementedError();
+  @override
+  Future<void> logoutOthers(String currentPassword) async =>
+      throw UnimplementedError();
 
   @override
   Future<AuthUser> login(String username, String password) async {
     loginCalls++;
+
     if (loginFailure case final failure?) throw failure;
     if (loginCompleter case final completer?) return completer.future;
+
     session = true;
-    return loginResult;
+
+    if (!loginResult.isStudent) return loginResult;
+
+    try {
+      return await getCurrentUser();
+    } on AuthFailure catch (failure) {
+      throw AuthLoginProfileSyncFailure(failure);
+    }
   }
 
   @override
@@ -118,24 +142,47 @@ class _QueueAdapter implements HttpClientAdapter {
   void close({bool force = false}) {}
 }
 
-class _DeferredSessionCookieStore implements SessionCookieStore {
-  final readStarted = Completer<void>();
-  final readResult = Completer<List<Cookie>>();
-  int readCalls = 0;
-
+class _TestDeviceInfo implements MobileDeviceInfoService {
   @override
-  Future<List<Cookie>> read() {
-    readCalls++;
-    if (!readStarted.isCompleted) readStarted.complete();
-    return readResult.future;
-  }
-
-  @override
-  Future<void> write(List<Cookie> cookies) async {}
-
-  @override
-  Future<void> clear() async {}
+  Future<MobileDeviceInfo> read() async => const MobileDeviceInfo(
+    clientType: 'android',
+    deviceModel: 'test-device',
+    osVersion: 'test-os',
+    appVersion: '1.0.0',
+  );
 }
+
+ApiAuthRepository _repository(ApiClient client) =>
+    ApiAuthRepository(client, MemoryDeviceIdentityService(), _TestDeviceInfo());
+
+// Separate transport for refresh: never contact a real backend in tests.
+ApiClient _client({
+  TokenStore? tokenStore,
+  SessionCoordinator? coordinator,
+  List<_ResponseSpec>? refreshResponses,
+}) {
+  final refreshDio = Dio(BaseOptions(baseUrl: 'https://example.invalid'));
+  refreshDio.httpClientAdapter = _QueueAdapter(refreshResponses ?? []);
+  final client = ApiClient(
+    tokenStore: tokenStore ?? MemoryTokenStore(),
+    coordinator: coordinator,
+    refreshDio: refreshDio,
+  );
+  addTearDown(client.dispose);
+  return client;
+}
+
+const _tokens = _ResponseSpec(200, {
+  'success': true,
+  'data': {'accessToken': 'test-access', 'refreshToken': 'test-refresh'},
+});
+const _me = _ResponseSpec(200, {
+  'data': {
+    'userType': 'STUDENT',
+    'username': 'student-test',
+    'fullName': 'Test Student',
+  },
+});
 
 class _DeferredAdapter implements HttpClientAdapter {
   final response = Completer<ResponseBody>();
@@ -183,8 +230,8 @@ void main() {
     test('login 401 does not publish a global expiration event', () async {
       final coordinator = SessionCoordinator();
       addTearDown(coordinator.dispose);
-      final client = ApiClient(
-        sessionStore: MemorySessionCookieStore(),
+      final client = _client(
+        tokenStore: MemoryTokenStore(),
         coordinator: coordinator,
       );
       client.dio.httpClientAdapter = _QueueAdapter([
@@ -197,7 +244,7 @@ void main() {
       addTearDown(subscription.cancel);
 
       await expectLater(
-        ApiAuthRepository(client).login('student-test', 'wrong-password'),
+        _repository(client).login('student-test', 'wrong-password'),
         throwsA(isA<AuthFailure>()),
       );
 
@@ -207,9 +254,14 @@ void main() {
     test('parallel protected 401 responses publish one expiration', () async {
       final coordinator = SessionCoordinator();
       addTearDown(coordinator.dispose);
-      final client = ApiClient(
-        sessionStore: MemorySessionCookieStore(),
+      final client = _client(
+        tokenStore: MemoryTokenStore(),
+        refreshResponses: [const _ResponseSpec(401, {})],
         coordinator: coordinator,
+      );
+      await client.acceptTokens(
+        accessToken: 'old-access',
+        refreshToken: 'old-refresh',
       );
       client.dio.httpClientAdapter = _QueueAdapter([
         const _ResponseSpec(401, {'status': 401}),
@@ -242,9 +294,14 @@ void main() {
       () async {
         for (final method in ['POST', 'PATCH', 'DELETE']) {
           final coordinator = SessionCoordinator();
-          final client = ApiClient(
-            sessionStore: MemorySessionCookieStore(),
+          final client = _client(
+            tokenStore: MemoryTokenStore(),
+            refreshResponses: [const _ResponseSpec(401, {})],
             coordinator: coordinator,
+          );
+          await client.acceptTokens(
+            accessToken: 'old-access',
+            refreshToken: 'old-refresh',
           );
           client.dio.httpClientAdapter = _QueueAdapter([
             const _ResponseSpec(401, {'status': 401}),
@@ -274,8 +331,8 @@ void main() {
     test('protected HTTP 403 does not expire the session', () async {
       final coordinator = SessionCoordinator();
       addTearDown(coordinator.dispose);
-      final client = ApiClient(
-        sessionStore: MemorySessionCookieStore(),
+      final client = _client(
+        tokenStore: MemoryTokenStore(),
         coordinator: coordinator,
       );
       client.dio.httpClientAdapter = _QueueAdapter([
@@ -299,8 +356,8 @@ void main() {
     test('a stale successful response is rejected after logout', () async {
       final coordinator = SessionCoordinator();
       addTearDown(coordinator.dispose);
-      final store = MemorySessionCookieStore();
-      final client = ApiClient(sessionStore: store, coordinator: coordinator);
+      final store = MemoryTokenStore();
+      final client = _client(tokenStore: store, coordinator: coordinator);
       final adapter = _DeferredAdapter();
       client.dio.httpClientAdapter = adapter;
 
@@ -316,7 +373,6 @@ void main() {
           200,
           headers: {
             Headers.contentTypeHeader: [Headers.jsonContentType],
-            'set-cookie': ['access_token=stale; HttpOnly; Secure; Path=/'],
           },
         ),
       );
@@ -331,14 +387,14 @@ void main() {
           ),
         ),
       );
-      expect(store.cookies, isEmpty);
+      expect(await store.readRefreshToken(), isNull);
     });
 
     test('a stale 401 cannot expire the next generation', () async {
       final coordinator = SessionCoordinator();
       addTearDown(coordinator.dispose);
-      final oldClient = ApiClient(
-        sessionStore: MemorySessionCookieStore(),
+      final oldClient = _client(
+        tokenStore: MemoryTokenStore(),
         coordinator: coordinator,
       );
       final adapter = _DeferredAdapter();
@@ -353,8 +409,8 @@ void main() {
       );
       await adapter.started.future;
       await oldClient.clearSession();
-      final newClient = ApiClient(
-        sessionStore: MemorySessionCookieStore(),
+      final newClient = _client(
+        tokenStore: MemoryTokenStore(),
         coordinator: coordinator,
       );
       expect(newClient.generation, 1);
@@ -403,81 +459,61 @@ void main() {
   });
 
   group('ApiAuthRepository', () {
-    test('logs in with confirmed JSON shape and keeps server cookie', () async {
-      final client = ApiClient(sessionStore: MemorySessionCookieStore());
-      final adapter = _QueueAdapter([
-        const _ResponseSpec(
-          200,
-          {
-            'data': {
-              'user': {
-                'userType': 'STUDENT',
-                'username': 'student-test',
-                'fullName': 'Test Student',
-              },
-            },
-          },
-          headers: {
-            'set-cookie': [
-              'access_token=server-value; HttpOnly; Secure; SameSite=Lax; Path=/',
-            ],
-          },
-        ),
-      ]);
+    test('mobile login stores tokens and loads profile once', () async {
+      final store = MemoryTokenStore();
+      final client = _client(tokenStore: store);
+      final adapter = _QueueAdapter([_tokens, _me]);
       client.dio.httpClientAdapter = adapter;
-      final repository = ApiAuthRepository(client);
-
-      final user = await repository.login(
-        'student-test',
-        'not-a-real-password',
-      );
-
+      final user = await _repository(client)
+          .login('student-test', 'test-password');
       expect(user.isStudent, isTrue);
-      expect(await repository.hasSession(), isTrue);
-      expect(adapter.requests.single.data, {
-        'username': 'student-test',
-        'password': 'not-a-real-password',
-      });
+      expect(await store.readRefreshToken(), 'test-refresh');
+      expect(client.hasAccessToken, isTrue);
+      expect(adapter.requests.map((r) => r.path), [
+        '/api/auth/mobile/login',
+        '/api/auth/me',
+      ]);
+      expect(
+        adapter.requests.first.data,
+        containsPair('username', 'student-test'),
+      );
+      expect(
+        adapter.requests.first.data,
+        containsPair('password', 'test-password'),
+      );
+      expect(
+        adapter.requests.first.data,
+        containsPair('clientType', 'android'),
+      );
+      expect(
+        (adapter.requests.first.data as Map)['deviceKey'],
+        matches(r'^[A-Za-z0-9_-]{43}$'),
+      );
+      expect(
+        adapter.requests.last.headers['Authorization'],
+        'Bearer test-access',
+      );
     });
 
-    test('loads /me and sends the cookie received from login', () async {
-      final client = ApiClient(sessionStore: MemorySessionCookieStore());
-      final adapter = _QueueAdapter([
-        const _ResponseSpec(
-          200,
-          {
-            'data': {
-              'user': {'userType': 'STUDENT'},
-            },
-          },
-          headers: {
-            'set-cookie': ['access_token=session; HttpOnly; Secure; Path=/'],
-          },
-        ),
-        const _ResponseSpec(200, {
-          'data': {'userType': 'STUDENT', 'username': 'student-test'},
-        }),
-      ]);
+    test('subsequent profile requests send bearer token', () async {
+      final client = _client();
+      final adapter = _QueueAdapter([_tokens, _me, _me]);
       client.dio.httpClientAdapter = adapter;
-      final repository = ApiAuthRepository(client);
-      await repository.login('student-test', 'not-a-real-password');
-
-      final user = await repository.getCurrentUser();
-
-      expect(user.username, 'student-test');
-      expect(adapter.requests.last.path, '/api/auth/me');
+      final repository = _repository(client);
+      await repository.login('student-test', 'test-password');
+      expect((await repository.getCurrentUser()).username, 'student-test');
       expect(
-        '${adapter.requests.last.headers['cookie']}',
-        contains('access_token'),
+        adapter.requests.last.headers['Authorization'],
+        'Bearer test-access',
       );
     });
 
     test('maps a rejected login to invalid credentials', () async {
-      final client = ApiClient(sessionStore: MemorySessionCookieStore());
+      final client = _client(tokenStore: MemoryTokenStore());
       client.dio.httpClientAdapter = _QueueAdapter([
         const _ResponseSpec(401, {'status': 401}),
       ]);
-      final repository = ApiAuthRepository(client);
+      final repository = _repository(client);
 
       expect(
         () => repository.login('student-test', 'wrong-password'),
@@ -492,13 +528,20 @@ void main() {
     });
 
     test('maps a rejected /me request to an expired session', () async {
-      final client = ApiClient(sessionStore: MemorySessionCookieStore());
+      final client = _client(
+        tokenStore: MemoryTokenStore(),
+        refreshResponses: [const _ResponseSpec(401, {})],
+      );
+      await client.acceptTokens(
+        accessToken: 'old-access',
+        refreshToken: 'old-refresh',
+      );
       client.dio.httpClientAdapter = _QueueAdapter([
         const _ResponseSpec(401, {'status': 401}),
       ]);
 
       expect(
-        ApiAuthRepository(client).getCurrentUser,
+        _repository(client).getCurrentUser,
         throwsA(
           isA<AuthFailure>().having(
             (failure) => failure.type,
@@ -510,14 +553,21 @@ void main() {
     });
 
     test('maps a rejected profile PATCH to an expired session', () async {
-      final client = ApiClient(sessionStore: MemorySessionCookieStore());
+      final client = _client(
+        tokenStore: MemoryTokenStore(),
+        refreshResponses: [const _ResponseSpec(401, {})],
+      );
+      await client.acceptTokens(
+        accessToken: 'old-access',
+        refreshToken: 'old-refresh',
+      );
       client.dio.httpClientAdapter = _QueueAdapter([
         const _ResponseSpec(401, {'status': 401}),
       ]);
 
       expect(
         () =>
-            ApiAuthRepository(client)
+            _repository(client)
                 .updateProfile(const AuthProfileUpdate(username: 'new-login')),
         throwsA(
           isA<AuthFailure>().having(
@@ -530,30 +580,30 @@ void main() {
     });
 
     test('treats logout 401 as a completed local logout', () async {
-      final store = MemorySessionCookieStore()
-        ..cookies = [Cookie('access_token', 'expired-session')];
-      final client = ApiClient(sessionStore: store);
+      final store = MemoryTokenStore();
+      await store.writeRefreshToken('expired-session');
+      final client = _client(tokenStore: store);
       client.dio.httpClientAdapter = _QueueAdapter([
         const _ResponseSpec(401, {'status': 401}),
       ]);
-      final repository = ApiAuthRepository(client);
-      expect(await repository.hasSession(), isTrue);
+      final repository = _repository(client);
+      expect(await client.hasRefreshToken(), isTrue);
 
       await repository.logout();
 
-      expect(await repository.hasSession(), isFalse);
-      expect(store.cookies, isEmpty);
+      expect(await client.hasRefreshToken(), isFalse);
+      expect(await store.readRefreshToken(), isNull);
     });
 
     test(
       'keeps HTTP 403 forbidden for login and authenticated calls',
       () async {
-        final client = ApiClient(sessionStore: MemorySessionCookieStore());
+        final client = _client(tokenStore: MemoryTokenStore());
         client.dio.httpClientAdapter = _QueueAdapter([
           const _ResponseSpec(403, {'status': 403}),
           const _ResponseSpec(403, {'status': 403}),
         ]);
-        final repository = ApiAuthRepository(client);
+        final repository = _repository(client);
 
         await expectLater(
           repository.login('student-test', 'not-a-real-password'),
@@ -581,13 +631,13 @@ void main() {
     test(
       'PATCHes only supplied profile fields and never confirmPassword',
       () async {
-        final client = ApiClient(sessionStore: MemorySessionCookieStore());
+        final client = _client(tokenStore: MemoryTokenStore());
         final adapter = _QueueAdapter([
           const _ResponseSpec(200, {'data': {}}),
         ]);
         client.dio.httpClientAdapter = adapter;
 
-        await ApiAuthRepository(client).updateProfile(
+        await _repository(client).updateProfile(
           const AuthProfileUpdate(
             phoneNumber: '77001234567',
             currentPassword: 'current-secret',
@@ -1232,71 +1282,49 @@ void main() {
     });
   });
 
-  group('secure session restoration contract', () {
-    test('shares an in-flight cookie restoration between callers', () async {
-      final store = _DeferredSessionCookieStore();
-      final client = ApiClient(sessionStore: store);
-
-      final firstRestore = client.hasSessionCookie();
-      final secondRestore = client.hasSessionCookie();
-
-      await store.readStarted.future;
-      expect(store.readCalls, 1);
-
-      store.readResult.complete([
-        Cookie('access_token', 'concurrent-test-value')
-          ..path = '/'
-          ..secure = true
-          ..httpOnly = true
-          ..expires = DateTime.now().add(const Duration(hours: 1)),
-      ]);
-
-      expect(
-        await Future.wait([firstRestore, secondRestore]),
-        everyElement(isTrue),
-      );
-      final restoredCookies = await client.cookieJar.loadForRequest(
-        Uri.parse(client.dio.options.baseUrl),
-      );
-      expect(
-        restoredCookies,
-        contains(
-          isA<Cookie>()
-              .having((cookie) => cookie.name, 'name', 'access_token')
-              .having(
-                (cookie) => cookie.value,
-                'value',
-                'concurrent-test-value',
-              ),
-        ),
-      );
+  group('token session restoration contract', () {
+    test('shares in-flight refresh between callers', () async {
+      final store = MemoryTokenStore();
+      await store.writeRefreshToken('old-refresh');
+      final client = _client(tokenStore: store, refreshResponses: [_tokens]);
+      final first = client.refreshAccessToken();
+      final second = client.refreshAccessToken();
+      expect(await Future.wait([first, second]), everyElement(isTrue));
+      expect(await store.readRefreshToken(), 'test-refresh');
+      expect(client.hasAccessToken, isTrue);
     });
 
-    test('restores a non-expired cookie into a new ApiClient', () async {
-      final store = MemorySessionCookieStore();
-      await store.write([
-        Cookie('access_token', 'opaque-test-value')
-          ..path = '/'
-          ..secure = true
-          ..httpOnly = true
-          ..expires = DateTime.now().add(const Duration(hours: 1)),
-      ]);
-
-      final client = ApiClient(sessionStore: store);
-
-      expect(await client.hasSessionCookie(), isTrue);
+    test('restores saved refresh token and loads profile', () async {
+      final store = MemoryTokenStore();
+      await store.writeRefreshToken('old-refresh');
+      final client = _client(tokenStore: store, refreshResponses: [_tokens]);
+      client.dio.httpClientAdapter = _QueueAdapter([_me]);
+      expect(
+        (await _repository(client).restoreSession())?.username,
+        'student-test',
+      );
+      expect(await store.readRefreshToken(), 'test-refresh');
     });
 
-    test('does not restore an expired cookie', () async {
-      final store = MemorySessionCookieStore();
-      await store.write([
-        Cookie('access_token', 'expired-test-value')
-          ..expires = DateTime.now().subtract(const Duration(minutes: 1)),
-      ]);
+    test('does not restore when no refresh token exists', () async {
+      final client = _client();
+      expect(await _repository(client).restoreSession(), isNull);
+      expect(client.hasAccessToken, isFalse);
+    });
 
-      final client = ApiClient(sessionStore: store);
-
-      expect(await client.hasSessionCookie(), isFalse);
+    test('rejected refresh publishes session expiration', () async {
+      final store = MemoryTokenStore();
+      await store.writeRefreshToken('rejected-refresh');
+      final client = _client(
+        tokenStore: store,
+        refreshResponses: [const _ResponseSpec(401, {})],
+      );
+      final events = <SessionExpiredEvent>[];
+      final sub = client.coordinator.expiredSessions.listen(events.add);
+      addTearDown(sub.cancel);
+      expect(await client.refreshAccessToken(), isFalse);
+      await Future<void>.delayed(Duration.zero);
+      expect(events, hasLength(1));
     });
   });
 }

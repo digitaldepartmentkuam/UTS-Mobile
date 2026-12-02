@@ -11,8 +11,7 @@ import '../domain/attendance_summary_repository.dart';
 /// Проверяет соответствие `termIdEnc` и сохраняет различие между 401, 403 и
 /// повреждённым ответом.
 class ApiAttendanceSummaryRepository implements AttendanceSummaryRepository {
-  ApiAttendanceSummaryRepository(Dio dio)
-    : this.withHandler(ApiHandler(dio));
+  ApiAttendanceSummaryRepository(Dio dio) : this.withHandler(ApiHandler(dio));
   const ApiAttendanceSummaryRepository.withHandler(this._handler);
   final ApiHandler _handler;
 

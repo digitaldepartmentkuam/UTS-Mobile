@@ -1,5 +1,23 @@
 package com.example.flutter_application_1
 
+import android.os.Build
 import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.plugin.common.MethodChannel
 
-class MainActivity : FlutterActivity()
+class MainActivity : FlutterActivity() {
+    override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
+        super.configureFlutterEngine(flutterEngine)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "uts.mobile/device_info")
+            .setMethodCallHandler { call, result ->
+                if (call.method != "read") { result.notImplemented(); return@setMethodCallHandler }
+                val packageInfo = packageManager.getPackageInfo(packageName, 0)
+                result.success(mapOf(
+                    "clientType" to "Android",
+                    "deviceModel" to "${Build.MANUFACTURER} ${Build.MODEL}".trim(),
+                    "osVersion" to "Android ${Build.VERSION.RELEASE} (SDK ${Build.VERSION.SDK_INT})",
+                    "appVersion" to "${packageInfo.versionName}+${packageInfo.longVersionCode}"
+                ))
+            }
+    }
+}

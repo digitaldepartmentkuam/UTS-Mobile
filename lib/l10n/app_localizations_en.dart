@@ -169,6 +169,36 @@ class AppLocalizationsEn extends AppLocalizations {
   String get calendarClose => 'Close';
 
   @override
+  String get mobileSessionsTitle => 'Active mobile sessions';
+
+  @override
+  String get mobileSessionsRetry => 'Try again';
+
+  @override
+  String get mobileSessionsEmpty => 'No active sessions';
+
+  @override
+  String get mobileSessionsLogoutOthers => 'Sign out on other devices';
+
+  @override
+  String get mobileSessionsLogoutAll => 'Sign out on all devices';
+
+  @override
+  String get mobileSessionsPassword => 'Current password';
+
+  @override
+  String get mobileSessionsConfirm => 'Confirm';
+
+  @override
+  String get mobileSessionsCurrent => 'This device';
+
+  @override
+  String get mobileSessionsRevoke => 'Revoke session';
+
+  @override
+  String get mobileSessionsActionFailed => 'Could not update sessions';
+
+  @override
   String get calendarTypeDocuments => 'Document submission';
 
   @override

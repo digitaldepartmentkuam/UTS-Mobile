@@ -1,4 +1,3 @@
-
 class EducationProgram {
   final String id;
   final String courseId;
@@ -53,8 +52,7 @@ class EducationProgram {
       code: json['courseCode'] as String? ?? '',
       name: json['courseName'] as String? ?? '',
       description: json['description'] as String?,
-      educationLevel:
-          json['educationLevel'] as String? ?? 'bachelor',
+      educationLevel: json['educationLevel'] as String? ?? 'bachelor',
       parentCourseId: json['parentCourseID_Enc'] as String?,
       academicYearId: requiredString('academicYearID_Enc'),
       academicYear: json['academicYear'] as String?,

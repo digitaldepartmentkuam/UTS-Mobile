@@ -10,7 +10,7 @@
 - `domain` — модели, интерфейсы репозиториев и typed failures;
 - `data` — API- и mock-реализации репозиториев;
 - `application` — Riverpod controllers/providers и состояние сценариев;
-- `presentation` — Flutter widgets без прямого управления cookie или Dio.
+- `presentation` — Flutter widgets без прямого управления токенами или Dio.
 
 Не каждый небольшой feature обязан содержать все четыре каталога. Граница
 важнее формального количества файлов: UI не должен интерпретировать сырой HTTP,
@@ -30,15 +30,15 @@ Feature controllers читают интерфейсы репозиториев �
 
 ## ApiClient
 
-`ApiClient` создаёт единственный Dio текущего поколения и подключает
-`CookieManager`. Его interceptor:
+`ApiClient` создаёт единственный Dio текущего поколения и Bearer-interceptor.
+Его interceptor:
 
 1. добавляет номер поколения в `RequestOptions.extra`;
 2. отклоняет запрос или ответ устаревшего поколения;
-3. сохраняет актуальную session cookie;
+3. координирует single-flight refresh и однократный retry;
 4. сообщает protected HTTP 401 в `SessionCoordinator`.
 
-Репозитории не должны создавать собственные Dio, CookieJar или
+Репозитории не должны создавать собственные Dio, token store или
 SessionCoordinator. Все HTTP-вызовы выполняются через `ApiHandler`, включая
 endpoint-specific raw контракты:
 
@@ -142,10 +142,10 @@ UTS envelope обязательно проверяется `success`. `success: 
 |---|---|---|---|
 | Programs | `GET /api/admissions/programs` | envelope | public |
 | Documents | `GET <official PDF URL>` | raw bytes | public |
-| Auth | `POST /api/auth/login` | raw JSON | login |
+| Auth | `POST /api/auth/mobile/login` | raw JSON | login |
 | Auth | `GET /api/auth/me` | raw JSON | protected |
 | Auth | `PATCH /api/auth/profile` | raw JSON | protected |
-| Auth | `POST /api/auth/logout` | raw/no body | logout |
+| Auth | `POST /api/auth/mobile/logout` | raw/no body | logout |
 | Schedule | `GET /api/student/me` | raw JSON | protected |
 | Schedule | `GET /api/timetable/terms/all` | raw JSON | protected |
 | Schedule | `GET /api/timetable/grid/byGroup` | raw JSON/query | protected |
@@ -167,25 +167,25 @@ UTS envelope обязательно проверяется `success`. `success: 
 
 ## Авторизация и восстановление сессии
 
-`AuthController.checkSession()` проверяет сохранённую cookie и подтверждает
+`AuthController.checkSession()` читает Refresh Token, выполняет mobile refresh и подтверждает
 пользователя через `GET /api/auth/me`.
 
 Вход выполняется последовательно:
 
-1. `POST /api/auth/login`;
+1. `POST /api/auth/mobile/login`;
 2. проверка предварительной роли `STUDENT`;
 3. `GET /api/auth/me`;
 4. проверка поколения и роли полного профиля;
 5. публикация `AuthState.authenticated`.
 
-Timeout, HTTP 500 или malformed `/me` после успешного login не удаляют cookie.
+Timeout, HTTP 429/5xx или потеря сети при refresh не удаляют Refresh Token.
 Состояние `profileSyncFailed` предлагает повторить только GET `/api/auth/me` или
 безопасно отменить вход. Полный профиль из `/me` является источником username,
 ФИО, фотографии, телефона и permissions.
 
 ## SessionCoordinator и HTTP 401
 
-Поколение сессии — монотонный номер. Очистка cookie увеличивает его, а каждый
+Поколение сессии — монотонный номер. Очистка токенов увеличивает его, а каждый
 `ApiClient` фиксирует поколение при создании. Поэтому поздний HTTP 200
 пользователя A не обновит состояние пользователя B, а поздний 401 A не завершит
 сессию B.

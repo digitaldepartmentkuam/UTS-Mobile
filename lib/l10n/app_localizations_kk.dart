@@ -169,6 +169,36 @@ class AppLocalizationsKk extends AppLocalizations {
   String get calendarClose => 'Жабу';
 
   @override
+  String get mobileSessionsTitle => 'Белсенді мобильді сессиялар';
+
+  @override
+  String get mobileSessionsRetry => 'Қайталау';
+
+  @override
+  String get mobileSessionsEmpty => 'Белсенді сессиялар жоқ';
+
+  @override
+  String get mobileSessionsLogoutOthers => 'Басқа құрылғылардан шығу';
+
+  @override
+  String get mobileSessionsLogoutAll => 'Барлық құрылғылардан шығу';
+
+  @override
+  String get mobileSessionsPassword => 'Ағымдағы құпиясөз';
+
+  @override
+  String get mobileSessionsConfirm => 'Растау';
+
+  @override
+  String get mobileSessionsCurrent => 'Осы құрылғы';
+
+  @override
+  String get mobileSessionsRevoke => 'Сессияны аяқтау';
+
+  @override
+  String get mobileSessionsActionFailed => 'Сессияларды жаңарту мүмкін болмады';
+
+  @override
   String get calendarTypeDocuments => 'Құжаттарды қабылдау';
 
   @override

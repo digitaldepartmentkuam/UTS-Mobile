@@ -4,6 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_application_1/core/network/api_client.dart';
 import 'package:flutter_application_1/core/network/api_handler.dart';
 import 'package:flutter_application_1/core/network/session_coordinator.dart';
+import 'package:flutter_application_1/core/network/token_store.dart';
+import 'package:flutter_application_1/core/security/device_identity_service.dart';
+import 'package:flutter_application_1/core/security/mobile_device_info_service.dart';
 
 /// Владеет монотонным поколением пользовательской сессии приложения.
 final sessionCoordinatorProvider = Provider<SessionCoordinator>((ref) {
@@ -12,11 +15,25 @@ final sessionCoordinatorProvider = Provider<SessionCoordinator>((ref) {
   return coordinator;
 });
 
+final tokenStoreProvider = Provider<TokenStore>((ref) {
+  return SecureTokenStore();
+});
+
+final deviceIdentityProvider = Provider<DeviceIdentityService>((ref) {
+  return SecureDeviceIdentityService();
+});
+
+final mobileDeviceInfoProvider = Provider<MobileDeviceInfoService>((ref) {
+  return PlatformMobileDeviceInfoService();
+});
+
 /// Создаёт единственный [ApiClient] для текущего поколения сессии.
 final apiClientProvider = Provider<ApiClient>((ref) {
   final client = ApiClient(
     coordinator: ref.watch(sessionCoordinatorProvider),
+    tokenStore: ref.watch(tokenStoreProvider),
   );
+
   ref.onDispose(client.dispose);
   return client;
 });

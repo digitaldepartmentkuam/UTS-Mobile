@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -9,16 +8,11 @@ import 'package:flutter_application_1/features/admissions/programs/domain/educat
 class ProgramDetailsScreen extends ConsumerWidget {
   final String programId;
 
-  const ProgramDetailsScreen({
-    super.key,
-    required this.programId,
-  });
+  const ProgramDetailsScreen({super.key, required this.programId});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final programAsync = ref.watch(
-      programDetailsProvider(programId),
-    );
+    final programAsync = ref.watch(programDetailsProvider(programId));
 
     return Scaffold(
       appBar: AppBar(
@@ -34,20 +28,14 @@ class ProgramDetailsScreen extends ConsumerWidget {
         ],
       ),
       body: programAsync.when(
-        loading: () => const Center(
-          child: CircularProgressIndicator(),
-        ),
+        loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, stack) => Center(
           child: Padding(
             padding: const EdgeInsets.all(24),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(
-                  Icons.error_outline,
-                  size: 48,
-                  color: Colors.grey,
-                ),
+                const Icon(Icons.error_outline, size: 48, color: Colors.grey),
                 const SizedBox(height: 16),
                 const Text(
                   'Не удалось загрузить программу',
@@ -56,9 +44,7 @@ class ProgramDetailsScreen extends ConsumerWidget {
                 const SizedBox(height: 16),
                 FilledButton.icon(
                   onPressed: () {
-                    ref.invalidate(
-                      programDetailsProvider(programId),
-                    );
+                    ref.invalidate(programDetailsProvider(programId));
                   },
                   icon: const Icon(Icons.refresh),
                   label: const Text('Повторить'),
@@ -104,9 +90,7 @@ class _ProgramContent extends StatelessWidget {
                     const SizedBox(height: 20),
                     Text(
                       program.code,
-                      style: const TextStyle(
-                        color: Colors.white70,
-                      ),
+                      style: const TextStyle(color: Colors.white70),
                     ),
                     const SizedBox(height: 8),
                     Text(
@@ -122,9 +106,7 @@ class _ProgramContent extends StatelessWidget {
                     const SizedBox(height: 12),
                     Text(
                       program.educationLevelName,
-                      style: const TextStyle(
-                        color: Colors.white70,
-                      ),
+                      style: const TextStyle(color: Colors.white70),
                     ),
                   ],
                 ),
@@ -189,10 +171,7 @@ class _ProgramContent extends StatelessWidget {
                   padding: EdgeInsets.all(16),
                   child: Row(
                     children: [
-                      Icon(
-                        Icons.info_outline,
-                        color: AppColors.primary,
-                      ),
+                      Icon(Icons.info_outline, color: AppColors.primary),
                       SizedBox(width: 12),
                       Expanded(
                         child: Text(
@@ -226,9 +205,7 @@ class _InfoSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (value == null ||
-        value!.trim().isEmpty ||
-        value == 'NONE') {
+    if (value == null || value!.trim().isEmpty || value == 'NONE') {
       return const SizedBox.shrink();
     }
 
@@ -245,15 +222,9 @@ class _InfoSection extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    title,
-                    style: Theme.of(context).textTheme.labelMedium,
-                  ),
+                  Text(title, style: Theme.of(context).textTheme.labelMedium),
                   const SizedBox(height: 6),
-                  Text(
-                    value!,
-                    style: Theme.of(context).textTheme.bodyLarge,
-                  ),
+                  Text(value!, style: Theme.of(context).textTheme.bodyLarge),
                 ],
               ),
             ),
@@ -268,18 +239,15 @@ class _ScoreCard extends StatelessWidget {
   final String title;
   final double? score;
 
-  const _ScoreCard({
-    required this.title,
-    required this.score,
-  });
+  const _ScoreCard({required this.title, required this.score});
 
   @override
   Widget build(BuildContext context) {
     final scoreText = score == null
         ? '—'
         : score! % 1 == 0
-            ? score!.toInt().toString()
-            : score.toString();
+        ? score!.toInt().toString()
+        : score.toString();
 
     return Card(
       margin: EdgeInsets.zero,
@@ -287,12 +255,7 @@ class _ScoreCard extends StatelessWidget {
         padding: const EdgeInsets.all(16),
         child: Column(
           children: [
-            Text(
-              title,
-              style: const TextStyle(
-                fontWeight: FontWeight.w600,
-              ),
-            ),
+            Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
             const SizedBox(height: 10),
             Text(
               scoreText,
@@ -303,10 +266,7 @@ class _ScoreCard extends StatelessWidget {
             const Text(
               'Минимальный балл',
               textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 11,
-                color: Colors.grey,
-              ),
+              style: TextStyle(fontSize: 11, color: Colors.grey),
             ),
           ],
         ),

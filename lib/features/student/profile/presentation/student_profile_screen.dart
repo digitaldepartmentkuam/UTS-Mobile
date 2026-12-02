@@ -14,6 +14,7 @@ import 'package:flutter_application_1/l10n/localization_extensions.dart';
 import 'package:flutter_application_1/shared/widgets/student_glass_card.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:flutter_application_1/features/student/profile/presentation/mobile_sessions_screen.dart';
 
 class StudentProfileScreen extends ConsumerWidget {
   const StudentProfileScreen({super.key, required this.onLoggedOut});
@@ -24,15 +25,12 @@ class StudentProfileScreen extends ConsumerWidget {
     final l10n = context.l10n;
     final user = ref.watch(authStateProvider).user;
     final photoFileName = profilePhotoFileName(user?.photoUrl);
-    final photo = photoFileName == null
-        ? null
-        : ref.watch(profilePhotoBytesProvider(photoFileName));
+    final photo = photoFileName == null ? null : ref.watch(profilePhotoBytesProvider(photoFileName));
     final photoAction = ref.watch(profilePhotoControllerProvider);
     final photoRequirement = ref.watch(profilePhotoRequirementProvider);
     final student = ref.watch(scheduleProvider).value?.student;
-    final locale =
-        ref.watch(localeProvider)?.languageCode ??
-        Localizations.localeOf(context).languageCode;
+    final locale = ref.watch(localeProvider)?.languageCode ?? Localizations.localeOf(context).languageCode;
+
     return Scaffold(
       backgroundColor: const Color(0xFFF4F2ED),
       appBar: AppBar(
@@ -73,8 +71,7 @@ class StudentProfileScreen extends ConsumerWidget {
                     const SizedBox(height: 12),
                     MaterialBanner(
                       content: Text(
-                        photoRequirement.value?.reason?.trim().isNotEmpty ==
-                                true
+                        photoRequirement.value?.reason?.trim().isNotEmpty == true
                             ? '${l10n.profilePhotoReplacementRequired}: ${photoRequirement.value!.reason}'
                             : l10n.profilePhotoReplacementRequired,
                       ),
@@ -229,6 +226,12 @@ class StudentProfileScreen extends ConsumerWidget {
                 leading: const Icon(Icons.verified_user_outlined),
                 title: Text(l10n.studentServerSession),
                 subtitle: Text(l10n.studentServerSessionDescription),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const MobileSessionsScreen(),
+                  ),
+                ),
               ),
               ListTile(
                 key: const Key('profile-change-password'),
