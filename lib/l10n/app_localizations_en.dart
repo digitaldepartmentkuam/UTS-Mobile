@@ -10,6 +10,124 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get lockTitle => 'App protection';
+
+  @override
+  String get lockEnterPin => 'Enter PIN';
+
+  @override
+  String get lockCreatePin => 'Create a PIN';
+
+  @override
+  String get lockConfirmPin => 'Confirm PIN';
+
+  @override
+  String get lockCurrentPin => 'Enter current PIN';
+
+  @override
+  String get lockSetupDescription =>
+      'Protect the app with a four-digit PIN. You can enable it later in security settings.';
+
+  @override
+  String get lockSkip => 'Skip';
+
+  @override
+  String get lockMismatch => 'PINs do not match. Create your PIN again.';
+
+  @override
+  String get lockWrongPin => 'Incorrect PIN';
+
+  @override
+  String get lockStorageError =>
+      'Unable to read or save protection. Retry or sign out and sign in again.';
+
+  @override
+  String get lockBiometricTitle => 'Enable biometrics?';
+
+  @override
+  String get lockBiometricDescription =>
+      'Unlock using system biometrics. Your app PIN remains available as a backup.';
+
+  @override
+  String get lockBiometricReason => 'Confirm access to UTS Mobile';
+
+  @override
+  String get lockBiometricEnable => 'Enable biometrics';
+
+  @override
+  String get lockBiometricUse => 'Use biometrics';
+
+  @override
+  String get lockBiometricCanceled => 'Biometrics canceled. Enter your PIN.';
+
+  @override
+  String get lockBiometricUnavailable =>
+      'Biometrics unavailable or not enrolled. Use your PIN.';
+
+  @override
+  String get lockBiometricLocked => 'System biometrics locked. Use your PIN.';
+
+  @override
+  String get lockBiometricError =>
+      'Biometric authentication failed. Use your PIN.';
+
+  @override
+  String get lockNotNow => 'Not now';
+
+  @override
+  String get lockForgotPin => 'Forgot PIN?';
+
+  @override
+  String get lockForgotDescription =>
+      'Resetting your PIN signs you out and clears local protection. Sign in again with your username and password.';
+
+  @override
+  String get lockSignOut => 'Sign out and sign in again';
+
+  @override
+  String get lockPinEnabled => 'PIN enabled';
+
+  @override
+  String get lockPinDisabled => 'PIN disabled';
+
+  @override
+  String get lockEnablePin => 'Enable PIN';
+
+  @override
+  String get lockDisablePin => 'Disable PIN';
+
+  @override
+  String get lockChangePin => 'Change PIN';
+
+  @override
+  String get lockBiometrics => 'Biometrics';
+
+  @override
+  String get lockOn => 'Enabled';
+
+  @override
+  String get lockOff => 'Disabled';
+
+  @override
+  String get lockDeleteDigit => 'Delete last digit';
+
+  @override
+  String get lockRetry => 'Retry';
+
+  @override
+  String get lockCancel => 'Cancel';
+
+  @override
+  String lockWait(int seconds) {
+    return 'Too many attempts. Wait $seconds s.';
+  }
+
+  @override
+  String lockPinProgress(int count) {
+    return 'Digits entered: $count of 4';
+  }
+
+  @override
   String authRetryAfter(int seconds) {
     return 'Try again in $seconds s.';
   }

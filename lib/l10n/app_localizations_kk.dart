@@ -10,6 +10,127 @@ class AppLocalizationsKk extends AppLocalizations {
   AppLocalizationsKk([String locale = 'kk']) : super(locale);
 
   @override
+  String get lockTitle => 'Қолданбаны қорғау';
+
+  @override
+  String get lockEnterPin => 'PIN кодын енгізіңіз';
+
+  @override
+  String get lockCreatePin => 'PIN кодын жасаңыз';
+
+  @override
+  String get lockConfirmPin => 'PIN кодын қайталаңыз';
+
+  @override
+  String get lockCurrentPin => 'Қазіргі PIN кодын енгізіңіз';
+
+  @override
+  String get lockSetupDescription =>
+      'Қолданбаны төрт таңбалы PIN кодымен қорғаңыз. Оны қауіпсіздік баптауларында кейін қосуға болады.';
+
+  @override
+  String get lockSkip => 'Өткізіп жіберу';
+
+  @override
+  String get lockMismatch =>
+      'PIN кодтары сәйкес келмейді. PIN кодын қайта жасаңыз.';
+
+  @override
+  String get lockWrongPin => 'PIN коды қате';
+
+  @override
+  String get lockStorageError =>
+      'Қорғауды оқу немесе сақтау мүмкін болмады. Қайталап көріңіз немесе сеансты аяқтап, қайта кіріңіз.';
+
+  @override
+  String get lockBiometricTitle => 'Биометрияны қосу керек пе?';
+
+  @override
+  String get lockBiometricDescription =>
+      'Қолданбаны жүйелік биометриямен ашыңыз. PIN коды қосымша кіру тәсілі болып қалады.';
+
+  @override
+  String get lockBiometricReason => 'UTS Mobile қолданбасына кіруді растаңыз';
+
+  @override
+  String get lockBiometricEnable => 'Биометрияны қосу';
+
+  @override
+  String get lockBiometricUse => 'Биометрияны пайдалану';
+
+  @override
+  String get lockBiometricCanceled =>
+      'Биометрия тоқтатылды. PIN кодын енгізіңіз.';
+
+  @override
+  String get lockBiometricUnavailable =>
+      'Биометрия қолжетімсіз немесе бапталмаған. PIN кодын пайдаланыңыз.';
+
+  @override
+  String get lockBiometricLocked =>
+      'Жүйе биометрияны бұғаттады. PIN кодын пайдаланыңыз.';
+
+  @override
+  String get lockBiometricError =>
+      'Биометрияны тексеру мүмкін болмады. PIN кодын пайдаланыңыз.';
+
+  @override
+  String get lockNotNow => 'Кейінірек';
+
+  @override
+  String get lockForgotPin => 'PIN кодын ұмыттыңыз ба?';
+
+  @override
+  String get lockForgotDescription =>
+      'PIN кодын қалпына келтіру үшін ағымдағы сеансты аяқтап, логин мен құпиясөз арқылы қайта кіру қажет. Жергілікті қорғау өшіріледі.';
+
+  @override
+  String get lockSignOut => 'Шығып, қайта кіру';
+
+  @override
+  String get lockPinEnabled => 'PIN коды қосылған';
+
+  @override
+  String get lockPinDisabled => 'PIN коды өшірілген';
+
+  @override
+  String get lockEnablePin => 'PIN кодын қосу';
+
+  @override
+  String get lockDisablePin => 'PIN кодын өшіру';
+
+  @override
+  String get lockChangePin => 'PIN кодын өзгерту';
+
+  @override
+  String get lockBiometrics => 'Биометрия';
+
+  @override
+  String get lockOn => 'Қосылған';
+
+  @override
+  String get lockOff => 'Өшірілген';
+
+  @override
+  String get lockDeleteDigit => 'Соңғы санды жою';
+
+  @override
+  String get lockRetry => 'Қайталау';
+
+  @override
+  String get lockCancel => 'Бас тарту';
+
+  @override
+  String lockWait(int seconds) {
+    return 'Әрекеттер тым көп. $seconds с күтіңіз.';
+  }
+
+  @override
+  String lockPinProgress(int count) {
+    return 'Енгізілген сандар: 4 ішінен $count';
+  }
+
+  @override
   String authRetryAfter(int seconds) {
     return '$seconds секундтан кейін қайталауға болады.';
   }

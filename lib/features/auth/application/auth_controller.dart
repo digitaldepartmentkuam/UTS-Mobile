@@ -8,6 +8,7 @@ import 'package:flutter_application_1/features/auth/domain/auth_repository.dart'
 import 'package:flutter_application_1/features/auth/domain/auth_user.dart';
 
 import 'user_session_cache.dart';
+import '../../app_lock/application/app_lock_controller.dart';
 export '../../../../core/providers/api_providers.dart'
     show authRepositoryProvider;
 
@@ -79,7 +80,7 @@ class AuthProfileUpdateResult {
 /// [authenticated] публикуется только после подтверждения полного student
 /// profile через `/api/auth/me`.
 class AuthState {
-  const AuthState(this.status, {this.user, this.message, this.retryAt});
+  const AuthState(this.status, {this.user, this.message, this.retryAt, this.fromPasswordLogin = false});
 
   const AuthState.checking() : this(AuthStatus.checkingSession);
   const AuthState.unauthenticated() : this(AuthStatus.unauthenticated);
@@ -87,8 +88,8 @@ class AuthState {
   const AuthState.syncingProfile() : this(AuthStatus.syncingProfile);
   const AuthState.profileSyncFailed(AuthMessage message, {DateTime? retryAt})
     : this(AuthStatus.profileSyncFailed, message: message, retryAt: retryAt);
-  const AuthState.authenticated(AuthUser user)
-    : this(AuthStatus.authenticated, user: user);
+  const AuthState.authenticated(AuthUser user, {bool fromPasswordLogin = false})
+    : this(AuthStatus.authenticated, user: user, fromPasswordLogin: fromPasswordLogin);
   const AuthState.error(AuthMessage message, {DateTime? retryAt})
     : this(AuthStatus.error, message: message, retryAt: retryAt);
 
@@ -96,6 +97,7 @@ class AuthState {
   final AuthUser? user;
   final AuthMessage? message;
   final DateTime? retryAt;
+  final bool fromPasswordLogin;
 }
 
 final authStateProvider = NotifierProvider<AuthController, AuthState>(
@@ -152,6 +154,7 @@ class AuthController extends Notifier<AuthState> {
     try {
       final cleanup = _pendingLocalCleanup;
       if (cleanup != null) {
+        await ref.read(appLockControllerProvider.notifier).endSession();
         await cleanup.clearLocalSession();
         if (!_isCurrent(generation, operation)) return;
         _pendingLocalCleanup = null;
@@ -216,7 +219,7 @@ class AuthController extends Notifier<AuthState> {
         return null;
       }
       _pendingLocalCleanup = null;
-      state = AuthState.authenticated(loginUser);
+      state = AuthState.authenticated(loginUser, fromPasswordLogin: true);
       return loginUser;
     } on AuthLoginProfileSyncFailure catch (error) {
       if (!_isCurrent(generation, operation)) {
@@ -286,7 +289,7 @@ class AuthController extends Notifier<AuthState> {
         return null;
       }
       invalidateUserSessionCache(ref);
-      state = AuthState.authenticated(user);
+      state = AuthState.authenticated(user, fromPasswordLogin: true);
       return user;
     } on AuthFailure catch (failure) {
       if (!_isCurrent(generation, operation)) {
@@ -518,6 +521,13 @@ class AuthController extends Notifier<AuthState> {
   ) async {
     Object? cleanupError;
     StackTrace? cleanupStack;
+    // Fence local checks synchronously, then clear separately from TokenStore.
+    // Failure cannot keep the server session alive or expose protected routes.
+    final lockCleanup = ref.read(appLockControllerProvider.notifier).endSession()
+        .then<void>((_) {}, onError: (Object error, StackTrace stack) {
+          cleanupError = error;
+          cleanupStack = stack;
+        });
     try {
       if (notifyServer) {
         await repository.logout();
@@ -532,12 +542,13 @@ class AuthController extends Notifier<AuthState> {
         cleanupStack = stack;
       }
     }
+    await lockCleanup;
     if (!ref.mounted || operation != _operation) return;
     invalidateUserSessionCache(ref);
     if (cleanupError != null) {
       _pendingLocalCleanup = repository;
       state = const AuthState.error(AuthMessage.connection);
-      Error.throwWithStackTrace(cleanupError, cleanupStack!);
+      Error.throwWithStackTrace(cleanupError!, cleanupStack!);
     }
     _pendingLocalCleanup = null;
     state = const AuthState.unauthenticated();

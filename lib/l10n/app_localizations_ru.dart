@@ -10,6 +10,125 @@ class AppLocalizationsRu extends AppLocalizations {
   AppLocalizationsRu([String locale = 'ru']) : super(locale);
 
   @override
+  String get lockTitle => 'Защита приложения';
+
+  @override
+  String get lockEnterPin => 'Введите PIN-код';
+
+  @override
+  String get lockCreatePin => 'Создайте PIN-код';
+
+  @override
+  String get lockConfirmPin => 'Повторите PIN-код';
+
+  @override
+  String get lockCurrentPin => 'Введите текущий PIN-код';
+
+  @override
+  String get lockSetupDescription =>
+      'Защитите приложение четырёхзначным PIN-кодом. Его можно включить позднее в настройках безопасности.';
+
+  @override
+  String get lockSkip => 'Пропустить';
+
+  @override
+  String get lockMismatch => 'PIN-коды не совпадают. Создайте PIN заново.';
+
+  @override
+  String get lockWrongPin => 'Неверный PIN-код';
+
+  @override
+  String get lockStorageError =>
+      'Не удалось прочитать или сохранить защиту. Повторите попытку или завершите сеанс и войдите заново.';
+
+  @override
+  String get lockBiometricTitle => 'Включить биометрию?';
+
+  @override
+  String get lockBiometricDescription =>
+      'Разблокируйте приложение системной биометрией. PIN-код останется резервным способом входа.';
+
+  @override
+  String get lockBiometricReason => 'Подтвердите доступ к UTS Mobile';
+
+  @override
+  String get lockBiometricEnable => 'Включить биометрию';
+
+  @override
+  String get lockBiometricUse => 'Использовать биометрию';
+
+  @override
+  String get lockBiometricCanceled => 'Биометрия отменена. Введите PIN-код.';
+
+  @override
+  String get lockBiometricUnavailable =>
+      'Биометрия недоступна или не настроена. Используйте PIN-код.';
+
+  @override
+  String get lockBiometricLocked =>
+      'Система заблокировала биометрию. Используйте PIN-код.';
+
+  @override
+  String get lockBiometricError =>
+      'Не удалось проверить биометрию. Используйте PIN-код.';
+
+  @override
+  String get lockNotNow => 'Не сейчас';
+
+  @override
+  String get lockForgotPin => 'Забыли PIN-код?';
+
+  @override
+  String get lockForgotDescription =>
+      'Для сброса PIN-кода необходимо завершить текущий сеанс и повторно войти с логином и паролем. Локальная защита будет очищена.';
+
+  @override
+  String get lockSignOut => 'Выйти и войти заново';
+
+  @override
+  String get lockPinEnabled => 'PIN-код включён';
+
+  @override
+  String get lockPinDisabled => 'PIN-код отключён';
+
+  @override
+  String get lockEnablePin => 'Включить PIN-код';
+
+  @override
+  String get lockDisablePin => 'Отключить PIN-код';
+
+  @override
+  String get lockChangePin => 'Изменить PIN-код';
+
+  @override
+  String get lockBiometrics => 'Биометрия';
+
+  @override
+  String get lockOn => 'Включена';
+
+  @override
+  String get lockOff => 'Отключена';
+
+  @override
+  String get lockDeleteDigit => 'Удалить последнюю цифру';
+
+  @override
+  String get lockRetry => 'Повторить';
+
+  @override
+  String get lockCancel => 'Отмена';
+
+  @override
+  String lockWait(int seconds) {
+    return 'Слишком много попыток. Подождите $seconds с.';
+  }
+
+  @override
+  String lockPinProgress(int count) {
+    return 'Введено цифр: $count из 4';
+  }
+
+  @override
   String authRetryAfter(int seconds) {
     return 'Повторить можно через $seconds с.';
   }
