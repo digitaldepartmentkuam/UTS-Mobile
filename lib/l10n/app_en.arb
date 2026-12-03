@@ -760,22 +760,10 @@
   "acCurrent": "Current",
   "acUpcoming": "Upcoming",
   "acPast": "Completed",
-  "acDays": "Days: {count}",
-  "@acDays": {
-    "placeholders": {
-      "count": {
-        "type": "String"
-      }
-    }
-  },
-  "acRemaining": "Days remaining: {count}",
-  "@acRemaining": {
-    "placeholders": {
-      "count": {
-        "type": "String"
-      }
-    }
-  },
+  "acDays": "{count, plural, one{{count} day} other{{count} days}}",
+  "@acDays": {"placeholders": {"count": {"type": "int"}}},
+  "acRemaining": "{count, plural, one{{count} day remaining} other{{count} days remaining}}",
+  "@acRemaining": {"placeholders": {"count": {"type": "int"}}},
   "acWeek": "Academic week: {number}",
   "@acWeek": {
     "placeholders": {
@@ -832,5 +820,8 @@
   "acPreviousMonth": "Previous month",
   "acNextMonth": "Next month",
   "acNoMatches": "No periods match the selected filters",
-  "acLoading": "Loading calendar"
+  "acLoading": "Loading calendar",
+  "acLegend": "Period types",
+  "acTypeFilter": "Period type",
+  "acTermFilter": "Semester"
 }

@@ -2404,13 +2404,23 @@ class AppLocalizationsKk extends AppLocalizations {
   String get acPast => 'Аяқталған';
 
   @override
-  String acDays(String count) {
-    return 'Күн саны: $count';
+  String acDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count күн',
+    );
+    return '$_temp0';
   }
 
   @override
-  String acRemaining(String count) {
-    return 'Аяқталуына $count күн қалды';
+  String acRemaining(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Аяқталуына $count күн қалды',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -2511,4 +2521,13 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get acLoading => 'Күнтізбе жүктелуде';
+
+  @override
+  String get acLegend => 'Кезең түрлері';
+
+  @override
+  String get acTypeFilter => 'Кезең түрі';
+
+  @override
+  String get acTermFilter => 'Семестр';
 }

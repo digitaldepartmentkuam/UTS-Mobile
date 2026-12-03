@@ -2427,13 +2427,29 @@ class AppLocalizationsRu extends AppLocalizations {
   String get acPast => 'Завершённые';
 
   @override
-  String acDays(String count) {
-    return 'Дней: $count';
+  String acDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count дня',
+      many: '$count дней',
+      few: '$count дня',
+      one: '$count день',
+    );
+    return '$_temp0';
   }
 
   @override
-  String acRemaining(String count) {
-    return 'До окончания — $count дн.';
+  String acRemaining(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'До окончания — $count дня',
+      many: 'До окончания — $count дней',
+      few: 'До окончания — $count дня',
+      one: 'До окончания — $count день',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -2533,4 +2549,13 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get acLoading => 'Загрузка календаря';
+
+  @override
+  String get acLegend => 'Типы периодов';
+
+  @override
+  String get acTypeFilter => 'Тип периода';
+
+  @override
+  String get acTermFilter => 'Семестр';
 }

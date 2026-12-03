@@ -14,12 +14,19 @@ class CalendarPeriodCard extends StatelessWidget {
     required this.calendar,
     required this.types,
     this.showProgress = false,
+    this.showStatus = true,
   });
   final CalendarPeriod period;
   final AcademicCalendar calendar;
   final List<AcademicPeriodType> types;
   final bool showProgress;
-  static const _padding = 16.0;
+  final bool showStatus;
+  static const _padding = 12.0;
+  static const _cardGap = 8.0;
+  static const _indicatorSize = 10.0;
+  static const _indicatorTop = 4.0;
+  static const _lineGap = 4.0;
+  static const _metadataGap = 12.0;
   static const _gap = 8.0;
 
   void _details(BuildContext context, String name) {
@@ -34,7 +41,7 @@ class CalendarPeriodCard extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(calendarRangeLabel(context, period)),
-            Text(l10n.acDays(localizedNumber(context, period.days))),
+            Text(l10n.acDays(period.days)),
           ],
         ),
         actions: [
@@ -61,7 +68,7 @@ class CalendarPeriodCard extends StatelessWidget {
         ? l10n.acPast
         : l10n.acUpcoming;
     return StudentGlassCard(
-      margin: const EdgeInsets.only(bottom: 10),
+      margin: const EdgeInsets.only(bottom: _cardGap),
       color: current ? AppColors.primaryContainer.withValues(alpha: .65) : null,
       child: InkWell(
         onTap: () => _details(context, name),
@@ -74,8 +81,15 @@ class CalendarPeriodCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Padding(
-                    padding: const EdgeInsets.only(top: 4, right: 10),
-                    child: Icon(Icons.circle, size: 10, color: color),
+                    padding: const EdgeInsets.only(
+                      top: _indicatorTop,
+                      right: _gap,
+                    ),
+                    child: Icon(
+                      Icons.circle,
+                      size: _indicatorSize,
+                      color: color,
+                    ),
                   ),
                   Expanded(
                     child: Text(
@@ -88,16 +102,18 @@ class CalendarPeriodCard extends StatelessWidget {
                   const Icon(Icons.chevron_right, color: AppColors.primary),
                 ],
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: _lineGap),
               Text(
-                '$status · ${calendarRangeLabel(context, period)}',
+                showStatus
+                    ? '$status · ${calendarRangeLabel(context, period)}'
+                    : calendarRangeLabel(context, period),
                 style: const TextStyle(color: AppColors.textSecondary),
               ),
               Wrap(
-                spacing: 12,
-                runSpacing: 4,
+                spacing: _metadataGap,
+                runSpacing: _lineGap,
                 children: [
-                  Text(l10n.acDays(localizedNumber(context, period.days))),
+                  Text(l10n.acDays(period.days)),
                   if (period.termId == null) Text(l10n.acNoTerm),
                   if (term != null)
                     Text(
@@ -110,11 +126,7 @@ class CalendarPeriodCard extends StatelessWidget {
                   Text(l10n.acWeek(localizedNumber(context, week.number))),
               if (showProgress && current) ...[
                 const SizedBox(height: _gap),
-                Text(
-                  l10n.acRemaining(
-                    localizedNumber(context, period.remaining(today)),
-                  ),
-                ),
+                Text(l10n.acRemaining(period.remaining(today))),
                 const SizedBox(height: _gap),
                 LinearProgressIndicator(
                   value: period.progress(today),

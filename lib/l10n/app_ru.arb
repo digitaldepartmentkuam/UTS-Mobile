@@ -779,22 +779,10 @@
   "acCurrent": "Сейчас",
   "acUpcoming": "Предстоящие",
   "acPast": "Завершённые",
-  "acDays": "Дней: {count}",
-  "@acDays": {
-    "placeholders": {
-      "count": {
-        "type": "String"
-      }
-    }
-  },
-  "acRemaining": "До окончания — {count} дн.",
-  "@acRemaining": {
-    "placeholders": {
-      "count": {
-        "type": "String"
-      }
-    }
-  },
+  "acDays": "{count, plural, one{{count} день} few{{count} дня} many{{count} дней} other{{count} дня}}",
+  "@acDays": {"placeholders": {"count": {"type": "int"}}},
+  "acRemaining": "{count, plural, one{До окончания — {count} день} few{До окончания — {count} дня} many{До окончания — {count} дней} other{До окончания — {count} дня}}",
+  "@acRemaining": {"placeholders": {"count": {"type": "int"}}},
   "acWeek": "Учебная неделя: {number}",
   "@acWeek": {
     "placeholders": {
@@ -851,5 +839,8 @@
   "acPreviousMonth": "Предыдущий месяц",
   "acNextMonth": "Следующий месяц",
   "acNoMatches": "Нет периодов с выбранными фильтрами",
-  "acLoading": "Загрузка календаря"
+  "acLoading": "Загрузка календаря",
+  "acLegend": "Типы периодов",
+  "acTypeFilter": "Тип периода",
+  "acTermFilter": "Семестр"
 }

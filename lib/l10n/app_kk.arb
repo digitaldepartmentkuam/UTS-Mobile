@@ -760,22 +760,10 @@
   "acCurrent": "Қазір",
   "acUpcoming": "Алдағы",
   "acPast": "Аяқталған",
-  "acDays": "Күн саны: {count}",
-  "@acDays": {
-    "placeholders": {
-      "count": {
-        "type": "String"
-      }
-    }
-  },
-  "acRemaining": "Аяқталуына {count} күн қалды",
-  "@acRemaining": {
-    "placeholders": {
-      "count": {
-        "type": "String"
-      }
-    }
-  },
+  "acDays": "{count, plural, other{{count} күн}}",
+  "@acDays": {"placeholders": {"count": {"type": "int"}}},
+  "acRemaining": "{count, plural, other{Аяқталуына {count} күн қалды}}",
+  "@acRemaining": {"placeholders": {"count": {"type": "int"}}},
   "acWeek": "Оқу аптасы: {number}",
   "@acWeek": {
     "placeholders": {
@@ -832,5 +820,8 @@
   "acPreviousMonth": "Алдыңғы ай",
   "acNextMonth": "Келесі ай",
   "acNoMatches": "Таңдалған сүзгілерге сәйкес кезеңдер жоқ",
-  "acLoading": "Күнтізбе жүктелуде"
+  "acLoading": "Күнтізбе жүктелуде",
+  "acLegend": "Кезең түрлері",
+  "acTypeFilter": "Кезең түрі",
+  "acTermFilter": "Семестр"
 }

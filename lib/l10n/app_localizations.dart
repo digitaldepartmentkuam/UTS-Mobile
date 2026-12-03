@@ -4495,14 +4495,14 @@ abstract class AppLocalizations {
   /// No description provided for @acDays.
   ///
   /// In ru, this message translates to:
-  /// **'Дней: {count}'**
-  String acDays(String count);
+  /// **'{count, plural, one{{count} день} few{{count} дня} many{{count} дней} other{{count} дня}}'**
+  String acDays(int count);
 
   /// No description provided for @acRemaining.
   ///
   /// In ru, this message translates to:
-  /// **'До окончания — {count} дн.'**
-  String acRemaining(String count);
+  /// **'{count, plural, one{До окончания — {count} день} few{До окончания — {count} дня} many{До окончания — {count} дней} other{До окончания — {count} дня}}'**
+  String acRemaining(int count);
 
   /// No description provided for @acWeek.
   ///
@@ -4677,6 +4677,24 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Загрузка календаря'**
   String get acLoading;
+
+  /// No description provided for @acLegend.
+  ///
+  /// In ru, this message translates to:
+  /// **'Типы периодов'**
+  String get acLegend;
+
+  /// No description provided for @acTypeFilter.
+  ///
+  /// In ru, this message translates to:
+  /// **'Тип периода'**
+  String get acTypeFilter;
+
+  /// No description provided for @acTermFilter.
+  ///
+  /// In ru, this message translates to:
+  /// **'Семестр'**
+  String get acTermFilter;
 }
 
 class _AppLocalizationsDelegate

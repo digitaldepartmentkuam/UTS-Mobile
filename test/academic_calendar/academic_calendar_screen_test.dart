@@ -13,6 +13,10 @@ import 'package:flutter_application_1/l10n/app_localizations.dart';
 
 import 'calendar_fixture.dart';
 
+import 'package:flutter_application_1/core/constants/app_colors.dart';
+import 'package:flutter_application_1/shared/widgets/student_glass_card.dart';
+import 'package:flutter_application_1/features/student/academic_calendar/presentation/widgets/calendar_period_list.dart';
+
 class _Repository implements AcademicCalendarRepository {
   int calendarCalls = 0, typeCalls = 0;
   List<CalendarYear> available = [
@@ -313,7 +317,7 @@ void main() {
     });
     await _show(tester, repo);
     expect(find.byType(LinearProgressIndicator), findsNWidgets(2));
-    expect(find.text('Days remaining: 2'), findsNWidgets(2));
+    expect(find.text('2 days remaining'), findsNWidgets(2));
     expect(find.text('Academic week: 7'), findsNWidgets(2));
     final title = find.text('Study period').first;
     await tester.ensureVisible(title);
@@ -346,6 +350,181 @@ void main() {
       findsOneWidget,
     );
   });
+  for (final (width, scale, horizontal) in [
+    (1000.0, 1.0, true),
+    (390.0, 1.0, false),
+    (1000.0, 2.0, false),
+  ]) {
+    testWidgets('month panels adapt at $width and text scale $scale', (
+      tester,
+    ) async {
+      await _show(tester, _Repository(), width: width, scale: scale);
+      final month = tester.getRect(
+        find.byKey(const Key('calendar-month-panel')),
+      );
+      final date = tester.getRect(find.byKey(const Key('calendar-date-panel')));
+      if (horizontal) {
+        expect(date.left, greaterThan(month.right));
+        expect(date.top, closeTo(month.top, 1));
+      } else {
+        expect(date.top, greaterThan(month.bottom));
+        expect(date.left, closeTo(month.left, 1));
+      }
+      expect(find.byType(SegmentedButton<int>), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
+  for (final language in ['ru', 'kk', 'en']) {
+    testWidgets('$language weekday abbreviations are all distinct', (
+      tester,
+    ) async {
+      await _show(tester, _Repository(), language: language);
+      final table = tester.widget<Table>(
+        find.descendant(
+          of: find.byType(CalendarMonthView),
+          matching: find.byType(Table),
+        ),
+      );
+      final labels = [
+        for (final cell in table.children.first.children)
+          tester
+              .widget<Text>(
+                find.descendant(
+                  of: find.byWidget(cell),
+                  matching: find.byType(Text),
+                ),
+              )
+              .data!,
+      ];
+      expect(labels.length, DateTime.daysPerWeek);
+      expect(labels.toSet().length, DateTime.daysPerWeek);
+      expect(labels.every((text) => text.length > 1), isTrue);
+    });
+  }
+  test('localized durations use numeric plural rules', () async {
+    final ru = await AppLocalizations.delegate.load(const Locale('ru'));
+    expect([1, 2, 5, 11, 21, 22, 25].map(ru.acDays), [
+      '1 день',
+      '2 дня',
+      '5 дней',
+      '11 дней',
+      '21 день',
+      '22 дня',
+      '25 дней',
+    ]);
+    expect(ru.acRemaining(1), 'До окончания — 1 день');
+    expect(ru.acRemaining(2), 'До окончания — 2 дня');
+    expect(ru.acRemaining(5), 'До окончания — 5 дней');
+    final kk = await AppLocalizations.delegate.load(const Locale('kk'));
+    expect(kk.acDays(1), '1 күн');
+    expect(kk.acDays(5), '5 күн');
+    final en = await AppLocalizations.delegate.load(const Locale('en'));
+    expect(en.acDays(1), '1 day');
+    expect(en.acDays(2), '2 days');
+  });
+  testWidgets('year month cards have equal height within each row', (
+    tester,
+  ) async {
+    await _show(tester, _Repository(), width: 1000);
+    await _tapMode(tester, 1);
+    final cards = find.byWidgetPredicate(
+      (w) =>
+          w is StudentGlassCard &&
+          (w.key?.toString().contains('calendar-year-card-') ?? false),
+    );
+    expect(cards, findsNWidgets(12));
+    final rects = [
+      for (var index = 0; index < 12; index++) tester.getRect(cards.at(index)),
+    ];
+    for (final row in rects) {
+      final siblings = rects.where((rect) => (rect.top - row.top).abs() < 1);
+      for (final sibling in siblings) {
+        expect(sibling.height, closeTo(row.height, .1));
+      }
+    }
+    expect(tester.takeException(), isNull);
+  });
+  testWidgets('Today and selected date use different visible treatments', (
+    tester,
+  ) async {
+    await _show(tester, _Repository());
+    final todayAction = find.byKey(const Key('calendar-today'));
+    await tester.ensureVisible(todayAction);
+    await tester.tap(todayAction);
+    await tester.pumpAndSettle();
+    final today = calendarDay(DateTime.now());
+    final other = DateTime.utc(today.year, today.month, today.day == 1 ? 2 : 1);
+    final day = find.descendant(
+      of: find.byType(CalendarMonthView),
+      matching: find.text(other.day.toString()),
+    );
+    await tester.ensureVisible(day);
+    await tester.tap(day);
+    await tester.pumpAndSettle();
+    final todayCell = tester.widget<Container>(
+      find.byKey(ValueKey('calendar-day-${today.toIso8601String()}')),
+    );
+    final selectedCell = tester.widget<Container>(
+      find.byKey(ValueKey('calendar-day-${other.toIso8601String()}')),
+    );
+    expect((todayCell.decoration as BoxDecoration).color, isNull);
+    expect(
+      ((todayCell.decoration as BoxDecoration).border as Border).top.color,
+      AppColors.primary,
+    );
+    expect((selectedCell.decoration as BoxDecoration).color, AppColors.primary);
+  });
+  testWidgets(
+    'list statuses are shown in group headings without repeating in cards',
+    (tester) async {
+      await _show(tester, _Repository());
+      await _tapMode(tester, 2);
+      final texts = tester.widgetList<Text>(
+        find.descendant(
+          of: find.byType(CalendarPeriodList),
+          matching: find.byType(Text),
+        ),
+      );
+      expect(
+        texts.where(
+          (text) =>
+              RegExp(r'^(Current|Completed|Upcoming) ·')
+                  .hasMatch(text.data ?? ''),
+        ),
+        isEmpty,
+      );
+      expect(find.byKey(const Key('calendar-type-legend')), findsOneWidget);
+    },
+  );
+  testWidgets(
+    'safe insets and scroll clearance keep content above floating dock',
+    (tester) async {
+      tester.view.padding = const FakeViewPadding(
+        left: 20,
+        right: 20,
+        bottom: 34,
+      );
+      addTearDown(tester.view.resetPadding);
+      await _show(tester, _Repository());
+      expect(
+        find.ancestor(
+          of: find.byType(RefreshIndicator),
+          matching: find.byType(SafeArea),
+        ),
+        findsOneWidget,
+      );
+      final scroll = tester.widget<SingleChildScrollView>(
+        find.byType(SingleChildScrollView).first,
+      );
+      final padding = scroll.padding! as EdgeInsets;
+      expect(padding.bottom, greaterThanOrEqualTo(76 + 10 + 16 + 34));
+      expect(
+        tester.getRect(find.byKey(const Key('calendar-month-panel'))).left,
+        greaterThanOrEqualTo(20 + 16),
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
 }
 
 AcademicPeriodType longType() => const AcademicPeriodType(

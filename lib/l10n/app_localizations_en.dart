@@ -2433,13 +2433,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get acPast => 'Completed';
 
   @override
-  String acDays(String count) {
-    return 'Days: $count';
+  String acDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '$count day',
+    );
+    return '$_temp0';
   }
 
   @override
-  String acRemaining(String count) {
-    return 'Days remaining: $count';
+  String acRemaining(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days remaining',
+      one: '$count day remaining',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -2540,4 +2552,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get acLoading => 'Loading calendar';
+
+  @override
+  String get acLegend => 'Period types';
+
+  @override
+  String get acTypeFilter => 'Period type';
+
+  @override
+  String get acTermFilter => 'Semester';
 }
