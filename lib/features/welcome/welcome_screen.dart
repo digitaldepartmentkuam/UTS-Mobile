@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'package:flutter_application_1/features/admissions/presentation/admissions_home_screen.dart';
+import 'package:flutter_application_1/features/admissions/account/presentation/applicant_entry.dart';
 import 'package:flutter_application_1/features/auth/login_screen.dart';
 import 'package:flutter_application_1/core/constants/app_colors.dart';
 
@@ -127,7 +127,7 @@ class WelcomeScreen extends StatelessWidget {
   void _openApplicant(BuildContext context) {
     Navigator.push(
       context,
-      MaterialPageRoute(builder: (_) => const AdmissionsHomeScreen()),
+      MaterialPageRoute(builder: (_) => const ApplicantEntry()),
     );
   }
 

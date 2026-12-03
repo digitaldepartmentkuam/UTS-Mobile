@@ -21,7 +21,7 @@ class ApiProgramRepository implements ProgramRepository {
     int pageSize = 20,
   }) async {
     final envelope = await _handler.getData<ProgramsPage>(
-      '$_base/programs',
+      '$_base/catalog',
       queryParameters: {
         'academicYearId': ?academicYearId,
         'page': page,

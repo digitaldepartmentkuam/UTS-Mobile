@@ -432,7 +432,7 @@ void main() {
       expect(program.minScoreGrant, 65);
 
       // Проверяем маршрут.
-      expect(adapter.requests.single.path, '/api/admissions/public/programs');
+      expect(adapter.requests.single.path, '/api/admissions/public/catalog');
 
       // Проверяем параметры пагинации.
       expect(adapter.requests.single.queryParameters['page'], 1);

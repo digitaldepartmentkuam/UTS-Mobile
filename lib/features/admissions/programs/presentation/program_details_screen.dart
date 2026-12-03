@@ -1,316 +1,182 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:flutter_application_1/core/constants/app_colors.dart';
-import 'package:flutter_application_1/features/admissions/programs/application/program_providers.dart';
-import 'package:flutter_application_1/features/admissions/programs/domain/education_program.dart';
+import 'package:flutter_application_1/l10n/app_localizations.dart';
+import 'package:flutter_application_1/shared/widgets/student_glass_card.dart';
+import '../application/program_providers.dart';
+import '../domain/education_program.dart';
+import 'program_widgets.dart';
 
 class ProgramDetailsScreen extends ConsumerWidget {
+  const ProgramDetailsScreen({super.key, required this.programId, this.program});
   final String programId;
-
-  const ProgramDetailsScreen({
-    super.key,
-    required this.programId,
-  });
+  final EducationProgram? program;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final programAsync = ref.watch(
-      programDetailsProvider(programId),
-    );
-
+    final l = AppLocalizations.of(context)!;
+    // Вариант каталога уже содержит сведения и тарифы. Не теряем их,
+    // запрашивая старый endpoint деталей без стоимости.
+    final supplied = program;
     return Scaffold(
+      backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: const Text('О программе'),
-        actions: [
-          IconButton(
-            tooltip: 'Обновить',
-            icon: const Icon(Icons.refresh),
-            onPressed: () {
-              ref.invalidate(programDetailsProvider(programId));
-            },
-          ),
-        ],
+        title: Text(l.catalogAbout),
+        backgroundColor: AppColors.background,
+        scrolledUnderElevation: 0,
       ),
-      body: programAsync.when(
-        loading: () => const Center(
-          child: CircularProgressIndicator(),
-        ),
-        error: (error, stack) => Center(
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(
-                  Icons.error_outline,
-                  size: 48,
-                  color: Colors.grey,
-                ),
-                const SizedBox(height: 16),
-                const Text(
-                  'Не удалось загрузить программу',
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: 16),
-                FilledButton.icon(
-                  onPressed: () {
-                    ref.invalidate(
-                      programDetailsProvider(programId),
-                    );
-                  },
-                  icon: const Icon(Icons.refresh),
-                  label: const Text('Повторить'),
-                ),
-              ],
+      body: supplied != null
+          ? _ProgramContent(program: supplied)
+          : ref.watch(programDetailsProvider(programId)).when(
+              loading: () => const Center(child: CircularProgressIndicator()),
+              error: (_, _) => Center(child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(mainAxisSize: MainAxisSize.min, children: [
+                  const Icon(Icons.error_outline, color: AppColors.primary, size: 40),
+                  const SizedBox(height: 16),
+                  Text(l.catalogError, textAlign: TextAlign.center),
+                  const SizedBox(height: 12),
+                  FilledButton(
+                    onPressed: () => ref.invalidate(programDetailsProvider(programId)),
+                    child: Text(l.retry),
+                  ),
+                ]),
+              )),
+              data: (value) => _ProgramContent(program: value),
             ),
-          ),
-        ),
-        data: (program) => _ProgramContent(program: program),
-      ),
     );
   }
 }
 
 class _ProgramContent extends StatelessWidget {
+  const _ProgramContent({required this.program});
   final EducationProgram program;
 
-  const _ProgramContent({required this.program});
-
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 760),
-          child: ListView(
+    final l = AppLocalizations.of(context)!;
+    return SafeArea(child: Center(child: ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 800),
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
+        children: [
+          StudentGlassCard(child: Padding(
             padding: const EdgeInsets.all(20),
-            children: [
-              Container(
-                padding: const EdgeInsets.all(24),
-                decoration: BoxDecoration(
-                  color: AppColors.primary,
-                  borderRadius: BorderRadius.circular(20),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Row(children: [
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: AppColors.primary.withValues(alpha: .08),
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: const Icon(Icons.school_outlined, color: AppColors.primary, size: 26),
                 ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Icon(
-                      Icons.school_outlined,
-                      size: 48,
-                      color: Colors.white,
-                    ),
-                    const SizedBox(height: 20),
-                    Text(
-                      program.code,
-                      style: const TextStyle(
-                        color: Colors.white70,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      program.name.isEmpty
-                          ? 'Образовательная программа'
-                          : program.name,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 24,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    Text(
-                      program.educationLevelName,
-                      style: const TextStyle(
-                        color: Colors.white70,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-
-              const SizedBox(height: 24),
-
-              _InfoSection(
-                title: 'Описание программы',
-                icon: Icons.description_outlined,
-                value: program.description,
-              ),
-
-              _InfoSection(
-                title: 'Учебный год',
-                icon: Icons.calendar_today_outlined,
-                value: program.academicYear,
-              ),
-
-              _InfoSection(
-                title: 'Языковое направление',
-                icon: Icons.language_outlined,
-                value: program.languageTrack,
-              ),
-
-              _InfoSection(
-                title: 'Профильные предметы',
-                icon: Icons.menu_book_outlined,
-                value: program.profileSubjects,
-              ),
-
-              _InfoSection(
-                title: 'Тип экзамена',
-                icon: Icons.assignment_outlined,
-                value: program.examType,
-              ),
-
-              const SizedBox(height: 12),
-
-              Row(
-                children: [
-                  Expanded(
-                    child: _ScoreCard(
-                      title: 'Платное',
-                      score: program.minScorePaid,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: _ScoreCard(
-                      title: 'Грант',
-                      score: program.minScoreGrant,
-                    ),
-                  ),
-                ],
-              ),
-
-              const SizedBox(height: 20),
-
-              const Card(
-                child: Padding(
-                  padding: EdgeInsets.all(16),
-                  child: Row(
-                    children: [
-                      Icon(
-                        Icons.info_outline,
-                        color: AppColors.primary,
-                      ),
-                      SizedBox(width: 12),
-                      Expanded(
-                        child: Text(
-                          'Минимальные баллы и условия '
-                          'поступления публикуются '
-                          'приёмной комиссией университета.',
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _InfoSection extends StatelessWidget {
-  final String title;
-  final IconData icon;
-  final String? value;
-
-  const _InfoSection({
-    required this.title,
-    required this.icon,
-    required this.value,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    if (value == null ||
-        value!.trim().isEmpty ||
-        value == 'NONE') {
-      return const SizedBox.shrink();
-    }
-
-    return Card(
-      margin: const EdgeInsets.only(bottom: 12),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Icon(icon, color: AppColors.primary),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: Theme.of(context).textTheme.labelMedium,
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    value!,
-                    style: Theme.of(context).textTheme.bodyLarge,
-                  ),
-                ],
-              ),
+                const SizedBox(width: 12),
+                Expanded(child: Text(program.code, style: const TextStyle(
+                  color: AppColors.primary, fontWeight: FontWeight.w700,
+                ))),
+              ]),
+              const SizedBox(height: 18),
+              Text(program.name.isEmpty ? l.catalogAbout : program.name,
+                style: const TextStyle(fontSize: 25, height: 1.25,
+                  letterSpacing: -.5, color: programText, fontWeight: FontWeight.w700)),
+              const SizedBox(height: 16),
+              Wrap(spacing: 8, runSpacing: 8, children: [
+                ProgramBadge(programLevel(context, program.educationLevel)),
+                if (_present(program.languageTrack)) ProgramBadge(program.languageTrack!),
+                if (_present(program.academicYear)) ProgramBadge(program.academicYear!),
+              ]),
+            ]),
+          )),
+          const SizedBox(height: 16),
+          ProgramTuitionView(program: program),
+          if (_present(program.description)) ...[
+            const SizedBox(height: 16),
+            ProgramSection(
+              title: l.catalogDescription,
+              icon: Icons.description_outlined,
+              child: Text(program.description!, style: const TextStyle(
+                color: programText, height: 1.6, fontSize: 14,
+              )),
             ),
           ],
-        ),
+          const SizedBox(height: 16),
+          ProgramSection(
+            title: l.catalogConditions,
+            icon: Icons.fact_check_outlined,
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              if (_present(program.profileSubjects))
+                _InfoRow(title: l.catalogSubjects, value: programSubjects(context, program.profileSubjects!)),
+              if (_present(program.examType))
+                _InfoRow(title: l.catalogExam, value: programExam(context, program.examType)),
+              if (_present(program.languageTrack))
+                _InfoRow(title: l.catalogLanguage, value: program.languageTrack!),
+              if (_present(program.academicYear))
+                _InfoRow(title: l.academicYear, value: program.academicYear!),
+              const SizedBox(height: 4),
+              Text(l.catalogScore, style: const TextStyle(
+                color: programSecondary, fontSize: 12,
+              )),
+              const SizedBox(height: 6),
+              _Score(title: l.catalogPaid, score: program.minScorePaid),
+              Divider(height: 1, color: programText.withValues(alpha: .07)),
+              _Score(title: l.catalogGrant, score: program.minScoreGrant),
+            ]),
+          ),
+          const SizedBox(height: 16),
+          Text(l.catalogNote, style: const TextStyle(
+            color: programSecondary, height: 1.5, fontSize: 12,
+          )),
+        ],
       ),
-    );
+    )));
   }
+
+  bool _present(String? value) =>
+      value != null && value.trim().isNotEmpty && value.toUpperCase() != 'NONE';
 }
 
-class _ScoreCard extends StatelessWidget {
+class _InfoRow extends StatelessWidget {
+  const _InfoRow({required this.title, required this.value});
+  final String title;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: 16),
+    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text(title, style: const TextStyle(color: programSecondary, fontSize: 12)),
+      const SizedBox(height: 4),
+      Text(value, style: const TextStyle(color: programText, height: 1.4, fontSize: 14)),
+    ]),
+  );
+}
+
+class _Score extends StatelessWidget {
+  const _Score({required this.title, required this.score});
   final String title;
   final double? score;
 
-  const _ScoreCard({
-    required this.title,
-    required this.score,
-  });
-
   @override
-  Widget build(BuildContext context) {
-    final scoreText = score == null
-        ? '—'
-        : score! % 1 == 0
-            ? score!.toInt().toString()
-            : score.toString();
-
-    return Card(
-      margin: EdgeInsets.zero,
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          children: [
-            Text(
-              title,
-              style: const TextStyle(
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            const SizedBox(height: 10),
-            Text(
-              scoreText,
-              style: Theme.of(context).textTheme.headlineSmall
-                  ?.copyWith(fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 6),
-            const Text(
-              'Минимальный балл',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 11,
-                color: Colors.grey,
-              ),
-            ),
-          ],
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 10),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(child: Text(title, style: const TextStyle(
+          color: programText, fontSize: 14, height: 1.4,
+        ))),
+        const SizedBox(width: 16),
+        Text(
+          score == null ? '—' : score! % 1 == 0 ? score!.toInt().toString() : '$score',
+          style: const TextStyle(
+            fontSize: 14, height: 1.4,
+            fontWeight: FontWeight.w700, color: AppColors.primary,
+          ),
         ),
-      ),
-    );
-  }
+      ],
+    ),
+  );
 }

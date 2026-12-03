@@ -7,6 +7,7 @@ import 'package:flutter_application_1/core/config/app_config.dart';
 import 'package:flutter_application_1/features/admissions/documents/data/admission_document_catalog.dart';
 import 'package:flutter_application_1/features/admissions/documents/domain/admission_document.dart';
 import 'package:flutter_application_1/features/admissions/application/application/application_providers.dart';
+import 'package:flutter_application_1/features/admissions/account/domain/applicant_account.dart';
 import 'package:flutter_application_1/features/admissions/application/domain/applicant_application.dart';
 
 import 'application_details_screen.dart';
@@ -17,7 +18,10 @@ import 'package:flutter_application_1/features/admissions/application/domain/app
 import 'application_preview_screen.dart';
 
 class ApplicationFormScreen extends ConsumerStatefulWidget {
-  const ApplicationFormScreen({super.key});
+  const ApplicationFormScreen({super.key, this.account});
+
+  final ApplicantAccount? account;
+
   @override
   ConsumerState<ApplicationFormScreen> createState() =>
       _ApplicationFormScreenState();
@@ -39,6 +43,18 @@ class _ApplicationFormScreenState extends ConsumerState<ApplicationFormScreen> {
   int _step = 0;
   bool _submitting = false;
   final Map<String, String> _attachments = {};
+
+  @override
+  void initState() {
+    super.initState();
+    final account = widget.account;
+    if (account == null) return;
+    _lastName.text = account.lastName;
+    _firstName.text = account.firstName;
+    _middleName.text = account.middleName ?? '';
+    _phone.text = account.phone;
+    _email.text = account.email ?? '';
+  }
 
   @override
   void dispose() {

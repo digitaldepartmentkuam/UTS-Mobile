@@ -14,6 +14,7 @@ class EducationProgram {
   final String examType;
   final double? minScorePaid;
   final double? minScoreGrant;
+  final List<ProgramTuition> tuitions;
 
   const EducationProgram({
     required this.id,
@@ -30,6 +31,7 @@ class EducationProgram {
     this.minScorePaid,
     this.minScoreGrant,
     this.description,
+    this.tuitions = const [],
   });
 
   factory EducationProgram.fromJson(Map<String, dynamic> json) {
@@ -47,8 +49,15 @@ class EducationProgram {
       return value;
     }
 
+    String? encoded(String key) {
+      final value = json[key];
+      return value is String && value.isNotEmpty ? value : null;
+    }
+
     return EducationProgram(
-      id: requiredString('id_Enc'),
+      id: encoded('programID_Enc') ??
+          encoded('id_Enc') ??
+          requiredString('courseID_Enc'),
       courseId: requiredString('courseID_Enc'),
       code: json['courseCode'] as String? ?? '',
       name: json['courseName'] as String? ?? '',
@@ -59,10 +68,18 @@ class EducationProgram {
       academicYearId: requiredString('academicYearID_Enc'),
       academicYear: json['academicYear'] as String?,
       languageTrack: json['courseLanguageTrack'] as String?,
-      profileSubjects: json['profileSubjects'] as String?,
+      profileSubjects: switch (json['profileSubjects']) {
+        final String value => value,
+        final List values => values.whereType<String>().join(', '),
+        null => null,
+        _ => throw const FormatException('Invalid profileSubjects'),
+      },
       examType: json['examType'] as String? ?? '',
       minScorePaid: parseNumber(json['minScorePaid']),
       minScoreGrant: parseNumber(json['minScoreGrant']),
+      tuitions: (json['tuitions'] as List? ?? const [])
+          .map((item) => ProgramTuition.fromJson(Map<String, dynamic>.from(item as Map)))
+          .toList(growable: false),
     );
   }
 
@@ -79,5 +96,30 @@ class EducationProgram {
       default:
         return educationLevel;
     }
+  }
+}
+
+class ProgramTuition {
+  const ProgramTuition({
+    required this.enrollmentTypeName,
+    required this.amount,
+    required this.currency,
+  });
+
+  final String enrollmentTypeName;
+  final double amount;
+  final String currency;
+
+  factory ProgramTuition.fromJson(Map<String, dynamic> json) {
+    final raw = json['amount'];
+    final amount = raw is num ? raw.toDouble() : double.tryParse('$raw');
+    if (amount == null || !amount.isFinite || amount < 0) {
+      throw const FormatException('Invalid tuition amount');
+    }
+    return ProgramTuition(
+      enrollmentTypeName: json['enrollmentTypeName'] as String? ?? '',
+      amount: amount,
+      currency: json['currency'] as String? ?? 'KZT',
+    );
   }
 }

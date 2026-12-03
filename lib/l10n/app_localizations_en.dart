@@ -10,6 +10,179 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get universityAbout => 'About the university';
+
+  @override
+  String get universityStudyTitle => 'Meet your future university';
+
+  @override
+  String get universityStudyBody =>
+      'Your next chapter starts here: inspiring classes, first projects and people you’ll want to grow with. Come join us!';
+
+  @override
+  String get universityCampusTitle => 'Somewhere you’ll want to stay';
+
+  @override
+  String get universityCampusBody =>
+      'Meet friends before class, share an idea between lectures and stay a little longer to work on your own project. That’s our kind of campus life.';
+
+  @override
+  String get universityLifeTitle => 'Your people. Your best moments.';
+
+  @override
+  String get universityLifeBody =>
+      'Classes are just part of the story. New friendships, events, creativity and shared wins — you’ll have plenty to look back on!';
+
+  @override
+  String get catalogAllTests => 'All tests';
+
+  @override
+  String get catalogLevel => 'Education level';
+
+  @override
+  String get examEnt => 'Unified National Testing (UNT)';
+
+  @override
+  String get examComplex => 'Comprehensive testing';
+
+  @override
+  String get examCreative => 'Creative examination';
+
+  @override
+  String get examInterview => 'Interview';
+
+  @override
+  String get subjectMathematics => 'Mathematics';
+
+  @override
+  String get subjectInformatics => 'Informatics';
+
+  @override
+  String get subjectPhysics => 'Physics';
+
+  @override
+  String get subjectChemistry => 'Chemistry';
+
+  @override
+  String get subjectBiology => 'Biology';
+
+  @override
+  String get subjectGeography => 'Geography';
+
+  @override
+  String get subjectWorldHistory => 'World history';
+
+  @override
+  String get subjectKazakhstanHistory => 'History of Kazakhstan';
+
+  @override
+  String get subjectLaw => 'Fundamentals of law';
+
+  @override
+  String get subjectForeignLanguage => 'Foreign language';
+
+  @override
+  String get subjectEnglish => 'English';
+
+  @override
+  String get subjectKazakh => 'Kazakh language';
+
+  @override
+  String get subjectRussian => 'Russian language';
+
+  @override
+  String get subjectKazakhLiterature => 'Kazakh literature';
+
+  @override
+  String get subjectRussianLiterature => 'Russian literature';
+
+  @override
+  String get catalogSearch => 'Program name or code';
+
+  @override
+  String get catalogAll => 'All levels';
+
+  @override
+  String get catalogBachelor => 'Bachelor’s';
+
+  @override
+  String get catalogMaster => 'Master’s';
+
+  @override
+  String get catalogDoctorate => 'Doctoral';
+
+  @override
+  String get catalogEmpty => 'No programs found';
+
+  @override
+  String get catalogError => 'Could not load programs';
+
+  @override
+  String get carouselError => 'Could not load posts';
+
+  @override
+  String get catalogPageHint => 'Search and filters apply to the current page.';
+
+  @override
+  String get catalogAbout => 'About the program';
+
+  @override
+  String get catalogDescription => 'Program description';
+
+  @override
+  String get catalogLanguage => 'Language of instruction';
+
+  @override
+  String get catalogSubjects => 'Profile subjects';
+
+  @override
+  String get catalogExam => 'Entrance exam';
+
+  @override
+  String get catalogPaid => 'Paid tuition';
+
+  @override
+  String get catalogGrant => 'Grant';
+
+  @override
+  String get catalogScore => 'Minimum score';
+
+  @override
+  String get catalogPrevious => 'Previous';
+
+  @override
+  String get catalogNext => 'Next';
+
+  @override
+  String get catalogRefresh => 'Refresh';
+
+  @override
+  String get catalogClear => 'Clear search';
+
+  @override
+  String catalogCount(Object count, Object total) {
+    return 'Shown: $count · Total fields: $total';
+  }
+
+  @override
+  String catalogPage(Object page) {
+    return 'Page $page';
+  }
+
+  @override
+  String get catalogConditions => 'Admission requirements';
+
+  @override
+  String get catalogNote =>
+      'Confirm minimum scores and admission requirements with the admissions office.';
+
+  @override
+  String get catalogTuitionNote => 'Tuition for the selected program variant.';
+
+  @override
+  String get catalogReset => 'Reset filters';
+
+  @override
   String get appTitle => 'UTS Mobile';
 
   @override

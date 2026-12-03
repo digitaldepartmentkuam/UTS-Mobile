@@ -10,6 +10,179 @@ class AppLocalizationsKk extends AppLocalizations {
   AppLocalizationsKk([String locale = 'kk']) : super(locale);
 
   @override
+  String get universityAbout => 'Университет туралы';
+
+  @override
+  String get universityStudyTitle => 'Таныс бол, бұл — біздің университет';
+
+  @override
+  String get universityStudyBody =>
+      'Жаңа тарау осы жерден басталады: қызықты сабақтар, алғашқы жобалар және бірге алға ұмтылатын достар. Бізге қосыл!';
+
+  @override
+  String get universityCampusTitle => 'Келгің келіп тұратын орта';
+
+  @override
+  String get universityCampusBody =>
+      'Сабақ алдында достармен кездесу, үзілісте идея талқылау, сабақтан кейін өз жобаңа уақыт бөлу. Біздің атмосфера осындай.';
+
+  @override
+  String get universityLifeTitle => 'Өз ортаң. Ең жарқын сәттерің.';
+
+  @override
+  String get universityLifeBody =>
+      'Оқу — үлкен оқиғаның бір бөлігі ғана. Жаңа достар, іс-шаралар, шығармашылық пен ортақ жеңістер — еске алатын сәттер көп болады!';
+
+  @override
+  String get catalogAllTests => 'Барлық тесттер';
+
+  @override
+  String get catalogLevel => 'Білім деңгейі';
+
+  @override
+  String get examEnt => 'Ұлттық бірыңғай тестілеу (ҰБТ)';
+
+  @override
+  String get examComplex => 'Кешенді тестілеу (КТ)';
+
+  @override
+  String get examCreative => 'Шығармашылық емтихан';
+
+  @override
+  String get examInterview => 'Әңгімелесу';
+
+  @override
+  String get subjectMathematics => 'Математика';
+
+  @override
+  String get subjectInformatics => 'Информатика';
+
+  @override
+  String get subjectPhysics => 'Физика';
+
+  @override
+  String get subjectChemistry => 'Химия';
+
+  @override
+  String get subjectBiology => 'Биология';
+
+  @override
+  String get subjectGeography => 'География';
+
+  @override
+  String get subjectWorldHistory => 'Дүниежүзі тарихы';
+
+  @override
+  String get subjectKazakhstanHistory => 'Қазақстан тарихы';
+
+  @override
+  String get subjectLaw => 'Құқық негіздері';
+
+  @override
+  String get subjectForeignLanguage => 'Шет тілі';
+
+  @override
+  String get subjectEnglish => 'Ағылшын тілі';
+
+  @override
+  String get subjectKazakh => 'Қазақ тілі';
+
+  @override
+  String get subjectRussian => 'Орыс тілі';
+
+  @override
+  String get subjectKazakhLiterature => 'Қазақ әдебиеті';
+
+  @override
+  String get subjectRussianLiterature => 'Орыс әдебиеті';
+
+  @override
+  String get catalogSearch => 'Бағдарлама атауы немесе коды';
+
+  @override
+  String get catalogAll => 'Барлық деңгейлер';
+
+  @override
+  String get catalogBachelor => 'Бакалавриат';
+
+  @override
+  String get catalogMaster => 'Магистратура';
+
+  @override
+  String get catalogDoctorate => 'Докторантура';
+
+  @override
+  String get catalogEmpty => 'Бағдарламалар табылмады';
+
+  @override
+  String get catalogError => 'Бағдарламалар жүктелмеді';
+
+  @override
+  String get carouselError => 'Жазбалар жүктелмеді';
+
+  @override
+  String get catalogPageHint => 'Іздеу мен сүзгі ағымдағы бетке қолданылады.';
+
+  @override
+  String get catalogAbout => 'Бағдарлама туралы';
+
+  @override
+  String get catalogDescription => 'Бағдарлама сипаттамасы';
+
+  @override
+  String get catalogLanguage => 'Оқу тілі';
+
+  @override
+  String get catalogSubjects => 'Бейіндік пәндер';
+
+  @override
+  String get catalogExam => 'Қабылдау емтиханы';
+
+  @override
+  String get catalogPaid => 'Ақылы';
+
+  @override
+  String get catalogGrant => 'Грант';
+
+  @override
+  String get catalogScore => 'Ең төменгі балл';
+
+  @override
+  String get catalogPrevious => 'Артқа';
+
+  @override
+  String get catalogNext => 'Келесі';
+
+  @override
+  String get catalogRefresh => 'Жаңарту';
+
+  @override
+  String get catalogClear => 'Іздеуді тазарту';
+
+  @override
+  String catalogCount(Object count, Object total) {
+    return 'Көрсетілгені: $count · Барлық бағыттар: $total';
+  }
+
+  @override
+  String catalogPage(Object page) {
+    return 'Бет $page';
+  }
+
+  @override
+  String get catalogConditions => 'Қабылдау шарттары';
+
+  @override
+  String get catalogNote =>
+      'Ең төменгі балл мен қабылдау шарттарын қабылдау комиссиясынан нақтылаңыз.';
+
+  @override
+  String get catalogTuitionNote => 'Таңдалған бағдарлама нұсқасының оқу ақысы.';
+
+  @override
+  String get catalogReset => 'Сүзгілерді тазарту';
+
+  @override
   String get appTitle => 'UTS Mobile';
 
   @override

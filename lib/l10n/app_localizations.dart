@@ -100,6 +100,336 @@ abstract class AppLocalizations {
     Locale('ru'),
   ];
 
+  /// No description provided for @universityAbout.
+  ///
+  /// In ru, this message translates to:
+  /// **'Об университете'**
+  String get universityAbout;
+
+  /// No description provided for @universityStudyTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Знакомьтесь, это наш университет'**
+  String get universityStudyTitle;
+
+  /// No description provided for @universityStudyBody.
+  ///
+  /// In ru, this message translates to:
+  /// **'Здесь начинается новая глава: интересные занятия, первые проекты и люди, с которыми хочется идти дальше. Присоединяйся!'**
+  String get universityStudyBody;
+
+  /// No description provided for @universityCampusTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Место, где хочется быть'**
+  String get universityCampusTitle;
+
+  /// No description provided for @universityCampusBody.
+  ///
+  /// In ru, this message translates to:
+  /// **'Встретиться с друзьями перед парой, обсудить идею на перемене и остаться после занятий ради своего проекта. Вот такой у нас вайб.'**
+  String get universityCampusBody;
+
+  /// No description provided for @universityLifeTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Твои люди. Твои лучшие моменты.'**
+  String get universityLifeTitle;
+
+  /// No description provided for @universityLifeBody.
+  ///
+  /// In ru, this message translates to:
+  /// **'Учёба — только часть истории. Знакомства, события, творчество и общие победы — здесь будет что вспомнить!'**
+  String get universityLifeBody;
+
+  /// No description provided for @catalogAllTests.
+  ///
+  /// In ru, this message translates to:
+  /// **'Все тесты'**
+  String get catalogAllTests;
+
+  /// No description provided for @catalogLevel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Уровень образования'**
+  String get catalogLevel;
+
+  /// No description provided for @examEnt.
+  ///
+  /// In ru, this message translates to:
+  /// **'Единое национальное тестирование (ЕНТ)'**
+  String get examEnt;
+
+  /// No description provided for @examComplex.
+  ///
+  /// In ru, this message translates to:
+  /// **'Комплексное тестирование (КТ)'**
+  String get examComplex;
+
+  /// No description provided for @examCreative.
+  ///
+  /// In ru, this message translates to:
+  /// **'Творческий экзамен'**
+  String get examCreative;
+
+  /// No description provided for @examInterview.
+  ///
+  /// In ru, this message translates to:
+  /// **'Собеседование'**
+  String get examInterview;
+
+  /// No description provided for @subjectMathematics.
+  ///
+  /// In ru, this message translates to:
+  /// **'Математика'**
+  String get subjectMathematics;
+
+  /// No description provided for @subjectInformatics.
+  ///
+  /// In ru, this message translates to:
+  /// **'Информатика'**
+  String get subjectInformatics;
+
+  /// No description provided for @subjectPhysics.
+  ///
+  /// In ru, this message translates to:
+  /// **'Физика'**
+  String get subjectPhysics;
+
+  /// No description provided for @subjectChemistry.
+  ///
+  /// In ru, this message translates to:
+  /// **'Химия'**
+  String get subjectChemistry;
+
+  /// No description provided for @subjectBiology.
+  ///
+  /// In ru, this message translates to:
+  /// **'Биология'**
+  String get subjectBiology;
+
+  /// No description provided for @subjectGeography.
+  ///
+  /// In ru, this message translates to:
+  /// **'География'**
+  String get subjectGeography;
+
+  /// No description provided for @subjectWorldHistory.
+  ///
+  /// In ru, this message translates to:
+  /// **'Всемирная история'**
+  String get subjectWorldHistory;
+
+  /// No description provided for @subjectKazakhstanHistory.
+  ///
+  /// In ru, this message translates to:
+  /// **'История Казахстана'**
+  String get subjectKazakhstanHistory;
+
+  /// No description provided for @subjectLaw.
+  ///
+  /// In ru, this message translates to:
+  /// **'Основы права'**
+  String get subjectLaw;
+
+  /// No description provided for @subjectForeignLanguage.
+  ///
+  /// In ru, this message translates to:
+  /// **'Иностранный язык'**
+  String get subjectForeignLanguage;
+
+  /// No description provided for @subjectEnglish.
+  ///
+  /// In ru, this message translates to:
+  /// **'Английский язык'**
+  String get subjectEnglish;
+
+  /// No description provided for @subjectKazakh.
+  ///
+  /// In ru, this message translates to:
+  /// **'Казахский язык'**
+  String get subjectKazakh;
+
+  /// No description provided for @subjectRussian.
+  ///
+  /// In ru, this message translates to:
+  /// **'Русский язык'**
+  String get subjectRussian;
+
+  /// No description provided for @subjectKazakhLiterature.
+  ///
+  /// In ru, this message translates to:
+  /// **'Казахская литература'**
+  String get subjectKazakhLiterature;
+
+  /// No description provided for @subjectRussianLiterature.
+  ///
+  /// In ru, this message translates to:
+  /// **'Русская литература'**
+  String get subjectRussianLiterature;
+
+  /// No description provided for @catalogSearch.
+  ///
+  /// In ru, this message translates to:
+  /// **'Название или код программы'**
+  String get catalogSearch;
+
+  /// No description provided for @catalogAll.
+  ///
+  /// In ru, this message translates to:
+  /// **'Все уровни'**
+  String get catalogAll;
+
+  /// No description provided for @catalogBachelor.
+  ///
+  /// In ru, this message translates to:
+  /// **'Бакалавриат'**
+  String get catalogBachelor;
+
+  /// No description provided for @catalogMaster.
+  ///
+  /// In ru, this message translates to:
+  /// **'Магистратура'**
+  String get catalogMaster;
+
+  /// No description provided for @catalogDoctorate.
+  ///
+  /// In ru, this message translates to:
+  /// **'Докторантура'**
+  String get catalogDoctorate;
+
+  /// No description provided for @catalogEmpty.
+  ///
+  /// In ru, this message translates to:
+  /// **'Программы не найдены'**
+  String get catalogEmpty;
+
+  /// No description provided for @catalogError.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось загрузить программы'**
+  String get catalogError;
+
+  /// No description provided for @carouselError.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось загрузить записи'**
+  String get carouselError;
+
+  /// No description provided for @catalogPageHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Поиск и фильтр применяются к текущей странице.'**
+  String get catalogPageHint;
+
+  /// No description provided for @catalogAbout.
+  ///
+  /// In ru, this message translates to:
+  /// **'О программе'**
+  String get catalogAbout;
+
+  /// No description provided for @catalogDescription.
+  ///
+  /// In ru, this message translates to:
+  /// **'Описание программы'**
+  String get catalogDescription;
+
+  /// No description provided for @catalogLanguage.
+  ///
+  /// In ru, this message translates to:
+  /// **'Язык обучения'**
+  String get catalogLanguage;
+
+  /// No description provided for @catalogSubjects.
+  ///
+  /// In ru, this message translates to:
+  /// **'Профильные предметы'**
+  String get catalogSubjects;
+
+  /// No description provided for @catalogExam.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вступительный экзамен'**
+  String get catalogExam;
+
+  /// No description provided for @catalogPaid.
+  ///
+  /// In ru, this message translates to:
+  /// **'Платное'**
+  String get catalogPaid;
+
+  /// No description provided for @catalogGrant.
+  ///
+  /// In ru, this message translates to:
+  /// **'Грант'**
+  String get catalogGrant;
+
+  /// No description provided for @catalogScore.
+  ///
+  /// In ru, this message translates to:
+  /// **'Минимальный балл'**
+  String get catalogScore;
+
+  /// No description provided for @catalogPrevious.
+  ///
+  /// In ru, this message translates to:
+  /// **'Назад'**
+  String get catalogPrevious;
+
+  /// No description provided for @catalogNext.
+  ///
+  /// In ru, this message translates to:
+  /// **'Далее'**
+  String get catalogNext;
+
+  /// No description provided for @catalogRefresh.
+  ///
+  /// In ru, this message translates to:
+  /// **'Обновить'**
+  String get catalogRefresh;
+
+  /// No description provided for @catalogClear.
+  ///
+  /// In ru, this message translates to:
+  /// **'Очистить поиск'**
+  String get catalogClear;
+
+  /// No description provided for @catalogCount.
+  ///
+  /// In ru, this message translates to:
+  /// **'Показано: {count} · Всего направлений: {total}'**
+  String catalogCount(Object count, Object total);
+
+  /// No description provided for @catalogPage.
+  ///
+  /// In ru, this message translates to:
+  /// **'Страница {page}'**
+  String catalogPage(Object page);
+
+  /// No description provided for @catalogConditions.
+  ///
+  /// In ru, this message translates to:
+  /// **'Условия поступления'**
+  String get catalogConditions;
+
+  /// No description provided for @catalogNote.
+  ///
+  /// In ru, this message translates to:
+  /// **'Минимальные баллы и условия поступления уточняйте в приёмной комиссии.'**
+  String get catalogNote;
+
+  /// No description provided for @catalogTuitionNote.
+  ///
+  /// In ru, this message translates to:
+  /// **'Стоимость для выбранного варианта программы.'**
+  String get catalogTuitionNote;
+
+  /// No description provided for @catalogReset.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сбросить фильтры'**
+  String get catalogReset;
+
   /// No description provided for @appTitle.
   ///
   /// In ru, this message translates to:

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:flutter_application_1/l10n/app_localizations.dart';
+import 'package:flutter_application_1/core/constants/app_colors.dart';
+import 'package:flutter_application_1/shared/widgets/student_glass_card.dart';
 import 'package:flutter_application_1/features/admissions/documents/application/document_checklist_provider.dart';
 import 'package:flutter_application_1/features/admissions/documents/data/admission_document_catalog.dart';
 import 'package:flutter_application_1/features/admissions/documents/domain/admission_document.dart';
@@ -15,14 +17,17 @@ class DocumentsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     final level = ref.watch(documentChecklistLevelProvider);
-    final checked = ref.watch(documentChecklistProvider).value ?? <String>{};
     final documents = const AdmissionDocumentCatalog().documents(
       level,
       Localizations.localeOf(context).languageCode,
     );
-    final prepared = documents.where((d) => checked.contains(d.id)).length;
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.documentsTitle)),
+      backgroundColor: AppColors.background,
+      appBar: AppBar(
+        backgroundColor: AppColors.background,
+        scrolledUnderElevation: 0,
+        title: Text(l10n.applicationDocumentsTitle),
+      ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -32,36 +37,34 @@ class DocumentsScreen extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  SegmentedButton<EducationLevel>(
-                    segments: [
-                      ButtonSegment(
-                        value: EducationLevel.bachelor,
-                        label: Text(l10n.levelBachelor),
+                  DropdownButtonFormField<EducationLevel>(
+                    key: ValueKey(level),
+                    initialValue: level,
+                    isExpanded: true,
+                    decoration: InputDecoration(
+                      labelText: l10n.catalogLevel,
+                      prefixIcon: const Icon(Icons.school_outlined, color: AppColors.primary),
+                      filled: true,
+                      fillColor: Colors.white.withValues(alpha: .62),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(16),
+                        borderSide: BorderSide.none,
                       ),
-                      ButtonSegment(
-                        value: EducationLevel.master,
-                        label: Text(l10n.levelMaster),
-                      ),
-                      ButtonSegment(
-                        value: EducationLevel.doctorate,
-                        label: Text(l10n.levelDoctorate),
-                      ),
+                    ),
+                    items: [
+                      DropdownMenuItem(value: EducationLevel.bachelor, child: Text(l10n.levelBachelor)),
+                      DropdownMenuItem(value: EducationLevel.master, child: Text(l10n.levelMaster)),
+                      DropdownMenuItem(value: EducationLevel.doctorate, child: Text(l10n.levelDoctorate)),
                     ],
-                    selected: {level},
-                    onSelectionChanged: (value) => ref
-                        .read(documentChecklistLevelProvider.notifier)
-                        .change(value.first),
+                    onChanged: (value) {
+                      if (value != null) {
+                        ref.read(documentChecklistLevelProvider.notifier).change(value);
+                      }
+                    },
                   ),
                   const SizedBox(height: 16),
                   _Notice(text: l10n.documentsActualityWarning),
                   const SizedBox(height: 16),
-                  Text(
-                    l10n.documentsProgress(prepared, documents.length),
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                  const SizedBox(height: 8),
-                  LinearProgressIndicator(value: prepared / documents.length),
-                  const SizedBox(height: 12),
                   FilledButton.icon(
                     onPressed: () => Navigator.push(
                       context,
@@ -76,15 +79,13 @@ class DocumentsScreen extends ConsumerWidget {
                   ),
                   const SizedBox(height: 16),
                   for (final document in documents)
-                    Card(
-                      child: CheckboxListTile(
-                        value: checked.contains(document.id),
-                        onChanged: (value) => ref
-                            .read(documentChecklistProvider.notifier)
-                            .toggle(document.id, value ?? false),
+                    StudentGlassCard(
+                      margin: const EdgeInsets.only(bottom: 10),
+                      child: ListTile(
+                        leading: const Icon(Icons.description_outlined),
                         title: Text(document.title),
                         subtitle: Text(_details(document, l10n)),
-                        secondary: IconButton(
+                        trailing: IconButton(
                           tooltip: l10n.documentsDetails,
                           onPressed: () => showDialog<void>(
                             context: context,
@@ -103,7 +104,6 @@ class DocumentsScreen extends ConsumerWidget {
                           ),
                           icon: const Icon(Icons.info_outline),
                         ),
-                        controlAffinity: ListTileControlAffinity.leading,
                       ),
                     ),
                 ],
@@ -134,14 +134,13 @@ class _Notice extends StatelessWidget {
   const _Notice({required this.text});
   final String text;
   @override
-  Widget build(BuildContext context) => Card(
-    color: Theme.of(context).colorScheme.primaryContainer,
+  Widget build(BuildContext context) => StudentGlassCard(
     child: Padding(
       padding: const EdgeInsets.all(16),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(Icons.info_outline),
+          const Icon(Icons.info_outline, color: AppColors.primary),
           const SizedBox(width: 12),
           Expanded(child: Text(text)),
         ],

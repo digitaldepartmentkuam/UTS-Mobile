@@ -3,6 +3,38 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_application_1/app/app.dart';
 import 'package:flutter_application_1/core/providers/locale_provider.dart';
+import 'package:flutter_application_1/features/auth/application/auth_controller.dart';
+import 'package:flutter_application_1/features/auth/login_screen.dart';
+import 'package:flutter_application_1/features/admissions/account/application/applicant_account_controller.dart';
+import 'package:flutter_application_1/features/admissions/account/domain/applicant_account.dart';
+import 'package:flutter_application_1/features/admissions/content/application/public_content_providers.dart';
+import 'package:flutter_application_1/features/admissions/content/domain/public_content.dart';
+
+class _NoApplicantAccount extends ApplicantAccountController {
+  @override
+  Future<ApplicantAccount?> build() async => null;
+}
+
+class _UnauthenticatedAuth extends AuthController {
+  @override
+  AuthState build() => const AuthState.unauthenticated();
+
+  @override
+  Future<void> checkSession() async {}
+}
+
+class _HomeCarousel implements PublicContentRepository {
+  @override
+  Future<List<PublicContentItem>> carousel({required String language}) async =>
+      const [
+        PublicContentItem(
+          id: 'home',
+          title: 'Знакомьтесь, это наш университет',
+          body: 'Пост о университете',
+          sortOrder: 0,
+        ),
+      ];
+}
 
 class _RussianLocaleNotifier extends LocaleNotifier {
   @override
@@ -10,43 +42,51 @@ class _RussianLocaleNotifier extends LocaleNotifier {
 }
 
 Widget _testApp() => ProviderScope(
-  overrides: [localeProvider.overrideWith(_RussianLocaleNotifier.new)],
+  overrides: [
+    localeProvider.overrideWith(_RussianLocaleNotifier.new),
+    authStateProvider.overrideWith(_UnauthenticatedAuth.new),
+    applicantAccountProvider.overrideWith(_NoApplicantAccount.new),
+    publicContentRepositoryProvider.overrideWithValue(_HomeCarousel()),
+  ],
   child: const UtsApp(),
 );
 
 void main() {
-  testWidgets('UTS Mobile displays welcome screen', (
-    WidgetTester tester,
-  ) async {
-    // Запускаем приложение в тестовом окружении.
+  testWidgets('UTS Mobile opens login directly', (WidgetTester tester) async {
     await tester.pumpWidget(_testApp());
+    await tester.pumpAndSettle();
 
-    // Проверяем название приложения.
-    expect(find.text('UTS Mobile'), findsOneWidget);
-
-    // Проверяем наличие двух режимов.
-    expect(find.text('Абитуриент'), findsOneWidget);
-    expect(find.text('Студент'), findsOneWidget);
+    expect(find.byType(LoginScreen), findsOneWidget);
+    expect(find.byKey(const Key('auth-username-field')), findsOneWidget);
+    expect(find.byKey(const Key('auth-password-field')), findsOneWidget);
+    expect(find.text('Я абитуриент'), findsOneWidget);
+    expect(find.text('Абитуриент'), findsNothing);
+    expect(find.text('Студент'), findsNothing);
   });
 
   testWidgets('Applicant navigation works', (WidgetTester tester) async {
     await tester.pumpWidget(_testApp());
 
-    // Нажимаем на карточку абитуриента.
-    await tester.tap(find.text('Абитуриент'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('auth-applicant-button')));
 
     // Дожидаемся завершения анимации перехода.
     await tester.pumpAndSettle();
 
-    // Проверяем открывшийся экран.
+    expect(find.text('Знакомьтесь, это наш университет'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Образовательные программы'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('Образовательные программы'), findsOneWidget);
-    expect(find.text('Подача документов'), findsOneWidget);
-    expect(find.text('Документы'), findsNothing);
+    expect(find.byKey(const Key('applicant-last-name')), findsNothing);
+    expect(find.byType(LoginScreen), findsNothing);
 
-    await tester.ensureVisible(find.text('Подача документов'));
-    await tester.tap(find.text('Подача документов'));
+    final context = tester.element(find.text('Образовательные программы'));
+    Navigator.of(context).pop();
     await tester.pumpAndSettle();
 
-    expect(find.text('Предварительная проверка документов'), findsOneWidget);
+    expect(find.byType(LoginScreen), findsOneWidget);
   });
 }
