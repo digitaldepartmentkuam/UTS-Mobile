@@ -63,32 +63,10 @@ class MobileSessionsScreen extends ConsumerWidget {
     required bool all,
   }) async {
     final l10n = AppLocalizations.of(context)!;
-    final controller = TextEditingController();
     final password = await showDialog<String>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(
-          all ? l10n.mobileSessionsLogoutAll : l10n.mobileSessionsLogoutOthers,
-        ),
-        content: TextField(
-          controller: controller,
-          obscureText: true,
-          autofocus: true,
-          decoration: InputDecoration(labelText: l10n.mobileSessionsPassword),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext),
-            child: Text(l10n.calendarClose),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(dialogContext, controller.text),
-            child: Text(l10n.mobileSessionsConfirm),
-          ),
-        ],
-      ),
+      builder: (_) => _LogoutPasswordDialog(all: all),
     );
-    controller.dispose();
     if (password?.isNotEmpty != true || !context.mounted) return;
     try {
       final actions = ref.read(mobileSessionActionsProvider);
@@ -111,6 +89,54 @@ class MobileSessionsScreen extends ConsumerWidget {
         );
       }
     }
+  }
+}
+
+class _LogoutPasswordDialog extends StatefulWidget {
+  const _LogoutPasswordDialog({required this.all});
+
+  final bool all;
+
+  @override
+  State<_LogoutPasswordDialog> createState() => _LogoutPasswordDialogState();
+}
+
+class _LogoutPasswordDialogState extends State<_LogoutPasswordDialog> {
+  // Keep the controller alive through the route's reverse transition.
+  final _controller = TextEditingController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return AlertDialog(
+      title: Text(
+        widget.all
+            ? l10n.mobileSessionsLogoutAll
+            : l10n.mobileSessionsLogoutOthers,
+      ),
+      content: TextField(
+        controller: _controller,
+        obscureText: true,
+        autofocus: true,
+        decoration: InputDecoration(labelText: l10n.mobileSessionsPassword),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(l10n.calendarClose),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.pop(context, _controller.text),
+          child: Text(l10n.mobileSessionsConfirm),
+        ),
+      ],
+    );
   }
 }
 
