@@ -2381,4 +2381,181 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get studentUiCurriculumSubtitle => 'Дисциплины и часы';
+
+  @override
+  String get acTitle => 'Академический календарь';
+
+  @override
+  String get acSubtitle => 'Периоды и важные даты';
+
+  @override
+  String get acToday => 'Сегодня';
+
+  @override
+  String get acMonth => 'Месяц';
+
+  @override
+  String get acYear => 'Год';
+
+  @override
+  String get acList => 'Список';
+
+  @override
+  String get acNoYears => 'Учебные годы недоступны';
+
+  @override
+  String acUnnamedYear(String number) {
+    return 'Название года недоступно ($number)';
+  }
+
+  @override
+  String get acEmpty => 'Опубликованный календарь пока не содержит периодов';
+
+  @override
+  String get acNoEvents => 'На эту дату нет периодов и исключений';
+
+  @override
+  String get acNoCurrent => 'Текущих и предстоящих периодов нет';
+
+  @override
+  String get acCurrent => 'Сейчас';
+
+  @override
+  String get acUpcoming => 'Предстоящие';
+
+  @override
+  String get acPast => 'Завершённые';
+
+  @override
+  String acDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count дня',
+      many: '$count дней',
+      few: '$count дня',
+      one: '$count день',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String acRemaining(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'До окончания — $count дня',
+      many: 'До окончания — $count дней',
+      few: 'До окончания — $count дня',
+      one: 'До окончания — $count день',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String acWeek(String number) {
+    return 'Учебная неделя: $number';
+  }
+
+  @override
+  String acSemester(String number) {
+    return 'Семестр $number';
+  }
+
+  @override
+  String get acNoTerm => 'Без семестра';
+
+  @override
+  String get acAllTypes => 'Все типы';
+
+  @override
+  String get acAllTerms => 'Все семестры';
+
+  @override
+  String acUnknownType(String id) {
+    return 'Неизвестный тип ($id)';
+  }
+
+  @override
+  String get acInactive => 'Неактивен';
+
+  @override
+  String get acExceptions => 'Исключения';
+
+  @override
+  String get acException => 'Исключение в учебном календаре';
+
+  @override
+  String acVersion(String number) {
+    return 'Версия $number';
+  }
+
+  @override
+  String get acTypesError => 'Не удалось загрузить справочник типов периодов';
+
+  @override
+  String get acInvalidRequest => 'Не удалось запросить выбранный учебный год';
+
+  @override
+  String get acUnauthorized => 'Сессия завершена. Войдите снова';
+
+  @override
+  String get acUnavailable => 'Календарь недоступен мобильному приложению';
+
+  @override
+  String get acUnassigned =>
+      'На этот учебный год нет назначенного опубликованного календаря';
+
+  @override
+  String get acGroup =>
+      'Не удалось определить учебную группу. Обратитесь в университет';
+
+  @override
+  String get acRateLimit => 'Слишком много запросов. Повторите позже';
+
+  @override
+  String get acServer => 'Временная ошибка сервера. Повторите позже';
+
+  @override
+  String get acOffline => 'Нет соединения с интернетом';
+
+  @override
+  String get acTimeout => 'Сервер не ответил вовремя';
+
+  @override
+  String get acMalformed => 'Сервер вернул некорректные данные календаря';
+
+  @override
+  String get acError => 'Не удалось загрузить календарь';
+
+  @override
+  String get acWarningMismatch => 'Даты периода и семестра различаются';
+
+  @override
+  String get acWarningInvalid =>
+      'Учебные недели одного из семестров недоступны';
+
+  @override
+  String get acWarningCoverage => 'Учебные недели покрывают не весь семестр';
+
+  @override
+  String get acPreviousMonth => 'Предыдущий месяц';
+
+  @override
+  String get acNextMonth => 'Следующий месяц';
+
+  @override
+  String get acNoMatches => 'Нет периодов с выбранными фильтрами';
+
+  @override
+  String get acLoading => 'Загрузка календаря';
+
+  @override
+  String get acLegend => 'Типы периодов';
+
+  @override
+  String get acTypeFilter => 'Тип периода';
+
+  @override
+  String get acTermFilter => 'Семестр';
 }

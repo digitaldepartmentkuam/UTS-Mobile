@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 const _root = 'lib/features/student/';
 const _wiring = {
+  'academic_calendar/application/academic_calendar_repository_provider.dart',
   'profile/application/person_card_controller.dart',
   'profile/application/profile_photo_controller.dart',
   'schedule/application/schedule_repository_providers.dart',

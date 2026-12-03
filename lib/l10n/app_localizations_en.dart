@@ -2387,4 +2387,178 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get studentUiCurriculumSubtitle => 'Subjects and hours';
+
+  @override
+  String get acTitle => 'Academic calendar';
+
+  @override
+  String get acSubtitle => 'Periods and important dates';
+
+  @override
+  String get acToday => 'Today';
+
+  @override
+  String get acMonth => 'Month';
+
+  @override
+  String get acYear => 'Year';
+
+  @override
+  String get acList => 'List';
+
+  @override
+  String get acNoYears => 'No academic years available';
+
+  @override
+  String acUnnamedYear(String number) {
+    return 'Year name unavailable ($number)';
+  }
+
+  @override
+  String get acEmpty => 'The published calendar has no periods yet';
+
+  @override
+  String get acNoEvents => 'No periods or exceptions on this date';
+
+  @override
+  String get acNoCurrent => 'No current or upcoming periods';
+
+  @override
+  String get acCurrent => 'Current';
+
+  @override
+  String get acUpcoming => 'Upcoming';
+
+  @override
+  String get acPast => 'Completed';
+
+  @override
+  String acDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '$count day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String acRemaining(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days remaining',
+      one: '$count day remaining',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String acWeek(String number) {
+    return 'Academic week: $number';
+  }
+
+  @override
+  String acSemester(String number) {
+    return 'Semester $number';
+  }
+
+  @override
+  String get acNoTerm => 'No semester';
+
+  @override
+  String get acAllTypes => 'All types';
+
+  @override
+  String get acAllTerms => 'All semesters';
+
+  @override
+  String acUnknownType(String id) {
+    return 'Unknown type ($id)';
+  }
+
+  @override
+  String get acInactive => 'Inactive';
+
+  @override
+  String get acExceptions => 'Exceptions';
+
+  @override
+  String get acException => 'Academic calendar exception';
+
+  @override
+  String acVersion(String number) {
+    return 'Version $number';
+  }
+
+  @override
+  String get acTypesError => 'Could not load period types';
+
+  @override
+  String get acInvalidRequest => 'Could not request the selected academic year';
+
+  @override
+  String get acUnauthorized => 'Your session has ended. Sign in again';
+
+  @override
+  String get acUnavailable => 'The calendar is unavailable in the mobile app';
+
+  @override
+  String get acUnassigned =>
+      'No published calendar is assigned for this academic year';
+
+  @override
+  String get acGroup =>
+      'Could not identify your study group. Contact the university';
+
+  @override
+  String get acRateLimit => 'Too many requests. Try again later';
+
+  @override
+  String get acServer => 'Temporary server error. Try again later';
+
+  @override
+  String get acOffline => 'No internet connection';
+
+  @override
+  String get acTimeout => 'The server timed out';
+
+  @override
+  String get acMalformed => 'The server returned invalid calendar data';
+
+  @override
+  String get acError => 'Could not load the calendar';
+
+  @override
+  String get acWarningMismatch => 'Period and semester dates differ';
+
+  @override
+  String get acWarningInvalid =>
+      'Academic weeks are unavailable for one semester';
+
+  @override
+  String get acWarningCoverage =>
+      'Academic weeks do not cover the entire semester';
+
+  @override
+  String get acPreviousMonth => 'Previous month';
+
+  @override
+  String get acNextMonth => 'Next month';
+
+  @override
+  String get acNoMatches => 'No periods match the selected filters';
+
+  @override
+  String get acLoading => 'Loading calendar';
+
+  @override
+  String get acLegend => 'Period types';
+
+  @override
+  String get acTypeFilter => 'Period type';
+
+  @override
+  String get acTermFilter => 'Semester';
 }

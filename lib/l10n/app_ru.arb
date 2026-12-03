@@ -757,6 +757,90 @@
     }
   },
 
-  "studentUiCurriculumSubtitle": "Дисциплины и часы"
-
+  "studentUiCurriculumSubtitle": "Дисциплины и часы",
+  "acTitle": "Академический календарь",
+  "acSubtitle": "Периоды и важные даты",
+  "acToday": "Сегодня",
+  "acMonth": "Месяц",
+  "acYear": "Год",
+  "acList": "Список",
+  "acNoYears": "Учебные годы недоступны",
+  "acUnnamedYear": "Название года недоступно ({number})",
+  "@acUnnamedYear": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "acEmpty": "Опубликованный календарь пока не содержит периодов",
+  "acNoEvents": "На эту дату нет периодов и исключений",
+  "acNoCurrent": "Текущих и предстоящих периодов нет",
+  "acCurrent": "Сейчас",
+  "acUpcoming": "Предстоящие",
+  "acPast": "Завершённые",
+  "acDays": "{count, plural, one{{count} день} few{{count} дня} many{{count} дней} other{{count} дня}}",
+  "@acDays": {"placeholders": {"count": {"type": "int"}}},
+  "acRemaining": "{count, plural, one{До окончания — {count} день} few{До окончания — {count} дня} many{До окончания — {count} дней} other{До окончания — {count} дня}}",
+  "@acRemaining": {"placeholders": {"count": {"type": "int"}}},
+  "acWeek": "Учебная неделя: {number}",
+  "@acWeek": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "acSemester": "Семестр {number}",
+  "@acSemester": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "acNoTerm": "Без семестра",
+  "acAllTypes": "Все типы",
+  "acAllTerms": "Все семестры",
+  "acUnknownType": "Неизвестный тип ({id})",
+  "@acUnknownType": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "acInactive": "Неактивен",
+  "acExceptions": "Исключения",
+  "acException": "Исключение в учебном календаре",
+  "acVersion": "Версия {number}",
+  "@acVersion": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "acTypesError": "Не удалось загрузить справочник типов периодов",
+  "acInvalidRequest": "Не удалось запросить выбранный учебный год",
+  "acUnauthorized": "Сессия завершена. Войдите снова",
+  "acUnavailable": "Календарь недоступен мобильному приложению",
+  "acUnassigned": "На этот учебный год нет назначенного опубликованного календаря",
+  "acGroup": "Не удалось определить учебную группу. Обратитесь в университет",
+  "acRateLimit": "Слишком много запросов. Повторите позже",
+  "acServer": "Временная ошибка сервера. Повторите позже",
+  "acOffline": "Нет соединения с интернетом",
+  "acTimeout": "Сервер не ответил вовремя",
+  "acMalformed": "Сервер вернул некорректные данные календаря",
+  "acError": "Не удалось загрузить календарь",
+  "acWarningMismatch": "Даты периода и семестра различаются",
+  "acWarningInvalid": "Учебные недели одного из семестров недоступны",
+  "acWarningCoverage": "Учебные недели покрывают не весь семестр",
+  "acPreviousMonth": "Предыдущий месяц",
+  "acNextMonth": "Следующий месяц",
+  "acNoMatches": "Нет периодов с выбранными фильтрами",
+  "acLoading": "Загрузка календаря",
+  "acLegend": "Типы периодов",
+  "acTypeFilter": "Тип периода",
+  "acTermFilter": "Семестр"
 }

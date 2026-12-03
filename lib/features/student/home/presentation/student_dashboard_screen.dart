@@ -1,4 +1,6 @@
 import '../application/upcoming_sessions.dart';
+import '../../academic_calendar/presentation/academic_calendar_screen.dart';
+import '../../../../shared/widgets/student_glass_card.dart';
 
 import 'dart:ui';
 
@@ -18,10 +20,12 @@ class StudentDashboardScreen extends ConsumerWidget {
     required this.openSchedule,
     required this.openSyllabus,
     required this.openCurriculum,
+    this.openAcademicCalendar,
   });
   final ValueChanged<ScheduleSection> openSchedule;
   final VoidCallback openSyllabus;
   final VoidCallback openCurriculum;
+  final VoidCallback? openAcademicCalendar;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -107,6 +111,35 @@ class StudentDashboardScreen extends ConsumerWidget {
                         },
                       ),
                     ],
+                  ),
+                ),
+              ),
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
+                sliver: SliverToBoxAdapter(
+                  child: StudentGlassCard(
+                    child: ListTile(
+                      key: const Key('dashboard-academic-calendar-service'),
+                      leading: const Icon(Icons.date_range_outlined),
+                      title: Text(
+                        l10n.acTitle,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      subtitle: Text(
+                        l10n.acSubtitle,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap:
+                          openAcademicCalendar ??
+                          () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => const AcademicCalendarScreen(),
+                            ),
+                          ),
+                    ),
                   ),
                 ),
               ),
