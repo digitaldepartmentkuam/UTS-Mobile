@@ -28,6 +28,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'syllabus/syllabus_fixture.dart';
+import 'helpers/localized_app.dart';
 
 class _Card extends PersonCardController {
   @override
@@ -68,12 +69,7 @@ Widget _app(Locale locale, Widget home) => ProviderScope(
       ),
     ),
   ],
-  child: MaterialApp(
-    locale: locale,
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
-    supportedLocales: AppLocalizations.supportedLocales,
-    home: home,
-  ),
+  child: localizedTestApp(locale: locale, home: home),
 );
 
 void main() {

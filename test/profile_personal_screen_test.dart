@@ -3,7 +3,7 @@ import 'package:flutter_application_1/features/student/profile/data/person_card_
 
 import 'dart:async';
 
-import 'package:flutter_application_1/l10n/app_localizations.dart';
+import 'helpers/localized_app.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -46,14 +46,10 @@ Future<void> _pump(
   );
   addTearDown(container.dispose);
   await tester.pumpWidget(
-    UncontrolledProviderScope(
+    localizedTestApp(
       container: container,
-      child: MaterialApp(
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        locale: const Locale('ru'),
-        home: ProfilePersonalDataScreen(),
-      ),
+      locale: const Locale('ru'),
+      home: const ProfilePersonalDataScreen(),
     ),
   );
   await tester.pumpAndSettle();
@@ -215,14 +211,10 @@ void main() {
     );
     addTearDown(container.dispose);
     await tester.pumpWidget(
-      UncontrolledProviderScope(
+      localizedTestApp(
         container: container,
-        child: MaterialApp(
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          locale: const Locale('ru'),
-          home: ProfileDocumentScreen(),
-        ),
+        locale: const Locale('ru'),
+        home: const ProfileDocumentScreen(),
       ),
     );
     await tester.pumpAndSettle();

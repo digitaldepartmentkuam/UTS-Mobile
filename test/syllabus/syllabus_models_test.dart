@@ -159,18 +159,26 @@ void main() {
       expect(details.instructors.single.fullName, 'Иванов И.И.');
     });
 
-    test('numeric and string fields are normalised', () {
-      final details = syntheticDetails();
+    test('fields are normalised and unknown future fields are ignored', () {
+      final data = syntheticSyllabusData();
+      expect(data, contains('futureField'));
+      final details = SyllabusDetailsDto.fromJson(data);
+      final withoutFutureFields = Map<String, dynamic>.from(data)
+        ..remove('futureField');
+      final known = SyllabusDetailsDto.fromJson(withoutFutureFields);
 
+      expect(details.version, known.version);
+      expect(details.credits, known.credits);
+      expect(
+        details.topics.map((topic) => topic.title),
+        known.topics.map((topic) => topic.title),
+      );
+      expect(details.planEntries.length, known.planEntries.length);
       expect(details.credits, '5', reason: 'number credits become text');
       expect(details.languageTrack, 1);
       expect(details.competencies, isNull, reason: 'empty string is absent');
       expect(details.postRequisites, isNull);
       expect(details.version, '3');
-    });
-
-    test('unknown future fields are ignored', () {
-      expect(() => syntheticDetails(), returnsNormally);
     });
   });
 

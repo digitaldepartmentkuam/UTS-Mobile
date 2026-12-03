@@ -4,9 +4,10 @@ import 'package:flutter_application_1/features/student/schedule/application/sche
 import 'package:flutter_application_1/features/student/attendance/domain/attendance_checkin_repository.dart';
 import 'package:flutter_application_1/features/student/schedule/domain/schedule_reference_repository.dart';
 
+import 'helpers/http.dart';
+
 import 'dart:async';
 import 'dart:convert';
-import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
@@ -25,37 +26,6 @@ import 'package:flutter_application_1/features/student/schedule/presentation/sch
 import 'package:flutter_application_1/features/student/schedule/presentation/widgets/schedule_week_list.dart';
 import 'package:flutter_application_1/features/student/shell/presentation/student_shell_navigation.dart';
 import 'package:flutter_application_1/l10n/app_localizations.dart';
-
-class _Response {
-  const _Response(this.status, this.body);
-  final int status;
-  final Object body;
-}
-
-class _Adapter implements HttpClientAdapter {
-  _Adapter(this.responses);
-  final List<_Response> responses;
-  final List<RequestOptions> requests = [];
-  @override
-  Future<ResponseBody> fetch(
-    RequestOptions options,
-    Stream<Uint8List>? requestStream,
-    Future<void>? cancelFuture,
-  ) async {
-    requests.add(options);
-    final response = responses.removeAt(0);
-    return ResponseBody.fromString(
-      jsonEncode(response.body),
-      response.status,
-      headers: {
-        Headers.contentTypeHeader: [Headers.jsonContentType],
-      },
-    );
-  }
-
-  @override
-  void close({bool force = false}) {}
-}
 
 class _FailingRepository
     implements
@@ -221,7 +191,7 @@ MyAttendanceStatus _status() => MyAttendanceStatusDto.fromJson({
   'codeSecondsToChange': 30,
 });
 
-Dio _dio(_Adapter adapter) =>
+Dio _dio(JsonQueueAdapter adapter) =>
     Dio(BaseOptions(baseUrl: 'https://example.test'))
       ..httpClientAdapter = adapter;
 
@@ -438,8 +408,8 @@ void main() {
   ]) {
     test('rejects malformed grid container ${jsonEncode(data)}', () async {
       final dio = Dio(BaseOptions(baseUrl: 'https://example.test'))
-        ..httpClientAdapter = _Adapter([
-          _Response(200, {'data': data}),
+        ..httpClientAdapter = JsonQueueAdapter([
+          JsonReply(200, {'data': data}),
         ]);
       await expectLater(
         ApiScheduleRepository(dio)
@@ -451,8 +421,8 @@ void main() {
 
   test('rejects unsuccessful envelope despite a valid looking grid', () async {
     final dio = Dio(BaseOptions(baseUrl: 'https://example.test'))
-      ..httpClientAdapter = _Adapter([
-        _Response(200, {
+      ..httpClientAdapter = JsonQueueAdapter([
+        JsonReply(200, {
           'success': false,
           'data': {'dates': [], 'sessions': []},
         }),
@@ -517,8 +487,8 @@ void main() {
   test(
     'maps subjects, rooms, teachers and groups using confirmed fields',
     () async {
-      final adapter = _Adapter([
-        const _Response(200, {
+      final adapter = JsonQueueAdapter([
+        const JsonReply(200, {
           'data': {
             'items': [
               {'subjectID_Enc': 'subject', 'name': 'Математика'},
@@ -528,7 +498,7 @@ void main() {
             'totalCount': 1,
           },
         }),
-        const _Response(200, {
+        const JsonReply(200, {
           'data': [
             {
               'roomID_Enc': 'room',
@@ -537,7 +507,7 @@ void main() {
             },
           ],
         }),
-        const _Response(200, {
+        const JsonReply(200, {
           'data': [
             {'staffID_Enc': 'teacher-1', 'fullName': 'Основной преподаватель'},
             {
@@ -547,7 +517,7 @@ void main() {
             },
           ],
         }),
-        const _Response(200, {
+        const JsonReply(200, {
           'data': [
             {'groupID_Enc': 'group', 'groupName': 'БЖр-32'},
             {'groupID_Enc': 'foreign', 'groupName': 'Объединённая группа'},
@@ -612,8 +582,8 @@ void main() {
   });
 
   test('keeps personal attendance status endpoint', () async {
-    final adapter = _Adapter([
-      const _Response(200, {
+    final adapter = JsonQueueAdapter([
+      const JsonReply(200, {
         'data': {
           'marked': true,
           'status': 1,
@@ -1152,8 +1122,8 @@ void main() {
     test('surfaces HTTP $status without converting it to empty data', () async {
       final repository = ApiScheduleRepository(
         _dio(
-          _Adapter([
-            _Response(status, {'status': status}),
+          JsonQueueAdapter([
+            JsonReply(status, {'status': status}),
           ]),
         ),
       );

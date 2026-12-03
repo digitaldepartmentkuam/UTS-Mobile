@@ -136,14 +136,6 @@ Map<String, dynamic> syntheticSyllabusData() => {
   'futureField': {'anything': true},
 };
 
-/// Полный конверт ответа сервера: `{success, message, data}`.
-Map<String, dynamic> syntheticEnvelope(Object? data) => {
-  'success': true,
-  'status': 200,
-  'message': 'OK',
-  'data': data,
-};
-
 /// Модель из синтетического JSON (для тестов, которым нужна уже разобранная модель).
 SyllabusDetails syntheticDetails() =>
     SyllabusDetailsDto.fromJson(syntheticSyllabusData());

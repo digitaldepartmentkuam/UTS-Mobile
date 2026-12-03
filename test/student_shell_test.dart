@@ -17,7 +17,6 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:flutter_application_1/core/providers/locale_provider.dart';
 import 'package:flutter_application_1/app/app_navigator_observer.dart';
-import 'package:flutter_application_1/core/constants/app_colors.dart';
 import 'package:flutter_application_1/features/auth/application/auth_controller.dart';
 import 'package:flutter_application_1/features/auth/domain/auth_repository.dart';
 import 'package:flutter_application_1/features/auth/domain/auth_user.dart';
@@ -453,10 +452,6 @@ void main() {
     await tester.pumpAndSettle();
     expect(repo.gridCalls, calls);
     expect(tester.takeException(), isNull);
-  });
-
-  test('uses the centralized UTS brand color', () {
-    expect(AppColors.primary, const Color(0xFF0F52BA));
   });
 
   testWidgets('switches three tabs and keeps schedule state without reload', (

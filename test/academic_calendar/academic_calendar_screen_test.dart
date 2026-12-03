@@ -83,6 +83,21 @@ Future<void> _tapMode(WidgetTester tester, int mode) async {
   await tester.pumpAndSettle();
 }
 
+Future<void> _selectMonth(WidgetTester tester, DateTime target) async {
+  final month = find.byType(CalendarMonthView);
+  final current = tester.widget<CalendarMonthView>(month).month;
+  final delta = (target.year - current.year) * 12 + target.month - current.month;
+  final arrow = find.descendant(
+    of: month,
+    matching: find.byIcon(delta < 0 ? Icons.chevron_left : Icons.chevron_right),
+  );
+  for (var step = 0; step < delta.abs(); step++) {
+    await tester.ensureVisible(arrow);
+    await tester.tap(arrow);
+    await tester.pumpAndSettle();
+  }
+}
+
 void main() {
   for (final language in ['ru', 'kk', 'en']) {
     for (final (width, scale) in [(320.0, 2.0), (1000.0, 1.3)]) {
@@ -121,10 +136,8 @@ void main() {
     await _show(tester, repo);
     final month = find.byType(CalendarMonthView);
     await tester.ensureVisible(month);
-    // Choose the contract month independent of the machine date.
-    final state = tester.widget<CalendarMonthView>(month);
-    state.onMonthChanged!(DateTime.utc(2026, 12));
-    await tester.pumpAndSettle();
+    // Navigate to the contract month independent of the machine date.
+    await _selectMonth(tester, DateTime.utc(2026, 12));
     final day = find.descendant(
       of: find.byType(CalendarMonthView),
       matching: find.text('16'),
@@ -135,10 +148,7 @@ void main() {
     expect(find.text('День независимости'), findsOneWidget);
     expect(find.text('Exceptions'), findsOneWidget);
     expect(find.text('Military training'), findsWidgets);
-    tester
-        .widget<CalendarMonthView>(find.byType(CalendarMonthView))
-        .onMonthChanged!(DateTime.utc(2026, 9));
-    await tester.pumpAndSettle();
+    await _selectMonth(tester, DateTime.utc(2026, 9));
     expect(find.text('Semester 1 · Academic week: 1'), findsOneWidget);
   });
   testWidgets(

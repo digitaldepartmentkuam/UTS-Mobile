@@ -1,8 +1,9 @@
 import 'package:flutter_application_1/features/auth/data/auth_dto.dart';
 import 'package:flutter_application_1/features/auth/application/mobile_sessions_controller.dart';
 
+import 'helpers/http.dart';
+
 import 'dart:async';
-import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
@@ -118,40 +119,6 @@ class _FakeAuthRepository implements AuthRepository {
   }
 }
 
-class _ResponseSpec {
-  const _ResponseSpec(this.status, this.body, {this.headers = const {}});
-  final int status;
-  final Object? body;
-  final Map<String, List<String>> headers;
-}
-
-class _QueueAdapter implements HttpClientAdapter {
-  _QueueAdapter(this.responses);
-  final List<_ResponseSpec> responses;
-  final List<RequestOptions> requests = [];
-
-  @override
-  Future<ResponseBody> fetch(
-    RequestOptions options,
-    Stream<Uint8List>? requestStream,
-    Future<void>? cancelFuture,
-  ) async {
-    requests.add(options);
-    final response = responses.removeAt(0);
-    return ResponseBody.fromString(
-      jsonEncode(response.body),
-      response.status,
-      headers: {
-        Headers.contentTypeHeader: [Headers.jsonContentType],
-        ...response.headers,
-      },
-    );
-  }
-
-  @override
-  void close({bool force = false}) {}
-}
-
 class _TestDeviceInfo implements MobileDeviceInfoService {
   @override
   Future<MobileDeviceInfo> read() async => const MobileDeviceInfo(
@@ -169,10 +136,10 @@ ApiAuthRepository _repository(ApiClient client) =>
 ApiClient _client({
   TokenStore? tokenStore,
   SessionCoordinator? coordinator,
-  List<_ResponseSpec>? refreshResponses,
+  List<JsonReply>? refreshResponses,
 }) {
   final refreshDio = Dio(BaseOptions(baseUrl: 'https://example.invalid'));
-  refreshDio.httpClientAdapter = _QueueAdapter(refreshResponses ?? []);
+  refreshDio.httpClientAdapter = JsonQueueAdapter(refreshResponses ?? []);
   final client = ApiClient(
     tokenStore: tokenStore ?? MemoryTokenStore(),
     coordinator: coordinator,
@@ -182,7 +149,7 @@ ApiClient _client({
   return client;
 }
 
-const _tokens = _ResponseSpec(200, {
+const _tokens = JsonReply(200, {
   'success': true,
   'data': {
     'accessToken': 'test-access',
@@ -192,7 +159,7 @@ const _tokens = _ResponseSpec(200, {
     'tokenType': 'Bearer',
   },
 });
-const _me = _ResponseSpec(200, {
+const _me = JsonReply(200, {
   'success': true,
   'data': {
     'userType': 'STUDENT',
@@ -251,8 +218,8 @@ void main() {
         tokenStore: MemoryTokenStore(),
         coordinator: coordinator,
       );
-      client.dio.httpClientAdapter = _QueueAdapter([
-        const _ResponseSpec(401, {'status': 401}),
+      client.dio.httpClientAdapter = JsonQueueAdapter([
+        const JsonReply(401, {'status': 401}),
       ]);
       var expirationCount = 0;
       final subscription = coordinator.expiredSessions.listen(
@@ -273,16 +240,16 @@ void main() {
       addTearDown(coordinator.dispose);
       final client = _client(
         tokenStore: MemoryTokenStore(),
-        refreshResponses: [const _ResponseSpec(401, {})],
+        refreshResponses: [const JsonReply(401, {})],
         coordinator: coordinator,
       );
       await client.acceptTokens(
         accessToken: 'old-access',
         refreshToken: 'old-refresh',
       );
-      client.dio.httpClientAdapter = _QueueAdapter([
-        const _ResponseSpec(401, {'status': 401}),
-        const _ResponseSpec(401, {'status': 401}),
+      client.dio.httpClientAdapter = JsonQueueAdapter([
+        const JsonReply(401, {'status': 401}),
+        const JsonReply(401, {'status': 401}),
       ]);
       final events = <SessionExpiredEvent>[];
       final subscription = coordinator.expiredSessions.listen(events.add);
@@ -313,15 +280,15 @@ void main() {
           final coordinator = SessionCoordinator();
           final client = _client(
             tokenStore: MemoryTokenStore(),
-            refreshResponses: [const _ResponseSpec(401, {})],
+            refreshResponses: [const JsonReply(401, {})],
             coordinator: coordinator,
           );
           await client.acceptTokens(
             accessToken: 'old-access',
             refreshToken: 'old-refresh',
           );
-          client.dio.httpClientAdapter = _QueueAdapter([
-            const _ResponseSpec(401, {'status': 401}),
+          client.dio.httpClientAdapter = JsonQueueAdapter([
+            const JsonReply(401, {'status': 401}),
           ]);
           final events = <SessionExpiredEvent>[];
           final subscription = coordinator.expiredSessions.listen(events.add);
@@ -352,8 +319,8 @@ void main() {
         tokenStore: MemoryTokenStore(),
         coordinator: coordinator,
       );
-      client.dio.httpClientAdapter = _QueueAdapter([
-        const _ResponseSpec(403, {'status': 403}),
+      client.dio.httpClientAdapter = JsonQueueAdapter([
+        const JsonReply(403, {'status': 403}),
       ]);
       final events = <SessionExpiredEvent>[];
       final subscription = coordinator.expiredSessions.listen(events.add);
@@ -480,7 +447,7 @@ void main() {
       'real login and refresh transports never print credentials or tokens',
       () async {
         final client = _client(refreshResponses: [_tokens]);
-        client.dio.httpClientAdapter = _QueueAdapter([_tokens, _me]);
+        client.dio.httpClientAdapter = JsonQueueAdapter([_tokens, _me]);
         final printed = <String>[];
         await runZoned(
           () async {
@@ -504,8 +471,8 @@ void main() {
 
     test('429 uses maximum header/body delay without retrying login', () async {
       final client = _client();
-      final adapter = _QueueAdapter([
-        const _ResponseSpec(
+      final adapter = JsonQueueAdapter([
+        const JsonReply(
           429,
           {
             'details': {'code': 'too_many_attempts', 'retryAfter': 3},
@@ -546,8 +513,8 @@ void main() {
         };
         for (final entry in expected.entries) {
           final client = _client();
-          client.dio.httpClientAdapter = _QueueAdapter([
-            _ResponseSpec(400, {
+          client.dio.httpClientAdapter = JsonQueueAdapter([
+            JsonReply(400, {
               'details': {'code': entry.key},
               'message': 'arbitrary text',
             }),
@@ -564,8 +531,8 @@ void main() {
 
     test('sessions use the exact server DTO and action bodies', () async {
       final client = _client();
-      final adapter = _QueueAdapter([
-        const _ResponseSpec(200, {
+      final adapter = JsonQueueAdapter([
+        const JsonReply(200, {
           'success': true,
           'data': [
             {
@@ -577,9 +544,9 @@ void main() {
             },
           ],
         }),
-        const _ResponseSpec(200, {'success': true, 'data': null}),
-        const _ResponseSpec(200, {'success': true, 'data': 2}),
-        const _ResponseSpec(200, {'success': true, 'data': 3}),
+        const JsonReply(200, {'success': true, 'data': null}),
+        const JsonReply(200, {'success': true, 'data': 2}),
+        const JsonReply(200, {'success': true, 'data': 3}),
       ]);
       client.dio.httpClientAdapter = adapter;
       final repository = _repository(client);
@@ -598,8 +565,8 @@ void main() {
 
     test('rejects a malformed successful profile envelope', () async {
       final client = _client();
-      client.dio.httpClientAdapter = _QueueAdapter([
-        const _ResponseSpec(200, {
+      client.dio.httpClientAdapter = JsonQueueAdapter([
+        const JsonReply(200, {
           'data': {'userType': 'STUDENT'},
         }),
       ]);
@@ -618,7 +585,7 @@ void main() {
     test('mobile login stores tokens and loads profile once', () async {
       final store = MemoryTokenStore();
       final client = _client(tokenStore: store);
-      final adapter = _QueueAdapter([_tokens, _me]);
+      final adapter = JsonQueueAdapter([_tokens, _me]);
       client.dio.httpClientAdapter = adapter;
       final user = await _repository(client)
           .login('student-test', 'test-password');
@@ -654,7 +621,7 @@ void main() {
 
     test('subsequent profile requests send bearer token', () async {
       final client = _client();
-      final adapter = _QueueAdapter([_tokens, _me, _me]);
+      final adapter = JsonQueueAdapter([_tokens, _me, _me]);
       client.dio.httpClientAdapter = adapter;
       final repository = _repository(client);
       await repository.login('student-test', 'test-password');
@@ -667,8 +634,8 @@ void main() {
 
     test('maps a rejected login to invalid credentials', () async {
       final client = _client(tokenStore: MemoryTokenStore());
-      client.dio.httpClientAdapter = _QueueAdapter([
-        const _ResponseSpec(401, {'status': 401}),
+      client.dio.httpClientAdapter = JsonQueueAdapter([
+        const JsonReply(401, {'status': 401}),
       ]);
       final repository = _repository(client);
 
@@ -687,14 +654,14 @@ void main() {
     test('maps a rejected /me request to an expired session', () async {
       final client = _client(
         tokenStore: MemoryTokenStore(),
-        refreshResponses: [const _ResponseSpec(401, {})],
+        refreshResponses: [const JsonReply(401, {})],
       );
       await client.acceptTokens(
         accessToken: 'old-access',
         refreshToken: 'old-refresh',
       );
-      client.dio.httpClientAdapter = _QueueAdapter([
-        const _ResponseSpec(401, {'status': 401}),
+      client.dio.httpClientAdapter = JsonQueueAdapter([
+        const JsonReply(401, {'status': 401}),
       ]);
 
       expect(
@@ -712,14 +679,14 @@ void main() {
     test('maps a rejected profile PATCH to an expired session', () async {
       final client = _client(
         tokenStore: MemoryTokenStore(),
-        refreshResponses: [const _ResponseSpec(401, {})],
+        refreshResponses: [const JsonReply(401, {})],
       );
       await client.acceptTokens(
         accessToken: 'old-access',
         refreshToken: 'old-refresh',
       );
-      client.dio.httpClientAdapter = _QueueAdapter([
-        const _ResponseSpec(401, {'status': 401}),
+      client.dio.httpClientAdapter = JsonQueueAdapter([
+        const JsonReply(401, {'status': 401}),
       ]);
 
       expect(
@@ -742,13 +709,13 @@ void main() {
       final client = _client(
         tokenStore: store,
         refreshResponses: [
-          const _ResponseSpec(401, {
+          const JsonReply(401, {
             'details': {'code': 'refresh_invalid'},
           }),
         ],
       );
-      client.dio.httpClientAdapter = _QueueAdapter([
-        const _ResponseSpec(401, {'status': 401}),
+      client.dio.httpClientAdapter = JsonQueueAdapter([
+        const JsonReply(401, {'status': 401}),
       ]);
       final repository = _repository(client);
       expect(await client.hasRefreshToken(), isTrue);
@@ -763,9 +730,9 @@ void main() {
       'keeps HTTP 403 forbidden for login and authenticated calls',
       () async {
         final client = _client(tokenStore: MemoryTokenStore());
-        client.dio.httpClientAdapter = _QueueAdapter([
-          const _ResponseSpec(403, {'status': 403}),
-          const _ResponseSpec(403, {'status': 403}),
+        client.dio.httpClientAdapter = JsonQueueAdapter([
+          const JsonReply(403, {'status': 403}),
+          const JsonReply(403, {'status': 403}),
         ]);
         final repository = _repository(client);
 
@@ -796,7 +763,7 @@ void main() {
       'PATCHes only supplied profile fields and never confirmPassword',
       () async {
         final client = _client(tokenStore: MemoryTokenStore());
-        final adapter = _QueueAdapter([_me]);
+        final adapter = JsonQueueAdapter([_me]);
         client.dio.httpClientAdapter = adapter;
 
         await _repository(client).updateProfile(
@@ -1348,33 +1315,24 @@ void main() {
       expect(container.read(authStateProvider).user, _student);
     });
 
-    test('keeps saved session after a network error during restore', () async {
-      final repository = _FakeAuthRepository()
-        ..session = true
-        ..meFailure = const AuthFailure(AuthFailureType.connection);
-      final container = _container(repository);
-      addTearDown(container.dispose);
+    for (final (description, failureType, message) in [
+      ('network error', AuthFailureType.connection, AuthMessage.connection),
+      ('timeout', AuthFailureType.timeout, AuthMessage.timeout),
+    ]) {
+      test('keeps saved session after a $description during restore', () async {
+        final repository = _FakeAuthRepository()
+          ..session = true
+          ..meFailure = AuthFailure(failureType);
+        final container = _container(repository);
+        addTearDown(container.dispose);
 
-      await container.read(authStateProvider.notifier).checkSession();
+        await container.read(authStateProvider.notifier).checkSession();
 
-      expect(container.read(authStateProvider).message, AuthMessage.connection);
-      expect(repository.clearCalls, 0);
-      expect(repository.session, isTrue);
-    });
-
-    test('keeps saved session after a timeout during restore', () async {
-      final repository = _FakeAuthRepository()
-        ..session = true
-        ..meFailure = const AuthFailure(AuthFailureType.timeout);
-      final container = _container(repository);
-      addTearDown(container.dispose);
-
-      await container.read(authStateProvider.notifier).checkSession();
-
-      expect(container.read(authStateProvider).message, AuthMessage.timeout);
-      expect(repository.clearCalls, 0);
-      expect(repository.session, isTrue);
-    });
+        expect(container.read(authStateProvider).message, message);
+        expect(repository.clearCalls, 0);
+        expect(repository.session, isTrue);
+      });
+    }
 
     test('clears an expired session reported by /me', () async {
       final repository = _FakeAuthRepository()
@@ -1680,9 +1638,9 @@ void main() {
       await store.writeRefreshToken('old-refresh');
       final client = _client(tokenStore: store, refreshResponses: [_tokens]);
       client.setAccessToken('expired-access');
-      final adapter = _QueueAdapter([
-        const _ResponseSpec(401, {}),
-        const _ResponseSpec(200, {'success': true, 'data': null}),
+      final adapter = JsonQueueAdapter([
+        const JsonReply(401, {}),
+        const JsonReply(200, {'success': true, 'data': null}),
       ]);
       client.dio.httpClientAdapter = adapter;
       await _repository(client).logout();
@@ -1738,7 +1696,7 @@ void main() {
       final store = MemoryTokenStore();
       await store.writeRefreshToken('old-refresh');
       final client = _client(tokenStore: store, refreshResponses: [_tokens]);
-      client.dio.httpClientAdapter = _QueueAdapter([_me]);
+      client.dio.httpClientAdapter = JsonQueueAdapter([_me]);
       expect(
         (await _repository(client).restoreSession())?.username,
         'student-test',
@@ -1757,7 +1715,7 @@ void main() {
       await store.writeRefreshToken('rejected-refresh');
       final client = _client(
         tokenStore: store,
-        refreshResponses: [const _ResponseSpec(401, {})],
+        refreshResponses: [const JsonReply(401, {})],
       );
       final events = <SessionExpiredEvent>[];
       final sub = client.coordinator.expiredSessions.listen(events.add);

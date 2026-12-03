@@ -3,6 +3,8 @@ import 'package:flutter_application_1/features/student/schedule/data/schedule_dt
 import 'package:flutter_application_1/features/student/attendance/domain/attendance_checkin_repository.dart';
 import 'package:flutter_application_1/features/student/schedule/domain/schedule_reference_repository.dart';
 
+import 'helpers/http.dart';
+
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -53,14 +55,6 @@ class _Adapter implements HttpClientAdapter {
 Dio _dio(_Adapter adapter) =>
     Dio(BaseOptions(baseUrl: 'https://example.test'))
       ..httpClientAdapter = adapter;
-
-ResponseBody _json(int status, Object body) => ResponseBody.fromString(
-  jsonEncode(body),
-  status,
-  headers: {
-    Headers.contentTypeHeader: [Headers.jsonContentType],
-  },
-);
 
 class _AuthRepo implements AuthRepository {
   _AuthRepo(this.user);
@@ -240,7 +234,7 @@ void main() {
     test(
       'photo state rejects unknown or malformed data ${jsonEncode(body)}',
       () async {
-        final adapter = _Adapter((_) async => _json(200, body));
+        final adapter = _Adapter((_) async => jsonResponse(200, body));
         await expectLater(
           ApiProfilePhotoRepository(_dio(adapter)).getState(),
           throwsA(isA<ProfilePhotoFailure>()),
@@ -250,7 +244,7 @@ void main() {
   }
   test('explicit negative photo state remains valid', () async {
     final adapter = _Adapter(
-      (_) async => _json(200, {
+      (_) async => jsonResponse(200, {
         'data': {'photoChangeRequested': false},
       }),
     );
@@ -288,7 +282,7 @@ void main() {
     'uploads multipart field file with per-request 60 second timeouts',
     () async {
       final adapter = _Adapter(
-        (options) async => _json(200, {'success': true}),
+        (options) async => jsonResponse(200, {'success': true}),
       );
       await ApiProfilePhotoRepository(_dio(adapter)).upload(
         ProfilePhotoFile(
@@ -318,7 +312,7 @@ void main() {
 
   test('reads the server replacement requirement state', () async {
     final adapter = _Adapter(
-      (options) async => _json(200, {
+      (options) async => jsonResponse(200, {
         'data': {
           'photoChangeRequested': true,
           'photoChangeReason': 'Use a recent portrait',
@@ -333,7 +327,7 @@ void main() {
 
   test('maps AI refusal and server reason from HTTP 400', () async {
     final adapter = _Adapter(
-      (options) async => _json(400, {
+      (options) async => jsonResponse(400, {
         'message': 'Rejected',
         'data': {'refusedByAi': true, 'aiReason': 'Face not visible'},
       }),
@@ -365,7 +359,7 @@ void main() {
   }.entries) {
     test('maps HTTP ${entry.key}', () async {
       final adapter = _Adapter(
-        (options) async => _json(entry.key, {'message': 'failure'}),
+        (options) async => jsonResponse(entry.key, {'message': 'failure'}),
       );
       await expectLater(
         ApiProfilePhotoRepository(_dio(adapter)).upload(_file),
