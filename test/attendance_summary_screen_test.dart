@@ -47,12 +47,71 @@ class _ReferencesController extends ScheduleReferencesController {
       const ScheduleReferences(subjects: {'subject': 'Дисциплина'});
 }
 
+const _longSubject =
+    'Очень длинное полное название учебной дисциплины '
+    'с дополнительными сведениями, которые не помещаются в две строки карточки';
+
+class _LongReferencesController extends ScheduleReferencesController {
+  @override
+  Future<ScheduleReferences> build() async =>
+      const ScheduleReferences(subjects: {'subject': _longSubject});
+}
+
 void main() {
-  testWidgets('category selection shows its share of all marked lessons', (tester) async {
+  testWidgets('subject and history cards open complete scrollable details', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          attendanceSummaryRepositoryProvider.overrideWithValue(_SummaryRepository()),
+          attendanceSummaryRepositoryProvider.overrideWithValue(
+            _SummaryRepository(),
+          ),
+          scheduleReferencesProvider.overrideWith(
+            _LongReferencesController.new,
+          ),
+        ],
+        child: const MaterialApp(
+          locale: Locale('ru'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(body: AttendanceSummaryScreen(termIdEnc: 'term')),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('По дисциплинам'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(_longSubject));
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(SelectableText, _longSubject), findsOneWidget);
+    expect(find.byType(AlertDialog), findsOneWidget);
+    await tester.tap(find.text('Закрыть'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('По дисциплинам'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('История'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(_longSubject));
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(SelectableText, _longSubject), findsOneWidget);
+    expect(find.textContaining('Тема занятия'), findsWidgets);
+    expect(
+      tester.widget<AlertDialog>(find.byType(AlertDialog)).scrollable,
+      isTrue,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('category selection shows its share of all marked lessons', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          attendanceSummaryRepositoryProvider.overrideWithValue(
+            _SummaryRepository(),
+          ),
           scheduleReferencesProvider.overrideWith(_ReferencesController.new),
         ],
         child: const MaterialApp(
@@ -71,7 +130,10 @@ void main() {
     await tester.tap(find.text('Отсутствовал'));
     await tester.pumpAndSettle();
     expect(find.text('10%'), findsOneWidget);
-    await tester.tapAt(tester.getCenter(find.byKey(const Key('attendance-ring'))) + const Offset(-66, 24));
+    await tester.tapAt(
+      tester.getCenter(find.byKey(const Key('attendance-ring'))) +
+          const Offset(-66, 24),
+    );
     await tester.pumpAndSettle();
     expect(find.text('20%'), findsOneWidget);
     expect(tester.takeException(), isNull);
@@ -81,7 +143,9 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          attendanceSummaryRepositoryProvider.overrideWithValue(_SummaryRepository()),
+          attendanceSummaryRepositoryProvider.overrideWithValue(
+            _SummaryRepository(),
+          ),
           scheduleReferencesProvider.overrideWith(_ReferencesController.new),
         ],
         child: const MaterialApp(
@@ -127,7 +191,9 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          attendanceSummaryRepositoryProvider.overrideWithValue(_SummaryRepository()),
+          attendanceSummaryRepositoryProvider.overrideWithValue(
+            _SummaryRepository(),
+          ),
           scheduleReferencesProvider.overrideWith(_ReferencesController.new),
         ],
         child: MaterialApp(

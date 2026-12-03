@@ -19,7 +19,8 @@ import 'package:flutter_application_1/features/admissions/presentation/admission
 import 'package:flutter_application_1/features/auth/application/auth_controller.dart';
 import 'package:flutter_application_1/features/auth/domain/auth_repository.dart';
 import 'package:flutter_application_1/features/auth/domain/auth_user.dart';
-import 'package:flutter_application_1/features/auth/login_screen.dart';
+import 'package:flutter_application_1/features/auth/presentation/login_screen.dart';
+import 'package:flutter_application_1/features/auth/domain/mobile_session.dart';
 import 'package:flutter_application_1/l10n/app_localizations.dart';
 
 void main() {
@@ -266,7 +267,19 @@ class _FakeAuthRepository implements AuthRepository {
       throw UnimplementedError('not used in this test');
 
   @override
-  Future<bool> hasSession() async => false;
+  Future<AuthUser?> restoreSession() async => null;
+
+  @override
+  Future<List<MobileSession>> getMobileSessions() async => const [];
+
+  @override
+  Future<void> revokeMobileSession(String sessionIdEnc) async {}
+
+  @override
+  Future<void> logoutAll(String currentPassword) async {}
+
+  @override
+  Future<void> logoutOthers(String currentPassword) async {}
 
   @override
   Future<AuthUser> login(String username, String password) =>

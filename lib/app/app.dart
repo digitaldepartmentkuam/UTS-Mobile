@@ -5,7 +5,7 @@ import 'package:flutter/services.dart';
 
 import 'package:flutter_application_1/core/constants/app_colors.dart';
 import 'package:flutter_application_1/core/providers/locale_provider.dart';
-import 'package:flutter_application_1/features/auth/login_screen.dart';
+import 'package:flutter_application_1/features/auth/presentation/login_screen.dart';
 import 'package:flutter_application_1/l10n/app_localizations.dart';
 import 'package:flutter_application_1/shared/widgets/global_settings_overlay.dart';
 

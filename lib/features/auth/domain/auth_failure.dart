@@ -11,14 +11,39 @@ enum AuthFailureType {
   connection,
   tls,
   invalidResponse,
+  clientInvalid,
+  passwordChangeRequired,
+  refreshSuperseded,
+  passwordWrong,
+  mobileSignInUnavailable,
+  recoveryRequired,
+  badSessionId,
+  sessionNotFound,
+  accountNotFound,
   unknown,
 }
 
-/// Ошибка auth endpoint с безопасным сообщением и исходным HTTP status.
+/// Типизированная ошибка авторизации.
 class AuthFailure implements Exception {
-  const AuthFailure(this.type, {this.message, this.statusCode});
+  const AuthFailure(
+    this.type, {
+    this.message,
+    this.statusCode,
+    this.code,
+    this.retryAfter,
+    this.field,
+  });
 
   final AuthFailureType type;
   final String? message;
   final int? statusCode;
+  final String? code;
+  final int? retryAfter;
+  final String? field;
+}
+
+class AuthLoginProfileSyncFailure implements Exception {
+  const AuthLoginProfileSyncFailure(this.failure);
+
+  final AuthFailure failure;
 }

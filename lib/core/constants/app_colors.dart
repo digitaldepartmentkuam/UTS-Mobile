@@ -5,4 +5,30 @@ abstract final class AppColors {
   static const background = Color(0xFFF4F2ED);
   static const primaryContainer = Color(0xFFE9F0FC);
   static const primaryText = Color(0xFF173B73);
+
+  // Общая палитра студенческого UI; исходные ARGB сохранены.
+  static const text = Color(0xFF111111);
+  static const textMedium = Color(0xB3111111);
+  static const textSecondary = Color(0x9E111111);
+  static const textMuted = Color(0x99111111);
+  static const textHint = Color(0x88111111);
+  static const textDisabled = Color(0x70111111);
+  static const onPrimary = Color(0xFFF7FBFC);
+
+  static const error = Color(0xFFB42318);
+  static const errorContainer = Color(0xFFFFECEC);
+  static const warning = Color(0xFFD97706);
+  static const warningText = Color(0xFF8A5B00);
+  static const warningContainer = Color(0xFFFFF4DC);
+  static const success = Color(0xFF1F7A3E);
+  static const successContainer = Color(0xFFE7F6EC);
+  static const attendanceLate = Color(0xFFB7791F);
+  static const attendanceExcused = Color(0xFF718096);
+
+  static const outline = Color(0x1A111111);
+  static const divider = Color(0x10111111);
+  static const subtleSurface = Color(0x14111111);
+  static const shadow = Color(0x14000000);
+  static const shadowSubtle = Color(0x10000000);
+  static const shadowSoft = Color(0x0D000000);
 }

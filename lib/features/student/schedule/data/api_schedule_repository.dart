@@ -1,3 +1,5 @@
+import 'package:flutter_application_1/features/student/attendance/data/attendance_dto.dart';
+import 'package:flutter_application_1/features/student/schedule/data/schedule_dto.dart';
 import 'package:flutter/foundation.dart';
 import 'package:dio/dio.dart';
 
@@ -6,37 +8,55 @@ import '../../../../core/network/session_coordinator.dart';
 
 import '../domain/schedule_models.dart';
 import '../domain/schedule_repository.dart';
+import '../domain/schedule_reference_repository.dart';
+import '../../attendance/domain/attendance_checkin_repository.dart';
 import '../domain/schedule_references.dart';
-import '../domain/attendance_models.dart';
+
+import 'package:flutter_application_1/features/student/attendance/domain/attendance_models.dart';
 
 /// Dio-реализация расписания и check-in с endpoint-specific parsing.
 ///
 /// Выполнение HTTP унифицировано через ApiHandler, а parsing verdict и
 /// feature-specific failures остаются в этом репозитории.
-class ApiScheduleRepository implements ScheduleRepository {
+class ApiScheduleRepository
+    implements
+        ScheduleRepository,
+        ScheduleReferenceRepository,
+        AttendanceCheckinRepository {
   ApiScheduleRepository(Dio dio) : this.withHandler(ApiHandler(dio));
   ApiScheduleRepository.withHandler(this._handler);
   final ApiHandler _handler;
 
   Map<String, dynamic> _data(Response<Map<String, dynamic>> response) {
-    final value = response.data?['data'];
+    final value = _payload(response);
     if (value is Map<String, dynamic>) return value;
     throw const ScheduleFailure(null, 'Invalid response');
   }
 
+  Object? _payload(Response<Map<String, dynamic>> response) {
+    final body = response.data;
+    if (body == null ||
+        (body.containsKey('success') && body['success'] != true) ||
+        !body.containsKey('data')) {
+      throw const ScheduleFailure(null, 'Invalid response');
+    }
+    return body['data'];
+  }
+
   List<Map<String, dynamic>> _rows(Object? value) {
-    final raw = value is List
-        ? value
-        : value is Map<String, dynamic>
-        ? (value['items'] ?? value['rows']) as List? ?? const []
-        : const [];
-    return raw.whereType<Map<String, dynamic>>().toList(growable: false);
+    final raw = value is Map<String, dynamic>
+        ? (value['items'] ?? value['rows'])
+        : value;
+    if (raw is! List || raw.any((row) => row is! Map<String, dynamic>)) {
+      throw const ScheduleFailure(null, 'Invalid response');
+    }
+    return raw.cast<Map<String, dynamic>>().toList(growable: false);
   }
 
   @override
   Future<StudentProfile> getStudent() async {
     try {
-      return StudentProfile.fromJson(
+      return StudentProfileDto.fromJson(
         _data(
           await _handler.request<Map<String, dynamic>>(
             '/api/student/me',
@@ -58,15 +78,11 @@ class ApiScheduleRepository implements ScheduleRepository {
         method: 'GET',
         options: protectedSessionOptions,
       );
-      final value = response.data?['data'];
-      final list = value is List
-          ? value
-          : value is Map<String, dynamic>
-          ? (value['items'] as List? ?? const [])
-          : const [];
+      final value = _payload(response);
+      final list = _rows(value);
       return list
           .whereType<Map<String, dynamic>>()
-          .map(AcademicTerm.fromJson)
+          .map(AcademicTermDto.fromJson)
           .toList();
     } on ApiTransportException catch (e) {
       throw ScheduleFailure(e.statusCode, e);
@@ -91,7 +107,7 @@ class ApiScheduleRepository implements ScheduleRepository {
         },
         options: protectedSessionOptions,
       );
-      final grid = TimetableGrid.fromJson(_data(response));
+      final grid = TimetableGridDto.fromJson(_data(response));
       if (kDebugMode) {
         debugPrint(
           '[schedule] gridStatus=${response.statusCode} '
@@ -102,9 +118,7 @@ class ApiScheduleRepository implements ScheduleRepository {
       return grid;
     } on ApiTransportException catch (e) {
       if (kDebugMode) {
-        debugPrint(
-          '[schedule] gridStatus=${e.statusCode ?? 'network-error'}',
-        );
+        debugPrint('[schedule] gridStatus=${e.statusCode ?? 'network-error'}');
       }
       throw ScheduleFailure(e.statusCode, e);
     } on FormatException catch (e) {
@@ -121,11 +135,11 @@ class ApiScheduleRepository implements ScheduleRepository {
         queryParameters: {'sessionIdEnc': sessionIdEnc},
         options: protectedSessionOptions,
       );
-      final value = response.data?['data'];
+      final value = _payload(response);
       if (value is! Map<String, dynamic>) {
         throw const AttendanceFailure(statusCode: null);
       }
-      return MyAttendanceStatus.fromJson(value);
+      return MyAttendanceStatusDto.fromJson(value);
     } on ApiTransportException catch (e) {
       throw _attendanceFailure(e);
     }
@@ -157,11 +171,11 @@ class ApiScheduleRepository implements ScheduleRepository {
         data: body,
         options: protectedSessionOptions,
       );
-      final value = response.data?['data'];
+      final value = _payload(response);
       if (value is! Map<String, dynamic>) {
         throw const AttendanceFailure(statusCode: null);
       }
-      final result = CheckinResult.fromJson(value);
+      final result = CheckinResultDto.fromJson(value);
       if (result.verdict == CheckinVerdict.unknown) {
         throw const AttendanceFailure(
           statusCode: 200,
@@ -203,7 +217,7 @@ class ApiScheduleRepository implements ScheduleRepository {
         },
         options: protectedSessionOptions,
       );
-      final data = response.data?['data'];
+      final data = _payload(response);
       final container = data is Map<String, dynamic>
           ? data
           : const <String, dynamic>{};
@@ -238,7 +252,7 @@ class ApiScheduleRepository implements ScheduleRepository {
         options: protectedSessionOptions,
       );
       return _mapReferences(
-        _rows(response.data?['data']),
+        _rows(_payload(response)),
         idField: 'roomID_Enc',
         nameFor: (row) => row['roomNumber']?.toString(),
       );
@@ -256,7 +270,7 @@ class ApiScheduleRepository implements ScheduleRepository {
         options: protectedSessionOptions,
       );
       return _mapReferences(
-        _rows(response.data?['data']),
+        _rows(_payload(response)),
         idField: 'staffID_Enc',
         nameFor: (row) {
           final fullName = row['fullName'] as String?;
@@ -278,7 +292,7 @@ class ApiScheduleRepository implements ScheduleRepository {
         options: protectedSessionOptions,
       );
       return _mapReferences(
-        _rows(response.data?['data']),
+        _rows(_payload(response)),
         idField: 'groupID_Enc',
         nameFor: (row) => row['groupName'] as String?,
       );

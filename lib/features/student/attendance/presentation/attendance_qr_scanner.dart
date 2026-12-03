@@ -2,12 +2,14 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/core/config/app_config.dart';
+import 'package:flutter_application_1/core/constants/app_colors.dart';
+import 'package:flutter_application_1/features/student/attendance/domain/attendance_models.dart';
+import 'package:flutter_application_1/l10n/localization_extensions.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
-import '../../../../core/config/app_config.dart';
-import '../../../../core/constants/app_colors.dart';
-import '../../../../l10n/app_localizations.dart';
-import '../domain/attendance_models.dart';
+const _scannerErrorBackground = Color(0xFFFF5A5F);
+const _scannerErrorText = Color(0xFFFFB4B4);
 
 class CameraLease {
   CameraLease({required this.stop, required this.disposeResource});
@@ -17,8 +19,29 @@ class CameraLease {
   Future<void> close() async {
     if (_closed) return;
     _closed = true;
+    try {
+      await stop();
+    } finally {
+      await disposeResource();
+    }
+  }
+}
+
+/// Always resumes after a failed attempt, but never after disposal or success.
+Future<bool> runQrSubmission({
+  required Future<void> Function() stop,
+  required Future<bool> Function() submit,
+  required Future<void> Function() resume,
+  required bool Function() isActive,
+}) async {
+  var accepted = false;
+  try {
     await stop();
-    await disposeResource();
+    if (!isActive()) return false;
+    accepted = await submit();
+    return accepted;
+  } finally {
+    if (!accepted && isActive()) await resume();
   }
 }
 
@@ -36,7 +59,7 @@ class AttendanceQrScanner extends StatefulWidget {
 }
 
 class _AttendanceQrScannerState extends State<AttendanceQrScanner>
-    with SingleTickerProviderStateMixin {
+    with SingleTickerProviderStateMixin, WidgetsBindingObserver {
   late final MobileScannerController _controller;
   late final CameraLease _lease;
   late final AnimationController _scanLineController;
@@ -44,10 +67,42 @@ class _AttendanceQrScannerState extends State<AttendanceQrScanner>
   bool _sending = false;
   bool _invalid = false;
   bool _torchOn = false;
+  bool _appActive = true;
+  bool _cameraClosing = false;
+  bool _cameraShouldRun = true;
+  Future<void> _cameraWork = Future.value();
+
+  // Serialize camera transitions: backgrounding must not race a QR restart.
+  Future<void> _updateCamera(bool running) {
+    _cameraShouldRun = running;
+    final operation = _cameraWork.then((_) async {
+      if (_cameraClosing) return;
+      if (_cameraShouldRun && _appActive) {
+        await _controller.start();
+      } else {
+        await _controller.stop();
+      }
+    });
+    _cameraWork = operation.catchError((Object error, StackTrace stack) {
+      debugPrint('QR camera transition failed: ${error.runtimeType}');
+    });
+    return operation;
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    _appActive = state == AppLifecycleState.resumed;
+    if (!_controller.value.hasCameraPermission) return;
+    unawaited(
+      _updateCamera(_appActive && !_sending)
+          .catchError((Object error, StackTrace stack) {}),
+    );
+  }
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _controller = MobileScannerController(
       formats: const [BarcodeFormat.qrCode],
     );
@@ -63,8 +118,17 @@ class _AttendanceQrScannerState extends State<AttendanceQrScanner>
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _cameraClosing = true;
     _scanLineController.dispose();
-    unawaited(_lease.close());
+    unawaited(
+      _cameraWork.then((_) => _lease.close()).catchError((
+        Object error,
+        StackTrace stack,
+      ) {
+        debugPrint('QR camera cleanup failed: ${error.runtimeType}');
+      }),
+    );
     super.dispose();
   }
 
@@ -77,7 +141,13 @@ class _AttendanceQrScannerState extends State<AttendanceQrScanner>
 
   Future<void> _detect(BarcodeCapture capture) async {
     final raw = capture.barcodes.firstOrNull?.rawValue;
-    if (raw == null || _sending || _gate.alreadyHandled(raw)) return;
+    if (!mounted ||
+        !_appActive ||
+        raw == null ||
+        _sending ||
+        _gate.alreadyHandled(raw)) {
+      return;
+    }
     final payload = AttendanceQrPayload.parse(
       raw: raw,
       trustedOrigin: Uri.parse(AppConfig.qrOrigin),
@@ -92,21 +162,32 @@ class _AttendanceQrScannerState extends State<AttendanceQrScanner>
       _sending = true;
       _invalid = false;
     });
-    await _controller.stop();
-    final success = await widget.onToken(payload.token);
-    if (!mounted) return;
-    if (success) {
-      _gate.remember(raw);
-      Navigator.of(context).pop();
-    } else {
-      setState(() => _sending = false);
-      await _controller.start();
+    try {
+      final success = await runQrSubmission(
+        stop: () => _updateCamera(false),
+        submit: () => widget.onToken(payload.token),
+        resume: () => _updateCamera(true),
+        isActive: () => mounted && !_cameraClosing && _appActive,
+      );
+      if (!mounted) return;
+      if (success) {
+        _gate.remember(raw);
+        Navigator.of(context).pop();
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(context.l10n.studentUiCheckConnectionRetry)),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _sending = false);
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     return Scaffold(
       backgroundColor: Colors.black,
       extendBodyBehindAppBar: true,
@@ -118,7 +199,7 @@ class _AttendanceQrScannerState extends State<AttendanceQrScanner>
         elevation: 0,
         actions: [
           IconButton(
-            tooltip: _torchOn ? 'Выключить фонарик' : 'Включить фонарик',
+            tooltip: _torchOn ? l10n.studentUiTorchOff : l10n.studentUiTorchOn,
             onPressed: _toggleTorch,
             icon: Icon(
               _torchOn ? Icons.flash_on_rounded : Icons.flash_off_rounded,
@@ -169,7 +250,7 @@ class _AttendanceQrScannerState extends State<AttendanceQrScanner>
                       scanProgress: _scanLineController.value,
                       showScanLine: !_sending,
                       accentColor: _invalid
-                          ? const Color(0xFFFF5A5F)
+                          ? _scannerErrorBackground
                           : AppColors.primary,
                     ),
                   ),
@@ -195,11 +276,11 @@ class _AttendanceQrScannerState extends State<AttendanceQrScanner>
                     child: Text(
                       _invalid
                           ? l10n.attendanceInvalidQr
-                          : 'Наведите камеру на QR-код в рамке',
+                          : context.l10n.studentUiPointCamera,
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         color: _invalid
-                            ? const Color(0xFFFFB4B4)
+                            ? _scannerErrorText
                             : Colors.white.withValues(alpha: 0.92),
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
@@ -238,6 +319,13 @@ class _AttendanceQrScannerState extends State<AttendanceQrScanner>
 }
 
 class _QrScannerOverlayPainter extends CustomPainter {
+  static const _cornerRadius = 24.0;
+  static const _corner = Radius.circular(_cornerRadius);
+  static const _bracketLength = 30.0;
+  static const _bracketReach = _cornerRadius + _bracketLength;
+  static const _scanLineInset = 16.0;
+  static const _scanLineHeight = 3.0;
+
   const _QrScannerOverlayPainter({
     required this.frameRect,
     required this.scanProgress,
@@ -252,11 +340,7 @@ class _QrScannerOverlayPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    const cornerRadius = 24.0;
-    final frameRRect = RRect.fromRectAndRadius(
-      frameRect,
-      const Radius.circular(cornerRadius),
-    );
+    final frameRRect = RRect.fromRectAndRadius(frameRect, _corner);
 
     // Затемнение вокруг квадрата сканирования.
     final fullPath = Path()..addRect(Offset.zero & size);
@@ -281,7 +365,6 @@ class _QrScannerOverlayPainter extends CustomPainter {
     );
 
     // Уголки квадрата.
-    const bracketLen = 30.0;
     final bracketPaint = Paint()
       ..color = Colors.white
       ..style = PaintingStyle.stroke
@@ -298,57 +381,47 @@ class _QrScannerOverlayPainter extends CustomPainter {
     // Верхний левый.
     drawCorner(
       Path()
-        ..moveTo(l, t + cornerRadius + bracketLen)
-        ..lineTo(l, t + cornerRadius)
-        ..arcToPoint(
-          Offset(l + cornerRadius, t),
-          radius: const Radius.circular(cornerRadius),
-        )
-        ..lineTo(l + cornerRadius + bracketLen, t),
+        ..moveTo(l, t + _bracketReach)
+        ..lineTo(l, t + _cornerRadius)
+        ..arcToPoint(Offset(l + _cornerRadius, t), radius: _corner)
+        ..lineTo(l + _bracketReach, t),
     );
     // Верхний правый.
     drawCorner(
       Path()
-        ..moveTo(r - cornerRadius - bracketLen, t)
-        ..lineTo(r - cornerRadius, t)
-        ..arcToPoint(
-          Offset(r, t + cornerRadius),
-          radius: const Radius.circular(cornerRadius),
-        )
-        ..lineTo(r, t + cornerRadius + bracketLen),
+        ..moveTo(r - _bracketReach, t)
+        ..lineTo(r - _cornerRadius, t)
+        ..arcToPoint(Offset(r, t + _cornerRadius), radius: _corner)
+        ..lineTo(r, t + _bracketReach),
     );
     // Нижний правый.
     drawCorner(
       Path()
-        ..moveTo(r, b - cornerRadius - bracketLen)
-        ..lineTo(r, b - cornerRadius)
-        ..arcToPoint(
-          Offset(r - cornerRadius, b),
-          radius: const Radius.circular(cornerRadius),
-        )
-        ..lineTo(r - cornerRadius - bracketLen, b),
+        ..moveTo(r, b - _bracketReach)
+        ..lineTo(r, b - _cornerRadius)
+        ..arcToPoint(Offset(r - _cornerRadius, b), radius: _corner)
+        ..lineTo(r - _bracketReach, b),
     );
     // Нижний левый.
     drawCorner(
       Path()
-        ..moveTo(l + cornerRadius + bracketLen, b)
-        ..lineTo(l + cornerRadius, b)
-        ..arcToPoint(
-          Offset(l, b - cornerRadius),
-          radius: const Radius.circular(cornerRadius),
-        )
-        ..lineTo(l, b - cornerRadius - bracketLen),
+        ..moveTo(l + _bracketReach, b)
+        ..lineTo(l + _cornerRadius, b)
+        ..arcToPoint(Offset(l, b - _cornerRadius), radius: _corner)
+        ..lineTo(l, b - _bracketReach),
     );
 
     // Анимированная линия сканирования внутри квадрата.
     if (showScanLine) {
-      final inset = 16.0;
-      final lineY = t + inset + (frameRect.height - inset * 2) * scanProgress;
+      final lineY =
+          t +
+          _scanLineInset +
+          (frameRect.height - _scanLineInset * 2) * scanProgress;
       final lineRect = Rect.fromLTWH(
-        l + inset,
-        lineY - 1.5,
-        frameRect.width - inset * 2,
-        3,
+        l + _scanLineInset,
+        lineY - _scanLineHeight / 2,
+        frameRect.width - _scanLineInset * 2,
+        _scanLineHeight,
       );
       final linePaint = Paint()
         ..shader = LinearGradient(

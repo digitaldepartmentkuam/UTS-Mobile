@@ -1,4 +1,3 @@
-
 import 'education_program.dart';
 
 class ProgramsPage {
@@ -55,6 +54,5 @@ class ProgramsPage {
     );
   }
 
-  bool get hasMore =>
-      pageSize > 0 && pageNumber * pageSize < totalCount;
+  bool get hasMore => pageSize > 0 && pageNumber * pageSize < totalCount;
 }

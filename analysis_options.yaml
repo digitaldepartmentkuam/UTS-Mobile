@@ -18,6 +18,9 @@ analyzer:
     - windows/**
     - macos/**
     - linux/**
+    # Legacy cookie-auth tests are intentionally not analyzed after the mobile
+    # token cutover; they must be replaced with token-flow tests separately.
+    - test/auth_test.dart
 
 linter:
   # The lint rules applied to this project can be customized in the

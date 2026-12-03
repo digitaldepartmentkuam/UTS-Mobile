@@ -61,7 +61,7 @@ class ScheduleDayStrip extends StatelessWidget {
                     BoxShadow(
                       color: active
                           ? AppColors.primary.withValues(alpha: .18)
-                          : const Color(0x10000000),
+                          : AppColors.shadowSubtle,
                       blurRadius: active ? 12 : 10,
                       offset: const Offset(0, 4),
                     ),

@@ -1,16 +1,18 @@
+import '../application/upcoming_sessions.dart';
+import '../../academic_calendar/presentation/academic_calendar_screen.dart';
+import '../../../../shared/widgets/student_glass_card.dart';
+
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/core/constants/app_colors.dart';
+import 'package:flutter_application_1/features/student/schedule/application/schedule_controller.dart';
+import 'package:flutter_application_1/features/student/schedule/application/schedule_references_controller.dart';
+import 'package:flutter_application_1/features/student/schedule/presentation/widgets/lesson_card.dart';
+import 'package:flutter_application_1/features/student/schedule/presentation/widgets/lesson_details_sheet.dart';
+import 'package:flutter_application_1/features/student/shell/presentation/student_shell_navigation.dart';
+import 'package:flutter_application_1/l10n/localization_extensions.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-import '../../../../core/constants/app_colors.dart';
-import '../../../../l10n/app_localizations.dart';
-import '../../schedule/application/schedule_controller.dart';
-import '../../schedule/application/schedule_references_controller.dart';
-import '../../schedule/domain/schedule_models.dart';
-import '../../schedule/presentation/widgets/lesson_card.dart';
-import '../../schedule/presentation/widgets/lesson_details_sheet.dart';
-import '../../shell/presentation/student_shell_navigation.dart';
 
 class StudentDashboardScreen extends ConsumerWidget {
   const StudentDashboardScreen({
@@ -18,23 +20,25 @@ class StudentDashboardScreen extends ConsumerWidget {
     required this.openSchedule,
     required this.openSyllabus,
     required this.openCurriculum,
+    this.openAcademicCalendar,
   });
   final ValueChanged<ScheduleSection> openSchedule;
   final VoidCallback openSyllabus;
   final VoidCallback openCurriculum;
+  final VoidCallback? openAcademicCalendar;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context)!;
-    final schedule = ref.watch(scheduleProvider);
+    final l10n = context.l10n;
+    final schedule = ref.watch(currentScheduleProvider);
     final references = ref.watch(scheduleReferencesProvider);
     return Scaffold(
-      backgroundColor: const Color(0xFFF4F2ED),
+      backgroundColor: AppColors.background,
       body: SafeArea(
         child: RefreshIndicator(
           onRefresh: () async {
             final futures = <Future<Object?>>[
-              ref.refresh(scheduleProvider.future),
+              ref.refresh(currentScheduleProvider.future),
             ];
             final refs = ref.read(scheduleReferencesProvider);
             if (refs.hasError || refs.value?.failed.isNotEmpty == true) {
@@ -63,6 +67,7 @@ class StudentDashboardScreen extends ConsumerWidget {
                       LayoutBuilder(
                         builder: (context, constraints) {
                           final width = (constraints.maxWidth - 36) / 4;
+                          final l10n = context.l10n;
                           return Wrap(
                             spacing: 12,
                             runSpacing: 16,
@@ -89,16 +94,16 @@ class StudentDashboardScreen extends ConsumerWidget {
                                 key: const Key('dashboard-syllabus-service'),
                                 width: width,
                                 icon: Icons.menu_book_outlined,
-                                title: 'УМКД',
-                                subtitle: 'Силлабусы дисциплин',
+                                title: l10n.studentUiSyllabusModule,
+                                subtitle: l10n.studentUiSyllabiSubtitle,
                                 onTap: openSyllabus,
                               ),
                               _ServiceCard(
                                 key: const Key('dashboard-curriculum-service'),
                                 width: width,
                                 icon: Icons.account_tree_outlined,
-                                title: 'Учебный план',
-                                subtitle: 'Дисциплины и часы',
+                                title: l10n.studentUiCurriculum,
+                                subtitle: l10n.studentUiCurriculumSubtitle,
                                 onTap: openCurriculum,
                               ),
                             ],
@@ -106,6 +111,35 @@ class StudentDashboardScreen extends ConsumerWidget {
                         },
                       ),
                     ],
+                  ),
+                ),
+              ),
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
+                sliver: SliverToBoxAdapter(
+                  child: StudentGlassCard(
+                    child: ListTile(
+                      key: const Key('dashboard-academic-calendar-service'),
+                      leading: const Icon(Icons.date_range_outlined),
+                      title: Text(
+                        l10n.acTitle,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      subtitle: Text(
+                        l10n.acSubtitle,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap:
+                          openAcademicCalendar ??
+                          () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => const AcademicCalendarScreen(),
+                            ),
+                          ),
+                    ),
                   ),
                 ),
               ),
@@ -140,7 +174,7 @@ class StudentDashboardScreen extends ConsumerWidget {
                   child: _Message(
                     text: l10n.studentScheduleUnavailable,
                     onRetry: () {
-                      ref.invalidate(scheduleProvider);
+                      ref.invalidate(currentScheduleProvider);
                       final refs = ref.read(scheduleReferencesProvider);
                       if (refs.hasError ||
                           refs.value?.failed.isNotEmpty == true) {
@@ -150,7 +184,10 @@ class StudentDashboardScreen extends ConsumerWidget {
                   ),
                 ),
                 data: (data) {
-                  final upcoming = _upcoming(data.sessions);
+                  final upcoming = upcomingSessions(
+                    data.sessions,
+                    DateTime.now(),
+                  );
                   if (upcoming.isEmpty) {
                     return SliverToBoxAdapter(
                       child: _Message(text: l10n.studentNoUpcomingLessons),
@@ -180,28 +217,6 @@ class StudentDashboardScreen extends ConsumerWidget {
         ),
       ),
     );
-  }
-
-  List<TimetableSession> _upcoming(List<TimetableSession> sessions) {
-    final now = DateTime.now();
-    final result =
-        sessions.where((session) {
-          final parts = session.slot.endTime.split(':');
-          final end = DateTime(
-            session.date.year,
-            session.date.month,
-            session.date.day,
-            int.tryParse(parts.first) ?? 23,
-            parts.length > 1 ? int.tryParse(parts[1]) ?? 59 : 59,
-          );
-          return end.isAfter(now);
-        }).toList()..sort((a, b) {
-          final date = a.date.compareTo(b.date);
-          return date == 0
-              ? a.slot.startTime.compareTo(b.slot.startTime)
-              : date;
-        });
-    return result.take(3).toList(growable: false);
   }
 }
 
@@ -245,7 +260,7 @@ class _ServiceCard extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.labelSmall?.copyWith(
-              color: const Color(0xFF111111),
+              color: AppColors.text,
               fontWeight: FontWeight.w600,
               height: 1.1,
             ),
@@ -257,6 +272,8 @@ class _ServiceCard extends StatelessWidget {
 }
 
 class _GlassSurface extends StatelessWidget {
+  static const _borderRadius = BorderRadius.all(Radius.circular(24));
+
   const _GlassSurface({required this.child, required this.onTap});
   final Widget child;
   final VoidCallback? onTap;
@@ -264,23 +281,23 @@ class _GlassSurface extends StatelessWidget {
   @override
   Widget build(BuildContext context) => DecoratedBox(
     decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(24),
+      borderRadius: _borderRadius,
       boxShadow: const [
         BoxShadow(
-          color: Color(0x14000000),
+          color: AppColors.shadow,
           blurRadius: 24,
           offset: Offset(0, 8),
         ),
       ],
     ),
     child: ClipRRect(
-      borderRadius: BorderRadius.circular(24),
+      borderRadius: _borderRadius,
       child: BackdropFilter(
         filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
         child: DecoratedBox(
           decoration: BoxDecoration(
             color: Colors.white.withValues(alpha: .55),
-            borderRadius: BorderRadius.circular(24),
+            borderRadius: _borderRadius,
             border: Border.all(color: Colors.white.withValues(alpha: .75)),
           ),
           child: Material(
@@ -311,7 +328,10 @@ class _Message extends StatelessWidget {
         Text(text, textAlign: TextAlign.center),
         if (onRetry != null) ...[
           const SizedBox(height: 8),
-          TextButton(onPressed: onRetry, child: const Text('Повторить')),
+          TextButton(
+            onPressed: onRetry,
+            child: Text(context.l10n.studentUiRetry),
+          ),
         ],
       ],
     ),

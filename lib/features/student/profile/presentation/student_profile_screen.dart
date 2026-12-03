@@ -1,20 +1,21 @@
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/core/constants/app_colors.dart';
+import 'package:flutter_application_1/core/providers/locale_provider.dart';
+import 'package:flutter_application_1/features/auth/application/auth_controller.dart';
+import 'package:flutter_application_1/features/student/profile/application/profile_photo_controller.dart';
+import 'package:flutter_application_1/features/student/profile/domain/profile_photo.dart';
+import 'package:flutter_application_1/features/student/profile/presentation/profile_detail_screens.dart';
+import 'package:flutter_application_1/features/student/profile/presentation/profile_edit_forms.dart';
+import 'package:flutter_application_1/features/student/schedule/application/schedule_controller.dart';
+import 'package:flutter_application_1/l10n/localization_extensions.dart';
+import 'package:flutter_application_1/shared/widgets/student_glass_card.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:image_picker/image_picker.dart';
 
-import '../../../../core/constants/app_colors.dart';
-import '../../../../shared/widgets/student_glass_card.dart';
-import '../../../../core/providers/locale_provider.dart';
-import '../../../../l10n/app_localizations.dart';
-import '../../../auth/application/auth_controller.dart';
-import '../application/profile_photo_controller.dart';
-import '../data/api_profile_photo_repository.dart';
-import '../domain/profile_photo.dart';
-import 'profile_detail_screens.dart';
-import 'profile_edit_forms.dart';
-import '../../schedule/application/schedule_controller.dart';
+import 'package:flutter_application_1/features/student/profile/presentation/mobile_sessions_screen.dart';
+
+const _profileSegmentBorder = Color(0x18111111);
 
 class StudentProfileScreen extends ConsumerWidget {
   const StudentProfileScreen({super.key, required this.onLoggedOut});
@@ -22,7 +23,7 @@ class StudentProfileScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final user = ref.watch(authStateProvider).user;
     final photoFileName = profilePhotoFileName(user?.photoUrl);
     final photo = photoFileName == null
@@ -34,11 +35,12 @@ class StudentProfileScreen extends ConsumerWidget {
     final locale =
         ref.watch(localeProvider)?.languageCode ??
         Localizations.localeOf(context).languageCode;
+
     return Scaffold(
-      backgroundColor: const Color(0xFFF4F2ED),
+      backgroundColor: AppColors.background,
       appBar: AppBar(
         title: Text(l10n.studentProfile),
-        backgroundColor: const Color(0xFFF4F2ED),
+        backgroundColor: AppColors.background,
         surfaceTintColor: Colors.transparent,
       ),
       body: ListView(
@@ -61,6 +63,15 @@ class StudentProfileScreen extends ConsumerWidget {
                             hasPhoto: photoFileName != null,
                           ),
                   ),
+                  if (photoRequirement.hasError) ...[
+                    Text(l10n.studentUiCheckConnectionRetry),
+                    TextButton.icon(
+                      onPressed: () =>
+                          ref.invalidate(profilePhotoRequirementProvider),
+                      icon: const Icon(Icons.refresh),
+                      label: Text(l10n.studentUiRetry),
+                    ),
+                  ],
                   if (photoRequirement.value?.replacementRequired == true) ...[
                     const SizedBox(height: 12),
                     MaterialBanner(
@@ -107,7 +118,7 @@ class StudentProfileScreen extends ConsumerWidget {
                     ? null
                     : IconButton(
                         key: const Key('profile-edit-data'),
-                        tooltip: 'Изменить логин',
+                        tooltip: l10n.studentUiEditUsername,
                         onPressed: () => showUsernameEditDialog(
                           context,
                           ref,
@@ -123,8 +134,8 @@ class StudentProfileScreen extends ConsumerWidget {
               ListTile(
                 key: const Key('profile-personal-data'),
                 leading: const Icon(Icons.person_outline_rounded),
-                title: const Text('Личные данные'),
-                subtitle: const Text('ИИН, дата рождения, гражданство и др.'),
+                title: Text(l10n.studentUiPersonalData),
+                subtitle: Text(l10n.studentUiPersonalSummary),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => Navigator.of(context).push(
                   MaterialPageRoute<void>(
@@ -135,10 +146,10 @@ class StudentProfileScreen extends ConsumerWidget {
               ListTile(
                 key: const Key('profile-contacts'),
                 leading: const Icon(Icons.contacts_outlined),
-                title: const Text('Контакты'),
+                title: Text(l10n.studentUiContacts),
                 subtitle: Text(
                   displayPhone(user?.phoneNumber).isEmpty
-                      ? 'Телефон, почта и доп. контакты'
+                      ? l10n.studentUiContactsSummary
                       : displayPhone(user?.phoneNumber),
                 ),
                 trailing: const Icon(Icons.chevron_right),
@@ -151,8 +162,8 @@ class StudentProfileScreen extends ConsumerWidget {
               ListTile(
                 key: const Key('profile-identity-document'),
                 leading: const Icon(Icons.badge_outlined),
-                title: const Text('Документ, удостоверяющий личность'),
-                subtitle: const Text('Номер, серия, кем и когда выдан'),
+                title: Text(l10n.studentUiIdentityDocument),
+                subtitle: Text(l10n.studentUiIdentitySummary),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => Navigator.of(context).push(
                   MaterialPageRoute<void>(
@@ -163,11 +174,11 @@ class StudentProfileScreen extends ConsumerWidget {
               ListTile(
                 key: const Key('profile-study'),
                 leading: const Icon(Icons.school_outlined),
-                title: const Text('Учёба'),
+                title: Text(l10n.studentUiStudy),
                 subtitle: Text(
                   user?.courseName?.trim().isNotEmpty == true
                       ? user!.courseName!
-                      : 'Программа, форма обучения, год поступления',
+                      : l10n.studentUiStudySummary,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -189,9 +200,11 @@ class StudentProfileScreen extends ConsumerWidget {
                 title: Text(l10n.appLanguage),
                 subtitle: SegmentedButton<String>(
                   style: SegmentedButton.styleFrom(
-                    selectedBackgroundColor: AppColors.primary.withValues(alpha: .12),
+                    selectedBackgroundColor: AppColors.primary.withValues(
+                      alpha: .12,
+                    ),
                     selectedForegroundColor: AppColors.primary,
-                    side: const BorderSide(color: Color(0x18111111)),
+                    side: const BorderSide(color: _profileSegmentBorder),
                   ),
                   segments: const [
                     ButtonSegment(value: 'ru', label: Text('RU')),
@@ -218,6 +231,12 @@ class StudentProfileScreen extends ConsumerWidget {
                 leading: const Icon(Icons.verified_user_outlined),
                 title: Text(l10n.studentServerSession),
                 subtitle: Text(l10n.studentServerSessionDescription),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const MobileSessionsScreen(),
+                  ),
+                ),
               ),
               ListTile(
                 key: const Key('profile-change-password'),
@@ -263,7 +282,7 @@ class StudentProfileScreen extends ConsumerWidget {
     WidgetRef ref, {
     required bool hasPhoto,
   }) async {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     await showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
@@ -276,7 +295,7 @@ class StudentProfileScreen extends ConsumerWidget {
               title: Text(l10n.profilePhotoChooseGallery),
               onTap: () {
                 Navigator.pop(sheetContext);
-                _pickAndUpload(context, ref, ImageSource.gallery);
+                _pickAndUpload(context, ref, ProfileImageSource.gallery);
               },
             ),
             ListTile(
@@ -285,7 +304,7 @@ class StudentProfileScreen extends ConsumerWidget {
               title: Text(l10n.profilePhotoTakePhoto),
               onTap: () {
                 Navigator.pop(sheetContext);
-                _pickAndUpload(context, ref, ImageSource.camera);
+                _pickAndUpload(context, ref, ProfileImageSource.camera);
               },
             ),
             if (hasPhoto)
@@ -313,7 +332,7 @@ class StudentProfileScreen extends ConsumerWidget {
   Future<void> _pickAndUpload(
     BuildContext context,
     WidgetRef ref,
-    ImageSource source,
+    ProfileImageSource source,
   ) async {
     try {
       final file = await ref.read(profileImagePickerProvider).pick(source);
@@ -324,9 +343,7 @@ class StudentProfileScreen extends ConsumerWidget {
       if (!context.mounted) return;
       if (success) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(AppLocalizations.of(context)!.profilePhotoUpdated),
-          ),
+          SnackBar(content: Text(context.l10n.profilePhotoUpdated)),
         );
       } else {
         await _showPhotoFailure(
@@ -340,7 +357,7 @@ class StudentProfileScreen extends ConsumerWidget {
   }
 
   Future<void> _confirmPhotoDelete(BuildContext context, WidgetRef ref) async {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
@@ -378,7 +395,7 @@ class StudentProfileScreen extends ConsumerWidget {
     BuildContext context,
     ProfilePhotoFailure? failure,
   ) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final rejected = failure?.type == ProfilePhotoFailureType.rejectedByAi;
     final reason = failure?.aiReason?.trim();
     final message = rejected
@@ -411,7 +428,7 @@ class StudentProfileScreen extends ConsumerWidget {
   }
 
   Future<void> _confirmLogout(BuildContext context, WidgetRef ref) async {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -449,64 +466,69 @@ class _ProfileAvatar extends StatelessWidget {
   final VoidCallback? onEdit;
 
   @override
-  Widget build(BuildContext context) => Semantics(
-    image: true,
-    label: AppLocalizations.of(context)!.profilePhotoChange,
-    child: SizedBox.square(
-      dimension: 92,
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          Positioned.fill(
-            child: CircleAvatar(
-              key: const Key('profile-photo-avatar'),
-              backgroundColor: AppColors.primaryContainer,
-              foregroundColor: AppColors.primary,
-              child: ClipOval(
-                child:
-                    photo?.when(
-                      data: (bytes) => bytes.isEmpty
-                          ? _AvatarFallback(initials: initials)
-                          : Image.memory(
-                              bytes,
-                              width: 92,
-                              height: 92,
-                              fit: BoxFit.cover,
-                              gaplessPlayback: true,
-                              errorBuilder: (_, _, _) =>
-                                  _AvatarFallback(initials: initials),
-                            ),
-                      loading: () => _AvatarFallback(initials: initials),
-                      error: (_, _) => _AvatarFallback(initials: initials),
-                    ) ??
-                    _AvatarFallback(initials: initials),
-              ),
-            ),
-          ),
-          Positioned(
-            right: -2,
-            bottom: -2,
-            child: IconButton.filled(
-              key: const Key('profile-photo-edit'),
-              tooltip: AppLocalizations.of(context)!.profilePhotoChange,
-              onPressed: onEdit,
-              icon: const Icon(Icons.photo_camera_outlined, size: 20),
-            ),
-          ),
-          if (isBusy)
-            const Positioned.fill(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: Colors.black38,
-                  shape: BoxShape.circle,
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Semantics(
+      image: true,
+      label: l10n.profilePhotoChange,
+      child: SizedBox.square(
+        dimension: 92,
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            Positioned.fill(
+              child: CircleAvatar(
+                key: const Key('profile-photo-avatar'),
+                backgroundColor: AppColors.primaryContainer,
+                foregroundColor: AppColors.primary,
+                child: ClipOval(
+                  child:
+                      photo?.when(
+                        data: (bytes) => bytes.isEmpty
+                            ? _AvatarFallback(initials: initials)
+                            : Image.memory(
+                                bytes,
+                                width: 92,
+                                height: 92,
+                                fit: BoxFit.cover,
+                                gaplessPlayback: true,
+                                errorBuilder: (_, _, _) =>
+                                    _AvatarFallback(initials: initials),
+                              ),
+                        loading: () => _AvatarFallback(initials: initials),
+                        error: (_, _) => _AvatarFallback(initials: initials),
+                      ) ??
+                      _AvatarFallback(initials: initials),
                 ),
-                child: Center(child: CircularProgressIndicator(strokeWidth: 3)),
               ),
             ),
-        ],
+            Positioned(
+              right: -2,
+              bottom: -2,
+              child: IconButton.filled(
+                key: const Key('profile-photo-edit'),
+                tooltip: l10n.profilePhotoChange,
+                onPressed: onEdit,
+                icon: const Icon(Icons.photo_camera_outlined, size: 20),
+              ),
+            ),
+            if (isBusy)
+              const Positioned.fill(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: Colors.black38,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Center(
+                    child: CircularProgressIndicator(strokeWidth: 3),
+                  ),
+                ),
+              ),
+          ],
+        ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 class _AvatarFallback extends StatelessWidget {
@@ -546,12 +568,20 @@ class _Section extends StatelessWidget {
           ),
         ),
         StudentGlassCard(
-          child: Column(children: [
-            for (var i = 0; i < children.length; i++) ...[
-              if (i > 0) const Divider(height: 1, indent: 54, endIndent: 16, color: Color(0x10111111)),
-              children[i],
+          child: Column(
+            children: [
+              for (var i = 0; i < children.length; i++) ...[
+                if (i > 0)
+                  const Divider(
+                    height: 1,
+                    indent: 54,
+                    endIndent: 16,
+                    color: AppColors.divider,
+                  ),
+                children[i],
+              ],
             ],
-          ]),
+          ),
         ),
       ],
     ),

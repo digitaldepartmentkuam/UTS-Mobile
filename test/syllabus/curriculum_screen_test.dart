@@ -1,3 +1,4 @@
+import 'package:flutter_application_1/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -64,7 +65,12 @@ void main() {
             (ref, id) async => syntheticDetails(),
           ),
         ],
-        child: const MaterialApp(home: CurriculumScreen()),
+        child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          locale: const Locale('ru'),
+          home: CurriculumScreen(),
+        ),
       ),
     );
     await tester.pumpAndSettle();
@@ -72,7 +78,7 @@ void main() {
     expect(find.text('3 семестр'), findsOneWidget);
     expect(find.text('Математика'), findsOneWidget);
     expect(find.text('Физика'), findsNothing);
-    expect(find.text('5 кр. · 150 ч.'), findsOneWidget);
+    expect(find.text('5 кредитов · 150 ч.'), findsOneWidget);
     expect(find.text('Лекции 30'), findsOneWidget);
     expect(find.text('Практика 15'), findsOneWidget);
     expect(find.textContaining('Лаб.'), findsNothing);

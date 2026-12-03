@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_application_1/app/app.dart';
 import 'package:flutter_application_1/core/providers/locale_provider.dart';
 import 'package:flutter_application_1/features/auth/application/auth_controller.dart';
-import 'package:flutter_application_1/features/auth/login_screen.dart';
+import 'package:flutter_application_1/features/auth/presentation/login_screen.dart';
 import 'package:flutter_application_1/features/admissions/account/application/applicant_account_controller.dart';
 import 'package:flutter_application_1/features/admissions/account/domain/applicant_account.dart';
 import 'package:flutter_application_1/features/admissions/content/application/public_content_providers.dart';

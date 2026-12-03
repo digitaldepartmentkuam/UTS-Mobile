@@ -100,6 +100,42 @@ abstract class AppLocalizations {
     Locale('ru'),
   ];
 
+  /// No description provided for @authRetryAfter.
+  ///
+  /// In ru, this message translates to:
+  /// **'Повторить можно через {seconds} с.'**
+  String authRetryAfter(int seconds);
+
+  /// No description provided for @authSessionNotFound.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сеанс уже завершён или не найден.'**
+  String get authSessionNotFound;
+
+  /// No description provided for @authSessionInvalid.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось определить сеанс. Обновите список.'**
+  String get authSessionInvalid;
+
+  /// No description provided for @authAccountUnavailable.
+  ///
+  /// In ru, this message translates to:
+  /// **'Учётная запись недоступна. Обратитесь в поддержку.'**
+  String get authAccountUnavailable;
+
+  /// No description provided for @authRecoveryRequired.
+  ///
+  /// In ru, this message translates to:
+  /// **'Безопасное восстановление сеанса недоступно. Выполните вход повторно.'**
+  String get authRecoveryRequired;
+
+  /// No description provided for @authUnknownDevice.
+  ///
+  /// In ru, this message translates to:
+  /// **'Неизвестное устройство'**
+  String get authUnknownDevice;
+
   /// No description provided for @universityAbout.
   ///
   /// In ru, this message translates to:
@@ -442,6 +478,12 @@ abstract class AppLocalizations {
   /// **'Абитуриент'**
   String get applicant;
 
+  /// No description provided for @applicantEntry.
+  ///
+  /// In ru, this message translates to:
+  /// **'Я абитуриент'**
+  String get applicantEntry;
+
   /// No description provided for @student.
   ///
   /// In ru, this message translates to:
@@ -513,6 +555,24 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Отменить вход'**
   String get authCancelLogin;
+
+  /// No description provided for @authPasswordChangeRequired.
+  ///
+  /// In ru, this message translates to:
+  /// **'Для входа в приложение сначала измените первоначальный пароль на сайте UTS.'**
+  String get authPasswordChangeRequired;
+
+  /// No description provided for @authClientInvalid.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ошибка конфигурации приложения. Обратитесь в службу поддержки.'**
+  String get authClientInvalid;
+
+  /// No description provided for @authMobileSignInUnavailable.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вход через мобильное приложение временно недоступен. Воспользуйтесь сайтом UTS.'**
+  String get authMobileSignInUnavailable;
 
   /// No description provided for @settingsTitle.
   ///
@@ -735,6 +795,66 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Закрыть'**
   String get calendarClose;
+
+  /// No description provided for @mobileSessionsTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Активные мобильные сеансы'**
+  String get mobileSessionsTitle;
+
+  /// No description provided for @mobileSessionsRetry.
+  ///
+  /// In ru, this message translates to:
+  /// **'Повторить'**
+  String get mobileSessionsRetry;
+
+  /// No description provided for @mobileSessionsEmpty.
+  ///
+  /// In ru, this message translates to:
+  /// **'Активных сеансов нет'**
+  String get mobileSessionsEmpty;
+
+  /// No description provided for @mobileSessionsLogoutOthers.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выйти на других устройствах'**
+  String get mobileSessionsLogoutOthers;
+
+  /// No description provided for @mobileSessionsLogoutAll.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выйти на всех устройствах'**
+  String get mobileSessionsLogoutAll;
+
+  /// No description provided for @mobileSessionsPassword.
+  ///
+  /// In ru, this message translates to:
+  /// **'Текущий пароль'**
+  String get mobileSessionsPassword;
+
+  /// No description provided for @mobileSessionsConfirm.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подтвердить'**
+  String get mobileSessionsConfirm;
+
+  /// No description provided for @mobileSessionsCurrent.
+  ///
+  /// In ru, this message translates to:
+  /// **'Это устройство'**
+  String get mobileSessionsCurrent;
+
+  /// No description provided for @mobileSessionsRevoke.
+  ///
+  /// In ru, this message translates to:
+  /// **'Завершить сеанс'**
+  String get mobileSessionsRevoke;
+
+  /// No description provided for @mobileSessionsActionFailed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось обновить сеансы'**
+  String get mobileSessionsActionFailed;
 
   /// No description provided for @calendarTypeDocuments.
   ///
@@ -1999,7 +2119,7 @@ abstract class AppLocalizations {
   /// No description provided for @attendanceExcusedCount.
   ///
   /// In ru, this message translates to:
-  /// **'Уважительно'**
+  /// **'По уважительной причине'**
   String get attendanceExcusedCount;
 
   /// No description provided for @attendanceMadeUpCount.
@@ -2121,6 +2241,2796 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'{week}-я неделя'**
   String attendanceWeek(int week);
+
+  /// No description provided for @studentUiRetry.
+  ///
+  /// In ru, this message translates to:
+  /// **'Повторить'**
+  String get studentUiRetry;
+
+  /// No description provided for @studentUiCancel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отмена'**
+  String get studentUiCancel;
+
+  /// No description provided for @studentUiSave.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сохранить'**
+  String get studentUiSave;
+
+  /// No description provided for @studentUiClose.
+  ///
+  /// In ru, this message translates to:
+  /// **'Закрыть'**
+  String get studentUiClose;
+
+  /// No description provided for @studentUiEdit.
+  ///
+  /// In ru, this message translates to:
+  /// **'Редактировать'**
+  String get studentUiEdit;
+
+  /// No description provided for @studentUiShow.
+  ///
+  /// In ru, this message translates to:
+  /// **'Показать'**
+  String get studentUiShow;
+
+  /// No description provided for @studentUiHide.
+  ///
+  /// In ru, this message translates to:
+  /// **'Скрыть'**
+  String get studentUiHide;
+
+  /// No description provided for @studentUiDelete.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить'**
+  String get studentUiDelete;
+
+  /// No description provided for @studentUiSend.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отправить'**
+  String get studentUiSend;
+
+  /// No description provided for @studentUiUnspecified.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не указано'**
+  String get studentUiUnspecified;
+
+  /// No description provided for @studentUiNotSpecified.
+  ///
+  /// In ru, this message translates to:
+  /// **'не указано'**
+  String get studentUiNotSpecified;
+
+  /// No description provided for @studentUiNotSpecifiedMasculine.
+  ///
+  /// In ru, this message translates to:
+  /// **'не указан'**
+  String get studentUiNotSpecifiedMasculine;
+
+  /// No description provided for @studentUiNotFilled.
+  ///
+  /// In ru, this message translates to:
+  /// **'не заполнено'**
+  String get studentUiNotFilled;
+
+  /// No description provided for @studentUiNotAssigned.
+  ///
+  /// In ru, this message translates to:
+  /// **'не назначена'**
+  String get studentUiNotAssigned;
+
+  /// No description provided for @studentUiPersonalData.
+  ///
+  /// In ru, this message translates to:
+  /// **'Личные данные'**
+  String get studentUiPersonalData;
+
+  /// No description provided for @studentUiPersonalSummary.
+  ///
+  /// In ru, this message translates to:
+  /// **'ИИН, дата рождения, гражданство и др.'**
+  String get studentUiPersonalSummary;
+
+  /// No description provided for @studentUiContacts.
+  ///
+  /// In ru, this message translates to:
+  /// **'Контакты'**
+  String get studentUiContacts;
+
+  /// No description provided for @studentUiContactsSummary.
+  ///
+  /// In ru, this message translates to:
+  /// **'Телефон, почта и доп. контакты'**
+  String get studentUiContactsSummary;
+
+  /// No description provided for @studentUiIdentityDocument.
+  ///
+  /// In ru, this message translates to:
+  /// **'Документ, удостоверяющий личность'**
+  String get studentUiIdentityDocument;
+
+  /// No description provided for @studentUiIdentitySummary.
+  ///
+  /// In ru, this message translates to:
+  /// **'Номер, серия, кем и когда выдан'**
+  String get studentUiIdentitySummary;
+
+  /// No description provided for @studentUiStudy.
+  ///
+  /// In ru, this message translates to:
+  /// **'Учёба'**
+  String get studentUiStudy;
+
+  /// No description provided for @studentUiStudySummary.
+  ///
+  /// In ru, this message translates to:
+  /// **'Программа, форма обучения, год поступления'**
+  String get studentUiStudySummary;
+
+  /// No description provided for @studentUiEditUsername.
+  ///
+  /// In ru, this message translates to:
+  /// **'Изменить логин'**
+  String get studentUiEditUsername;
+
+  /// No description provided for @studentUiUsername.
+  ///
+  /// In ru, this message translates to:
+  /// **'Логин'**
+  String get studentUiUsername;
+
+  /// No description provided for @studentUiPhone.
+  ///
+  /// In ru, this message translates to:
+  /// **'Телефон'**
+  String get studentUiPhone;
+
+  /// No description provided for @studentUiFullName.
+  ///
+  /// In ru, this message translates to:
+  /// **'ФИО'**
+  String get studentUiFullName;
+
+  /// No description provided for @studentUiIin.
+  ///
+  /// In ru, this message translates to:
+  /// **'ИИН'**
+  String get studentUiIin;
+
+  /// No description provided for @studentUiNumber.
+  ///
+  /// In ru, this message translates to:
+  /// **'номер'**
+  String get studentUiNumber;
+
+  /// No description provided for @studentUiReportError.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сообщить об ошибке'**
+  String get studentUiReportError;
+
+  /// No description provided for @studentUiLatinNames.
+  ///
+  /// In ru, this message translates to:
+  /// **'Имя латиницей, как в документе'**
+  String get studentUiLatinNames;
+
+  /// No description provided for @studentUiLastName.
+  ///
+  /// In ru, this message translates to:
+  /// **'Фамилия'**
+  String get studentUiLastName;
+
+  /// No description provided for @studentUiFirstName.
+  ///
+  /// In ru, this message translates to:
+  /// **'Имя'**
+  String get studentUiFirstName;
+
+  /// No description provided for @studentUiMiddleName.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отчество'**
+  String get studentUiMiddleName;
+
+  /// No description provided for @studentUiLatinNameHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Латинские буквы, как в документе. Пустое поле уберёт значение.'**
+  String get studentUiLatinNameHint;
+
+  /// No description provided for @studentUiLatinHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Латинские буквы. Пустое поле уберёт значение.'**
+  String get studentUiLatinHint;
+
+  /// No description provided for @studentUiPreviousNames.
+  ///
+  /// In ru, this message translates to:
+  /// **'Прежние имя и фамилия'**
+  String get studentUiPreviousNames;
+
+  /// No description provided for @studentUiPreviousLastName.
+  ///
+  /// In ru, this message translates to:
+  /// **'Прежняя фамилия'**
+  String get studentUiPreviousLastName;
+
+  /// No description provided for @studentUiPreviousFirstName.
+  ///
+  /// In ru, this message translates to:
+  /// **'Прежнее имя'**
+  String get studentUiPreviousFirstName;
+
+  /// No description provided for @studentUiPreviousMiddleName.
+  ///
+  /// In ru, this message translates to:
+  /// **'Прежнее отчество'**
+  String get studentUiPreviousMiddleName;
+
+  /// No description provided for @studentUiBasic.
+  ///
+  /// In ru, this message translates to:
+  /// **'Основное'**
+  String get studentUiBasic;
+
+  /// No description provided for @studentUiBirthDate.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дата рождения'**
+  String get studentUiBirthDate;
+
+  /// No description provided for @studentUiSex.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пол'**
+  String get studentUiSex;
+
+  /// No description provided for @studentUiNationality.
+  ///
+  /// In ru, this message translates to:
+  /// **'Национальность'**
+  String get studentUiNationality;
+
+  /// No description provided for @studentUiCitizenship.
+  ///
+  /// In ru, this message translates to:
+  /// **'Гражданство'**
+  String get studentUiCitizenship;
+
+  /// No description provided for @studentUiMaritalStatus.
+  ///
+  /// In ru, this message translates to:
+  /// **'Семейное положение'**
+  String get studentUiMaritalStatus;
+
+  /// No description provided for @studentUiArrivalBirthplace.
+  ///
+  /// In ru, this message translates to:
+  /// **'Приезд и место рождения'**
+  String get studentUiArrivalBirthplace;
+
+  /// No description provided for @studentUiArrivalFrom.
+  ///
+  /// In ru, this message translates to:
+  /// **'Откуда прибыл(а)'**
+  String get studentUiArrivalFrom;
+
+  /// No description provided for @studentUiArrivalCountry.
+  ///
+  /// In ru, this message translates to:
+  /// **'Страна приезда'**
+  String get studentUiArrivalCountry;
+
+  /// No description provided for @studentUiArrivalRegion.
+  ///
+  /// In ru, this message translates to:
+  /// **'Регион приезда'**
+  String get studentUiArrivalRegion;
+
+  /// No description provided for @studentUiBirthplace.
+  ///
+  /// In ru, this message translates to:
+  /// **'Место рождения'**
+  String get studentUiBirthplace;
+
+  /// No description provided for @studentUiBornAbroad.
+  ///
+  /// In ru, this message translates to:
+  /// **'Родился(ась) за рубежом'**
+  String get studentUiBornAbroad;
+
+  /// No description provided for @studentUiRegistration.
+  ///
+  /// In ru, this message translates to:
+  /// **'Прописка'**
+  String get studentUiRegistration;
+
+  /// No description provided for @studentUiLocality.
+  ///
+  /// In ru, this message translates to:
+  /// **'Населённый пункт'**
+  String get studentUiLocality;
+
+  /// No description provided for @studentUiAddress.
+  ///
+  /// In ru, this message translates to:
+  /// **'Адрес'**
+  String get studentUiAddress;
+
+  /// No description provided for @studentUiLatinOnly.
+  ///
+  /// In ru, this message translates to:
+  /// **'Только латинские буквы'**
+  String get studentUiLatinOnly;
+
+  /// No description provided for @studentUiClearValueHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пустое поле уберёт значение.'**
+  String get studentUiClearValueHint;
+
+  /// No description provided for @studentUiNoReferenceValues.
+  ///
+  /// In ru, this message translates to:
+  /// **'В справочнике нет значений.'**
+  String get studentUiNoReferenceValues;
+
+  /// No description provided for @studentUiReferenceLoadFailed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось загрузить справочник.'**
+  String get studentUiReferenceLoadFailed;
+
+  /// No description provided for @studentUiDocumentNumber.
+  ///
+  /// In ru, this message translates to:
+  /// **'Номер документа'**
+  String get studentUiDocumentNumber;
+
+  /// No description provided for @studentUiNumberEmptyHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пустое поле оставит номер не указанным.'**
+  String get studentUiNumberEmptyHint;
+
+  /// No description provided for @studentUiDeleteNumber.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить номер'**
+  String get studentUiDeleteNumber;
+
+  /// No description provided for @studentUiCardNotLoaded.
+  ///
+  /// In ru, this message translates to:
+  /// **'Анкета ещё не загружена.'**
+  String get studentUiCardNotLoaded;
+
+  /// No description provided for @studentUiDocument.
+  ///
+  /// In ru, this message translates to:
+  /// **'Документ'**
+  String get studentUiDocument;
+
+  /// No description provided for @studentUiDocumentUnavailable.
+  ///
+  /// In ru, this message translates to:
+  /// **'Документ сейчас недоступен: на сервере не настроен ключ данных.'**
+  String get studentUiDocumentUnavailable;
+
+  /// No description provided for @studentUiDocumentKind.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вид документа'**
+  String get studentUiDocumentKind;
+
+  /// No description provided for @studentUiSeries.
+  ///
+  /// In ru, this message translates to:
+  /// **'Серия'**
+  String get studentUiSeries;
+
+  /// No description provided for @studentUiIssueDate.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дата выдачи'**
+  String get studentUiIssueDate;
+
+  /// No description provided for @studentUiValidUntil.
+  ///
+  /// In ru, this message translates to:
+  /// **'Действует до'**
+  String get studentUiValidUntil;
+
+  /// No description provided for @studentUiIssuer.
+  ///
+  /// In ru, this message translates to:
+  /// **'Кем выдан'**
+  String get studentUiIssuer;
+
+  /// No description provided for @studentUiOtherIssuer.
+  ///
+  /// In ru, this message translates to:
+  /// **'Кем выдан, если нет в списке'**
+  String get studentUiOtherIssuer;
+
+  /// No description provided for @studentUiPrimaryContacts.
+  ///
+  /// In ru, this message translates to:
+  /// **'Основные контакты'**
+  String get studentUiPrimaryContacts;
+
+  /// No description provided for @studentUiEmail.
+  ///
+  /// In ru, this message translates to:
+  /// **'Электронная почта'**
+  String get studentUiEmail;
+
+  /// No description provided for @studentUiAdditionalEmail.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дополнительная почта'**
+  String get studentUiAdditionalEmail;
+
+  /// No description provided for @studentUiAdditionalPhone.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дополнительный телефон'**
+  String get studentUiAdditionalPhone;
+
+  /// No description provided for @studentUiAdditionalPhoneHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Например, +7XXXXXXXXXX. Пустое поле уберёт номер.'**
+  String get studentUiAdditionalPhoneHint;
+
+  /// No description provided for @studentUiHomePhone.
+  ///
+  /// In ru, this message translates to:
+  /// **'Домашний телефон'**
+  String get studentUiHomePhone;
+
+  /// No description provided for @studentUiResidence.
+  ///
+  /// In ru, this message translates to:
+  /// **'Место проживания'**
+  String get studentUiResidence;
+
+  /// No description provided for @studentUiSocialNetworks.
+  ///
+  /// In ru, this message translates to:
+  /// **'Социальные сети'**
+  String get studentUiSocialNetworks;
+
+  /// No description provided for @studentUiSocialHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ник или ссылка. Пустое поле уберёт значение.'**
+  String get studentUiSocialHint;
+
+  /// No description provided for @studentUiContactPersons.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дополнительные контактные лица'**
+  String get studentUiContactPersons;
+
+  /// No description provided for @studentUiNoContactPersons.
+  ///
+  /// In ru, this message translates to:
+  /// **'Контактные лица пока не добавлены'**
+  String get studentUiNoContactPersons;
+
+  /// No description provided for @studentUiContactLimit.
+  ///
+  /// In ru, this message translates to:
+  /// **'Уже добавлено 8 контактных лиц.'**
+  String get studentUiContactLimit;
+
+  /// No description provided for @studentUiAddContactPerson.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить контактное лицо'**
+  String get studentUiAddContactPerson;
+
+  /// No description provided for @studentUiGrant.
+  ///
+  /// In ru, this message translates to:
+  /// **'Грант'**
+  String get studentUiGrant;
+
+  /// No description provided for @studentUiPaid.
+  ///
+  /// In ru, this message translates to:
+  /// **'Платное обучение'**
+  String get studentUiPaid;
+
+  /// No description provided for @studentUiProgram.
+  ///
+  /// In ru, this message translates to:
+  /// **'Образовательная программа'**
+  String get studentUiProgram;
+
+  /// No description provided for @studentUiProgramCode.
+  ///
+  /// In ru, this message translates to:
+  /// **'Код программы'**
+  String get studentUiProgramCode;
+
+  /// No description provided for @studentUiProgramGroup.
+  ///
+  /// In ru, this message translates to:
+  /// **'Группа образовательных программ'**
+  String get studentUiProgramGroup;
+
+  /// No description provided for @studentUiDegree.
+  ///
+  /// In ru, this message translates to:
+  /// **'Академическая степень'**
+  String get studentUiDegree;
+
+  /// No description provided for @studentUiGroup.
+  ///
+  /// In ru, this message translates to:
+  /// **'Группа'**
+  String get studentUiGroup;
+
+  /// No description provided for @studentUiCourseYear.
+  ///
+  /// In ru, this message translates to:
+  /// **'Курс'**
+  String get studentUiCourseYear;
+
+  /// No description provided for @studentUiLanguageOfInstruction.
+  ///
+  /// In ru, this message translates to:
+  /// **'Язык обучения'**
+  String get studentUiLanguageOfInstruction;
+
+  /// No description provided for @studentUiStudyMode.
+  ///
+  /// In ru, this message translates to:
+  /// **'Форма обучения'**
+  String get studentUiStudyMode;
+
+  /// No description provided for @studentUiFunding.
+  ///
+  /// In ru, this message translates to:
+  /// **'Форма оплаты'**
+  String get studentUiFunding;
+
+  /// No description provided for @studentUiAdmissionDate.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дата поступления'**
+  String get studentUiAdmissionDate;
+
+  /// No description provided for @studentUiAdmissionYear.
+  ///
+  /// In ru, this message translates to:
+  /// **'Учебный год поступления'**
+  String get studentUiAdmissionYear;
+
+  /// No description provided for @studentUiDormitory.
+  ///
+  /// In ru, this message translates to:
+  /// **'Общежитие'**
+  String get studentUiDormitory;
+
+  /// No description provided for @studentUiEditDormitory.
+  ///
+  /// In ru, this message translates to:
+  /// **'Указать про общежитие'**
+  String get studentUiEditDormitory;
+
+  /// No description provided for @studentUiCardLoadFailed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось загрузить анкету.'**
+  String get studentUiCardLoadFailed;
+
+  /// No description provided for @studentUiYourNotes.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ваши обращения'**
+  String get studentUiYourNotes;
+
+  /// No description provided for @studentUiWaitingReply.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ждёт ответа учебного отдела'**
+  String get studentUiWaitingReply;
+
+  /// No description provided for @studentUiClosedNoReply.
+  ///
+  /// In ru, this message translates to:
+  /// **'Закрыто без ответа'**
+  String get studentUiClosedNoReply;
+
+  /// No description provided for @studentUiRevealFailed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось показать значение.'**
+  String get studentUiRevealFailed;
+
+  /// No description provided for @studentUiDescribeError.
+  ///
+  /// In ru, this message translates to:
+  /// **'Опишите ошибку: минимум 5 символов.'**
+  String get studentUiDescribeError;
+
+  /// No description provided for @studentUiMaxNoteLength.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не больше 1000 символов.'**
+  String get studentUiMaxNoteLength;
+
+  /// No description provided for @studentUiNoteSent.
+  ///
+  /// In ru, this message translates to:
+  /// **'Обращение отправлено в учебный отдел.'**
+  String get studentUiNoteSent;
+
+  /// No description provided for @studentUiNoteHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Опишите, какое поле указано неверно. Обращение получит учебный отдел.'**
+  String get studentUiNoteHint;
+
+  /// No description provided for @studentUiNoteExample.
+  ///
+  /// In ru, this message translates to:
+  /// **'Например: неверная дата рождения или фамилия'**
+  String get studentUiNoteExample;
+
+  /// No description provided for @studentUiDormitoryQuestion.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нужно ли вам место в общежитии?'**
+  String get studentUiDormitoryQuestion;
+
+  /// No description provided for @studentUiNeeded.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нуждаюсь'**
+  String get studentUiNeeded;
+
+  /// No description provided for @studentUiNotNeeded.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не нуждаюсь'**
+  String get studentUiNotNeeded;
+
+  /// No description provided for @studentUiUsernameHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Минимум 4 символа: латинские буквы, цифры, точка, _ или -'**
+  String get studentUiUsernameHint;
+
+  /// No description provided for @studentUiUsernameShort.
+  ///
+  /// In ru, this message translates to:
+  /// **'Минимум 4 символа'**
+  String get studentUiUsernameShort;
+
+  /// No description provided for @studentUiUsernameInvalid.
+  ///
+  /// In ru, this message translates to:
+  /// **'Только латиница, цифры и . _ -'**
+  String get studentUiUsernameInvalid;
+
+  /// No description provided for @studentUiUsernameTaken.
+  ///
+  /// In ru, this message translates to:
+  /// **'Этот логин уже занят'**
+  String get studentUiUsernameTaken;
+
+  /// No description provided for @studentUiTimeout.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сервер не ответил вовремя'**
+  String get studentUiTimeout;
+
+  /// No description provided for @studentUiConnection.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет соединения с сервером'**
+  String get studentUiConnection;
+
+  /// No description provided for @studentUiSaveUsernameFailed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось сохранить логин'**
+  String get studentUiSaveUsernameFailed;
+
+  /// No description provided for @studentUiInvalidEmail.
+  ///
+  /// In ru, this message translates to:
+  /// **'Некорректный адрес почты'**
+  String get studentUiInvalidEmail;
+
+  /// No description provided for @studentUiContactChanged.
+  ///
+  /// In ru, this message translates to:
+  /// **'Это контактное лицо уже изменено. Откройте список ещё раз.'**
+  String get studentUiContactChanged;
+
+  /// No description provided for @studentUiEditPhone.
+  ///
+  /// In ru, this message translates to:
+  /// **'Изменить телефон'**
+  String get studentUiEditPhone;
+
+  /// No description provided for @studentUiPhoneFormat.
+  ///
+  /// In ru, this message translates to:
+  /// **'Формат: +7XXXXXXXXXX'**
+  String get studentUiPhoneFormat;
+
+  /// No description provided for @studentUiPhoneNumber.
+  ///
+  /// In ru, this message translates to:
+  /// **'Номер телефона'**
+  String get studentUiPhoneNumber;
+
+  /// No description provided for @studentUiEnterPhone.
+  ///
+  /// In ru, this message translates to:
+  /// **'Введите номер в формате +7XXXXXXXXXX'**
+  String get studentUiEnterPhone;
+
+  /// No description provided for @studentUiInvalidPhone.
+  ///
+  /// In ru, this message translates to:
+  /// **'Некорректный номер телефона'**
+  String get studentUiInvalidPhone;
+
+  /// No description provided for @studentUiSavePhoneFailed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось сохранить телефон'**
+  String get studentUiSavePhoneFailed;
+
+  /// No description provided for @studentUiEnterFullName.
+  ///
+  /// In ru, this message translates to:
+  /// **'Укажите ФИО'**
+  String get studentUiEnterFullName;
+
+  /// No description provided for @studentUiContactPerson.
+  ///
+  /// In ru, this message translates to:
+  /// **'Контактное лицо'**
+  String get studentUiContactPerson;
+
+  /// No description provided for @studentUiNewContactPerson.
+  ///
+  /// In ru, this message translates to:
+  /// **'Новое контактное лицо'**
+  String get studentUiNewContactPerson;
+
+  /// No description provided for @studentUiContactPersonHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Кем приходится, ФИО и как связаться. Остальные контакты не меняются.'**
+  String get studentUiContactPersonHint;
+
+  /// No description provided for @studentUiRelationship.
+  ///
+  /// In ru, this message translates to:
+  /// **'Кем приходится'**
+  String get studentUiRelationship;
+
+  /// No description provided for @studentUiContactMethod.
+  ///
+  /// In ru, this message translates to:
+  /// **'Телефон или другой способ связи'**
+  String get studentUiContactMethod;
+
+  /// No description provided for @studentUiOptionalChoiceHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Можно оставить «Не указано», чтобы убрать значение.'**
+  String get studentUiOptionalChoiceHint;
+
+  /// No description provided for @studentUiDateClearHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дату можно убрать: поле останется пустым.'**
+  String get studentUiDateClearHint;
+
+  /// No description provided for @studentUiChooseDate.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выбрать дату'**
+  String get studentUiChooseDate;
+
+  /// No description provided for @studentUiRemoveDate.
+  ///
+  /// In ru, this message translates to:
+  /// **'Убрать дату'**
+  String get studentUiRemoveDate;
+
+  /// No description provided for @studentUiIinLength.
+  ///
+  /// In ru, this message translates to:
+  /// **'ИИН — 12 цифр'**
+  String get studentUiIinLength;
+
+  /// No description provided for @studentUiIinEmptyHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'12 цифр. Пустое поле оставит ИИН не указанным.'**
+  String get studentUiIinEmptyHint;
+
+  /// No description provided for @studentUiDeleteIin.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить ИИН'**
+  String get studentUiDeleteIin;
+
+  /// No description provided for @studentUiLocal.
+  ///
+  /// In ru, this message translates to:
+  /// **'Местный (из этого города)'**
+  String get studentUiLocal;
+
+  /// No description provided for @studentUiCame.
+  ///
+  /// In ru, this message translates to:
+  /// **'Приехал(а) из другого города'**
+  String get studentUiCame;
+
+  /// No description provided for @studentUiYesAbroad.
+  ///
+  /// In ru, this message translates to:
+  /// **'Да, за рубежом'**
+  String get studentUiYesAbroad;
+
+  /// No description provided for @studentUiNo.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет'**
+  String get studentUiNo;
+
+  /// No description provided for @studentUiPersonalUnavailable.
+  ///
+  /// In ru, this message translates to:
+  /// **'Личные данные сейчас недоступны: на сервере не настроен ключ данных. Значения не показаны.'**
+  String get studentUiPersonalUnavailable;
+
+  /// No description provided for @studentUiPersonalVerified.
+  ///
+  /// In ru, this message translates to:
+  /// **'Учебный отдел утвердил эти данные. Самостоятельно их уже не изменить. Ошибку можно сообщить кнопкой ниже.'**
+  String get studentUiPersonalVerified;
+
+  /// No description provided for @studentUiPersonalLocked.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сейчас изменить личные данные нельзя.'**
+  String get studentUiPersonalLocked;
+
+  /// No description provided for @studentUiPersonalWaiting.
+  ///
+  /// In ru, this message translates to:
+  /// **'Обязательные поля заполнены. Анкета ждёт утверждения учебным отделом. До проверки каждое поле ещё можно исправить отдельно.'**
+  String get studentUiPersonalWaiting;
+
+  /// No description provided for @studentUiPersonalIntro.
+  ///
+  /// In ru, this message translates to:
+  /// **'Эти данные заполняете вы, каждое поле своим окном. Когда будут фамилия и имя латиницей, ИИН, дата рождения, пол, национальность и гражданство, анкета уйдёт на утверждение учебному отделу.'**
+  String get studentUiPersonalIntro;
+
+  /// No description provided for @studentUiMale.
+  ///
+  /// In ru, this message translates to:
+  /// **'Мужской'**
+  String get studentUiMale;
+
+  /// No description provided for @studentUiFemale.
+  ///
+  /// In ru, this message translates to:
+  /// **'Женский'**
+  String get studentUiFemale;
+
+  /// No description provided for @studentUiSingle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не женат / не замужем'**
+  String get studentUiSingle;
+
+  /// No description provided for @studentUiMarried.
+  ///
+  /// In ru, this message translates to:
+  /// **'Женат / замужем'**
+  String get studentUiMarried;
+
+  /// No description provided for @studentUiDivorced.
+  ///
+  /// In ru, this message translates to:
+  /// **'Разведён / разведена'**
+  String get studentUiDivorced;
+
+  /// No description provided for @studentUiWidowed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вдовец / вдова'**
+  String get studentUiWidowed;
+
+  /// No description provided for @studentUiIdentityCard.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удостоверение личности'**
+  String get studentUiIdentityCard;
+
+  /// No description provided for @studentUiPassport.
+  ///
+  /// In ru, this message translates to:
+  /// **'Паспорт'**
+  String get studentUiPassport;
+
+  /// No description provided for @studentUiResidencePermit.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вид на жительство'**
+  String get studentUiResidencePermit;
+
+  /// No description provided for @studentUiBirthCertificate.
+  ///
+  /// In ru, this message translates to:
+  /// **'Свидетельство о рождении'**
+  String get studentUiBirthCertificate;
+
+  /// No description provided for @studentUiOtherDocument.
+  ///
+  /// In ru, this message translates to:
+  /// **'Другой документ'**
+  String get studentUiOtherDocument;
+
+  /// No description provided for @studentUiMother.
+  ///
+  /// In ru, this message translates to:
+  /// **'Мама'**
+  String get studentUiMother;
+
+  /// No description provided for @studentUiFather.
+  ///
+  /// In ru, this message translates to:
+  /// **'Папа'**
+  String get studentUiFather;
+
+  /// No description provided for @studentUiGuardian.
+  ///
+  /// In ru, this message translates to:
+  /// **'Опекун'**
+  String get studentUiGuardian;
+
+  /// No description provided for @studentUiSpouse.
+  ///
+  /// In ru, this message translates to:
+  /// **'Супруг(а)'**
+  String get studentUiSpouse;
+
+  /// No description provided for @studentUiRelative.
+  ///
+  /// In ru, this message translates to:
+  /// **'Родственник'**
+  String get studentUiRelative;
+
+  /// No description provided for @studentUiOther.
+  ///
+  /// In ru, this message translates to:
+  /// **'Другое'**
+  String get studentUiOther;
+
+  /// No description provided for @studentUiPlaceProvided.
+  ///
+  /// In ru, this message translates to:
+  /// **'Место предоставлено'**
+  String get studentUiPlaceProvided;
+
+  /// No description provided for @studentUiKazakh.
+  ///
+  /// In ru, this message translates to:
+  /// **'Казахский'**
+  String get studentUiKazakh;
+
+  /// No description provided for @studentUiRussian.
+  ///
+  /// In ru, this message translates to:
+  /// **'Русский'**
+  String get studentUiRussian;
+
+  /// No description provided for @studentUiEnglish.
+  ///
+  /// In ru, this message translates to:
+  /// **'Английский'**
+  String get studentUiEnglish;
+
+  /// No description provided for @studentUiEmptyRecord.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не заполнено'**
+  String get studentUiEmptyRecord;
+
+  /// No description provided for @studentUiIncompleteRecord.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заполнено частично'**
+  String get studentUiIncompleteRecord;
+
+  /// No description provided for @studentUiWaitingRecord.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ждёт утверждения учебным отделом'**
+  String get studentUiWaitingRecord;
+
+  /// No description provided for @studentUiVerifiedRecord.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверено учебным отделом'**
+  String get studentUiVerifiedRecord;
+
+  /// No description provided for @studentUiSyllabusModule.
+  ///
+  /// In ru, this message translates to:
+  /// **'УМКД'**
+  String get studentUiSyllabusModule;
+
+  /// No description provided for @studentUiSyllabiSubtitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Силлабусы дисциплин'**
+  String get studentUiSyllabiSubtitle;
+
+  /// No description provided for @studentUiSyllabiLoadFailed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось загрузить силлабусы'**
+  String get studentUiSyllabiLoadFailed;
+
+  /// No description provided for @studentUiNoSyllabi.
+  ///
+  /// In ru, this message translates to:
+  /// **'Силлабусы не найдены'**
+  String get studentUiNoSyllabi;
+
+  /// No description provided for @studentUiSubject.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дисциплина'**
+  String get studentUiSubject;
+
+  /// No description provided for @studentUiSyllabusNotCreated.
+  ///
+  /// In ru, this message translates to:
+  /// **'Силлабус для этой дисциплины ещё не создан'**
+  String get studentUiSyllabusNotCreated;
+
+  /// No description provided for @studentUiChooseEnrollment.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выберите тип зачисления'**
+  String get studentUiChooseEnrollment;
+
+  /// No description provided for @studentUiGeneralInfo.
+  ///
+  /// In ru, this message translates to:
+  /// **'Общие сведения'**
+  String get studentUiGeneralInfo;
+
+  /// No description provided for @studentUiCurriculumExtract.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выписка из учебного плана'**
+  String get studentUiCurriculumExtract;
+
+  /// No description provided for @studentUiTeachers.
+  ///
+  /// In ru, this message translates to:
+  /// **'Преподаватели'**
+  String get studentUiTeachers;
+
+  /// No description provided for @studentUiTeacher.
+  ///
+  /// In ru, this message translates to:
+  /// **'Преподаватель'**
+  String get studentUiTeacher;
+
+  /// No description provided for @studentUiSyllabusAuthor.
+  ///
+  /// In ru, this message translates to:
+  /// **'Автор силлабуса'**
+  String get studentUiSyllabusAuthor;
+
+  /// No description provided for @studentUiLearningOutcomes.
+  ///
+  /// In ru, this message translates to:
+  /// **'Результаты обучения'**
+  String get studentUiLearningOutcomes;
+
+  /// No description provided for @studentUiLearningOutcome.
+  ///
+  /// In ru, this message translates to:
+  /// **'Результат обучения'**
+  String get studentUiLearningOutcome;
+
+  /// No description provided for @studentUiAssessment.
+  ///
+  /// In ru, this message translates to:
+  /// **'Оценивание'**
+  String get studentUiAssessment;
+
+  /// No description provided for @studentUiLiterature.
+  ///
+  /// In ru, this message translates to:
+  /// **'Литература'**
+  String get studentUiLiterature;
+
+  /// No description provided for @studentUiExtraInfo.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дополнительные сведения'**
+  String get studentUiExtraInfo;
+
+  /// No description provided for @studentUiTopicPlan.
+  ///
+  /// In ru, this message translates to:
+  /// **'Тематический план'**
+  String get studentUiTopicPlan;
+
+  /// No description provided for @studentUiSyllabusHeading.
+  ///
+  /// In ru, this message translates to:
+  /// **'СИЛЛАБУС'**
+  String get studentUiSyllabusHeading;
+
+  /// No description provided for @studentUiCredits.
+  ///
+  /// In ru, this message translates to:
+  /// **'Кредиты'**
+  String get studentUiCredits;
+
+  /// No description provided for @studentUiDeliveryFormat.
+  ///
+  /// In ru, this message translates to:
+  /// **'Формат обучения'**
+  String get studentUiDeliveryFormat;
+
+  /// No description provided for @studentUiStatus.
+  ///
+  /// In ru, this message translates to:
+  /// **'Статус'**
+  String get studentUiStatus;
+
+  /// No description provided for @studentUiVersion.
+  ///
+  /// In ru, this message translates to:
+  /// **'Версия'**
+  String get studentUiVersion;
+
+  /// No description provided for @studentUiPrerequisites.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пререквизиты'**
+  String get studentUiPrerequisites;
+
+  /// No description provided for @studentUiPostrequisites.
+  ///
+  /// In ru, this message translates to:
+  /// **'Постреквизиты'**
+  String get studentUiPostrequisites;
+
+  /// No description provided for @studentUiCourseAim.
+  ///
+  /// In ru, this message translates to:
+  /// **'Цель и задачи дисциплины'**
+  String get studentUiCourseAim;
+
+  /// No description provided for @studentUiCourseDescription.
+  ///
+  /// In ru, this message translates to:
+  /// **'Описание дисциплины'**
+  String get studentUiCourseDescription;
+
+  /// No description provided for @studentUiCompetencies.
+  ///
+  /// In ru, this message translates to:
+  /// **'Компетенции'**
+  String get studentUiCompetencies;
+
+  /// No description provided for @studentUiAssessmentMethods.
+  ///
+  /// In ru, this message translates to:
+  /// **'Методы оценивания'**
+  String get studentUiAssessmentMethods;
+
+  /// No description provided for @studentUiResearchTasks.
+  ///
+  /// In ru, this message translates to:
+  /// **'Задания по исследовательским навыкам'**
+  String get studentUiResearchTasks;
+
+  /// No description provided for @studentUiTeachingApproaches.
+  ///
+  /// In ru, this message translates to:
+  /// **'Методы и подходы к обучению'**
+  String get studentUiTeachingApproaches;
+
+  /// No description provided for @studentUiSpecialNeeds.
+  ///
+  /// In ru, this message translates to:
+  /// **'Поддержка обучающихся с особыми потребностями'**
+  String get studentUiSpecialNeeds;
+
+  /// No description provided for @studentUiCoursePolicy.
+  ///
+  /// In ru, this message translates to:
+  /// **'Политика курса'**
+  String get studentUiCoursePolicy;
+
+  /// No description provided for @studentUiExtract.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выписка'**
+  String get studentUiExtract;
+
+  /// No description provided for @studentUiLectures.
+  ///
+  /// In ru, this message translates to:
+  /// **'Лекции'**
+  String get studentUiLectures;
+
+  /// No description provided for @studentUiPractice.
+  ///
+  /// In ru, this message translates to:
+  /// **'Практика'**
+  String get studentUiPractice;
+
+  /// No description provided for @studentUiLabs.
+  ///
+  /// In ru, this message translates to:
+  /// **'Лабораторные'**
+  String get studentUiLabs;
+
+  /// No description provided for @studentUiLabAbbreviation.
+  ///
+  /// In ru, this message translates to:
+  /// **'Лаб.'**
+  String get studentUiLabAbbreviation;
+
+  /// No description provided for @studentUiIndependentWithTeacher.
+  ///
+  /// In ru, this message translates to:
+  /// **'СРОП'**
+  String get studentUiIndependentWithTeacher;
+
+  /// No description provided for @studentUiIndependentStudy.
+  ///
+  /// In ru, this message translates to:
+  /// **'СРО'**
+  String get studentUiIndependentStudy;
+
+  /// No description provided for @studentUiTotalHours.
+  ///
+  /// In ru, this message translates to:
+  /// **'Всего часов'**
+  String get studentUiTotalHours;
+
+  /// No description provided for @studentUiMaxPoints.
+  ///
+  /// In ru, this message translates to:
+  /// **'Макс. баллы'**
+  String get studentUiMaxPoints;
+
+  /// No description provided for @studentUiPracticalClasses.
+  ///
+  /// In ru, this message translates to:
+  /// **'Практические занятия'**
+  String get studentUiPracticalClasses;
+
+  /// No description provided for @studentUiLaboratoryClasses.
+  ///
+  /// In ru, this message translates to:
+  /// **'Лабораторные занятия'**
+  String get studentUiLaboratoryClasses;
+
+  /// No description provided for @studentUiIndependentWork.
+  ///
+  /// In ru, this message translates to:
+  /// **'Самостоятельная работа (СРО)'**
+  String get studentUiIndependentWork;
+
+  /// No description provided for @studentUiTeacherGuidedWork.
+  ///
+  /// In ru, this message translates to:
+  /// **'Работа с преподавателем (СРОП)'**
+  String get studentUiTeacherGuidedWork;
+
+  /// No description provided for @studentUiOtherClasses.
+  ///
+  /// In ru, this message translates to:
+  /// **'Другие занятия'**
+  String get studentUiOtherClasses;
+
+  /// No description provided for @studentUiTeachingMethod.
+  ///
+  /// In ru, this message translates to:
+  /// **'Метод обучения'**
+  String get studentUiTeachingMethod;
+
+  /// No description provided for @studentUiDeadline.
+  ///
+  /// In ru, this message translates to:
+  /// **'Срок'**
+  String get studentUiDeadline;
+
+  /// No description provided for @studentUiSubmissionFormat.
+  ///
+  /// In ru, this message translates to:
+  /// **'Форма сдачи'**
+  String get studentUiSubmissionFormat;
+
+  /// No description provided for @studentUiHours.
+  ///
+  /// In ru, this message translates to:
+  /// **'Часы'**
+  String get studentUiHours;
+
+  /// No description provided for @studentUiUntitledTopic.
+  ///
+  /// In ru, this message translates to:
+  /// **'Тема без названия'**
+  String get studentUiUntitledTopic;
+
+  /// No description provided for @studentUiResource.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ресурс'**
+  String get studentUiResource;
+
+  /// No description provided for @studentUiTopicMaterial.
+  ///
+  /// In ru, this message translates to:
+  /// **'Материал к теме'**
+  String get studentUiTopicMaterial;
+
+  /// No description provided for @studentUiOpenMaterial.
+  ///
+  /// In ru, this message translates to:
+  /// **'Открыть материал'**
+  String get studentUiOpenMaterial;
+
+  /// No description provided for @studentUiLinkFailed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось открыть ссылку'**
+  String get studentUiLinkFailed;
+
+  /// No description provided for @studentUiSyllabusExpired.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сессия истекла. Войдите в приложение заново.'**
+  String get studentUiSyllabusExpired;
+
+  /// No description provided for @studentUiSyllabusForbidden.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет доступа к этому силлабусу.'**
+  String get studentUiSyllabusForbidden;
+
+  /// No description provided for @studentUiSyllabusNotFound.
+  ///
+  /// In ru, this message translates to:
+  /// **'Силлабус не найден. Возможно, он был удалён или перемещён.'**
+  String get studentUiSyllabusNotFound;
+
+  /// No description provided for @studentUiServerUnavailable.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сервер временно недоступен. Попробуйте позже.'**
+  String get studentUiServerUnavailable;
+
+  /// No description provided for @studentUiRequestRejected.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сервер не смог выполнить запрос.'**
+  String get studentUiRequestRejected;
+
+  /// No description provided for @studentUiNoInternet.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет соединения с сервером. Проверьте интернет.'**
+  String get studentUiNoInternet;
+
+  /// No description provided for @studentUiRequestTimeout.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сервер не ответил вовремя. Повторите попытку.'**
+  String get studentUiRequestTimeout;
+
+  /// No description provided for @studentUiRequestCancelled.
+  ///
+  /// In ru, this message translates to:
+  /// **'Запрос был отменён. Повторите попытку.'**
+  String get studentUiRequestCancelled;
+
+  /// No description provided for @studentUiInvalidResponse.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сервер вернул некорректные данные.'**
+  String get studentUiInvalidResponse;
+
+  /// No description provided for @studentUiSyllabusLoadFailed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось загрузить силлабус.'**
+  String get studentUiSyllabusLoadFailed;
+
+  /// No description provided for @studentUiSectionEmpty.
+  ///
+  /// In ru, this message translates to:
+  /// **'В этом разделе пока нет данных'**
+  String get studentUiSectionEmpty;
+
+  /// No description provided for @studentUiInPerson.
+  ///
+  /// In ru, this message translates to:
+  /// **'Очно'**
+  String get studentUiInPerson;
+
+  /// No description provided for @studentUiRemote.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дистанционно'**
+  String get studentUiRemote;
+
+  /// No description provided for @studentUiBlended.
+  ///
+  /// In ru, this message translates to:
+  /// **'Смешанный'**
+  String get studentUiBlended;
+
+  /// No description provided for @studentUiDraft.
+  ///
+  /// In ru, this message translates to:
+  /// **'Черновик'**
+  String get studentUiDraft;
+
+  /// No description provided for @studentUiUnderReview.
+  ///
+  /// In ru, this message translates to:
+  /// **'На проверке'**
+  String get studentUiUnderReview;
+
+  /// No description provided for @studentUiApproved.
+  ///
+  /// In ru, this message translates to:
+  /// **'Утверждён'**
+  String get studentUiApproved;
+
+  /// No description provided for @studentUiReturned.
+  ///
+  /// In ru, this message translates to:
+  /// **'Возвращён'**
+  String get studentUiReturned;
+
+  /// No description provided for @studentUiArchived.
+  ///
+  /// In ru, this message translates to:
+  /// **'В архиве'**
+  String get studentUiArchived;
+
+  /// No description provided for @studentUiRequiredReading.
+  ///
+  /// In ru, this message translates to:
+  /// **'Основная литература'**
+  String get studentUiRequiredReading;
+
+  /// No description provided for @studentUiFurtherReading.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дополнительная литература'**
+  String get studentUiFurtherReading;
+
+  /// No description provided for @studentUiElectronicResource.
+  ///
+  /// In ru, this message translates to:
+  /// **'Электронный ресурс'**
+  String get studentUiElectronicResource;
+
+  /// No description provided for @studentUiStudyMaterial.
+  ///
+  /// In ru, this message translates to:
+  /// **'Учебный материал'**
+  String get studentUiStudyMaterial;
+
+  /// No description provided for @studentUiLessonMaterial.
+  ///
+  /// In ru, this message translates to:
+  /// **'Материал занятия'**
+  String get studentUiLessonMaterial;
+
+  /// No description provided for @studentUiDemoMaterial.
+  ///
+  /// In ru, this message translates to:
+  /// **'ДЕМО МАТЕРИАЛ'**
+  String get studentUiDemoMaterial;
+
+  /// No description provided for @studentUiAboutMaterial.
+  ///
+  /// In ru, this message translates to:
+  /// **'О материале'**
+  String get studentUiAboutMaterial;
+
+  /// No description provided for @studentUiDemoMaterialDescription.
+  ///
+  /// In ru, this message translates to:
+  /// **'Это пример оформления учебного материала. Здесь появятся конспект, материалы преподавателя и ссылки из силлабуса. Сейчас содержание заполнено демонстрационным текстом.'**
+  String get studentUiDemoMaterialDescription;
+
+  /// No description provided for @studentUiLessonGoals.
+  ///
+  /// In ru, this message translates to:
+  /// **'Цели занятия'**
+  String get studentUiLessonGoals;
+
+  /// No description provided for @studentUiGoalConcepts.
+  ///
+  /// In ru, this message translates to:
+  /// **'Разобраться в основных понятиях и терминах темы.'**
+  String get studentUiGoalConcepts;
+
+  /// No description provided for @studentUiGoalPractice.
+  ///
+  /// In ru, this message translates to:
+  /// **'Увидеть, как теория применяется в учебной и практической работе.'**
+  String get studentUiGoalPractice;
+
+  /// No description provided for @studentUiGoalDiscussion.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подготовиться к обсуждению и проверочным вопросам.'**
+  String get studentUiGoalDiscussion;
+
+  /// No description provided for @studentUiNotes.
+  ///
+  /// In ru, this message translates to:
+  /// **'Конспект'**
+  String get studentUiNotes;
+
+  /// No description provided for @studentUiKeyIdea.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ключевая идея'**
+  String get studentUiKeyIdea;
+
+  /// No description provided for @studentUiMaterialGuideTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Как работать с материалом'**
+  String get studentUiMaterialGuideTitle;
+
+  /// No description provided for @studentUiMaterialGuide.
+  ///
+  /// In ru, this message translates to:
+  /// **'Прочитайте краткий конспект, выпишите незнакомые термины и ответьте на вопросы ниже. На занятии обсудите примеры с преподавателем и уточните спорные моменты.'**
+  String get studentUiMaterialGuide;
+
+  /// No description provided for @studentUiFromSyllabus.
+  ///
+  /// In ru, this message translates to:
+  /// **'Из силлабуса'**
+  String get studentUiFromSyllabus;
+
+  /// No description provided for @studentUiCheckYourself.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверьте себя'**
+  String get studentUiCheckYourself;
+
+  /// No description provided for @studentUiQuestionConcepts.
+  ///
+  /// In ru, this message translates to:
+  /// **'Какие понятия в этой теме являются основными?'**
+  String get studentUiQuestionConcepts;
+
+  /// No description provided for @studentUiQuestionExample.
+  ///
+  /// In ru, this message translates to:
+  /// **'Как объяснить идею темы на собственном примере?'**
+  String get studentUiQuestionExample;
+
+  /// No description provided for @studentUiQuestionFurther.
+  ///
+  /// In ru, this message translates to:
+  /// **'Какие вопросы требуют дополнительного изучения?'**
+  String get studentUiQuestionFurther;
+
+  /// No description provided for @studentUiAssignment.
+  ///
+  /// In ru, this message translates to:
+  /// **'Задание'**
+  String get studentUiAssignment;
+
+  /// No description provided for @studentUiDemoAssignment.
+  ///
+  /// In ru, this message translates to:
+  /// **'Составьте краткий план темы и запишите три главных вывода. Подготовьте один пример для обсуждения на занятии.'**
+  String get studentUiDemoAssignment;
+
+  /// No description provided for @studentUiCurriculum.
+  ///
+  /// In ru, this message translates to:
+  /// **'Учебный план'**
+  String get studentUiCurriculum;
+
+  /// No description provided for @studentUiCurriculumLoadFailed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось загрузить учебный план'**
+  String get studentUiCurriculumLoadFailed;
+
+  /// No description provided for @studentUiCurriculumEmpty.
+  ///
+  /// In ru, this message translates to:
+  /// **'В учебном плане нет дисциплин'**
+  String get studentUiCurriculumEmpty;
+
+  /// No description provided for @studentUiSemesterEmpty.
+  ///
+  /// In ru, this message translates to:
+  /// **'В этом семестре нет дисциплин'**
+  String get studentUiSemesterEmpty;
+
+  /// No description provided for @studentUiSemesterUnspecified.
+  ///
+  /// In ru, this message translates to:
+  /// **'Семестр не указан'**
+  String get studentUiSemesterUnspecified;
+
+  /// No description provided for @studentUiCurrentSemester.
+  ///
+  /// In ru, this message translates to:
+  /// **'Текущий семестр'**
+  String get studentUiCurrentSemester;
+
+  /// No description provided for @studentUiSyllabusNotApproved.
+  ///
+  /// In ru, this message translates to:
+  /// **'Силлабус для этой дисциплины ещё не утверждён'**
+  String get studentUiSyllabusNotApproved;
+
+  /// No description provided for @studentUiChooseSyllabus.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выберите силлабус'**
+  String get studentUiChooseSyllabus;
+
+  /// No description provided for @studentUiNavigation.
+  ///
+  /// In ru, this message translates to:
+  /// **'Основная навигация'**
+  String get studentUiNavigation;
+
+  /// No description provided for @studentUiStudentEntry.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вход в личный кабинет'**
+  String get studentUiStudentEntry;
+
+  /// No description provided for @studentUiLessonTypeUnknown.
+  ///
+  /// In ru, this message translates to:
+  /// **'Тип не указан'**
+  String get studentUiLessonTypeUnknown;
+
+  /// No description provided for @studentUiLecture.
+  ///
+  /// In ru, this message translates to:
+  /// **'Лекция'**
+  String get studentUiLecture;
+
+  /// No description provided for @studentUiLaboratory.
+  ///
+  /// In ru, this message translates to:
+  /// **'Лабораторная'**
+  String get studentUiLaboratory;
+
+  /// No description provided for @studentUiSeminar.
+  ///
+  /// In ru, this message translates to:
+  /// **'Семинар'**
+  String get studentUiSeminar;
+
+  /// No description provided for @studentUiTorchOff.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выключить фонарик'**
+  String get studentUiTorchOff;
+
+  /// No description provided for @studentUiTorchOn.
+  ///
+  /// In ru, this message translates to:
+  /// **'Включить фонарик'**
+  String get studentUiTorchOn;
+
+  /// No description provided for @studentUiPointCamera.
+  ///
+  /// In ru, this message translates to:
+  /// **'Наведите камеру на QR-код в рамке'**
+  String get studentUiPointCamera;
+
+  /// No description provided for @studentUiReferencesPartial.
+  ///
+  /// In ru, this message translates to:
+  /// **'Часть названий временно недоступна'**
+  String get studentUiReferencesPartial;
+
+  /// No description provided for @studentUiWeekDatesMissing.
+  ///
+  /// In ru, this message translates to:
+  /// **'Даты недели недоступны'**
+  String get studentUiWeekDatesMissing;
+
+  /// No description provided for @studentUiIncompleteGrid.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сервер вернул неполную календарную сетку.'**
+  String get studentUiIncompleteGrid;
+
+  /// No description provided for @studentUiEmptyDayUnconfirmed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось подтвердить пустой день'**
+  String get studentUiEmptyDayUnconfirmed;
+
+  /// No description provided for @studentUiInvalidScheduleData.
+  ///
+  /// In ru, this message translates to:
+  /// **'Часть расписания содержит некорректные данные о датах или группах.'**
+  String get studentUiInvalidScheduleData;
+
+  /// No description provided for @studentUiDayFree.
+  ///
+  /// In ru, this message translates to:
+  /// **'На выбранный день расписание свободно.'**
+  String get studentUiDayFree;
+
+  /// No description provided for @studentUiScheduleForbidden.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет доступа к расписанию'**
+  String get studentUiScheduleForbidden;
+
+  /// No description provided for @studentUiWeekUnavailable.
+  ///
+  /// In ru, this message translates to:
+  /// **'Недоступная учебная неделя'**
+  String get studentUiWeekUnavailable;
+
+  /// No description provided for @studentUiScheduleLoadFailed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось загрузить расписание'**
+  String get studentUiScheduleLoadFailed;
+
+  /// No description provided for @studentUiScheduleHttpForbidden.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сервер отклонил доступ (403).'**
+  String get studentUiScheduleHttpForbidden;
+
+  /// No description provided for @studentUiScheduleHttpInvalid.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сервер отклонил параметры запроса (400).'**
+  String get studentUiScheduleHttpInvalid;
+
+  /// No description provided for @studentUiCheckConnectionRetry.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверьте подключение и повторите попытку.'**
+  String get studentUiCheckConnectionRetry;
+
+  /// No description provided for @studentUiLessonCancelled.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отменено'**
+  String get studentUiLessonCancelled;
+
+  /// No description provided for @studentUiLessonMoved.
+  ///
+  /// In ru, this message translates to:
+  /// **'Перенесено'**
+  String get studentUiLessonMoved;
+
+  /// No description provided for @studentUiSubjectLoading.
+  ///
+  /// In ru, this message translates to:
+  /// **'Название загружается…'**
+  String get studentUiSubjectLoading;
+
+  /// No description provided for @studentUiSubjectReferencesUnavailable.
+  ///
+  /// In ru, this message translates to:
+  /// **'Справочник дисциплин недоступен'**
+  String get studentUiSubjectReferencesUnavailable;
+
+  /// No description provided for @studentUiSubjectNameMissing.
+  ///
+  /// In ru, this message translates to:
+  /// **'Название дисциплины не найдено'**
+  String get studentUiSubjectNameMissing;
+
+  /// No description provided for @studentUiRoomUnassigned.
+  ///
+  /// In ru, this message translates to:
+  /// **'Аудитория не назначена'**
+  String get studentUiRoomUnassigned;
+
+  /// No description provided for @studentUiRoomLoading.
+  ///
+  /// In ru, this message translates to:
+  /// **'Аудитория загружается…'**
+  String get studentUiRoomLoading;
+
+  /// No description provided for @studentUiRoomReferencesUnavailable.
+  ///
+  /// In ru, this message translates to:
+  /// **'Справочник аудиторий недоступен'**
+  String get studentUiRoomReferencesUnavailable;
+
+  /// No description provided for @studentUiRoomMissing.
+  ///
+  /// In ru, this message translates to:
+  /// **'Номер аудитории не найден'**
+  String get studentUiRoomMissing;
+
+  /// No description provided for @studentUiTeacherUnassigned.
+  ///
+  /// In ru, this message translates to:
+  /// **'Преподаватель не назначен'**
+  String get studentUiTeacherUnassigned;
+
+  /// No description provided for @studentUiTeacherLoading.
+  ///
+  /// In ru, this message translates to:
+  /// **'Преподаватель загружается…'**
+  String get studentUiTeacherLoading;
+
+  /// No description provided for @studentUiTeacherReferencesUnavailable.
+  ///
+  /// In ru, this message translates to:
+  /// **'Справочник преподавателей недоступен'**
+  String get studentUiTeacherReferencesUnavailable;
+
+  /// No description provided for @studentUiTeacherMissing.
+  ///
+  /// In ru, this message translates to:
+  /// **'Имя преподавателя не найдено'**
+  String get studentUiTeacherMissing;
+
+  /// No description provided for @studentUiGroupLoading.
+  ///
+  /// In ru, this message translates to:
+  /// **'Название группы загружается…'**
+  String get studentUiGroupLoading;
+
+  /// No description provided for @studentUiGroupReferencesUnavailable.
+  ///
+  /// In ru, this message translates to:
+  /// **'Справочник групп недоступен'**
+  String get studentUiGroupReferencesUnavailable;
+
+  /// No description provided for @studentUiGroupMissing.
+  ///
+  /// In ru, this message translates to:
+  /// **'Название группы не найдено'**
+  String get studentUiGroupMissing;
+
+  /// No description provided for @studentUiStudyGroup.
+  ///
+  /// In ru, this message translates to:
+  /// **'Учебная группа'**
+  String get studentUiStudyGroup;
+
+  /// No description provided for @studentUiAllSubgroups.
+  ///
+  /// In ru, this message translates to:
+  /// **' · Все активные подгруппы'**
+  String get studentUiAllSubgroups;
+
+  /// No description provided for @studentUiSubgroup.
+  ///
+  /// In ru, this message translates to:
+  /// **' · Подгруппа'**
+  String get studentUiSubgroup;
+
+  /// No description provided for @studentUiDateTime.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дата и время'**
+  String get studentUiDateTime;
+
+  /// No description provided for @studentUiRoom.
+  ///
+  /// In ru, this message translates to:
+  /// **'Аудитория'**
+  String get studentUiRoom;
+
+  /// No description provided for @studentUiStudyGroups.
+  ///
+  /// In ru, this message translates to:
+  /// **'Учебные группы'**
+  String get studentUiStudyGroups;
+
+  /// No description provided for @studentUiGroupsUnspecified.
+  ///
+  /// In ru, this message translates to:
+  /// **'Группы не указаны'**
+  String get studentUiGroupsUnspecified;
+
+  /// No description provided for @studentUiSyllabusSearching.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ищем силлабус дисциплины…'**
+  String get studentUiSyllabusSearching;
+
+  /// No description provided for @studentUiMaterialsLoadFailed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось загрузить УМКД'**
+  String get studentUiMaterialsLoadFailed;
+
+  /// No description provided for @studentUiSubjectSyllabusMissing.
+  ///
+  /// In ru, this message translates to:
+  /// **'Для этой дисциплины силлабус не найден'**
+  String get studentUiSubjectSyllabusMissing;
+
+  /// No description provided for @studentUiMultipleSyllabi.
+  ///
+  /// In ru, this message translates to:
+  /// **'Несколько вариантов. Выберите тип зачисления'**
+  String get studentUiMultipleSyllabi;
+
+  /// No description provided for @studentUiOpenSubjectSyllabus.
+  ///
+  /// In ru, this message translates to:
+  /// **'Открыть силлабус дисциплины'**
+  String get studentUiOpenSubjectSyllabus;
+
+  /// No description provided for @studentUiLoginInvalidRequest.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверьте введённые данные.'**
+  String get studentUiLoginInvalidRequest;
+
+  /// No description provided for @studentUiLoginInvalidCredentials.
+  ///
+  /// In ru, this message translates to:
+  /// **'Неверный логин или пароль.'**
+  String get studentUiLoginInvalidCredentials;
+
+  /// No description provided for @studentUiLoginForbidden.
+  ///
+  /// In ru, this message translates to:
+  /// **'Недостаточно прав для входа.'**
+  String get studentUiLoginForbidden;
+
+  /// No description provided for @studentUiLoginUnavailable.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сервис авторизации недоступен.'**
+  String get studentUiLoginUnavailable;
+
+  /// No description provided for @studentUiLoginRateLimited.
+  ///
+  /// In ru, this message translates to:
+  /// **'Слишком много попыток. Повторите вход немного позже.'**
+  String get studentUiLoginRateLimited;
+
+  /// No description provided for @studentUiLoginServer.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сервер временно недоступен. Повторите позже.'**
+  String get studentUiLoginServer;
+
+  /// No description provided for @studentUiLoginTimeout.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сервер не ответил вовремя. Проверьте сеть.'**
+  String get studentUiLoginTimeout;
+
+  /// No description provided for @studentUiLoginConnection.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет подключения к серверу UTS.'**
+  String get studentUiLoginConnection;
+
+  /// No description provided for @studentUiLoginTls.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось установить защищённое соединение.'**
+  String get studentUiLoginTls;
+
+  /// No description provided for @studentUiLoginInvalidResponse.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сервер вернул неподдерживаемый ответ.'**
+  String get studentUiLoginInvalidResponse;
+
+  /// No description provided for @studentUiLoginStudentOnly.
+  ///
+  /// In ru, this message translates to:
+  /// **'Этот раздел доступен только студенческим учётным записям.'**
+  String get studentUiLoginStudentOnly;
+
+  /// No description provided for @studentUiLoginFailed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось выполнить вход. Повторите попытку.'**
+  String get studentUiLoginFailed;
+
+  /// No description provided for @studentUiLoginTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вход в UTS'**
+  String get studentUiLoginTitle;
+
+  /// No description provided for @studentUiStudentAccount.
+  ///
+  /// In ru, this message translates to:
+  /// **'Студенческий кабинет'**
+  String get studentUiStudentAccount;
+
+  /// No description provided for @studentUiLoginDescription.
+  ///
+  /// In ru, this message translates to:
+  /// **'Используйте действующую учётную запись UTS.'**
+  String get studentUiLoginDescription;
+
+  /// No description provided for @studentUiEnterUsername.
+  ///
+  /// In ru, this message translates to:
+  /// **'Введите логин'**
+  String get studentUiEnterUsername;
+
+  /// No description provided for @studentUiPassword.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пароль'**
+  String get studentUiPassword;
+
+  /// No description provided for @studentUiShowPassword.
+  ///
+  /// In ru, this message translates to:
+  /// **'Показать пароль'**
+  String get studentUiShowPassword;
+
+  /// No description provided for @studentUiHidePassword.
+  ///
+  /// In ru, this message translates to:
+  /// **'Скрыть пароль'**
+  String get studentUiHidePassword;
+
+  /// No description provided for @studentUiEnterPassword.
+  ///
+  /// In ru, this message translates to:
+  /// **'Введите пароль'**
+  String get studentUiEnterPassword;
+
+  /// No description provided for @studentUiSignIn.
+  ///
+  /// In ru, this message translates to:
+  /// **'Войти'**
+  String get studentUiSignIn;
+
+  /// No description provided for @studentUiRetrySessionCheck.
+  ///
+  /// In ru, this message translates to:
+  /// **'Повторить проверку сессии'**
+  String get studentUiRetrySessionCheck;
+
+  /// No description provided for @studentUiLatinLastName.
+  ///
+  /// In ru, this message translates to:
+  /// **'фамилия латиницей'**
+  String get studentUiLatinLastName;
+
+  /// No description provided for @studentUiLatinFirstName.
+  ///
+  /// In ru, this message translates to:
+  /// **'имя латиницей'**
+  String get studentUiLatinFirstName;
+
+  /// No description provided for @studentUiLatinMiddleName.
+  ///
+  /// In ru, this message translates to:
+  /// **'отчество латиницей'**
+  String get studentUiLatinMiddleName;
+
+  /// No description provided for @studentUiPreviousLastNameField.
+  ///
+  /// In ru, this message translates to:
+  /// **'прежняя фамилия'**
+  String get studentUiPreviousLastNameField;
+
+  /// No description provided for @studentUiPreviousFirstNameField.
+  ///
+  /// In ru, this message translates to:
+  /// **'прежнее имя'**
+  String get studentUiPreviousFirstNameField;
+
+  /// No description provided for @studentUiPreviousMiddleNameField.
+  ///
+  /// In ru, this message translates to:
+  /// **'прежнее отчество'**
+  String get studentUiPreviousMiddleNameField;
+
+  /// No description provided for @studentUiBirthDateField.
+  ///
+  /// In ru, this message translates to:
+  /// **'дата рождения'**
+  String get studentUiBirthDateField;
+
+  /// No description provided for @studentUiSexField.
+  ///
+  /// In ru, this message translates to:
+  /// **'пол'**
+  String get studentUiSexField;
+
+  /// No description provided for @studentUiNationalityField.
+  ///
+  /// In ru, this message translates to:
+  /// **'национальность'**
+  String get studentUiNationalityField;
+
+  /// No description provided for @studentUiCitizenshipField.
+  ///
+  /// In ru, this message translates to:
+  /// **'гражданство'**
+  String get studentUiCitizenshipField;
+
+  /// No description provided for @studentUiMaritalStatusField.
+  ///
+  /// In ru, this message translates to:
+  /// **'семейное положение'**
+  String get studentUiMaritalStatusField;
+
+  /// No description provided for @studentUiArrivalCountryField.
+  ///
+  /// In ru, this message translates to:
+  /// **'страна приезда'**
+  String get studentUiArrivalCountryField;
+
+  /// No description provided for @studentUiArrivalRegionField.
+  ///
+  /// In ru, this message translates to:
+  /// **'регион приезда'**
+  String get studentUiArrivalRegionField;
+
+  /// No description provided for @studentUiBirthplaceField.
+  ///
+  /// In ru, this message translates to:
+  /// **'место рождения'**
+  String get studentUiBirthplaceField;
+
+  /// No description provided for @studentUiRegisteredLocality.
+  ///
+  /// In ru, this message translates to:
+  /// **'населённый пункт прописки'**
+  String get studentUiRegisteredLocality;
+
+  /// No description provided for @studentUiRegisteredAddress.
+  ///
+  /// In ru, this message translates to:
+  /// **'адрес прописки'**
+  String get studentUiRegisteredAddress;
+
+  /// No description provided for @studentUiDocumentKindField.
+  ///
+  /// In ru, this message translates to:
+  /// **'вид документа'**
+  String get studentUiDocumentKindField;
+
+  /// No description provided for @studentUiDocumentNumberField.
+  ///
+  /// In ru, this message translates to:
+  /// **'номер документа'**
+  String get studentUiDocumentNumberField;
+
+  /// No description provided for @studentUiSeriesField.
+  ///
+  /// In ru, this message translates to:
+  /// **'серия'**
+  String get studentUiSeriesField;
+
+  /// No description provided for @studentUiIssueDateField.
+  ///
+  /// In ru, this message translates to:
+  /// **'дата выдачи'**
+  String get studentUiIssueDateField;
+
+  /// No description provided for @studentUiValidityField.
+  ///
+  /// In ru, this message translates to:
+  /// **'срок действия'**
+  String get studentUiValidityField;
+
+  /// No description provided for @studentUiIssuerField.
+  ///
+  /// In ru, this message translates to:
+  /// **'кем выдан'**
+  String get studentUiIssuerField;
+
+  /// No description provided for @studentUiEmailField.
+  ///
+  /// In ru, this message translates to:
+  /// **'электронная почта'**
+  String get studentUiEmailField;
+
+  /// No description provided for @studentUiOtherEmailField.
+  ///
+  /// In ru, this message translates to:
+  /// **'доп. почта'**
+  String get studentUiOtherEmailField;
+
+  /// No description provided for @studentUiOtherPhoneField.
+  ///
+  /// In ru, this message translates to:
+  /// **'доп. телефон'**
+  String get studentUiOtherPhoneField;
+
+  /// No description provided for @studentUiHomePhoneField.
+  ///
+  /// In ru, this message translates to:
+  /// **'домашний телефон'**
+  String get studentUiHomePhoneField;
+
+  /// No description provided for @studentUiResidentialLocality.
+  ///
+  /// In ru, this message translates to:
+  /// **'населённый пункт проживания'**
+  String get studentUiResidentialLocality;
+
+  /// No description provided for @studentUiResidentialAddress.
+  ///
+  /// In ru, this message translates to:
+  /// **'адрес проживания'**
+  String get studentUiResidentialAddress;
+
+  /// No description provided for @studentUiContactPersonsField.
+  ///
+  /// In ru, this message translates to:
+  /// **'контактные лица'**
+  String get studentUiContactPersonsField;
+
+  /// No description provided for @studentUiDormitoryField.
+  ///
+  /// In ru, this message translates to:
+  /// **'общежитие'**
+  String get studentUiDormitoryField;
+
+  /// No description provided for @studentUiApprovalMissing.
+  ///
+  /// In ru, this message translates to:
+  /// **'{intro} Сейчас не хватает: {fields}.'**
+  String studentUiApprovalMissing(String intro, String fields);
+
+  /// No description provided for @studentUiExistingNumber.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сейчас указан {value}. Пустое поле его не меняет.'**
+  String studentUiExistingNumber(String value);
+
+  /// No description provided for @studentUiGrantType.
+  ///
+  /// In ru, this message translates to:
+  /// **'Грант: {value}'**
+  String studentUiGrantType(String value);
+
+  /// No description provided for @studentUiVerifiedOn.
+  ///
+  /// In ru, this message translates to:
+  /// **'Утверждено {date}'**
+  String studentUiVerifiedOn(String date);
+
+  /// No description provided for @studentUiReply.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ответ: {text}'**
+  String studentUiReply(String text);
+
+  /// No description provided for @studentUiMaxContacts.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не больше {count} контактных лиц.'**
+  String studentUiMaxContacts(int count);
+
+  /// No description provided for @studentUiInvalidIin.
+  ///
+  /// In ru, this message translates to:
+  /// **'Некорректный ИИН. Проверьте введённые цифры.'**
+  String get studentUiInvalidIin;
+
+  /// No description provided for @studentUiIinMismatch.
+  ///
+  /// In ru, this message translates to:
+  /// **'ИИН не соответствует дате рождения или полу. Проверьте эти данные.'**
+  String get studentUiIinMismatch;
+
+  /// No description provided for @studentUiIinTaken.
+  ///
+  /// In ru, this message translates to:
+  /// **'Этот ИИН уже указан в другой проверенной анкете.'**
+  String get studentUiIinTaken;
+
+  /// No description provided for @studentUiCheckFields.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверьте заполнение полей.'**
+  String get studentUiCheckFields;
+
+  /// No description provided for @studentUiTooManyNotes.
+  ///
+  /// In ru, this message translates to:
+  /// **'Уже отправлено три обращения. Дождитесь ответа учебного отдела.'**
+  String get studentUiTooManyNotes;
+
+  /// No description provided for @studentUiActionForbidden.
+  ///
+  /// In ru, this message translates to:
+  /// **'Недостаточно прав для этого действия.'**
+  String get studentUiActionForbidden;
+
+  /// No description provided for @studentUiSaveFailed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось сохранить. Попробуйте ещё раз.'**
+  String get studentUiSaveFailed;
+
+  /// No description provided for @studentUiInvalidFields.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверьте поля: {fields}.'**
+  String studentUiInvalidFields(String fields);
+
+  /// No description provided for @studentUiCreditCount.
+  ///
+  /// In ru, this message translates to:
+  /// **'{count, plural, one{{count} кредит} few{{count} кредита} many{{count} кредитов} other{{count} кредита}}'**
+  String studentUiCreditCount(num count);
+
+  /// No description provided for @studentUiSectionCount.
+  ///
+  /// In ru, this message translates to:
+  /// **'{count, plural, one{{count} раздел} few{{count} раздела} many{{count} разделов} other{{count} раздела}}'**
+  String studentUiSectionCount(int count);
+
+  /// No description provided for @studentUiDisciplineCount.
+  ///
+  /// In ru, this message translates to:
+  /// **'{count, plural, one{{count} дисциплина} few{{count} дисциплины} many{{count} дисциплин} other{{count} дисциплины}}'**
+  String studentUiDisciplineCount(int count);
+
+  /// No description provided for @studentUiSemesterNumber.
+  ///
+  /// In ru, this message translates to:
+  /// **'{number} семестр'**
+  String studentUiSemesterNumber(String number);
+
+  /// No description provided for @studentUiCreditValue.
+  ///
+  /// In ru, this message translates to:
+  /// **'Кредиты: {value}'**
+  String studentUiCreditValue(String value);
+
+  /// No description provided for @studentUiWeekLoadFailed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось загрузить неделю. Проверьте подключение.'**
+  String get studentUiWeekLoadFailed;
+
+  /// No description provided for @studentUiWeekHttpFailed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось загрузить неделю (HTTP {status})'**
+  String studentUiWeekHttpFailed(int status);
+
+  /// No description provided for @studentUiSemesterHeader.
+  ///
+  /// In ru, this message translates to:
+  /// **'Семестры: {value}'**
+  String studentUiSemesterHeader(String value);
+
+  /// No description provided for @studentUiVersionValue.
+  ///
+  /// In ru, this message translates to:
+  /// **'Версия {value}'**
+  String studentUiVersionValue(String value);
+
+  /// No description provided for @studentUiYearNumber.
+  ///
+  /// In ru, this message translates to:
+  /// **'{value} курс'**
+  String studentUiYearNumber(String value);
+
+  /// No description provided for @studentUiAssessmentForm.
+  ///
+  /// In ru, this message translates to:
+  /// **'Форма контроля: {value}'**
+  String studentUiAssessmentForm(String value);
+
+  /// No description provided for @studentUiWeekRange.
+  ///
+  /// In ru, this message translates to:
+  /// **'Недели {from}–{to}'**
+  String studentUiWeekRange(String from, String to);
+
+  /// No description provided for @studentUiWeekNumber.
+  ///
+  /// In ru, this message translates to:
+  /// **'{value}-я неделя'**
+  String studentUiWeekNumber(String value);
+
+  /// No description provided for @studentUiHourValue.
+  ///
+  /// In ru, this message translates to:
+  /// **'{value} ч.'**
+  String studentUiHourValue(String value);
+
+  /// No description provided for @studentUiSemesterCredits.
+  ///
+  /// In ru, this message translates to:
+  /// **'{semester} · {credits}'**
+  String studentUiSemesterCredits(String semester, String credits);
+
+  /// No description provided for @studentUiVariant.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вариант {number}'**
+  String studentUiVariant(String number);
+
+  /// No description provided for @studentUiTopicOverview.
+  ///
+  /// In ru, this message translates to:
+  /// **'Тема «{title}» рассматривается через основные определения, примеры и последовательность работы. Сначала изучите понятия, затем сопоставьте подходы и сформулируйте собственный вывод.'**
+  String studentUiTopicOverview(String title);
+
+  /// No description provided for @studentUiDeadlineValue.
+  ///
+  /// In ru, this message translates to:
+  /// **'Срок: {value}'**
+  String studentUiDeadlineValue(String value);
+
+  /// No description provided for @studentUiSyllabusNumber.
+  ///
+  /// In ru, this message translates to:
+  /// **'Силлабус {number}'**
+  String studentUiSyllabusNumber(String number);
+
+  /// No description provided for @studentUiToday.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сегодня'**
+  String get studentUiToday;
+
+  /// No description provided for @studentUiTomorrow.
+  ///
+  /// In ru, this message translates to:
+  /// **'Завтра'**
+  String get studentUiTomorrow;
+
+  /// No description provided for @studentUiLessonSlot.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пара №{number}'**
+  String studentUiLessonSlot(String number);
+
+  /// No description provided for @studentUiCurriculumSubtitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дисциплины и часы'**
+  String get studentUiCurriculumSubtitle;
+
+  /// No description provided for @acTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Академический календарь'**
+  String get acTitle;
+
+  /// No description provided for @acSubtitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Периоды и важные даты'**
+  String get acSubtitle;
+
+  /// No description provided for @acToday.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сегодня'**
+  String get acToday;
+
+  /// No description provided for @acMonth.
+  ///
+  /// In ru, this message translates to:
+  /// **'Месяц'**
+  String get acMonth;
+
+  /// No description provided for @acYear.
+  ///
+  /// In ru, this message translates to:
+  /// **'Год'**
+  String get acYear;
+
+  /// No description provided for @acList.
+  ///
+  /// In ru, this message translates to:
+  /// **'Список'**
+  String get acList;
+
+  /// No description provided for @acNoYears.
+  ///
+  /// In ru, this message translates to:
+  /// **'Учебные годы недоступны'**
+  String get acNoYears;
+
+  /// No description provided for @acUnnamedYear.
+  ///
+  /// In ru, this message translates to:
+  /// **'Название года недоступно ({number})'**
+  String acUnnamedYear(String number);
+
+  /// No description provided for @acEmpty.
+  ///
+  /// In ru, this message translates to:
+  /// **'Опубликованный календарь пока не содержит периодов'**
+  String get acEmpty;
+
+  /// No description provided for @acNoEvents.
+  ///
+  /// In ru, this message translates to:
+  /// **'На эту дату нет периодов и исключений'**
+  String get acNoEvents;
+
+  /// No description provided for @acNoCurrent.
+  ///
+  /// In ru, this message translates to:
+  /// **'Текущих и предстоящих периодов нет'**
+  String get acNoCurrent;
+
+  /// No description provided for @acCurrent.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сейчас'**
+  String get acCurrent;
+
+  /// No description provided for @acUpcoming.
+  ///
+  /// In ru, this message translates to:
+  /// **'Предстоящие'**
+  String get acUpcoming;
+
+  /// No description provided for @acPast.
+  ///
+  /// In ru, this message translates to:
+  /// **'Завершённые'**
+  String get acPast;
+
+  /// No description provided for @acDays.
+  ///
+  /// In ru, this message translates to:
+  /// **'{count, plural, one{{count} день} few{{count} дня} many{{count} дней} other{{count} дня}}'**
+  String acDays(int count);
+
+  /// No description provided for @acRemaining.
+  ///
+  /// In ru, this message translates to:
+  /// **'{count, plural, one{До окончания — {count} день} few{До окончания — {count} дня} many{До окончания — {count} дней} other{До окончания — {count} дня}}'**
+  String acRemaining(int count);
+
+  /// No description provided for @acWeek.
+  ///
+  /// In ru, this message translates to:
+  /// **'Учебная неделя: {number}'**
+  String acWeek(String number);
+
+  /// No description provided for @acSemester.
+  ///
+  /// In ru, this message translates to:
+  /// **'Семестр {number}'**
+  String acSemester(String number);
+
+  /// No description provided for @acNoTerm.
+  ///
+  /// In ru, this message translates to:
+  /// **'Без семестра'**
+  String get acNoTerm;
+
+  /// No description provided for @acAllTypes.
+  ///
+  /// In ru, this message translates to:
+  /// **'Все типы'**
+  String get acAllTypes;
+
+  /// No description provided for @acAllTerms.
+  ///
+  /// In ru, this message translates to:
+  /// **'Все семестры'**
+  String get acAllTerms;
+
+  /// No description provided for @acUnknownType.
+  ///
+  /// In ru, this message translates to:
+  /// **'Неизвестный тип ({id})'**
+  String acUnknownType(String id);
+
+  /// No description provided for @acInactive.
+  ///
+  /// In ru, this message translates to:
+  /// **'Неактивен'**
+  String get acInactive;
+
+  /// No description provided for @acExceptions.
+  ///
+  /// In ru, this message translates to:
+  /// **'Исключения'**
+  String get acExceptions;
+
+  /// No description provided for @acException.
+  ///
+  /// In ru, this message translates to:
+  /// **'Исключение в учебном календаре'**
+  String get acException;
+
+  /// No description provided for @acVersion.
+  ///
+  /// In ru, this message translates to:
+  /// **'Версия {number}'**
+  String acVersion(String number);
+
+  /// No description provided for @acTypesError.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось загрузить справочник типов периодов'**
+  String get acTypesError;
+
+  /// No description provided for @acInvalidRequest.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось запросить выбранный учебный год'**
+  String get acInvalidRequest;
+
+  /// No description provided for @acUnauthorized.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сессия завершена. Войдите снова'**
+  String get acUnauthorized;
+
+  /// No description provided for @acUnavailable.
+  ///
+  /// In ru, this message translates to:
+  /// **'Календарь недоступен мобильному приложению'**
+  String get acUnavailable;
+
+  /// No description provided for @acUnassigned.
+  ///
+  /// In ru, this message translates to:
+  /// **'На этот учебный год нет назначенного опубликованного календаря'**
+  String get acUnassigned;
+
+  /// No description provided for @acGroup.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось определить учебную группу. Обратитесь в университет'**
+  String get acGroup;
+
+  /// No description provided for @acRateLimit.
+  ///
+  /// In ru, this message translates to:
+  /// **'Слишком много запросов. Повторите позже'**
+  String get acRateLimit;
+
+  /// No description provided for @acServer.
+  ///
+  /// In ru, this message translates to:
+  /// **'Временная ошибка сервера. Повторите позже'**
+  String get acServer;
+
+  /// No description provided for @acOffline.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет соединения с интернетом'**
+  String get acOffline;
+
+  /// No description provided for @acTimeout.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сервер не ответил вовремя'**
+  String get acTimeout;
+
+  /// No description provided for @acMalformed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сервер вернул некорректные данные календаря'**
+  String get acMalformed;
+
+  /// No description provided for @acError.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось загрузить календарь'**
+  String get acError;
+
+  /// No description provided for @acWarningMismatch.
+  ///
+  /// In ru, this message translates to:
+  /// **'Даты периода и семестра различаются'**
+  String get acWarningMismatch;
+
+  /// No description provided for @acWarningInvalid.
+  ///
+  /// In ru, this message translates to:
+  /// **'Учебные недели одного из семестров недоступны'**
+  String get acWarningInvalid;
+
+  /// No description provided for @acWarningCoverage.
+  ///
+  /// In ru, this message translates to:
+  /// **'Учебные недели покрывают не весь семестр'**
+  String get acWarningCoverage;
+
+  /// No description provided for @acPreviousMonth.
+  ///
+  /// In ru, this message translates to:
+  /// **'Предыдущий месяц'**
+  String get acPreviousMonth;
+
+  /// No description provided for @acNextMonth.
+  ///
+  /// In ru, this message translates to:
+  /// **'Следующий месяц'**
+  String get acNextMonth;
+
+  /// No description provided for @acNoMatches.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет периодов с выбранными фильтрами'**
+  String get acNoMatches;
+
+  /// No description provided for @acLoading.
+  ///
+  /// In ru, this message translates to:
+  /// **'Загрузка календаря'**
+  String get acLoading;
+
+  /// No description provided for @acLegend.
+  ///
+  /// In ru, this message translates to:
+  /// **'Типы периодов'**
+  String get acLegend;
+
+  /// No description provided for @acTypeFilter.
+  ///
+  /// In ru, this message translates to:
+  /// **'Тип периода'**
+  String get acTypeFilter;
+
+  /// No description provided for @acTermFilter.
+  ///
+  /// In ru, this message translates to:
+  /// **'Семестр'**
+  String get acTermFilter;
 }
 
 class _AppLocalizationsDelegate

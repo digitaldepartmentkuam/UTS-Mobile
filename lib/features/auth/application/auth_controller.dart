@@ -3,12 +3,13 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:flutter_application_1/core/providers/api_providers.dart';
-import 'package:flutter_application_1/features/auth/data/api_auth_repository.dart';
 import 'package:flutter_application_1/features/auth/domain/auth_failure.dart';
 import 'package:flutter_application_1/features/auth/domain/auth_repository.dart';
 import 'package:flutter_application_1/features/auth/domain/auth_user.dart';
 
 import 'user_session_cache.dart';
+export '../../../../core/providers/api_providers.dart'
+    show authRepositoryProvider;
 
 enum AuthStatus {
   checkingSession,
@@ -32,6 +33,11 @@ enum AuthMessage {
   tls,
   invalidResponse,
   notStudent,
+  clientInvalid,
+  passwordChangeRequired,
+  mobileSignInUnavailable,
+  recoveryRequired,
+  accountNotFound,
   unknown,
 }
 
@@ -52,14 +58,18 @@ enum AuthProfileUpdateIssue {
 class AuthProfileUpdateResult {
   const AuthProfileUpdateResult.success()
     : issue = null,
-      syncPending = false;
+      syncPending = false,
+      retryAt = null;
   const AuthProfileUpdateResult.savedPendingSync()
     : issue = null,
-      syncPending = true;
-  const AuthProfileUpdateResult.failure(this.issue) : syncPending = false;
+      syncPending = true,
+      retryAt = null;
+  const AuthProfileUpdateResult.failure(this.issue, {this.retryAt})
+    : syncPending = false;
 
   final AuthProfileUpdateIssue? issue;
   final bool syncPending;
+  final DateTime? retryAt;
   bool get isSuccess => issue == null && !syncPending;
   bool get isSaved => issue == null;
 }
@@ -69,30 +79,24 @@ class AuthProfileUpdateResult {
 /// [authenticated] публикуется только после подтверждения полного student
 /// profile через `/api/auth/me`.
 class AuthState {
-  const AuthState(this.status, {this.user, this.message});
+  const AuthState(this.status, {this.user, this.message, this.retryAt});
 
   const AuthState.checking() : this(AuthStatus.checkingSession);
   const AuthState.unauthenticated() : this(AuthStatus.unauthenticated);
   const AuthState.loggingIn() : this(AuthStatus.loggingIn);
   const AuthState.syncingProfile() : this(AuthStatus.syncingProfile);
-  const AuthState.profileSyncFailed(AuthMessage message)
-    : this(AuthStatus.profileSyncFailed, message: message);
+  const AuthState.profileSyncFailed(AuthMessage message, {DateTime? retryAt})
+    : this(AuthStatus.profileSyncFailed, message: message, retryAt: retryAt);
   const AuthState.authenticated(AuthUser user)
     : this(AuthStatus.authenticated, user: user);
-  const AuthState.error(AuthMessage message)
-    : this(AuthStatus.error, message: message);
+  const AuthState.error(AuthMessage message, {DateTime? retryAt})
+    : this(AuthStatus.error, message: message, retryAt: retryAt);
 
   final AuthStatus status;
   final AuthUser? user;
   final AuthMessage? message;
+  final DateTime? retryAt;
 }
-
-final authRepositoryProvider = Provider<AuthRepository>((ref) {
-  return ApiAuthRepository(
-    ref.watch(apiClientProvider),
-    ref.watch(apiHandlerProvider),
-  );
-});
 
 final authStateProvider = NotifierProvider<AuthController, AuthState>(
   AuthController.new,
@@ -100,13 +104,28 @@ final authStateProvider = NotifierProvider<AuthController, AuthState>(
 
 /// Управляет авторизацией и переходами состояния пользовательской сессии.
 ///
-/// Контроллер не хранит пароль и делегирует cookie/generation fencing сетевой
+/// Контроллер не хранит пароль и делегирует token/generation fencing сетевой
 /// инфраструктуре. Временная ошибка синхронизации профиля сохраняет сессию и
 /// допускает повтор только GET `/api/auth/me`.
 class AuthController extends Notifier<AuthState> {
   bool _updatingProfile = false;
   int? _syncingLoginProfileGeneration;
   Future<void>? _endingSession;
+  int? _endingGeneration;
+  int _operation = 0;
+  int _profileOperation = 0;
+  int _profileReadRevision = 0;
+  AuthRepository? _pendingLocalCleanup;
+  DateTime? _profileRetryAt;
+
+  DateTime? _retryAtFor(AuthFailure failure) => failure.retryAfter == null
+      ? null
+      : DateTime.now().toUtc().add(Duration(seconds: failure.retryAfter!));
+
+  bool _isCurrent(int generation, int operation) =>
+      ref.mounted &&
+      operation == _operation &&
+      ref.read(sessionCoordinatorProvider).isCurrent(generation);
 
   @override
   AuthState build() {
@@ -126,63 +145,112 @@ class AuthController extends Notifier<AuthState> {
   }
 
   Future<void> checkSession() async {
+    final operation = ++_operation;
     state = const AuthState.checking();
     final generation = ref.read(sessionCoordinatorProvider).generation;
     final repository = ref.read(authRepositoryProvider);
     try {
-      if (!await repository.hasSession()) {
+      final cleanup = _pendingLocalCleanup;
+      if (cleanup != null) {
+        await cleanup.clearLocalSession();
+        if (!_isCurrent(generation, operation)) return;
+        _pendingLocalCleanup = null;
         state = const AuthState.unauthenticated();
         return;
       }
-      final user = await repository.getCurrentUser();
+      final user = await repository.restoreSession();
+      if (!_isCurrent(generation, operation)) return;
+      if (user == null) {
+        state = const AuthState.unauthenticated();
+        return;
+      }
       if (!user.isStudent) {
-        await _discardNonStudentSession(repository);
+        await _discardNonStudentSession(repository, generation);
         return;
       }
       state = AuthState.authenticated(user);
     } on AuthFailure catch (failure) {
+      if (!_isCurrent(generation, operation)) return;
       if (failure.type == AuthFailureType.sessionExpired) {
         await _endSession(generation, notifyServer: false);
       } else {
-        state = AuthState.error(_messageFor(failure.type));
+        state = AuthState.error(
+          _messageFor(failure.type),
+          retryAt: _retryAtFor(failure),
+        );
       }
     } catch (_) {
-      state = const AuthState.error(AuthMessage.unknown);
+      if (!_isCurrent(generation, operation)) return;
+      state = AuthState.error(
+        _pendingLocalCleanup == null
+            ? AuthMessage.unknown
+            : AuthMessage.connection,
+      );
     }
   }
 
   Future<AuthUser?> login(String username, String password) async {
-    final currentGeneration =
-        ref.read(sessionCoordinatorProvider).generation;
+    if (state.retryAt?.isAfter(DateTime.now().toUtc()) == true) return null;
+    final currentGeneration = ref.read(sessionCoordinatorProvider).generation;
     if (state.status == AuthStatus.loggingIn ||
         _syncingLoginProfileGeneration == currentGeneration) {
       return null;
     }
     state = const AuthState.loggingIn();
+    final operation = ++_operation;
+    _profileRetryAt = null;
+    _profileOperation++;
+    _updatingProfile = false;
+    ref.read(sessionCoordinatorProvider).advance(currentGeneration);
     ref.invalidate(apiClientProvider);
     final repository = ref.read(authRepositoryProvider);
     final generation = ref.read(sessionCoordinatorProvider).generation;
     try {
       final loginUser = await repository.login(username, password);
+      if (!_isCurrent(generation, operation)) return null;
       if (!loginUser.isStudent) {
-        await _discardNonStudentSession(repository);
+        await _discardNonStudentSession(repository, generation);
         return null;
       }
-      if (!ref.read(sessionCoordinatorProvider).isCurrent(generation)) {
+      if (!_isCurrent(generation, operation)) {
         return null;
       }
-      state = const AuthState.syncingProfile();
-      return await _syncLoginProfile(generation, repository);
+      _pendingLocalCleanup = null;
+      state = AuthState.authenticated(loginUser);
+      return loginUser;
+    } on AuthLoginProfileSyncFailure catch (error) {
+      if (!_isCurrent(generation, operation)) {
+        return null;
+      }
+
+      final failure = error.failure;
+
+      if (failure.type == AuthFailureType.sessionExpired) {
+        await _endSession(generation, notifyServer: false);
+      } else {
+        state = AuthState.profileSyncFailed(
+          _messageFor(failure.type),
+          retryAt: _retryAtFor(failure),
+        );
+      }
+
+      return null;
     } on AuthFailure catch (failure) {
-      if (!ref.read(sessionCoordinatorProvider).isCurrent(generation)) {
+      if (!_isCurrent(generation, operation)) {
         return null;
       }
       await repository.clearLocalSession();
+      if (!ref.mounted || operation != _operation) return null;
       invalidateUserSessionCache(ref);
-      state = AuthState.error(_messageFor(failure.type));
+      state = AuthState.error(
+        _messageFor(failure.type),
+        retryAt: _retryAtFor(failure),
+      );
       return null;
     } catch (_) {
+      if (!_isCurrent(generation, operation)) return null;
       await repository.clearLocalSession();
+      if (!ref.mounted || operation != _operation) return null;
       invalidateUserSessionCache(ref);
       state = const AuthState.error(AuthMessage.unknown);
       return null;
@@ -190,6 +258,7 @@ class AuthController extends Notifier<AuthState> {
   }
 
   Future<AuthUser?> retryLoginProfileSync() async {
+    if (state.retryAt?.isAfter(DateTime.now().toUtc()) == true) return null;
     if (_syncingLoginProfileGeneration ==
             ref.read(sessionCoordinatorProvider).generation ||
         state.status != AuthStatus.profileSyncFailed) {
@@ -197,10 +266,7 @@ class AuthController extends Notifier<AuthState> {
     }
     final generation = ref.read(sessionCoordinatorProvider).generation;
     state = const AuthState.syncingProfile();
-    return _syncLoginProfile(
-      generation,
-      ref.read(authRepositoryProvider),
-    );
+    return _syncLoginProfile(generation, ref.read(authRepositoryProvider));
   }
 
   Future<AuthUser?> _syncLoginProfile(
@@ -208,31 +274,35 @@ class AuthController extends Notifier<AuthState> {
     AuthRepository repository,
   ) async {
     if (_syncingLoginProfileGeneration == generation) return null;
+    final operation = _operation;
     _syncingLoginProfileGeneration = generation;
     try {
       final user = await repository.getCurrentUser();
-      if (!ref.read(sessionCoordinatorProvider).isCurrent(generation)) {
+      if (!_isCurrent(generation, operation)) {
         return null;
       }
       if (!user.isStudent) {
-        await _discardNonStudentSession(repository);
+        await _discardNonStudentSession(repository, generation);
         return null;
       }
       invalidateUserSessionCache(ref);
       state = AuthState.authenticated(user);
       return user;
     } on AuthFailure catch (failure) {
-      if (!ref.read(sessionCoordinatorProvider).isCurrent(generation)) {
+      if (!_isCurrent(generation, operation)) {
         return null;
       }
       if (failure.type == AuthFailureType.sessionExpired) {
         await _endSession(generation, notifyServer: false);
       } else {
-        state = AuthState.profileSyncFailed(_messageFor(failure.type));
+        state = AuthState.profileSyncFailed(
+          _messageFor(failure.type),
+          retryAt: _retryAtFor(failure),
+        );
       }
       return null;
     } catch (_) {
-      if (ref.read(sessionCoordinatorProvider).isCurrent(generation)) {
+      if (_isCurrent(generation, operation)) {
         state = const AuthState.profileSyncFailed(AuthMessage.unknown);
       }
       return null;
@@ -248,16 +318,28 @@ class AuthController extends Notifier<AuthState> {
     await _endSession(generation, notifyServer: true);
   }
 
+  Future<void> endLocalSession(int generation) =>
+      _endSession(generation, notifyServer: false);
+
   Future<AuthUser?> refreshCurrentUser() async {
     if (state.status != AuthStatus.authenticated) return null;
     final generation = ref.read(sessionCoordinatorProvider).generation;
+    final operation = _operation;
+    final revision = ++_profileReadRevision;
     try {
       final user = await ref.read(authRepositoryProvider).getCurrentUser();
+      if (!_isCurrent(generation, operation) ||
+          revision != _profileReadRevision) {
+        return null;
+      }
       if (!user.isStudent) return null;
-      final merged = _preservePermissions(user);
-      state = AuthState.authenticated(merged);
-      return merged;
+      state = AuthState.authenticated(user);
+      return user;
     } on AuthFailure catch (failure) {
+      if (!_isCurrent(generation, operation) ||
+          revision != _profileReadRevision) {
+        return null;
+      }
       if (failure.type == AuthFailureType.sessionExpired) {
         await _endSession(generation, notifyServer: false);
       }
@@ -268,36 +350,64 @@ class AuthController extends Notifier<AuthState> {
   Future<AuthProfileUpdateResult> updateProfile(
     AuthProfileUpdate update,
   ) async {
-    if (_updatingProfile || update.toJson().isEmpty) {
+    if (_profileRetryAt?.isAfter(DateTime.now().toUtc()) == true) {
+      return AuthProfileUpdateResult.failure(
+        AuthProfileUpdateIssue.rateLimited,
+        retryAt: _profileRetryAt,
+      );
+    }
+    if (_updatingProfile || update.isEmpty) {
       return const AuthProfileUpdateResult.failure(
         AuthProfileUpdateIssue.unknown,
       );
     }
     _updatingProfile = true;
+    _profileReadRevision++;
+    final profileOperation = ++_profileOperation;
     final generation = ref.read(sessionCoordinatorProvider).generation;
+    final operation = _operation;
     final repository = ref.read(authRepositoryProvider);
     try {
       await repository.updateProfile(update);
+      if (!_isCurrent(generation, operation)) {
+        if (profileOperation == _profileOperation) _updatingProfile = false;
+        return const AuthProfileUpdateResult.failure(
+          AuthProfileUpdateIssue.unknown,
+        );
+      }
     } on AuthFailure catch (failure) {
-      _updatingProfile = false;
+      if (profileOperation == _profileOperation) _updatingProfile = false;
       if (failure.type == AuthFailureType.sessionExpired) {
         await _endSession(generation, notifyServer: false);
         return const AuthProfileUpdateResult.failure(
           AuthProfileUpdateIssue.sessionEnded,
         );
       }
-      return AuthProfileUpdateResult.failure(_profileIssueFor(failure));
+      if (!_isCurrent(generation, operation)) {
+        return const AuthProfileUpdateResult.failure(
+          AuthProfileUpdateIssue.unknown,
+        );
+      }
+      _profileRetryAt = _retryAtFor(failure);
+      return AuthProfileUpdateResult.failure(
+        _profileIssueFor(failure),
+        retryAt: _profileRetryAt,
+      );
     } catch (_) {
-      _updatingProfile = false;
+      if (profileOperation == _profileOperation) _updatingProfile = false;
       return const AuthProfileUpdateResult.failure(
         AuthProfileUpdateIssue.unknown,
       );
     }
 
     try {
+      if (update.newPassword?.isNotEmpty == true) {
+        await _endSession(generation, notifyServer: false);
+        return const AuthProfileUpdateResult.success();
+      }
       return await _syncUpdatedProfile(generation, repository);
     } finally {
-      _updatingProfile = false;
+      if (profileOperation == _profileOperation) _updatingProfile = false;
     }
   }
 
@@ -308,6 +418,7 @@ class AuthController extends Notifier<AuthState> {
       );
     }
     _updatingProfile = true;
+    final profileOperation = ++_profileOperation;
     final generation = ref.read(sessionCoordinatorProvider).generation;
     try {
       return await _syncUpdatedProfile(
@@ -315,7 +426,7 @@ class AuthController extends Notifier<AuthState> {
         ref.read(authRepositoryProvider),
       );
     } finally {
-      _updatingProfile = false;
+      if (profileOperation == _profileOperation) _updatingProfile = false;
     }
   }
 
@@ -323,17 +434,24 @@ class AuthController extends Notifier<AuthState> {
     int generation,
     AuthRepository repository,
   ) async {
+    final operation = _operation;
+    final revision = ++_profileReadRevision;
     try {
       final refreshed = await repository.getCurrentUser();
-      if (!ref.read(sessionCoordinatorProvider).isCurrent(generation)) {
+      if ((!_isCurrent(generation, operation) ||
+          revision != _profileReadRevision)) {
         return const AuthProfileUpdateResult.savedPendingSync();
       }
       if (!refreshed.isStudent) {
         return const AuthProfileUpdateResult.savedPendingSync();
       }
-      state = AuthState.authenticated(_preservePermissions(refreshed));
+      state = AuthState.authenticated(refreshed);
       return const AuthProfileUpdateResult.success();
     } on AuthFailure catch (failure) {
+      if (!_isCurrent(generation, operation) ||
+          revision != _profileReadRevision) {
+        return const AuthProfileUpdateResult.savedPendingSync();
+      }
       if (failure.type == AuthFailureType.sessionExpired) {
         await _endSession(generation, notifyServer: false);
         return const AuthProfileUpdateResult.failure(
@@ -346,28 +464,7 @@ class AuthController extends Notifier<AuthState> {
     }
   }
 
-  AuthUser _preservePermissions(AuthUser refreshed) {
-    final existing = state.user?.permissions ?? const <String>[];
-    return refreshed.permissions.isEmpty && existing.isNotEmpty
-        ? refreshed.copyWith(permissions: existing)
-        : refreshed;
-  }
-
   AuthProfileUpdateIssue _profileIssueFor(AuthFailure failure) {
-    final message = failure.message?.toLowerCase() ?? '';
-    if (message.contains('old password is incorrect') ||
-        message.contains('current password is required')) {
-      return AuthProfileUpdateIssue.invalidCurrentPassword;
-    }
-    if (message.contains('already taken')) {
-      return AuthProfileUpdateIssue.usernameTaken;
-    }
-    if (message.contains('phone') || message.contains('номер')) {
-      return AuthProfileUpdateIssue.invalidPhone;
-    }
-    if (message.contains('at least') || message.contains('password')) {
-      return AuthProfileUpdateIssue.passwordTooShort;
-    }
     return switch (failure.type) {
       AuthFailureType.forbidden => AuthProfileUpdateIssue.forbidden,
       AuthFailureType.rateLimited => AuthProfileUpdateIssue.rateLimited,
@@ -379,36 +476,48 @@ class AuthController extends Notifier<AuthState> {
     };
   }
 
-  Future<void> _discardNonStudentSession(AuthRepository repository) async {
+  Future<void> _discardNonStudentSession(
+    AuthRepository repository,
+    int generation,
+  ) async {
+    final operation = _operation;
+    if (!_isCurrent(generation, operation)) return;
     try {
       await repository.logout();
     } catch (_) {
       await repository.clearLocalSession();
     }
+    if (!ref.mounted || operation != _operation) return;
     invalidateUserSessionCache(ref);
     state = const AuthState.error(AuthMessage.notStudent);
   }
 
-  Future<void> _endSession(
-    int generation, {
-    required bool notifyServer,
-  }) {
+  Future<void> _endSession(int generation, {required bool notifyServer}) {
     final active = _endingSession;
-    if (active != null) return active;
+    if (active != null && _endingGeneration == generation) return active;
     if (!ref.read(sessionCoordinatorProvider).isCurrent(generation)) {
       return Future<void>.value();
     }
 
     late final Future<void> operation;
-    operation = _performSessionEnd(notifyServer).whenComplete(() {
-      if (identical(_endingSession, operation)) _endingSession = null;
-    });
+    _endingGeneration = generation;
+    final requestOperation = ++_operation;
+    final repository = ref.read(authRepositoryProvider);
+    operation = _performSessionEnd(notifyServer, repository, requestOperation)
+        .whenComplete(() {
+          if (identical(_endingSession, operation)) _endingSession = null;
+        });
     _endingSession = operation;
     return operation;
   }
 
-  Future<void> _performSessionEnd(bool notifyServer) async {
-    final repository = ref.read(authRepositoryProvider);
+  Future<void> _performSessionEnd(
+    bool notifyServer,
+    AuthRepository repository,
+    int operation,
+  ) async {
+    Object? cleanupError;
+    StackTrace? cleanupStack;
     try {
       if (notifyServer) {
         await repository.logout();
@@ -416,10 +525,22 @@ class AuthController extends Notifier<AuthState> {
         await repository.clearLocalSession();
       }
     } catch (_) {
-      await repository.clearLocalSession();
+      try {
+        await repository.clearLocalSession();
+      } catch (error, stack) {
+        cleanupError = error;
+        cleanupStack = stack;
+      }
     }
-    state = const AuthState.unauthenticated();
+    if (!ref.mounted || operation != _operation) return;
     invalidateUserSessionCache(ref);
+    if (cleanupError != null) {
+      _pendingLocalCleanup = repository;
+      state = const AuthState.error(AuthMessage.connection);
+      Error.throwWithStackTrace(cleanupError, cleanupStack!);
+    }
+    _pendingLocalCleanup = null;
+    state = const AuthState.unauthenticated();
   }
 
   AuthMessage _messageFor(AuthFailureType type) => switch (type) {
@@ -434,6 +555,17 @@ class AuthController extends Notifier<AuthState> {
     AuthFailureType.connection => AuthMessage.connection,
     AuthFailureType.tls => AuthMessage.tls,
     AuthFailureType.invalidResponse => AuthMessage.invalidResponse,
+    AuthFailureType.clientInvalid => AuthMessage.clientInvalid,
+    AuthFailureType.passwordChangeRequired =>
+      AuthMessage.passwordChangeRequired,
+    AuthFailureType.mobileSignInUnavailable =>
+      AuthMessage.mobileSignInUnavailable,
+    AuthFailureType.refreshSuperseded => AuthMessage.connection,
+    AuthFailureType.passwordWrong => AuthMessage.invalidCredentials,
+    AuthFailureType.recoveryRequired => AuthMessage.recoveryRequired,
+    AuthFailureType.accountNotFound => AuthMessage.accountNotFound,
+    AuthFailureType.badSessionId => AuthMessage.invalidRequest,
+    AuthFailureType.sessionNotFound => AuthMessage.routeUnavailable,
     AuthFailureType.unknown => AuthMessage.unknown,
   };
 }

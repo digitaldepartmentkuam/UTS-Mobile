@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../domain/schedule_references.dart';
-import '../domain/schedule_repository.dart';
-import 'schedule_controller.dart';
+import '../domain/schedule_reference_repository.dart';
+import 'schedule_repository_providers.dart';
 
 final scheduleReferencesProvider =
     AsyncNotifierProvider<ScheduleReferencesController, ScheduleReferences>(
@@ -13,13 +13,13 @@ final scheduleReferencesProvider =
 class ScheduleReferencesController extends AsyncNotifier<ScheduleReferences> {
   @override
   Future<ScheduleReferences> build() {
-    final repository = ref.watch(scheduleRepositoryProvider);
+    final repository = ref.watch(scheduleReferenceRepositoryProvider);
     return _load(repository);
   }
 
   Future<void> reload() async {
     final current = state.value;
-    final repository = ref.read(scheduleRepositoryProvider);
+    final repository = ref.read(scheduleReferenceRepositoryProvider);
     if (current == null || current.failed.isEmpty) {
       state = const AsyncLoading();
       state = await AsyncValue.guard(() => _load(repository));
@@ -28,7 +28,9 @@ class ScheduleReferencesController extends AsyncNotifier<ScheduleReferences> {
     state = await AsyncValue.guard(() => _retryFailed(repository, current));
   }
 
-  Future<ScheduleReferences> _load(ScheduleRepository repository) async {
+  Future<ScheduleReferences> _load(
+    ScheduleReferenceRepository repository,
+  ) async {
     final failed = <ScheduleReferenceKind>{};
 
     final subjectsFuture = _capture(
@@ -68,7 +70,7 @@ class ScheduleReferencesController extends AsyncNotifier<ScheduleReferences> {
   }
 
   Future<ScheduleReferences> _retryFailed(
-    ScheduleRepository repository,
+    ScheduleReferenceRepository repository,
     ScheduleReferences current,
   ) async {
     final failed = <ScheduleReferenceKind>{};
@@ -89,18 +91,10 @@ class ScheduleReferencesController extends AsyncNotifier<ScheduleReferences> {
           )
         : Future.value(current.teachers);
     final roomsFuture = toRetry.contains(ScheduleReferenceKind.rooms)
-        ? _capture(
-            ScheduleReferenceKind.rooms,
-            repository.getRooms,
-            failed,
-          )
+        ? _capture(ScheduleReferenceKind.rooms, repository.getRooms, failed)
         : Future.value(current.rooms);
     final groupsFuture = toRetry.contains(ScheduleReferenceKind.groups)
-        ? _capture(
-            ScheduleReferenceKind.groups,
-            repository.getGroups,
-            failed,
-          )
+        ? _capture(ScheduleReferenceKind.groups, repository.getGroups, failed)
         : Future.value(current.groups);
 
     final values = await Future.wait([
@@ -119,7 +113,7 @@ class ScheduleReferencesController extends AsyncNotifier<ScheduleReferences> {
   }
 
   Future<Map<String, String>> _loadAllSubjects(
-    ScheduleRepository repository,
+    ScheduleReferenceRepository repository,
   ) async {
     final result = <String, String>{};
     for (var pageNumber = 1; pageNumber <= 100; pageNumber++) {

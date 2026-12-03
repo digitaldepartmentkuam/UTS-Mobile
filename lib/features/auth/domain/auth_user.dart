@@ -54,33 +54,7 @@ class AuthUser {
         .map((part) => part.trim())
         .where((part) => part.isNotEmpty);
     final composed = parts.join(' ');
-    return composed.isNotEmpty ? composed : (username ?? 'Студент');
-  }
-
-  factory AuthUser.fromJson(Map<String, dynamic> json) {
-    final permissions = json['permissions'];
-    return AuthUser(
-      userType: _optionalText(json['userType']) ?? '',
-      username: _optionalText(json['username']),
-      fullName: _optionalText(json['fullName']),
-      firstName: _optionalText(json['firstName']),
-      lastName: _optionalText(json['lastName']),
-      middleName: _optionalText(json['middleName']),
-      email: _optionalText(json['email']),
-      photoUrl: _optionalText(json['photoUrl']),
-      phoneNumber: _optionalText(json['phoneNumber']),
-      courseName: _optionalText(json['courseName']),
-      courseLanguageTrack: _optionalText(json['courseLanguageTrack']),
-      groupName: _optionalText(json['groupName']),
-      subgroupName: _optionalText(json['subgroupName']),
-      year: _optionalText(json['year']),
-      enrollmentTypeName: _optionalText(json['enrollmentTypeName']),
-      hasScholarship: _optionalBool(json['hasScholarship']),
-      scholarshipTypeName: _optionalText(json['scholarshipTypeName']),
-      permissions: permissions is List
-          ? permissions.whereType<String>().toList(growable: false)
-          : const [],
-    );
+    return composed.isNotEmpty ? composed : (username ?? '');
   }
 
   AuthUser copyWith({List<String>? permissions}) => AuthUser(
@@ -103,32 +77,4 @@ class AuthUser {
     scholarshipTypeName: scholarshipTypeName,
     permissions: permissions ?? this.permissions,
   );
-}
-
-/// Строка из JSON: сама строка или число. Неизвестный тип не роняет весь профиль.
-String? _optionalText(Object? value) {
-  if (value is String) return value;
-  if (value is num) return value.toString();
-  return null;
-}
-
-/// Флаг из JSON: bool, 0/1 или строки `true`/`false`. Иначе `null`, вход не падает.
-bool? _optionalBool(Object? value) {
-  if (value is bool) return value;
-  if (value is num) {
-    if (value == 0) return false;
-    if (value == 1) return true;
-    return null;
-  }
-  if (value is String) {
-    switch (value.trim().toLowerCase()) {
-      case 'true':
-      case '1':
-        return true;
-      case 'false':
-      case '0':
-        return false;
-    }
-  }
-  return null;
 }

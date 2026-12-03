@@ -60,6 +60,9 @@ app.*.map.json
 # Local Android SDK configuration
 android/local.properties
 
+# Android generated build artifacts
+/android/build/
+
 # Local configuration overrides
 *.local.json
 

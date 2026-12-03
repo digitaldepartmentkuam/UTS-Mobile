@@ -1,3 +1,5 @@
+import '../helpers/http.dart';
+
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -89,7 +91,7 @@ void main() {
   group('ApiSyllabusRepository.getSyllabus', () {
     test('200 OK parses the envelope into SyllabusDetails', () async {
       final adapter = _QueueAdapter([
-        _Response(200, body: syntheticEnvelope(syntheticSyllabusData())),
+        _Response(200, body: jsonEnvelope(syntheticSyllabusData())),
       ]);
 
       final details = await _repository(adapter).getSyllabus('syl-1');
@@ -103,7 +105,7 @@ void main() {
 
     test('request is marked as a protected session request', () async {
       final adapter = _QueueAdapter([
-        _Response(200, body: syntheticEnvelope(syntheticSyllabusData())),
+        _Response(200, body: jsonEnvelope(syntheticSyllabusData())),
       ]);
 
       await _repository(adapter).getSyllabus('syl-1');
@@ -116,7 +118,7 @@ void main() {
 
     test('path segment is percent-encoded (space, slash and plus)', () async {
       final adapter = _QueueAdapter([
-        _Response(200, body: syntheticEnvelope(syntheticSyllabusData())),
+        _Response(200, body: jsonEnvelope(syntheticSyllabusData())),
       ]);
 
       await _repository(adapter).getSyllabus('a b/c+');
@@ -153,42 +155,22 @@ void main() {
       expect(failure.toString(), isNot(contains('secret-token')));
     });
 
-    test('HTTP 403 maps to forbidden', () async {
-      final adapter = _QueueAdapter([
-        const _Response(403, body: {'message': 'denied'}),
-      ]);
-
-      final failure = await _failureOf(
-        _repository(adapter).getSyllabus('syl-1'),
-      );
-
-      expect(failure.kind, SyllabusFailureKind.forbidden);
-    });
-
-    test('HTTP 404 maps to notFound', () async {
-      final adapter = _QueueAdapter([
-        const _Response(404, body: {'message': 'missing'}),
-      ]);
-
-      final failure = await _failureOf(
-        _repository(adapter).getSyllabus('syl-1'),
-      );
-
-      expect(failure.kind, SyllabusFailureKind.notFound);
-    });
-
-    test('HTTP 500 maps to server', () async {
-      final adapter = _QueueAdapter([
-        const _Response(500, body: {'message': 'boom'}),
-      ]);
-
-      final failure = await _failureOf(
-        _repository(adapter).getSyllabus('syl-1'),
-      );
-
-      expect(failure.kind, SyllabusFailureKind.server);
-      expect(failure.statusCode, 500);
-    });
+    for (final (status, message, kind) in [
+      (403, 'denied', SyllabusFailureKind.forbidden),
+      (404, 'missing', SyllabusFailureKind.notFound),
+      (500, 'boom', SyllabusFailureKind.server),
+    ]) {
+      test('HTTP $status maps to ${kind.name}', () async {
+        final adapter = _QueueAdapter([
+          _Response(status, body: {'message': message}),
+        ]);
+        final failure = await _failureOf(
+          _repository(adapter).getSyllabus('syl-1'),
+        );
+        expect(failure.kind, kind);
+        expect(failure.statusCode, status);
+      });
+    }
 
     test('other HTTP 4xx maps to rejected with the server message', () async {
       final adapter = _QueueAdapter([
@@ -226,7 +208,7 @@ void main() {
 
     test('null data is an invalid response, not an empty syllabus', () async {
       final adapter = _QueueAdapter([
-        _Response(200, body: syntheticEnvelope(null)),
+        _Response(200, body: jsonEnvelope(null)),
       ]);
 
       final failure = await _failureOf(
@@ -238,7 +220,7 @@ void main() {
 
     test('data that is not an object is an invalid response', () async {
       final adapter = _QueueAdapter([
-        _Response(200, body: syntheticEnvelope(['not', 'an', 'object'])),
+        _Response(200, body: jsonEnvelope(['not', 'an', 'object'])),
       ]);
 
       final failure = await _failureOf(
@@ -258,32 +240,26 @@ void main() {
       expect(failure.kind, SyllabusFailureKind.invalidResponse);
     });
 
-    test('receive timeout maps to timeout', () async {
-      final failure = await _failureOf(
-        _repository(const _ThrowingAdapter(DioExceptionType.receiveTimeout))
-            .getSyllabus('syl-1'),
-      );
-
-      expect(failure.kind, SyllabusFailureKind.timeout);
-    });
-
-    test('connection error maps to network', () async {
-      final failure = await _failureOf(
-        _repository(const _ThrowingAdapter(DioExceptionType.connectionError))
-            .getSyllabus('syl-1'),
-      );
-
-      expect(failure.kind, SyllabusFailureKind.network);
-    });
-
-    test('cancellation maps to cancelled', () async {
-      final failure = await _failureOf(
-        _repository(const _ThrowingAdapter(DioExceptionType.cancel))
-            .getSyllabus('syl-1'),
-      );
-
-      expect(failure.kind, SyllabusFailureKind.cancelled);
-    });
+    for (final (description, transport, kind) in [
+      (
+        'receive timeout',
+        DioExceptionType.receiveTimeout,
+        SyllabusFailureKind.timeout,
+      ),
+      (
+        'connection error',
+        DioExceptionType.connectionError,
+        SyllabusFailureKind.network,
+      ),
+      ('cancellation', DioExceptionType.cancel, SyllabusFailureKind.cancelled),
+    ]) {
+      test('$description maps to ${kind.name}', () async {
+        final failure = await _failureOf(
+          _repository(_ThrowingAdapter(transport)).getSyllabus('syl-1'),
+        );
+        expect(failure.kind, kind);
+      });
+    }
   });
 
   group('ApiSyllabusRepository.listSyllabi', () {
@@ -291,7 +267,7 @@ void main() {
       final adapter = _QueueAdapter([
         _Response(
           200,
-          body: syntheticEnvelope({
+          body: jsonEnvelope({
             'items': [
               {
                 'subjectID_Enc': 'subject-1',
@@ -323,7 +299,7 @@ void main() {
 
     test('payload without items is an invalid response', () async {
       final adapter = _QueueAdapter([
-        _Response(200, body: syntheticEnvelope({'other': 1})),
+        _Response(200, body: jsonEnvelope({'other': 1})),
       ]);
 
       final failure = await _failureOf(_repository(adapter).listSyllabi());
@@ -337,7 +313,7 @@ void main() {
         final adapter = _QueueAdapter([
           _Response(
             200,
-            body: syntheticEnvelope({
+            body: jsonEnvelope({
               'yearOfStudy': 2,
               'semesters': [3, 4],
               'currentSemester': 3,
@@ -370,7 +346,7 @@ void main() {
 
     test('empty items list is a valid empty result', () async {
       final adapter = _QueueAdapter([
-        _Response(200, body: syntheticEnvelope({'items': <Object?>[]})),
+        _Response(200, body: jsonEnvelope({'items': <Object?>[]})),
       ]);
 
       expect(await _repository(adapter).listSyllabi(), isEmpty);

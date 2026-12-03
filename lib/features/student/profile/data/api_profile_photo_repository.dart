@@ -33,9 +33,7 @@ class ApiProfilePhotoRepository implements ProfilePhotoRepository {
         method: 'GET',
         options: Options(
           responseType: ResponseType.bytes,
-          extra: const {
-            sessionPolicyExtraKey: SessionRequestPolicy.protected,
-          },
+          extra: const {sessionPolicyExtraKey: SessionRequestPolicy.protected},
         ),
       );
       return Uint8List.fromList(response.data ?? const []);
@@ -66,9 +64,7 @@ class ApiProfilePhotoRepository implements ProfilePhotoRepository {
           ),
         }),
         options: Options(
-          extra: const {
-            sessionPolicyExtraKey: SessionRequestPolicy.protected,
-          },
+          extra: const {sessionPolicyExtraKey: SessionRequestPolicy.protected},
           sendTimeout: const Duration(seconds: 60),
           receiveTimeout: const Duration(seconds: 60),
         ),
@@ -100,9 +96,21 @@ class ApiProfilePhotoRepository implements ProfilePhotoRepository {
         options: protectedSessionOptions,
       );
       final data = response.data?['data'];
-      final map = data is Map<String, dynamic>
-          ? data
-          : const <String, dynamic>{};
+      if (response.data?['success'] == false ||
+          data is! Map<String, dynamic> ||
+          !(data['photoChangeRequested'] is bool ||
+              data['replacementRequired'] is bool) ||
+          [
+            'photoChangeRequested',
+            'replacementRequired',
+          ].any((key) => data.containsKey(key) && data[key] is! bool) ||
+          [
+            'photoChangeReason',
+            'reason',
+          ].any((key) => data[key] != null && data[key] is! String)) {
+        throw const ProfilePhotoFailure(ProfilePhotoFailureType.unknown);
+      }
+      final map = data;
       return ProfilePhotoRequirement(
         replacementRequired:
             map['photoChangeRequested'] == true ||
@@ -171,23 +179,4 @@ class ApiProfilePhotoRepository implements ProfilePhotoRepository {
       _ => ProfilePhotoFailureType.unknown,
     }, message: map?['message'] as String?);
   }
-}
-
-String? profilePhotoFileName(String? photoUrl) {
-  final value = photoUrl?.trim();
-  if (value == null || value.isEmpty) return null;
-  final uri = Uri.tryParse(value);
-  if (uri == null ||
-      uri.hasScheme ||
-      uri.hasAuthority ||
-      uri.query.isNotEmpty) {
-    return null;
-  }
-  final segments = uri.pathSegments.where((segment) => segment.isNotEmpty);
-  if (segments.isEmpty) return null;
-  final name = segments.last;
-  if (name == '.' || name == '..' || name.contains('\\')) return null;
-  final extension = name.split('.').last.toLowerCase();
-  if (!{'jpg', 'jpeg', 'png', 'webp'}.contains(extension)) return null;
-  return name;
 }

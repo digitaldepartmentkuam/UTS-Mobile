@@ -1,3 +1,9 @@
+import 'package:flutter_application_1/features/student/attendance/data/attendance_dto.dart';
+import 'package:flutter_application_1/features/student/schedule/application/schedule_repository_providers.dart';
+import 'package:flutter_application_1/features/student/attendance/domain/attendance_checkin_repository.dart';
+import 'package:flutter_application_1/features/student/schedule/domain/schedule_reference_repository.dart';
+import 'package:flutter_application_1/features/student/attendance/application/attendance_action_controller.dart';
+
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -9,8 +15,7 @@ import 'package:flutter_application_1/features/student/attendance/application/at
 import 'package:flutter_application_1/features/student/attendance/data/api_attendance_summary_repository.dart';
 import 'package:flutter_application_1/features/student/attendance/domain/attendance_summary.dart';
 import 'package:flutter_application_1/features/student/attendance/domain/attendance_summary_repository.dart';
-import 'package:flutter_application_1/features/student/schedule/application/schedule_controller.dart';
-import 'package:flutter_application_1/features/student/schedule/domain/attendance_models.dart';
+import 'package:flutter_application_1/features/student/attendance/domain/attendance_models.dart';
 import 'package:flutter_application_1/features/student/schedule/domain/schedule_models.dart';
 import 'package:flutter_application_1/features/student/schedule/domain/schedule_references.dart';
 import 'package:flutter_application_1/features/student/schedule/domain/schedule_repository.dart';
@@ -92,11 +97,15 @@ class _SummaryRepository implements AttendanceSummaryRepository {
   Future<MyAttendanceSummary> getMySummary(String termIdEnc) async {
     calls++;
     terms.add(termIdEnc);
-    return MyAttendanceSummary.fromJson(_summaryDto(term: termIdEnc));
+    return MyAttendanceSummaryDto.fromJson(_summaryDto(term: termIdEnc));
   }
 }
 
-class _CheckinRepository implements ScheduleRepository {
+class _CheckinRepository
+    implements
+        ScheduleRepository,
+        ScheduleReferenceRepository,
+        AttendanceCheckinRepository {
   @override
   Future<CheckinResult> checkinWithPin({
     required String sessionIdEnc,
@@ -108,7 +117,7 @@ class _CheckinRepository implements ScheduleRepository {
   );
   @override
   Future<MyAttendanceStatus> getAttendanceStatus(String sessionIdEnc) async =>
-      MyAttendanceStatus.fromJson({
+      MyAttendanceStatusDto.fromJson({
         'marked': true,
         'codeState': 'closed',
         'codeWindowMin': 0,
@@ -143,7 +152,7 @@ class _CheckinRepository implements ScheduleRepository {
 
 void main() {
   test('parses confirmed DTO including late status 2 and server rate 100', () {
-    final summary = MyAttendanceSummary.fromJson(_summaryDto());
+    final summary = MyAttendanceSummaryDto.fromJson(_summaryDto());
     expect(summary.termIdEnc, 'term');
     expect(summary.subjects.single.late, 1);
     expect(summary.subjects.single.ratePct, 100);
@@ -151,7 +160,7 @@ void main() {
   });
 
   test('accepts empty subjects and absences as empty statistics', () {
-    final summary = MyAttendanceSummary.fromJson(
+    final summary = MyAttendanceSummaryDto.fromJson(
       _summaryDto(subjects: [], absences: []),
     );
     expect(summary.subjects, isEmpty);
@@ -160,7 +169,7 @@ void main() {
   });
 
   test('uses marked-weighted rates instead of arithmetic mean', () {
-    final summary = MyAttendanceSummary.fromJson(
+    final summary = MyAttendanceSummaryDto.fromJson(
       _summaryDto(
         absences: [],
         subjects: [
@@ -195,7 +204,7 @@ void main() {
   test('zero marked never becomes 100 percent', () {
     final row = _summaryDto()['subjects'] as List<Map<String, dynamic>>;
     row.single['marked'] = 0;
-    final summary = MyAttendanceSummary.fromJson(
+    final summary = MyAttendanceSummaryDto.fromJson(
       _summaryDto(subjects: row, absences: []),
     );
     expect(summary.ratePct, isNull);
@@ -284,7 +293,9 @@ void main() {
         attendanceSummaryRepositoryProvider.overrideWithValue(
           summaryRepository,
         ),
-        scheduleRepositoryProvider.overrideWithValue(_CheckinRepository()),
+        attendanceCheckinRepositoryProvider.overrideWithValue(
+          _CheckinRepository(),
+        ),
       ],
     );
     addTearDown(container.dispose);

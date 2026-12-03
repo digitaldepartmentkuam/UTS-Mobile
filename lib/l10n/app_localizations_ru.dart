@@ -10,6 +10,29 @@ class AppLocalizationsRu extends AppLocalizations {
   AppLocalizationsRu([String locale = 'ru']) : super(locale);
 
   @override
+  String authRetryAfter(int seconds) {
+    return 'Повторить можно через $seconds с.';
+  }
+
+  @override
+  String get authSessionNotFound => 'Сеанс уже завершён или не найден.';
+
+  @override
+  String get authSessionInvalid =>
+      'Не удалось определить сеанс. Обновите список.';
+
+  @override
+  String get authAccountUnavailable =>
+      'Учётная запись недоступна. Обратитесь в поддержку.';
+
+  @override
+  String get authRecoveryRequired =>
+      'Безопасное восстановление сеанса недоступно. Выполните вход повторно.';
+
+  @override
+  String get authUnknownDevice => 'Неизвестное устройство';
+
+  @override
   String get universityAbout => 'Об университете';
 
   @override
@@ -191,6 +214,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get applicant => 'Абитуриент';
 
   @override
+  String get applicantEntry => 'Я абитуриент';
+
+  @override
   String get student => 'Студент';
 
   @override
@@ -226,6 +252,18 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get authCancelLogin => 'Отменить вход';
+
+  @override
+  String get authPasswordChangeRequired =>
+      'Для входа в приложение сначала измените первоначальный пароль на сайте UTS.';
+
+  @override
+  String get authClientInvalid =>
+      'Ошибка конфигурации приложения. Обратитесь в службу поддержки.';
+
+  @override
+  String get authMobileSignInUnavailable =>
+      'Вход через мобильное приложение временно недоступен. Воспользуйтесь сайтом UTS.';
 
   @override
   String get settingsTitle => 'Настройки';
@@ -343,6 +381,36 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get calendarClose => 'Закрыть';
+
+  @override
+  String get mobileSessionsTitle => 'Активные мобильные сеансы';
+
+  @override
+  String get mobileSessionsRetry => 'Повторить';
+
+  @override
+  String get mobileSessionsEmpty => 'Активных сеансов нет';
+
+  @override
+  String get mobileSessionsLogoutOthers => 'Выйти на других устройствах';
+
+  @override
+  String get mobileSessionsLogoutAll => 'Выйти на всех устройствах';
+
+  @override
+  String get mobileSessionsPassword => 'Текущий пароль';
+
+  @override
+  String get mobileSessionsConfirm => 'Подтвердить';
+
+  @override
+  String get mobileSessionsCurrent => 'Это устройство';
+
+  @override
+  String get mobileSessionsRevoke => 'Завершить сеанс';
+
+  @override
+  String get mobileSessionsActionFailed => 'Не удалось обновить сеансы';
 
   @override
   String get calendarTypeDocuments => 'Приём документов';
@@ -1029,7 +1097,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get attendanceAbsentCount => 'Отсутствовал';
 
   @override
-  String get attendanceExcusedCount => 'Уважительно';
+  String get attendanceExcusedCount => 'По уважительной причине';
 
   @override
   String get attendanceMadeUpCount => 'Отработано';
@@ -1096,4 +1164,1576 @@ class AppLocalizationsRu extends AppLocalizations {
   String attendanceWeek(int week) {
     return '$week-я неделя';
   }
+
+  @override
+  String get studentUiRetry => 'Повторить';
+
+  @override
+  String get studentUiCancel => 'Отмена';
+
+  @override
+  String get studentUiSave => 'Сохранить';
+
+  @override
+  String get studentUiClose => 'Закрыть';
+
+  @override
+  String get studentUiEdit => 'Редактировать';
+
+  @override
+  String get studentUiShow => 'Показать';
+
+  @override
+  String get studentUiHide => 'Скрыть';
+
+  @override
+  String get studentUiDelete => 'Удалить';
+
+  @override
+  String get studentUiSend => 'Отправить';
+
+  @override
+  String get studentUiUnspecified => 'Не указано';
+
+  @override
+  String get studentUiNotSpecified => 'не указано';
+
+  @override
+  String get studentUiNotSpecifiedMasculine => 'не указан';
+
+  @override
+  String get studentUiNotFilled => 'не заполнено';
+
+  @override
+  String get studentUiNotAssigned => 'не назначена';
+
+  @override
+  String get studentUiPersonalData => 'Личные данные';
+
+  @override
+  String get studentUiPersonalSummary =>
+      'ИИН, дата рождения, гражданство и др.';
+
+  @override
+  String get studentUiContacts => 'Контакты';
+
+  @override
+  String get studentUiContactsSummary => 'Телефон, почта и доп. контакты';
+
+  @override
+  String get studentUiIdentityDocument => 'Документ, удостоверяющий личность';
+
+  @override
+  String get studentUiIdentitySummary => 'Номер, серия, кем и когда выдан';
+
+  @override
+  String get studentUiStudy => 'Учёба';
+
+  @override
+  String get studentUiStudySummary =>
+      'Программа, форма обучения, год поступления';
+
+  @override
+  String get studentUiEditUsername => 'Изменить логин';
+
+  @override
+  String get studentUiUsername => 'Логин';
+
+  @override
+  String get studentUiPhone => 'Телефон';
+
+  @override
+  String get studentUiFullName => 'ФИО';
+
+  @override
+  String get studentUiIin => 'ИИН';
+
+  @override
+  String get studentUiNumber => 'номер';
+
+  @override
+  String get studentUiReportError => 'Сообщить об ошибке';
+
+  @override
+  String get studentUiLatinNames => 'Имя латиницей, как в документе';
+
+  @override
+  String get studentUiLastName => 'Фамилия';
+
+  @override
+  String get studentUiFirstName => 'Имя';
+
+  @override
+  String get studentUiMiddleName => 'Отчество';
+
+  @override
+  String get studentUiLatinNameHint =>
+      'Латинские буквы, как в документе. Пустое поле уберёт значение.';
+
+  @override
+  String get studentUiLatinHint =>
+      'Латинские буквы. Пустое поле уберёт значение.';
+
+  @override
+  String get studentUiPreviousNames => 'Прежние имя и фамилия';
+
+  @override
+  String get studentUiPreviousLastName => 'Прежняя фамилия';
+
+  @override
+  String get studentUiPreviousFirstName => 'Прежнее имя';
+
+  @override
+  String get studentUiPreviousMiddleName => 'Прежнее отчество';
+
+  @override
+  String get studentUiBasic => 'Основное';
+
+  @override
+  String get studentUiBirthDate => 'Дата рождения';
+
+  @override
+  String get studentUiSex => 'Пол';
+
+  @override
+  String get studentUiNationality => 'Национальность';
+
+  @override
+  String get studentUiCitizenship => 'Гражданство';
+
+  @override
+  String get studentUiMaritalStatus => 'Семейное положение';
+
+  @override
+  String get studentUiArrivalBirthplace => 'Приезд и место рождения';
+
+  @override
+  String get studentUiArrivalFrom => 'Откуда прибыл(а)';
+
+  @override
+  String get studentUiArrivalCountry => 'Страна приезда';
+
+  @override
+  String get studentUiArrivalRegion => 'Регион приезда';
+
+  @override
+  String get studentUiBirthplace => 'Место рождения';
+
+  @override
+  String get studentUiBornAbroad => 'Родился(ась) за рубежом';
+
+  @override
+  String get studentUiRegistration => 'Прописка';
+
+  @override
+  String get studentUiLocality => 'Населённый пункт';
+
+  @override
+  String get studentUiAddress => 'Адрес';
+
+  @override
+  String get studentUiLatinOnly => 'Только латинские буквы';
+
+  @override
+  String get studentUiClearValueHint => 'Пустое поле уберёт значение.';
+
+  @override
+  String get studentUiNoReferenceValues => 'В справочнике нет значений.';
+
+  @override
+  String get studentUiReferenceLoadFailed => 'Не удалось загрузить справочник.';
+
+  @override
+  String get studentUiDocumentNumber => 'Номер документа';
+
+  @override
+  String get studentUiNumberEmptyHint =>
+      'Пустое поле оставит номер не указанным.';
+
+  @override
+  String get studentUiDeleteNumber => 'Удалить номер';
+
+  @override
+  String get studentUiCardNotLoaded => 'Анкета ещё не загружена.';
+
+  @override
+  String get studentUiDocument => 'Документ';
+
+  @override
+  String get studentUiDocumentUnavailable =>
+      'Документ сейчас недоступен: на сервере не настроен ключ данных.';
+
+  @override
+  String get studentUiDocumentKind => 'Вид документа';
+
+  @override
+  String get studentUiSeries => 'Серия';
+
+  @override
+  String get studentUiIssueDate => 'Дата выдачи';
+
+  @override
+  String get studentUiValidUntil => 'Действует до';
+
+  @override
+  String get studentUiIssuer => 'Кем выдан';
+
+  @override
+  String get studentUiOtherIssuer => 'Кем выдан, если нет в списке';
+
+  @override
+  String get studentUiPrimaryContacts => 'Основные контакты';
+
+  @override
+  String get studentUiEmail => 'Электронная почта';
+
+  @override
+  String get studentUiAdditionalEmail => 'Дополнительная почта';
+
+  @override
+  String get studentUiAdditionalPhone => 'Дополнительный телефон';
+
+  @override
+  String get studentUiAdditionalPhoneHint =>
+      'Например, +7XXXXXXXXXX. Пустое поле уберёт номер.';
+
+  @override
+  String get studentUiHomePhone => 'Домашний телефон';
+
+  @override
+  String get studentUiResidence => 'Место проживания';
+
+  @override
+  String get studentUiSocialNetworks => 'Социальные сети';
+
+  @override
+  String get studentUiSocialHint =>
+      'Ник или ссылка. Пустое поле уберёт значение.';
+
+  @override
+  String get studentUiContactPersons => 'Дополнительные контактные лица';
+
+  @override
+  String get studentUiNoContactPersons => 'Контактные лица пока не добавлены';
+
+  @override
+  String get studentUiContactLimit => 'Уже добавлено 8 контактных лиц.';
+
+  @override
+  String get studentUiAddContactPerson => 'Добавить контактное лицо';
+
+  @override
+  String get studentUiGrant => 'Грант';
+
+  @override
+  String get studentUiPaid => 'Платное обучение';
+
+  @override
+  String get studentUiProgram => 'Образовательная программа';
+
+  @override
+  String get studentUiProgramCode => 'Код программы';
+
+  @override
+  String get studentUiProgramGroup => 'Группа образовательных программ';
+
+  @override
+  String get studentUiDegree => 'Академическая степень';
+
+  @override
+  String get studentUiGroup => 'Группа';
+
+  @override
+  String get studentUiCourseYear => 'Курс';
+
+  @override
+  String get studentUiLanguageOfInstruction => 'Язык обучения';
+
+  @override
+  String get studentUiStudyMode => 'Форма обучения';
+
+  @override
+  String get studentUiFunding => 'Форма оплаты';
+
+  @override
+  String get studentUiAdmissionDate => 'Дата поступления';
+
+  @override
+  String get studentUiAdmissionYear => 'Учебный год поступления';
+
+  @override
+  String get studentUiDormitory => 'Общежитие';
+
+  @override
+  String get studentUiEditDormitory => 'Указать про общежитие';
+
+  @override
+  String get studentUiCardLoadFailed => 'Не удалось загрузить анкету.';
+
+  @override
+  String get studentUiYourNotes => 'Ваши обращения';
+
+  @override
+  String get studentUiWaitingReply => 'Ждёт ответа учебного отдела';
+
+  @override
+  String get studentUiClosedNoReply => 'Закрыто без ответа';
+
+  @override
+  String get studentUiRevealFailed => 'Не удалось показать значение.';
+
+  @override
+  String get studentUiDescribeError => 'Опишите ошибку: минимум 5 символов.';
+
+  @override
+  String get studentUiMaxNoteLength => 'Не больше 1000 символов.';
+
+  @override
+  String get studentUiNoteSent => 'Обращение отправлено в учебный отдел.';
+
+  @override
+  String get studentUiNoteHint =>
+      'Опишите, какое поле указано неверно. Обращение получит учебный отдел.';
+
+  @override
+  String get studentUiNoteExample =>
+      'Например: неверная дата рождения или фамилия';
+
+  @override
+  String get studentUiDormitoryQuestion => 'Нужно ли вам место в общежитии?';
+
+  @override
+  String get studentUiNeeded => 'Нуждаюсь';
+
+  @override
+  String get studentUiNotNeeded => 'Не нуждаюсь';
+
+  @override
+  String get studentUiUsernameHint =>
+      'Минимум 4 символа: латинские буквы, цифры, точка, _ или -';
+
+  @override
+  String get studentUiUsernameShort => 'Минимум 4 символа';
+
+  @override
+  String get studentUiUsernameInvalid => 'Только латиница, цифры и . _ -';
+
+  @override
+  String get studentUiUsernameTaken => 'Этот логин уже занят';
+
+  @override
+  String get studentUiTimeout => 'Сервер не ответил вовремя';
+
+  @override
+  String get studentUiConnection => 'Нет соединения с сервером';
+
+  @override
+  String get studentUiSaveUsernameFailed => 'Не удалось сохранить логин';
+
+  @override
+  String get studentUiInvalidEmail => 'Некорректный адрес почты';
+
+  @override
+  String get studentUiContactChanged =>
+      'Это контактное лицо уже изменено. Откройте список ещё раз.';
+
+  @override
+  String get studentUiEditPhone => 'Изменить телефон';
+
+  @override
+  String get studentUiPhoneFormat => 'Формат: +7XXXXXXXXXX';
+
+  @override
+  String get studentUiPhoneNumber => 'Номер телефона';
+
+  @override
+  String get studentUiEnterPhone => 'Введите номер в формате +7XXXXXXXXXX';
+
+  @override
+  String get studentUiInvalidPhone => 'Некорректный номер телефона';
+
+  @override
+  String get studentUiSavePhoneFailed => 'Не удалось сохранить телефон';
+
+  @override
+  String get studentUiEnterFullName => 'Укажите ФИО';
+
+  @override
+  String get studentUiContactPerson => 'Контактное лицо';
+
+  @override
+  String get studentUiNewContactPerson => 'Новое контактное лицо';
+
+  @override
+  String get studentUiContactPersonHint =>
+      'Кем приходится, ФИО и как связаться. Остальные контакты не меняются.';
+
+  @override
+  String get studentUiRelationship => 'Кем приходится';
+
+  @override
+  String get studentUiContactMethod => 'Телефон или другой способ связи';
+
+  @override
+  String get studentUiOptionalChoiceHint =>
+      'Можно оставить «Не указано», чтобы убрать значение.';
+
+  @override
+  String get studentUiDateClearHint =>
+      'Дату можно убрать: поле останется пустым.';
+
+  @override
+  String get studentUiChooseDate => 'Выбрать дату';
+
+  @override
+  String get studentUiRemoveDate => 'Убрать дату';
+
+  @override
+  String get studentUiIinLength => 'ИИН — 12 цифр';
+
+  @override
+  String get studentUiIinEmptyHint =>
+      '12 цифр. Пустое поле оставит ИИН не указанным.';
+
+  @override
+  String get studentUiDeleteIin => 'Удалить ИИН';
+
+  @override
+  String get studentUiLocal => 'Местный (из этого города)';
+
+  @override
+  String get studentUiCame => 'Приехал(а) из другого города';
+
+  @override
+  String get studentUiYesAbroad => 'Да, за рубежом';
+
+  @override
+  String get studentUiNo => 'Нет';
+
+  @override
+  String get studentUiPersonalUnavailable =>
+      'Личные данные сейчас недоступны: на сервере не настроен ключ данных. Значения не показаны.';
+
+  @override
+  String get studentUiPersonalVerified =>
+      'Учебный отдел утвердил эти данные. Самостоятельно их уже не изменить. Ошибку можно сообщить кнопкой ниже.';
+
+  @override
+  String get studentUiPersonalLocked => 'Сейчас изменить личные данные нельзя.';
+
+  @override
+  String get studentUiPersonalWaiting =>
+      'Обязательные поля заполнены. Анкета ждёт утверждения учебным отделом. До проверки каждое поле ещё можно исправить отдельно.';
+
+  @override
+  String get studentUiPersonalIntro =>
+      'Эти данные заполняете вы, каждое поле своим окном. Когда будут фамилия и имя латиницей, ИИН, дата рождения, пол, национальность и гражданство, анкета уйдёт на утверждение учебному отделу.';
+
+  @override
+  String get studentUiMale => 'Мужской';
+
+  @override
+  String get studentUiFemale => 'Женский';
+
+  @override
+  String get studentUiSingle => 'Не женат / не замужем';
+
+  @override
+  String get studentUiMarried => 'Женат / замужем';
+
+  @override
+  String get studentUiDivorced => 'Разведён / разведена';
+
+  @override
+  String get studentUiWidowed => 'Вдовец / вдова';
+
+  @override
+  String get studentUiIdentityCard => 'Удостоверение личности';
+
+  @override
+  String get studentUiPassport => 'Паспорт';
+
+  @override
+  String get studentUiResidencePermit => 'Вид на жительство';
+
+  @override
+  String get studentUiBirthCertificate => 'Свидетельство о рождении';
+
+  @override
+  String get studentUiOtherDocument => 'Другой документ';
+
+  @override
+  String get studentUiMother => 'Мама';
+
+  @override
+  String get studentUiFather => 'Папа';
+
+  @override
+  String get studentUiGuardian => 'Опекун';
+
+  @override
+  String get studentUiSpouse => 'Супруг(а)';
+
+  @override
+  String get studentUiRelative => 'Родственник';
+
+  @override
+  String get studentUiOther => 'Другое';
+
+  @override
+  String get studentUiPlaceProvided => 'Место предоставлено';
+
+  @override
+  String get studentUiKazakh => 'Казахский';
+
+  @override
+  String get studentUiRussian => 'Русский';
+
+  @override
+  String get studentUiEnglish => 'Английский';
+
+  @override
+  String get studentUiEmptyRecord => 'Не заполнено';
+
+  @override
+  String get studentUiIncompleteRecord => 'Заполнено частично';
+
+  @override
+  String get studentUiWaitingRecord => 'Ждёт утверждения учебным отделом';
+
+  @override
+  String get studentUiVerifiedRecord => 'Проверено учебным отделом';
+
+  @override
+  String get studentUiSyllabusModule => 'УМКД';
+
+  @override
+  String get studentUiSyllabiSubtitle => 'Силлабусы дисциплин';
+
+  @override
+  String get studentUiSyllabiLoadFailed => 'Не удалось загрузить силлабусы';
+
+  @override
+  String get studentUiNoSyllabi => 'Силлабусы не найдены';
+
+  @override
+  String get studentUiSubject => 'Дисциплина';
+
+  @override
+  String get studentUiSyllabusNotCreated =>
+      'Силлабус для этой дисциплины ещё не создан';
+
+  @override
+  String get studentUiChooseEnrollment => 'Выберите тип зачисления';
+
+  @override
+  String get studentUiGeneralInfo => 'Общие сведения';
+
+  @override
+  String get studentUiCurriculumExtract => 'Выписка из учебного плана';
+
+  @override
+  String get studentUiTeachers => 'Преподаватели';
+
+  @override
+  String get studentUiTeacher => 'Преподаватель';
+
+  @override
+  String get studentUiSyllabusAuthor => 'Автор силлабуса';
+
+  @override
+  String get studentUiLearningOutcomes => 'Результаты обучения';
+
+  @override
+  String get studentUiLearningOutcome => 'Результат обучения';
+
+  @override
+  String get studentUiAssessment => 'Оценивание';
+
+  @override
+  String get studentUiLiterature => 'Литература';
+
+  @override
+  String get studentUiExtraInfo => 'Дополнительные сведения';
+
+  @override
+  String get studentUiTopicPlan => 'Тематический план';
+
+  @override
+  String get studentUiSyllabusHeading => 'СИЛЛАБУС';
+
+  @override
+  String get studentUiCredits => 'Кредиты';
+
+  @override
+  String get studentUiDeliveryFormat => 'Формат обучения';
+
+  @override
+  String get studentUiStatus => 'Статус';
+
+  @override
+  String get studentUiVersion => 'Версия';
+
+  @override
+  String get studentUiPrerequisites => 'Пререквизиты';
+
+  @override
+  String get studentUiPostrequisites => 'Постреквизиты';
+
+  @override
+  String get studentUiCourseAim => 'Цель и задачи дисциплины';
+
+  @override
+  String get studentUiCourseDescription => 'Описание дисциплины';
+
+  @override
+  String get studentUiCompetencies => 'Компетенции';
+
+  @override
+  String get studentUiAssessmentMethods => 'Методы оценивания';
+
+  @override
+  String get studentUiResearchTasks => 'Задания по исследовательским навыкам';
+
+  @override
+  String get studentUiTeachingApproaches => 'Методы и подходы к обучению';
+
+  @override
+  String get studentUiSpecialNeeds =>
+      'Поддержка обучающихся с особыми потребностями';
+
+  @override
+  String get studentUiCoursePolicy => 'Политика курса';
+
+  @override
+  String get studentUiExtract => 'Выписка';
+
+  @override
+  String get studentUiLectures => 'Лекции';
+
+  @override
+  String get studentUiPractice => 'Практика';
+
+  @override
+  String get studentUiLabs => 'Лабораторные';
+
+  @override
+  String get studentUiLabAbbreviation => 'Лаб.';
+
+  @override
+  String get studentUiIndependentWithTeacher => 'СРОП';
+
+  @override
+  String get studentUiIndependentStudy => 'СРО';
+
+  @override
+  String get studentUiTotalHours => 'Всего часов';
+
+  @override
+  String get studentUiMaxPoints => 'Макс. баллы';
+
+  @override
+  String get studentUiPracticalClasses => 'Практические занятия';
+
+  @override
+  String get studentUiLaboratoryClasses => 'Лабораторные занятия';
+
+  @override
+  String get studentUiIndependentWork => 'Самостоятельная работа (СРО)';
+
+  @override
+  String get studentUiTeacherGuidedWork => 'Работа с преподавателем (СРОП)';
+
+  @override
+  String get studentUiOtherClasses => 'Другие занятия';
+
+  @override
+  String get studentUiTeachingMethod => 'Метод обучения';
+
+  @override
+  String get studentUiDeadline => 'Срок';
+
+  @override
+  String get studentUiSubmissionFormat => 'Форма сдачи';
+
+  @override
+  String get studentUiHours => 'Часы';
+
+  @override
+  String get studentUiUntitledTopic => 'Тема без названия';
+
+  @override
+  String get studentUiResource => 'Ресурс';
+
+  @override
+  String get studentUiTopicMaterial => 'Материал к теме';
+
+  @override
+  String get studentUiOpenMaterial => 'Открыть материал';
+
+  @override
+  String get studentUiLinkFailed => 'Не удалось открыть ссылку';
+
+  @override
+  String get studentUiSyllabusExpired =>
+      'Сессия истекла. Войдите в приложение заново.';
+
+  @override
+  String get studentUiSyllabusForbidden => 'Нет доступа к этому силлабусу.';
+
+  @override
+  String get studentUiSyllabusNotFound =>
+      'Силлабус не найден. Возможно, он был удалён или перемещён.';
+
+  @override
+  String get studentUiServerUnavailable =>
+      'Сервер временно недоступен. Попробуйте позже.';
+
+  @override
+  String get studentUiRequestRejected => 'Сервер не смог выполнить запрос.';
+
+  @override
+  String get studentUiNoInternet =>
+      'Нет соединения с сервером. Проверьте интернет.';
+
+  @override
+  String get studentUiRequestTimeout =>
+      'Сервер не ответил вовремя. Повторите попытку.';
+
+  @override
+  String get studentUiRequestCancelled =>
+      'Запрос был отменён. Повторите попытку.';
+
+  @override
+  String get studentUiInvalidResponse => 'Сервер вернул некорректные данные.';
+
+  @override
+  String get studentUiSyllabusLoadFailed => 'Не удалось загрузить силлабус.';
+
+  @override
+  String get studentUiSectionEmpty => 'В этом разделе пока нет данных';
+
+  @override
+  String get studentUiInPerson => 'Очно';
+
+  @override
+  String get studentUiRemote => 'Дистанционно';
+
+  @override
+  String get studentUiBlended => 'Смешанный';
+
+  @override
+  String get studentUiDraft => 'Черновик';
+
+  @override
+  String get studentUiUnderReview => 'На проверке';
+
+  @override
+  String get studentUiApproved => 'Утверждён';
+
+  @override
+  String get studentUiReturned => 'Возвращён';
+
+  @override
+  String get studentUiArchived => 'В архиве';
+
+  @override
+  String get studentUiRequiredReading => 'Основная литература';
+
+  @override
+  String get studentUiFurtherReading => 'Дополнительная литература';
+
+  @override
+  String get studentUiElectronicResource => 'Электронный ресурс';
+
+  @override
+  String get studentUiStudyMaterial => 'Учебный материал';
+
+  @override
+  String get studentUiLessonMaterial => 'Материал занятия';
+
+  @override
+  String get studentUiDemoMaterial => 'ДЕМО МАТЕРИАЛ';
+
+  @override
+  String get studentUiAboutMaterial => 'О материале';
+
+  @override
+  String get studentUiDemoMaterialDescription =>
+      'Это пример оформления учебного материала. Здесь появятся конспект, материалы преподавателя и ссылки из силлабуса. Сейчас содержание заполнено демонстрационным текстом.';
+
+  @override
+  String get studentUiLessonGoals => 'Цели занятия';
+
+  @override
+  String get studentUiGoalConcepts =>
+      'Разобраться в основных понятиях и терминах темы.';
+
+  @override
+  String get studentUiGoalPractice =>
+      'Увидеть, как теория применяется в учебной и практической работе.';
+
+  @override
+  String get studentUiGoalDiscussion =>
+      'Подготовиться к обсуждению и проверочным вопросам.';
+
+  @override
+  String get studentUiNotes => 'Конспект';
+
+  @override
+  String get studentUiKeyIdea => 'Ключевая идея';
+
+  @override
+  String get studentUiMaterialGuideTitle => 'Как работать с материалом';
+
+  @override
+  String get studentUiMaterialGuide =>
+      'Прочитайте краткий конспект, выпишите незнакомые термины и ответьте на вопросы ниже. На занятии обсудите примеры с преподавателем и уточните спорные моменты.';
+
+  @override
+  String get studentUiFromSyllabus => 'Из силлабуса';
+
+  @override
+  String get studentUiCheckYourself => 'Проверьте себя';
+
+  @override
+  String get studentUiQuestionConcepts =>
+      'Какие понятия в этой теме являются основными?';
+
+  @override
+  String get studentUiQuestionExample =>
+      'Как объяснить идею темы на собственном примере?';
+
+  @override
+  String get studentUiQuestionFurther =>
+      'Какие вопросы требуют дополнительного изучения?';
+
+  @override
+  String get studentUiAssignment => 'Задание';
+
+  @override
+  String get studentUiDemoAssignment =>
+      'Составьте краткий план темы и запишите три главных вывода. Подготовьте один пример для обсуждения на занятии.';
+
+  @override
+  String get studentUiCurriculum => 'Учебный план';
+
+  @override
+  String get studentUiCurriculumLoadFailed =>
+      'Не удалось загрузить учебный план';
+
+  @override
+  String get studentUiCurriculumEmpty => 'В учебном плане нет дисциплин';
+
+  @override
+  String get studentUiSemesterEmpty => 'В этом семестре нет дисциплин';
+
+  @override
+  String get studentUiSemesterUnspecified => 'Семестр не указан';
+
+  @override
+  String get studentUiCurrentSemester => 'Текущий семестр';
+
+  @override
+  String get studentUiSyllabusNotApproved =>
+      'Силлабус для этой дисциплины ещё не утверждён';
+
+  @override
+  String get studentUiChooseSyllabus => 'Выберите силлабус';
+
+  @override
+  String get studentUiNavigation => 'Основная навигация';
+
+  @override
+  String get studentUiStudentEntry => 'Вход в личный кабинет';
+
+  @override
+  String get studentUiLessonTypeUnknown => 'Тип не указан';
+
+  @override
+  String get studentUiLecture => 'Лекция';
+
+  @override
+  String get studentUiLaboratory => 'Лабораторная';
+
+  @override
+  String get studentUiSeminar => 'Семинар';
+
+  @override
+  String get studentUiTorchOff => 'Выключить фонарик';
+
+  @override
+  String get studentUiTorchOn => 'Включить фонарик';
+
+  @override
+  String get studentUiPointCamera => 'Наведите камеру на QR-код в рамке';
+
+  @override
+  String get studentUiReferencesPartial => 'Часть названий временно недоступна';
+
+  @override
+  String get studentUiWeekDatesMissing => 'Даты недели недоступны';
+
+  @override
+  String get studentUiIncompleteGrid =>
+      'Сервер вернул неполную календарную сетку.';
+
+  @override
+  String get studentUiEmptyDayUnconfirmed =>
+      'Не удалось подтвердить пустой день';
+
+  @override
+  String get studentUiInvalidScheduleData =>
+      'Часть расписания содержит некорректные данные о датах или группах.';
+
+  @override
+  String get studentUiDayFree => 'На выбранный день расписание свободно.';
+
+  @override
+  String get studentUiScheduleForbidden => 'Нет доступа к расписанию';
+
+  @override
+  String get studentUiWeekUnavailable => 'Недоступная учебная неделя';
+
+  @override
+  String get studentUiScheduleLoadFailed => 'Не удалось загрузить расписание';
+
+  @override
+  String get studentUiScheduleHttpForbidden => 'Сервер отклонил доступ (403).';
+
+  @override
+  String get studentUiScheduleHttpInvalid =>
+      'Сервер отклонил параметры запроса (400).';
+
+  @override
+  String get studentUiCheckConnectionRetry =>
+      'Проверьте подключение и повторите попытку.';
+
+  @override
+  String get studentUiLessonCancelled => 'Отменено';
+
+  @override
+  String get studentUiLessonMoved => 'Перенесено';
+
+  @override
+  String get studentUiSubjectLoading => 'Название загружается…';
+
+  @override
+  String get studentUiSubjectReferencesUnavailable =>
+      'Справочник дисциплин недоступен';
+
+  @override
+  String get studentUiSubjectNameMissing => 'Название дисциплины не найдено';
+
+  @override
+  String get studentUiRoomUnassigned => 'Аудитория не назначена';
+
+  @override
+  String get studentUiRoomLoading => 'Аудитория загружается…';
+
+  @override
+  String get studentUiRoomReferencesUnavailable =>
+      'Справочник аудиторий недоступен';
+
+  @override
+  String get studentUiRoomMissing => 'Номер аудитории не найден';
+
+  @override
+  String get studentUiTeacherUnassigned => 'Преподаватель не назначен';
+
+  @override
+  String get studentUiTeacherLoading => 'Преподаватель загружается…';
+
+  @override
+  String get studentUiTeacherReferencesUnavailable =>
+      'Справочник преподавателей недоступен';
+
+  @override
+  String get studentUiTeacherMissing => 'Имя преподавателя не найдено';
+
+  @override
+  String get studentUiGroupLoading => 'Название группы загружается…';
+
+  @override
+  String get studentUiGroupReferencesUnavailable =>
+      'Справочник групп недоступен';
+
+  @override
+  String get studentUiGroupMissing => 'Название группы не найдено';
+
+  @override
+  String get studentUiStudyGroup => 'Учебная группа';
+
+  @override
+  String get studentUiAllSubgroups => ' · Все активные подгруппы';
+
+  @override
+  String get studentUiSubgroup => ' · Подгруппа';
+
+  @override
+  String get studentUiDateTime => 'Дата и время';
+
+  @override
+  String get studentUiRoom => 'Аудитория';
+
+  @override
+  String get studentUiStudyGroups => 'Учебные группы';
+
+  @override
+  String get studentUiGroupsUnspecified => 'Группы не указаны';
+
+  @override
+  String get studentUiSyllabusSearching => 'Ищем силлабус дисциплины…';
+
+  @override
+  String get studentUiMaterialsLoadFailed => 'Не удалось загрузить УМКД';
+
+  @override
+  String get studentUiSubjectSyllabusMissing =>
+      'Для этой дисциплины силлабус не найден';
+
+  @override
+  String get studentUiMultipleSyllabi =>
+      'Несколько вариантов. Выберите тип зачисления';
+
+  @override
+  String get studentUiOpenSubjectSyllabus => 'Открыть силлабус дисциплины';
+
+  @override
+  String get studentUiLoginInvalidRequest => 'Проверьте введённые данные.';
+
+  @override
+  String get studentUiLoginInvalidCredentials => 'Неверный логин или пароль.';
+
+  @override
+  String get studentUiLoginForbidden => 'Недостаточно прав для входа.';
+
+  @override
+  String get studentUiLoginUnavailable => 'Сервис авторизации недоступен.';
+
+  @override
+  String get studentUiLoginRateLimited =>
+      'Слишком много попыток. Повторите вход немного позже.';
+
+  @override
+  String get studentUiLoginServer =>
+      'Сервер временно недоступен. Повторите позже.';
+
+  @override
+  String get studentUiLoginTimeout =>
+      'Сервер не ответил вовремя. Проверьте сеть.';
+
+  @override
+  String get studentUiLoginConnection => 'Нет подключения к серверу UTS.';
+
+  @override
+  String get studentUiLoginTls =>
+      'Не удалось установить защищённое соединение.';
+
+  @override
+  String get studentUiLoginInvalidResponse =>
+      'Сервер вернул неподдерживаемый ответ.';
+
+  @override
+  String get studentUiLoginStudentOnly =>
+      'Этот раздел доступен только студенческим учётным записям.';
+
+  @override
+  String get studentUiLoginFailed =>
+      'Не удалось выполнить вход. Повторите попытку.';
+
+  @override
+  String get studentUiLoginTitle => 'Вход в UTS';
+
+  @override
+  String get studentUiStudentAccount => 'Студенческий кабинет';
+
+  @override
+  String get studentUiLoginDescription =>
+      'Используйте действующую учётную запись UTS.';
+
+  @override
+  String get studentUiEnterUsername => 'Введите логин';
+
+  @override
+  String get studentUiPassword => 'Пароль';
+
+  @override
+  String get studentUiShowPassword => 'Показать пароль';
+
+  @override
+  String get studentUiHidePassword => 'Скрыть пароль';
+
+  @override
+  String get studentUiEnterPassword => 'Введите пароль';
+
+  @override
+  String get studentUiSignIn => 'Войти';
+
+  @override
+  String get studentUiRetrySessionCheck => 'Повторить проверку сессии';
+
+  @override
+  String get studentUiLatinLastName => 'фамилия латиницей';
+
+  @override
+  String get studentUiLatinFirstName => 'имя латиницей';
+
+  @override
+  String get studentUiLatinMiddleName => 'отчество латиницей';
+
+  @override
+  String get studentUiPreviousLastNameField => 'прежняя фамилия';
+
+  @override
+  String get studentUiPreviousFirstNameField => 'прежнее имя';
+
+  @override
+  String get studentUiPreviousMiddleNameField => 'прежнее отчество';
+
+  @override
+  String get studentUiBirthDateField => 'дата рождения';
+
+  @override
+  String get studentUiSexField => 'пол';
+
+  @override
+  String get studentUiNationalityField => 'национальность';
+
+  @override
+  String get studentUiCitizenshipField => 'гражданство';
+
+  @override
+  String get studentUiMaritalStatusField => 'семейное положение';
+
+  @override
+  String get studentUiArrivalCountryField => 'страна приезда';
+
+  @override
+  String get studentUiArrivalRegionField => 'регион приезда';
+
+  @override
+  String get studentUiBirthplaceField => 'место рождения';
+
+  @override
+  String get studentUiRegisteredLocality => 'населённый пункт прописки';
+
+  @override
+  String get studentUiRegisteredAddress => 'адрес прописки';
+
+  @override
+  String get studentUiDocumentKindField => 'вид документа';
+
+  @override
+  String get studentUiDocumentNumberField => 'номер документа';
+
+  @override
+  String get studentUiSeriesField => 'серия';
+
+  @override
+  String get studentUiIssueDateField => 'дата выдачи';
+
+  @override
+  String get studentUiValidityField => 'срок действия';
+
+  @override
+  String get studentUiIssuerField => 'кем выдан';
+
+  @override
+  String get studentUiEmailField => 'электронная почта';
+
+  @override
+  String get studentUiOtherEmailField => 'доп. почта';
+
+  @override
+  String get studentUiOtherPhoneField => 'доп. телефон';
+
+  @override
+  String get studentUiHomePhoneField => 'домашний телефон';
+
+  @override
+  String get studentUiResidentialLocality => 'населённый пункт проживания';
+
+  @override
+  String get studentUiResidentialAddress => 'адрес проживания';
+
+  @override
+  String get studentUiContactPersonsField => 'контактные лица';
+
+  @override
+  String get studentUiDormitoryField => 'общежитие';
+
+  @override
+  String studentUiApprovalMissing(String intro, String fields) {
+    return '$intro Сейчас не хватает: $fields.';
+  }
+
+  @override
+  String studentUiExistingNumber(String value) {
+    return 'Сейчас указан $value. Пустое поле его не меняет.';
+  }
+
+  @override
+  String studentUiGrantType(String value) {
+    return 'Грант: $value';
+  }
+
+  @override
+  String studentUiVerifiedOn(String date) {
+    return 'Утверждено $date';
+  }
+
+  @override
+  String studentUiReply(String text) {
+    return 'Ответ: $text';
+  }
+
+  @override
+  String studentUiMaxContacts(int count) {
+    return 'Не больше $count контактных лиц.';
+  }
+
+  @override
+  String get studentUiInvalidIin =>
+      'Некорректный ИИН. Проверьте введённые цифры.';
+
+  @override
+  String get studentUiIinMismatch =>
+      'ИИН не соответствует дате рождения или полу. Проверьте эти данные.';
+
+  @override
+  String get studentUiIinTaken =>
+      'Этот ИИН уже указан в другой проверенной анкете.';
+
+  @override
+  String get studentUiCheckFields => 'Проверьте заполнение полей.';
+
+  @override
+  String get studentUiTooManyNotes =>
+      'Уже отправлено три обращения. Дождитесь ответа учебного отдела.';
+
+  @override
+  String get studentUiActionForbidden =>
+      'Недостаточно прав для этого действия.';
+
+  @override
+  String get studentUiSaveFailed => 'Не удалось сохранить. Попробуйте ещё раз.';
+
+  @override
+  String studentUiInvalidFields(String fields) {
+    return 'Проверьте поля: $fields.';
+  }
+
+  @override
+  String studentUiCreditCount(num count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString кредита',
+      many: '$countString кредитов',
+      few: '$countString кредита',
+      one: '$countString кредит',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String studentUiSectionCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count раздела',
+      many: '$count разделов',
+      few: '$count раздела',
+      one: '$count раздел',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String studentUiDisciplineCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count дисциплины',
+      many: '$count дисциплин',
+      few: '$count дисциплины',
+      one: '$count дисциплина',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String studentUiSemesterNumber(String number) {
+    return '$number семестр';
+  }
+
+  @override
+  String studentUiCreditValue(String value) {
+    return 'Кредиты: $value';
+  }
+
+  @override
+  String get studentUiWeekLoadFailed =>
+      'Не удалось загрузить неделю. Проверьте подключение.';
+
+  @override
+  String studentUiWeekHttpFailed(int status) {
+    return 'Не удалось загрузить неделю (HTTP $status)';
+  }
+
+  @override
+  String studentUiSemesterHeader(String value) {
+    return 'Семестры: $value';
+  }
+
+  @override
+  String studentUiVersionValue(String value) {
+    return 'Версия $value';
+  }
+
+  @override
+  String studentUiYearNumber(String value) {
+    return '$value курс';
+  }
+
+  @override
+  String studentUiAssessmentForm(String value) {
+    return 'Форма контроля: $value';
+  }
+
+  @override
+  String studentUiWeekRange(String from, String to) {
+    return 'Недели $from–$to';
+  }
+
+  @override
+  String studentUiWeekNumber(String value) {
+    return '$value-я неделя';
+  }
+
+  @override
+  String studentUiHourValue(String value) {
+    return '$value ч.';
+  }
+
+  @override
+  String studentUiSemesterCredits(String semester, String credits) {
+    return '$semester · $credits';
+  }
+
+  @override
+  String studentUiVariant(String number) {
+    return 'Вариант $number';
+  }
+
+  @override
+  String studentUiTopicOverview(String title) {
+    return 'Тема «$title» рассматривается через основные определения, примеры и последовательность работы. Сначала изучите понятия, затем сопоставьте подходы и сформулируйте собственный вывод.';
+  }
+
+  @override
+  String studentUiDeadlineValue(String value) {
+    return 'Срок: $value';
+  }
+
+  @override
+  String studentUiSyllabusNumber(String number) {
+    return 'Силлабус $number';
+  }
+
+  @override
+  String get studentUiToday => 'Сегодня';
+
+  @override
+  String get studentUiTomorrow => 'Завтра';
+
+  @override
+  String studentUiLessonSlot(String number) {
+    return 'Пара №$number';
+  }
+
+  @override
+  String get studentUiCurriculumSubtitle => 'Дисциплины и часы';
+
+  @override
+  String get acTitle => 'Академический календарь';
+
+  @override
+  String get acSubtitle => 'Периоды и важные даты';
+
+  @override
+  String get acToday => 'Сегодня';
+
+  @override
+  String get acMonth => 'Месяц';
+
+  @override
+  String get acYear => 'Год';
+
+  @override
+  String get acList => 'Список';
+
+  @override
+  String get acNoYears => 'Учебные годы недоступны';
+
+  @override
+  String acUnnamedYear(String number) {
+    return 'Название года недоступно ($number)';
+  }
+
+  @override
+  String get acEmpty => 'Опубликованный календарь пока не содержит периодов';
+
+  @override
+  String get acNoEvents => 'На эту дату нет периодов и исключений';
+
+  @override
+  String get acNoCurrent => 'Текущих и предстоящих периодов нет';
+
+  @override
+  String get acCurrent => 'Сейчас';
+
+  @override
+  String get acUpcoming => 'Предстоящие';
+
+  @override
+  String get acPast => 'Завершённые';
+
+  @override
+  String acDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count дня',
+      many: '$count дней',
+      few: '$count дня',
+      one: '$count день',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String acRemaining(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'До окончания — $count дня',
+      many: 'До окончания — $count дней',
+      few: 'До окончания — $count дня',
+      one: 'До окончания — $count день',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String acWeek(String number) {
+    return 'Учебная неделя: $number';
+  }
+
+  @override
+  String acSemester(String number) {
+    return 'Семестр $number';
+  }
+
+  @override
+  String get acNoTerm => 'Без семестра';
+
+  @override
+  String get acAllTypes => 'Все типы';
+
+  @override
+  String get acAllTerms => 'Все семестры';
+
+  @override
+  String acUnknownType(String id) {
+    return 'Неизвестный тип ($id)';
+  }
+
+  @override
+  String get acInactive => 'Неактивен';
+
+  @override
+  String get acExceptions => 'Исключения';
+
+  @override
+  String get acException => 'Исключение в учебном календаре';
+
+  @override
+  String acVersion(String number) {
+    return 'Версия $number';
+  }
+
+  @override
+  String get acTypesError => 'Не удалось загрузить справочник типов периодов';
+
+  @override
+  String get acInvalidRequest => 'Не удалось запросить выбранный учебный год';
+
+  @override
+  String get acUnauthorized => 'Сессия завершена. Войдите снова';
+
+  @override
+  String get acUnavailable => 'Календарь недоступен мобильному приложению';
+
+  @override
+  String get acUnassigned =>
+      'На этот учебный год нет назначенного опубликованного календаря';
+
+  @override
+  String get acGroup =>
+      'Не удалось определить учебную группу. Обратитесь в университет';
+
+  @override
+  String get acRateLimit => 'Слишком много запросов. Повторите позже';
+
+  @override
+  String get acServer => 'Временная ошибка сервера. Повторите позже';
+
+  @override
+  String get acOffline => 'Нет соединения с интернетом';
+
+  @override
+  String get acTimeout => 'Сервер не ответил вовремя';
+
+  @override
+  String get acMalformed => 'Сервер вернул некорректные данные календаря';
+
+  @override
+  String get acError => 'Не удалось загрузить календарь';
+
+  @override
+  String get acWarningMismatch => 'Даты периода и семестра различаются';
+
+  @override
+  String get acWarningInvalid =>
+      'Учебные недели одного из семестров недоступны';
+
+  @override
+  String get acWarningCoverage => 'Учебные недели покрывают не весь семестр';
+
+  @override
+  String get acPreviousMonth => 'Предыдущий месяц';
+
+  @override
+  String get acNextMonth => 'Следующий месяц';
+
+  @override
+  String get acNoMatches => 'Нет периодов с выбранными фильтрами';
+
+  @override
+  String get acLoading => 'Загрузка календаря';
+
+  @override
+  String get acLegend => 'Типы периодов';
+
+  @override
+  String get acTypeFilter => 'Тип периода';
+
+  @override
+  String get acTermFilter => 'Семестр';
 }

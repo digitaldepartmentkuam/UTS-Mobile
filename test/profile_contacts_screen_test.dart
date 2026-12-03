@@ -1,3 +1,6 @@
+import 'package:flutter_application_1/features/student/profile/data/person_card_dto.dart';
+import 'package:flutter_application_1/features/student/profile/domain/person_card_repository.dart';
+import 'helpers/localized_app.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -5,7 +8,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_application_1/features/auth/application/auth_controller.dart';
 import 'package:flutter_application_1/features/auth/domain/auth_user.dart';
 import 'package:flutter_application_1/features/student/profile/application/person_card_controller.dart';
-import 'package:flutter_application_1/features/student/profile/data/api_person_card_repository.dart';
 import 'package:flutter_application_1/features/student/profile/domain/person_card.dart';
 import 'package:flutter_application_1/features/student/profile/presentation/profile_detail_screens.dart';
 
@@ -31,26 +33,28 @@ class _Auth extends AuthController {
   );
 }
 
-class _RecordingCard extends PersonCardController {
+class _RecordingCard implements PersonCardRepository {
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
   Map<String, Object?>? saved;
 
   @override
-  Future<PersonCard> build() async => PersonCard.fromJson({
+  Future<PersonCard> getMine() async => PersonCardDto.fromJson({
     'state': 'Incomplete',
     'can': {'editContacts': true},
     'contacts': {'email': 'ali@example.test'},
   });
 
   @override
-  Future<PersonCardFailure?> saveContacts(Map<String, Object?> body) async {
-    saved = body;
-    return null;
+  Future<PersonCard> saveContacts(CardUpdate<CardContacts> update) async {
+    saved = cardRequest(update.current.toRequestJson(), update.changes);
+    return getMine();
   }
 }
 
 class _Card extends PersonCardController {
   @override
-  Future<PersonCard> build() async => PersonCard.fromJson({
+  Future<PersonCard> build() async => PersonCardDto.fromJson({
     'fullName': 'Test Student',
     'state': 'Incomplete',
     'can': {'editContacts': true},
@@ -76,9 +80,10 @@ void main() {
     addTearDown(container.dispose);
 
     await tester.pumpWidget(
-      UncontrolledProviderScope(
+      localizedTestApp(
         container: container,
-        child: const MaterialApp(home: ProfileContactsScreen()),
+        locale: const Locale('ru'),
+        home: const ProfileContactsScreen(),
       ),
     );
     await tester.pumpAndSettle();
@@ -134,15 +139,16 @@ void main() {
     final container = ProviderContainer(
       overrides: [
         authStateProvider.overrideWith(_PhoneAuth.new),
-        personCardProvider.overrideWith(() => card),
+        personCardRepositoryProvider.overrideWithValue(card),
       ],
     );
     addTearDown(container.dispose);
 
     await tester.pumpWidget(
-      UncontrolledProviderScope(
+      localizedTestApp(
         container: container,
-        child: const MaterialApp(home: ProfileContactsScreen()),
+        locale: const Locale('ru'),
+        home: const ProfileContactsScreen(),
       ),
     );
     await tester.pumpAndSettle();

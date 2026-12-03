@@ -10,6 +10,29 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String authRetryAfter(int seconds) {
+    return 'Try again in $seconds s.';
+  }
+
+  @override
+  String get authSessionNotFound => 'The session has ended or was not found.';
+
+  @override
+  String get authSessionInvalid =>
+      'Could not identify the session. Refresh the list.';
+
+  @override
+  String get authAccountUnavailable =>
+      'The account is unavailable. Contact support.';
+
+  @override
+  String get authRecoveryRequired =>
+      'The session cannot be recovered safely. Sign in again.';
+
+  @override
+  String get authUnknownDevice => 'Unknown device';
+
+  @override
   String get universityAbout => 'About the university';
 
   @override
@@ -189,6 +212,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get applicant => 'Applicant';
 
   @override
+  String get applicantEntry => 'I\'m an applicant';
+
+  @override
   String get student => 'Student';
 
   @override
@@ -224,6 +250,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get authCancelLogin => 'Cancel sign-in';
+
+  @override
+  String get authPasswordChangeRequired =>
+      'To sign in to the app, first change your initial password on the UTS website.';
+
+  @override
+  String get authClientInvalid =>
+      'Application configuration error. Please contact support.';
+
+  @override
+  String get authMobileSignInUnavailable =>
+      'Mobile sign-in is temporarily unavailable. Please use the UTS website.';
 
   @override
   String get settingsTitle => 'Settings';
@@ -340,6 +378,36 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get calendarClose => 'Close';
+
+  @override
+  String get mobileSessionsTitle => 'Active mobile sessions';
+
+  @override
+  String get mobileSessionsRetry => 'Try again';
+
+  @override
+  String get mobileSessionsEmpty => 'No active sessions';
+
+  @override
+  String get mobileSessionsLogoutOthers => 'Sign out on other devices';
+
+  @override
+  String get mobileSessionsLogoutAll => 'Sign out on all devices';
+
+  @override
+  String get mobileSessionsPassword => 'Current password';
+
+  @override
+  String get mobileSessionsConfirm => 'Confirm';
+
+  @override
+  String get mobileSessionsCurrent => 'This device';
+
+  @override
+  String get mobileSessionsRevoke => 'Revoke session';
+
+  @override
+  String get mobileSessionsActionFailed => 'Could not update sessions';
 
   @override
   String get calendarTypeDocuments => 'Document submission';
@@ -1013,7 +1081,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get attendanceRateWithExcused => 'Including excused';
 
   @override
-  String get attendanceMarkedCount => 'Marks';
+  String get attendanceMarkedCount => 'Attendance records';
 
   @override
   String get attendancePresentCount => 'Present';
@@ -1093,4 +1161,1580 @@ class AppLocalizationsEn extends AppLocalizations {
   String attendanceWeek(int week) {
     return 'Week $week';
   }
+
+  @override
+  String get studentUiRetry => 'Retry';
+
+  @override
+  String get studentUiCancel => 'Cancel';
+
+  @override
+  String get studentUiSave => 'Save';
+
+  @override
+  String get studentUiClose => 'Close';
+
+  @override
+  String get studentUiEdit => 'Edit';
+
+  @override
+  String get studentUiShow => 'Show';
+
+  @override
+  String get studentUiHide => 'Hide';
+
+  @override
+  String get studentUiDelete => 'Delete';
+
+  @override
+  String get studentUiSend => 'Send';
+
+  @override
+  String get studentUiUnspecified => 'Not specified';
+
+  @override
+  String get studentUiNotSpecified => 'not specified';
+
+  @override
+  String get studentUiNotSpecifiedMasculine => 'not specified';
+
+  @override
+  String get studentUiNotFilled => 'not completed';
+
+  @override
+  String get studentUiNotAssigned => 'not assigned';
+
+  @override
+  String get studentUiPersonalData => 'Personal details';
+
+  @override
+  String get studentUiPersonalSummary =>
+      'IIN, date of birth, citizenship and more';
+
+  @override
+  String get studentUiContacts => 'Contact details';
+
+  @override
+  String get studentUiContactsSummary => 'Phone, email and additional contacts';
+
+  @override
+  String get studentUiIdentityDocument => 'Identity document';
+
+  @override
+  String get studentUiIdentitySummary =>
+      'Number, series, issuer and issue date';
+
+  @override
+  String get studentUiStudy => 'Study information';
+
+  @override
+  String get studentUiStudySummary => 'Program, mode of study and entry year';
+
+  @override
+  String get studentUiEditUsername => 'Change username';
+
+  @override
+  String get studentUiUsername => 'Username';
+
+  @override
+  String get studentUiPhone => 'Phone';
+
+  @override
+  String get studentUiFullName => 'Full name';
+
+  @override
+  String get studentUiIin => 'IIN';
+
+  @override
+  String get studentUiNumber => 'number';
+
+  @override
+  String get studentUiReportError => 'Report an error';
+
+  @override
+  String get studentUiLatinNames =>
+      'Name in Latin letters, as in your document';
+
+  @override
+  String get studentUiLastName => 'Last name';
+
+  @override
+  String get studentUiFirstName => 'First name';
+
+  @override
+  String get studentUiMiddleName => 'Patronymic';
+
+  @override
+  String get studentUiLatinNameHint =>
+      'Use Latin letters as in your document. Leave blank to remove the value.';
+
+  @override
+  String get studentUiLatinHint =>
+      'Use Latin letters. Leave blank to remove the value.';
+
+  @override
+  String get studentUiPreviousNames => 'Previous names';
+
+  @override
+  String get studentUiPreviousLastName => 'Previous last name';
+
+  @override
+  String get studentUiPreviousFirstName => 'Previous first name';
+
+  @override
+  String get studentUiPreviousMiddleName => 'Previous patronymic';
+
+  @override
+  String get studentUiBasic => 'Basic information';
+
+  @override
+  String get studentUiBirthDate => 'Date of birth';
+
+  @override
+  String get studentUiSex => 'Sex';
+
+  @override
+  String get studentUiNationality => 'Ethnicity';
+
+  @override
+  String get studentUiCitizenship => 'Citizenship';
+
+  @override
+  String get studentUiMaritalStatus => 'Marital status';
+
+  @override
+  String get studentUiArrivalBirthplace => 'Arrival and place of birth';
+
+  @override
+  String get studentUiArrivalFrom => 'Place of origin';
+
+  @override
+  String get studentUiArrivalCountry => 'Country of origin';
+
+  @override
+  String get studentUiArrivalRegion => 'Region of origin';
+
+  @override
+  String get studentUiBirthplace => 'Place of birth';
+
+  @override
+  String get studentUiBornAbroad => 'Born abroad';
+
+  @override
+  String get studentUiRegistration => 'Registered address';
+
+  @override
+  String get studentUiLocality => 'Locality';
+
+  @override
+  String get studentUiAddress => 'Address';
+
+  @override
+  String get studentUiLatinOnly => 'Use Latin letters only';
+
+  @override
+  String get studentUiClearValueHint => 'Leave blank to remove the value.';
+
+  @override
+  String get studentUiNoReferenceValues => 'No reference values are available.';
+
+  @override
+  String get studentUiReferenceLoadFailed => 'Could not load reference data.';
+
+  @override
+  String get studentUiDocumentNumber => 'Document number';
+
+  @override
+  String get studentUiNumberEmptyHint =>
+      'Leave blank to keep the number unspecified.';
+
+  @override
+  String get studentUiDeleteNumber => 'Remove number';
+
+  @override
+  String get studentUiCardNotLoaded => 'Personal record has not loaded yet.';
+
+  @override
+  String get studentUiDocument => 'Document';
+
+  @override
+  String get studentUiDocumentUnavailable =>
+      'The document is unavailable because the server data key is not configured.';
+
+  @override
+  String get studentUiDocumentKind => 'Document type';
+
+  @override
+  String get studentUiSeries => 'Series';
+
+  @override
+  String get studentUiIssueDate => 'Date of issue';
+
+  @override
+  String get studentUiValidUntil => 'Valid until';
+
+  @override
+  String get studentUiIssuer => 'Issuing authority';
+
+  @override
+  String get studentUiOtherIssuer => 'Issuing authority, if not listed';
+
+  @override
+  String get studentUiPrimaryContacts => 'Primary contacts';
+
+  @override
+  String get studentUiEmail => 'Email';
+
+  @override
+  String get studentUiAdditionalEmail => 'Additional email';
+
+  @override
+  String get studentUiAdditionalPhone => 'Additional phone';
+
+  @override
+  String get studentUiAdditionalPhoneHint =>
+      'For example, +7XXXXXXXXXX. Leave blank to remove the number.';
+
+  @override
+  String get studentUiHomePhone => 'Home phone';
+
+  @override
+  String get studentUiResidence => 'Place of residence';
+
+  @override
+  String get studentUiSocialNetworks => 'Social media';
+
+  @override
+  String get studentUiSocialHint =>
+      'Username or link. Leave blank to remove the value.';
+
+  @override
+  String get studentUiContactPersons => 'Additional contact persons';
+
+  @override
+  String get studentUiNoContactPersons => 'No contact persons added yet';
+
+  @override
+  String get studentUiContactLimit =>
+      'Eight contact persons have already been added.';
+
+  @override
+  String get studentUiAddContactPerson => 'Add contact person';
+
+  @override
+  String get studentUiGrant => 'Educational grant';
+
+  @override
+  String get studentUiPaid => 'Fee-paying';
+
+  @override
+  String get studentUiProgram => 'Degree program';
+
+  @override
+  String get studentUiProgramCode => 'Program code';
+
+  @override
+  String get studentUiProgramGroup => 'Group of degree programs';
+
+  @override
+  String get studentUiDegree => 'Academic degree';
+
+  @override
+  String get studentUiGroup => 'Group';
+
+  @override
+  String get studentUiCourseYear => 'Year of study';
+
+  @override
+  String get studentUiLanguageOfInstruction => 'Language of instruction';
+
+  @override
+  String get studentUiStudyMode => 'Mode of study';
+
+  @override
+  String get studentUiFunding => 'Funding type';
+
+  @override
+  String get studentUiAdmissionDate => 'Admission date';
+
+  @override
+  String get studentUiAdmissionYear => 'Academic year of admission';
+
+  @override
+  String get studentUiDormitory => 'Dormitory';
+
+  @override
+  String get studentUiEditDormitory => 'Update dormitory requirement';
+
+  @override
+  String get studentUiCardLoadFailed => 'Could not load your personal record.';
+
+  @override
+  String get studentUiYourNotes => 'Your requests';
+
+  @override
+  String get studentUiWaitingReply =>
+      'Awaiting a response from the academic office';
+
+  @override
+  String get studentUiClosedNoReply => 'Closed without a response';
+
+  @override
+  String get studentUiRevealFailed => 'Could not display the value.';
+
+  @override
+  String get studentUiDescribeError =>
+      'Describe the error using at least 5 characters.';
+
+  @override
+  String get studentUiMaxNoteLength => 'Use no more than 1000 characters.';
+
+  @override
+  String get studentUiNoteSent =>
+      'Your request was sent to the academic office.';
+
+  @override
+  String get studentUiNoteHint =>
+      'Describe which field is incorrect. Your request will be sent to the academic office.';
+
+  @override
+  String get studentUiNoteExample =>
+      'For example: incorrect date of birth or last name';
+
+  @override
+  String get studentUiDormitoryQuestion =>
+      'Do you need a place in a dormitory?';
+
+  @override
+  String get studentUiNeeded => 'Required';
+
+  @override
+  String get studentUiNotNeeded => 'Not required';
+
+  @override
+  String get studentUiUsernameHint =>
+      'At least 4 characters: Latin letters, digits, a dot, _ or -';
+
+  @override
+  String get studentUiUsernameShort => 'Enter at least 4 characters';
+
+  @override
+  String get studentUiUsernameInvalid =>
+      'Use only Latin letters, digits and . _ -';
+
+  @override
+  String get studentUiUsernameTaken => 'This username is already taken';
+
+  @override
+  String get studentUiTimeout => 'The server did not respond in time';
+
+  @override
+  String get studentUiConnection => 'Could not connect to the server';
+
+  @override
+  String get studentUiSaveUsernameFailed => 'Could not save the username';
+
+  @override
+  String get studentUiInvalidEmail => 'Invalid email address';
+
+  @override
+  String get studentUiContactChanged =>
+      'This contact person has changed. Open the list again.';
+
+  @override
+  String get studentUiEditPhone => 'Change phone number';
+
+  @override
+  String get studentUiPhoneFormat => 'Format: +7XXXXXXXXXX';
+
+  @override
+  String get studentUiPhoneNumber => 'Phone number';
+
+  @override
+  String get studentUiEnterPhone => 'Enter the number as +7XXXXXXXXXX';
+
+  @override
+  String get studentUiInvalidPhone => 'Invalid phone number';
+
+  @override
+  String get studentUiSavePhoneFailed => 'Could not save the phone number';
+
+  @override
+  String get studentUiEnterFullName => 'Enter a full name';
+
+  @override
+  String get studentUiContactPerson => 'Contact person';
+
+  @override
+  String get studentUiNewContactPerson => 'New contact person';
+
+  @override
+  String get studentUiContactPersonHint =>
+      'Specify the relationship, full name and contact details. Other contacts will not change.';
+
+  @override
+  String get studentUiRelationship => 'Relationship';
+
+  @override
+  String get studentUiContactMethod => 'Phone or another way to contact';
+
+  @override
+  String get studentUiOptionalChoiceHint =>
+      'Choose “Not specified” to remove the value.';
+
+  @override
+  String get studentUiDateClearHint =>
+      'You can remove the date to leave the field empty.';
+
+  @override
+  String get studentUiChooseDate => 'Choose a date';
+
+  @override
+  String get studentUiRemoveDate => 'Remove date';
+
+  @override
+  String get studentUiIinLength => 'IIN must contain 12 digits';
+
+  @override
+  String get studentUiIinEmptyHint =>
+      '12 digits. Leave blank to keep the IIN unspecified.';
+
+  @override
+  String get studentUiDeleteIin => 'Remove IIN';
+
+  @override
+  String get studentUiLocal => 'Local (from this city)';
+
+  @override
+  String get studentUiCame => 'From another city';
+
+  @override
+  String get studentUiYesAbroad => 'Yes, abroad';
+
+  @override
+  String get studentUiNo => 'No';
+
+  @override
+  String get studentUiPersonalUnavailable =>
+      'Personal data is unavailable because the server data key is not configured. Values are hidden.';
+
+  @override
+  String get studentUiPersonalVerified =>
+      'The academic office has approved these details. You can no longer edit them yourself. Use the button below to report an error.';
+
+  @override
+  String get studentUiPersonalLocked =>
+      'Personal details cannot be edited at the moment.';
+
+  @override
+  String get studentUiPersonalWaiting =>
+      'Required fields are complete. Your record is awaiting approval by the academic office. You can still edit each field until it is reviewed.';
+
+  @override
+  String get studentUiPersonalIntro =>
+      'Complete each field in its own dialog. Once your Latin name, IIN, date of birth, sex, ethnicity and citizenship are entered, your record will be sent to the academic office for approval.';
+
+  @override
+  String get studentUiMale => 'Male';
+
+  @override
+  String get studentUiFemale => 'Female';
+
+  @override
+  String get studentUiSingle => 'Single';
+
+  @override
+  String get studentUiMarried => 'Married';
+
+  @override
+  String get studentUiDivorced => 'Divorced';
+
+  @override
+  String get studentUiWidowed => 'Widowed';
+
+  @override
+  String get studentUiIdentityCard => 'Identity card';
+
+  @override
+  String get studentUiPassport => 'Passport';
+
+  @override
+  String get studentUiResidencePermit => 'Residence permit';
+
+  @override
+  String get studentUiBirthCertificate => 'Birth certificate';
+
+  @override
+  String get studentUiOtherDocument => 'Other document';
+
+  @override
+  String get studentUiMother => 'Mother';
+
+  @override
+  String get studentUiFather => 'Father';
+
+  @override
+  String get studentUiGuardian => 'Guardian';
+
+  @override
+  String get studentUiSpouse => 'Spouse';
+
+  @override
+  String get studentUiRelative => 'Relative';
+
+  @override
+  String get studentUiOther => 'Other';
+
+  @override
+  String get studentUiPlaceProvided => 'Place provided';
+
+  @override
+  String get studentUiKazakh => 'Kazakh';
+
+  @override
+  String get studentUiRussian => 'Russian';
+
+  @override
+  String get studentUiEnglish => 'English';
+
+  @override
+  String get studentUiEmptyRecord => 'Not completed';
+
+  @override
+  String get studentUiIncompleteRecord => 'Partially completed';
+
+  @override
+  String get studentUiWaitingRecord =>
+      'Awaiting approval by the academic office';
+
+  @override
+  String get studentUiVerifiedRecord => 'Verified by the academic office';
+
+  @override
+  String get studentUiSyllabusModule => 'Course materials';
+
+  @override
+  String get studentUiSyllabiSubtitle => 'Course syllabi';
+
+  @override
+  String get studentUiSyllabiLoadFailed => 'Could not load syllabi';
+
+  @override
+  String get studentUiNoSyllabi => 'No syllabi found';
+
+  @override
+  String get studentUiSubject => 'Subject';
+
+  @override
+  String get studentUiSyllabusNotCreated =>
+      'A syllabus has not been created for this subject yet';
+
+  @override
+  String get studentUiChooseEnrollment => 'Select enrollment type';
+
+  @override
+  String get studentUiGeneralInfo => 'General information';
+
+  @override
+  String get studentUiCurriculumExtract => 'Curriculum extract';
+
+  @override
+  String get studentUiTeachers => 'Instructors';
+
+  @override
+  String get studentUiTeacher => 'Instructor';
+
+  @override
+  String get studentUiSyllabusAuthor => 'Syllabus author';
+
+  @override
+  String get studentUiLearningOutcomes => 'Learning outcomes';
+
+  @override
+  String get studentUiLearningOutcome => 'Learning outcome';
+
+  @override
+  String get studentUiAssessment => 'Assessment';
+
+  @override
+  String get studentUiLiterature => 'Reading list';
+
+  @override
+  String get studentUiExtraInfo => 'Additional information';
+
+  @override
+  String get studentUiTopicPlan => 'Topic outline';
+
+  @override
+  String get studentUiSyllabusHeading => 'SYLLABUS';
+
+  @override
+  String get studentUiCredits => 'Credits';
+
+  @override
+  String get studentUiDeliveryFormat => 'Delivery format';
+
+  @override
+  String get studentUiStatus => 'Status';
+
+  @override
+  String get studentUiVersion => 'Version';
+
+  @override
+  String get studentUiPrerequisites => 'Prerequisites';
+
+  @override
+  String get studentUiPostrequisites => 'Postrequisites';
+
+  @override
+  String get studentUiCourseAim => 'Course aims and objectives';
+
+  @override
+  String get studentUiCourseDescription => 'Course description';
+
+  @override
+  String get studentUiCompetencies => 'Competencies';
+
+  @override
+  String get studentUiAssessmentMethods => 'Assessment methods';
+
+  @override
+  String get studentUiResearchTasks => 'Research skills assignments';
+
+  @override
+  String get studentUiTeachingApproaches => 'Teaching methods and approaches';
+
+  @override
+  String get studentUiSpecialNeeds =>
+      'Support for students with additional needs';
+
+  @override
+  String get studentUiCoursePolicy => 'Course policy';
+
+  @override
+  String get studentUiExtract => 'Extract';
+
+  @override
+  String get studentUiLectures => 'Lectures';
+
+  @override
+  String get studentUiPractice => 'Practical classes';
+
+  @override
+  String get studentUiLabs => 'Laboratory classes';
+
+  @override
+  String get studentUiLabAbbreviation => 'Lab';
+
+  @override
+  String get studentUiIndependentWithTeacher =>
+      'Instructor-guided independent study';
+
+  @override
+  String get studentUiIndependentStudy => 'Independent study';
+
+  @override
+  String get studentUiTotalHours => 'Total hours';
+
+  @override
+  String get studentUiMaxPoints => 'Maximum points';
+
+  @override
+  String get studentUiPracticalClasses => 'Practical classes';
+
+  @override
+  String get studentUiLaboratoryClasses => 'Laboratory classes';
+
+  @override
+  String get studentUiIndependentWork => 'Independent study';
+
+  @override
+  String get studentUiTeacherGuidedWork =>
+      'Instructor-guided independent study';
+
+  @override
+  String get studentUiOtherClasses => 'Other classes';
+
+  @override
+  String get studentUiTeachingMethod => 'Teaching method';
+
+  @override
+  String get studentUiDeadline => 'Deadline';
+
+  @override
+  String get studentUiSubmissionFormat => 'Submission format';
+
+  @override
+  String get studentUiHours => 'Hours';
+
+  @override
+  String get studentUiUntitledTopic => 'Untitled topic';
+
+  @override
+  String get studentUiResource => 'Resource';
+
+  @override
+  String get studentUiTopicMaterial => 'Topic material';
+
+  @override
+  String get studentUiOpenMaterial => 'Open material';
+
+  @override
+  String get studentUiLinkFailed => 'Could not open the link';
+
+  @override
+  String get studentUiSyllabusExpired => 'Your session expired. Sign in again.';
+
+  @override
+  String get studentUiSyllabusForbidden =>
+      'You do not have access to this syllabus.';
+
+  @override
+  String get studentUiSyllabusNotFound =>
+      'Syllabus not found. It may have been removed or moved.';
+
+  @override
+  String get studentUiServerUnavailable =>
+      'The server is temporarily unavailable. Try again later.';
+
+  @override
+  String get studentUiRequestRejected =>
+      'The server could not complete the request.';
+
+  @override
+  String get studentUiNoInternet =>
+      'Could not connect to the server. Check your internet connection.';
+
+  @override
+  String get studentUiRequestTimeout =>
+      'The server did not respond in time. Try again.';
+
+  @override
+  String get studentUiRequestCancelled =>
+      'The request was cancelled. Try again.';
+
+  @override
+  String get studentUiInvalidResponse => 'The server returned invalid data.';
+
+  @override
+  String get studentUiSyllabusLoadFailed => 'Could not load the syllabus.';
+
+  @override
+  String get studentUiSectionEmpty => 'No data in this section yet';
+
+  @override
+  String get studentUiInPerson => 'In person';
+
+  @override
+  String get studentUiRemote => 'Online';
+
+  @override
+  String get studentUiBlended => 'Blended';
+
+  @override
+  String get studentUiDraft => 'Draft';
+
+  @override
+  String get studentUiUnderReview => 'Under review';
+
+  @override
+  String get studentUiApproved => 'Approved';
+
+  @override
+  String get studentUiReturned => 'Returned';
+
+  @override
+  String get studentUiArchived => 'Archived';
+
+  @override
+  String get studentUiRequiredReading => 'Required reading';
+
+  @override
+  String get studentUiFurtherReading => 'Further reading';
+
+  @override
+  String get studentUiElectronicResource => 'Electronic resource';
+
+  @override
+  String get studentUiStudyMaterial => 'Learning material';
+
+  @override
+  String get studentUiLessonMaterial => 'Class material';
+
+  @override
+  String get studentUiDemoMaterial => 'DEMO MATERIAL';
+
+  @override
+  String get studentUiAboutMaterial => 'About this material';
+
+  @override
+  String get studentUiDemoMaterialDescription =>
+      'This is a sample learning material layout. Notes, instructor materials and syllabus links will appear here. The current content is for demonstration.';
+
+  @override
+  String get studentUiLessonGoals => 'Class objectives';
+
+  @override
+  String get studentUiGoalConcepts =>
+      'Understand the main concepts and terms of the topic.';
+
+  @override
+  String get studentUiGoalPractice =>
+      'Explore how theory applies to learning and practical work.';
+
+  @override
+  String get studentUiGoalDiscussion =>
+      'Prepare for discussion and review questions.';
+
+  @override
+  String get studentUiNotes => 'Notes';
+
+  @override
+  String get studentUiKeyIdea => 'Key idea';
+
+  @override
+  String get studentUiMaterialGuideTitle => 'How to use this material';
+
+  @override
+  String get studentUiMaterialGuide =>
+      'Read the brief notes, write down unfamiliar terms and answer the questions below. Discuss examples with your instructor and clarify any uncertainties in class.';
+
+  @override
+  String get studentUiFromSyllabus => 'From the syllabus';
+
+  @override
+  String get studentUiCheckYourself => 'Check your understanding';
+
+  @override
+  String get studentUiQuestionConcepts =>
+      'What are the main concepts in this topic?';
+
+  @override
+  String get studentUiQuestionExample =>
+      'How would you explain the topic using your own example?';
+
+  @override
+  String get studentUiQuestionFurther => 'Which questions need further study?';
+
+  @override
+  String get studentUiAssignment => 'Assignment';
+
+  @override
+  String get studentUiDemoAssignment =>
+      'Outline the topic and write down three main conclusions. Prepare one example for discussion in class.';
+
+  @override
+  String get studentUiCurriculum => 'Curriculum';
+
+  @override
+  String get studentUiCurriculumLoadFailed => 'Could not load the curriculum';
+
+  @override
+  String get studentUiCurriculumEmpty => 'No subjects in the curriculum';
+
+  @override
+  String get studentUiSemesterEmpty => 'No subjects in this semester';
+
+  @override
+  String get studentUiSemesterUnspecified => 'Semester not specified';
+
+  @override
+  String get studentUiCurrentSemester => 'Current semester';
+
+  @override
+  String get studentUiSyllabusNotApproved =>
+      'The syllabus for this subject has not been approved yet';
+
+  @override
+  String get studentUiChooseSyllabus => 'Select a syllabus';
+
+  @override
+  String get studentUiNavigation => 'Main navigation';
+
+  @override
+  String get studentUiStudentEntry => 'Sign in to your account';
+
+  @override
+  String get studentUiLessonTypeUnknown => 'Class type not specified';
+
+  @override
+  String get studentUiLecture => 'Lecture';
+
+  @override
+  String get studentUiLaboratory => 'Laboratory class';
+
+  @override
+  String get studentUiSeminar => 'Seminar';
+
+  @override
+  String get studentUiTorchOff => 'Turn flashlight off';
+
+  @override
+  String get studentUiTorchOn => 'Turn flashlight on';
+
+  @override
+  String get studentUiPointCamera =>
+      'Point the camera at the QR code inside the frame';
+
+  @override
+  String get studentUiReferencesPartial =>
+      'Some names are temporarily unavailable';
+
+  @override
+  String get studentUiWeekDatesMissing => 'Week dates unavailable';
+
+  @override
+  String get studentUiIncompleteGrid =>
+      'The server returned an incomplete calendar grid.';
+
+  @override
+  String get studentUiEmptyDayUnconfirmed =>
+      'Could not confirm that the day is free';
+
+  @override
+  String get studentUiInvalidScheduleData =>
+      'Some schedule entries contain invalid dates or groups.';
+
+  @override
+  String get studentUiDayFree => 'There are no classes on the selected day.';
+
+  @override
+  String get studentUiScheduleForbidden =>
+      'You do not have access to the schedule';
+
+  @override
+  String get studentUiWeekUnavailable => 'Academic week unavailable';
+
+  @override
+  String get studentUiScheduleLoadFailed => 'Could not load the schedule';
+
+  @override
+  String get studentUiScheduleHttpForbidden =>
+      'The server denied access (403).';
+
+  @override
+  String get studentUiScheduleHttpInvalid =>
+      'The server rejected the request parameters (400).';
+
+  @override
+  String get studentUiCheckConnectionRetry =>
+      'Check your connection and try again.';
+
+  @override
+  String get studentUiLessonCancelled => 'Cancelled';
+
+  @override
+  String get studentUiLessonMoved => 'Rescheduled';
+
+  @override
+  String get studentUiSubjectLoading => 'Loading subject name…';
+
+  @override
+  String get studentUiSubjectReferencesUnavailable =>
+      'Subject reference data unavailable';
+
+  @override
+  String get studentUiSubjectNameMissing => 'Subject name not found';
+
+  @override
+  String get studentUiRoomUnassigned => 'Room not assigned';
+
+  @override
+  String get studentUiRoomLoading => 'Loading room…';
+
+  @override
+  String get studentUiRoomReferencesUnavailable =>
+      'Room reference data unavailable';
+
+  @override
+  String get studentUiRoomMissing => 'Room number not found';
+
+  @override
+  String get studentUiTeacherUnassigned => 'Instructor not assigned';
+
+  @override
+  String get studentUiTeacherLoading => 'Loading instructor…';
+
+  @override
+  String get studentUiTeacherReferencesUnavailable =>
+      'Instructor reference data unavailable';
+
+  @override
+  String get studentUiTeacherMissing => 'Instructor name not found';
+
+  @override
+  String get studentUiGroupLoading => 'Loading group name…';
+
+  @override
+  String get studentUiGroupReferencesUnavailable =>
+      'Group reference data unavailable';
+
+  @override
+  String get studentUiGroupMissing => 'Group name not found';
+
+  @override
+  String get studentUiStudyGroup => 'Study group';
+
+  @override
+  String get studentUiAllSubgroups => ' · All active subgroups';
+
+  @override
+  String get studentUiSubgroup => ' · Subgroup';
+
+  @override
+  String get studentUiDateTime => 'Date and time';
+
+  @override
+  String get studentUiRoom => 'Room';
+
+  @override
+  String get studentUiStudyGroups => 'Study groups';
+
+  @override
+  String get studentUiGroupsUnspecified => 'Groups not specified';
+
+  @override
+  String get studentUiSyllabusSearching => 'Looking for the subject syllabus…';
+
+  @override
+  String get studentUiMaterialsLoadFailed => 'Could not load course materials';
+
+  @override
+  String get studentUiSubjectSyllabusMissing =>
+      'No syllabus found for this subject';
+
+  @override
+  String get studentUiMultipleSyllabi =>
+      'Multiple versions. Select an enrollment type';
+
+  @override
+  String get studentUiOpenSubjectSyllabus => 'Open the subject syllabus';
+
+  @override
+  String get studentUiLoginInvalidRequest => 'Check the details you entered.';
+
+  @override
+  String get studentUiLoginInvalidCredentials =>
+      'Incorrect username or password.';
+
+  @override
+  String get studentUiLoginForbidden =>
+      'You do not have permission to sign in.';
+
+  @override
+  String get studentUiLoginUnavailable => 'The sign-in service is unavailable.';
+
+  @override
+  String get studentUiLoginRateLimited =>
+      'Too many attempts. Try signing in again later.';
+
+  @override
+  String get studentUiLoginServer =>
+      'The server is temporarily unavailable. Try again later.';
+
+  @override
+  String get studentUiLoginTimeout =>
+      'The server did not respond in time. Check your connection.';
+
+  @override
+  String get studentUiLoginConnection => 'Could not connect to the UTS server.';
+
+  @override
+  String get studentUiLoginTls => 'Could not establish a secure connection.';
+
+  @override
+  String get studentUiLoginInvalidResponse =>
+      'The server returned an unsupported response.';
+
+  @override
+  String get studentUiLoginStudentOnly =>
+      'This section is available to student accounts only.';
+
+  @override
+  String get studentUiLoginFailed => 'Could not sign in. Try again.';
+
+  @override
+  String get studentUiLoginTitle => 'Sign in to UTS';
+
+  @override
+  String get studentUiStudentAccount => 'Student account';
+
+  @override
+  String get studentUiLoginDescription => 'Use your existing UTS account.';
+
+  @override
+  String get studentUiEnterUsername => 'Enter your username';
+
+  @override
+  String get studentUiPassword => 'Password';
+
+  @override
+  String get studentUiShowPassword => 'Show password';
+
+  @override
+  String get studentUiHidePassword => 'Hide password';
+
+  @override
+  String get studentUiEnterPassword => 'Enter your password';
+
+  @override
+  String get studentUiSignIn => 'Sign in';
+
+  @override
+  String get studentUiRetrySessionCheck => 'Check session again';
+
+  @override
+  String get studentUiLatinLastName => 'last name in Latin letters';
+
+  @override
+  String get studentUiLatinFirstName => 'first name in Latin letters';
+
+  @override
+  String get studentUiLatinMiddleName => 'patronymic in Latin letters';
+
+  @override
+  String get studentUiPreviousLastNameField => 'previous last name';
+
+  @override
+  String get studentUiPreviousFirstNameField => 'previous first name';
+
+  @override
+  String get studentUiPreviousMiddleNameField => 'previous patronymic';
+
+  @override
+  String get studentUiBirthDateField => 'date of birth';
+
+  @override
+  String get studentUiSexField => 'sex';
+
+  @override
+  String get studentUiNationalityField => 'ethnicity';
+
+  @override
+  String get studentUiCitizenshipField => 'citizenship';
+
+  @override
+  String get studentUiMaritalStatusField => 'marital status';
+
+  @override
+  String get studentUiArrivalCountryField => 'country of origin';
+
+  @override
+  String get studentUiArrivalRegionField => 'region of origin';
+
+  @override
+  String get studentUiBirthplaceField => 'place of birth';
+
+  @override
+  String get studentUiRegisteredLocality => 'registered locality';
+
+  @override
+  String get studentUiRegisteredAddress => 'registered address';
+
+  @override
+  String get studentUiDocumentKindField => 'document type';
+
+  @override
+  String get studentUiDocumentNumberField => 'document number';
+
+  @override
+  String get studentUiSeriesField => 'series';
+
+  @override
+  String get studentUiIssueDateField => 'date of issue';
+
+  @override
+  String get studentUiValidityField => 'validity period';
+
+  @override
+  String get studentUiIssuerField => 'issuing authority';
+
+  @override
+  String get studentUiEmailField => 'email';
+
+  @override
+  String get studentUiOtherEmailField => 'additional email';
+
+  @override
+  String get studentUiOtherPhoneField => 'additional phone';
+
+  @override
+  String get studentUiHomePhoneField => 'home phone';
+
+  @override
+  String get studentUiResidentialLocality => 'residential locality';
+
+  @override
+  String get studentUiResidentialAddress => 'residential address';
+
+  @override
+  String get studentUiContactPersonsField => 'contact persons';
+
+  @override
+  String get studentUiDormitoryField => 'dormitory';
+
+  @override
+  String studentUiApprovalMissing(String intro, String fields) {
+    return '$intro Still required: $fields.';
+  }
+
+  @override
+  String studentUiExistingNumber(String value) {
+    return 'Current value: $value. Leaving the field blank keeps it.';
+  }
+
+  @override
+  String studentUiGrantType(String value) {
+    return 'Grant: $value';
+  }
+
+  @override
+  String studentUiVerifiedOn(String date) {
+    return 'Approved on $date';
+  }
+
+  @override
+  String studentUiReply(String text) {
+    return 'Response: $text';
+  }
+
+  @override
+  String studentUiMaxContacts(int count) {
+    return 'No more than $count contact persons.';
+  }
+
+  @override
+  String get studentUiInvalidIin =>
+      'Invalid IIN. Check the digits you entered.';
+
+  @override
+  String get studentUiIinMismatch =>
+      'The IIN does not match the date of birth or sex. Check these details.';
+
+  @override
+  String get studentUiIinTaken =>
+      'This IIN is already used in another verified record.';
+
+  @override
+  String get studentUiCheckFields => 'Check the information in the fields.';
+
+  @override
+  String get studentUiTooManyNotes =>
+      'Three requests have already been sent. Wait for the academic office to respond.';
+
+  @override
+  String get studentUiActionForbidden =>
+      'You do not have permission to perform this action.';
+
+  @override
+  String get studentUiSaveFailed => 'Could not save. Try again.';
+
+  @override
+  String studentUiInvalidFields(String fields) {
+    return 'Check these fields: $fields.';
+  }
+
+  @override
+  String studentUiCreditCount(num count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString credits',
+      one: '$countString credit',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String studentUiSectionCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sections',
+      one: '$count section',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String studentUiDisciplineCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count subjects',
+      one: '$count subject',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String studentUiSemesterNumber(String number) {
+    return 'Semester $number';
+  }
+
+  @override
+  String studentUiCreditValue(String value) {
+    return 'Credits: $value';
+  }
+
+  @override
+  String get studentUiWeekLoadFailed =>
+      'Could not load the week. Check your connection.';
+
+  @override
+  String studentUiWeekHttpFailed(int status) {
+    return 'Could not load the week (HTTP $status)';
+  }
+
+  @override
+  String studentUiSemesterHeader(String value) {
+    return 'Semesters: $value';
+  }
+
+  @override
+  String studentUiVersionValue(String value) {
+    return 'Version $value';
+  }
+
+  @override
+  String studentUiYearNumber(String value) {
+    return 'Year $value';
+  }
+
+  @override
+  String studentUiAssessmentForm(String value) {
+    return 'Assessment type: $value';
+  }
+
+  @override
+  String studentUiWeekRange(String from, String to) {
+    return 'Weeks $from–$to';
+  }
+
+  @override
+  String studentUiWeekNumber(String value) {
+    return 'Week $value';
+  }
+
+  @override
+  String studentUiHourValue(String value) {
+    return '$value h';
+  }
+
+  @override
+  String studentUiSemesterCredits(String semester, String credits) {
+    return '$semester · $credits';
+  }
+
+  @override
+  String studentUiVariant(String number) {
+    return 'Version $number';
+  }
+
+  @override
+  String studentUiTopicOverview(String title) {
+    return 'The topic “$title” is explored through key definitions, examples and a sequence of activities. Study the concepts, compare approaches and draw your own conclusion.';
+  }
+
+  @override
+  String studentUiDeadlineValue(String value) {
+    return 'Deadline: $value';
+  }
+
+  @override
+  String studentUiSyllabusNumber(String number) {
+    return 'Syllabus $number';
+  }
+
+  @override
+  String get studentUiToday => 'Today';
+
+  @override
+  String get studentUiTomorrow => 'Tomorrow';
+
+  @override
+  String studentUiLessonSlot(String number) {
+    return 'Class period $number';
+  }
+
+  @override
+  String get studentUiCurriculumSubtitle => 'Subjects and hours';
+
+  @override
+  String get acTitle => 'Academic calendar';
+
+  @override
+  String get acSubtitle => 'Periods and important dates';
+
+  @override
+  String get acToday => 'Today';
+
+  @override
+  String get acMonth => 'Month';
+
+  @override
+  String get acYear => 'Year';
+
+  @override
+  String get acList => 'List';
+
+  @override
+  String get acNoYears => 'No academic years available';
+
+  @override
+  String acUnnamedYear(String number) {
+    return 'Year name unavailable ($number)';
+  }
+
+  @override
+  String get acEmpty => 'The published calendar has no periods yet';
+
+  @override
+  String get acNoEvents => 'No periods or exceptions on this date';
+
+  @override
+  String get acNoCurrent => 'No current or upcoming periods';
+
+  @override
+  String get acCurrent => 'Current';
+
+  @override
+  String get acUpcoming => 'Upcoming';
+
+  @override
+  String get acPast => 'Completed';
+
+  @override
+  String acDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '$count day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String acRemaining(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days remaining',
+      one: '$count day remaining',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String acWeek(String number) {
+    return 'Academic week: $number';
+  }
+
+  @override
+  String acSemester(String number) {
+    return 'Semester $number';
+  }
+
+  @override
+  String get acNoTerm => 'No semester';
+
+  @override
+  String get acAllTypes => 'All types';
+
+  @override
+  String get acAllTerms => 'All semesters';
+
+  @override
+  String acUnknownType(String id) {
+    return 'Unknown type ($id)';
+  }
+
+  @override
+  String get acInactive => 'Inactive';
+
+  @override
+  String get acExceptions => 'Exceptions';
+
+  @override
+  String get acException => 'Academic calendar exception';
+
+  @override
+  String acVersion(String number) {
+    return 'Version $number';
+  }
+
+  @override
+  String get acTypesError => 'Could not load period types';
+
+  @override
+  String get acInvalidRequest => 'Could not request the selected academic year';
+
+  @override
+  String get acUnauthorized => 'Your session has ended. Sign in again';
+
+  @override
+  String get acUnavailable => 'The calendar is unavailable in the mobile app';
+
+  @override
+  String get acUnassigned =>
+      'No published calendar is assigned for this academic year';
+
+  @override
+  String get acGroup =>
+      'Could not identify your study group. Contact the university';
+
+  @override
+  String get acRateLimit => 'Too many requests. Try again later';
+
+  @override
+  String get acServer => 'Temporary server error. Try again later';
+
+  @override
+  String get acOffline => 'No internet connection';
+
+  @override
+  String get acTimeout => 'The server timed out';
+
+  @override
+  String get acMalformed => 'The server returned invalid calendar data';
+
+  @override
+  String get acError => 'Could not load the calendar';
+
+  @override
+  String get acWarningMismatch => 'Period and semester dates differ';
+
+  @override
+  String get acWarningInvalid =>
+      'Academic weeks are unavailable for one semester';
+
+  @override
+  String get acWarningCoverage =>
+      'Academic weeks do not cover the entire semester';
+
+  @override
+  String get acPreviousMonth => 'Previous month';
+
+  @override
+  String get acNextMonth => 'Next month';
+
+  @override
+  String get acNoMatches => 'No periods match the selected filters';
+
+  @override
+  String get acLoading => 'Loading calendar';
+
+  @override
+  String get acLegend => 'Period types';
+
+  @override
+  String get acTypeFilter => 'Period type';
+
+  @override
+  String get acTermFilter => 'Semester';
 }

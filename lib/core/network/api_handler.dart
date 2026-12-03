@@ -1,6 +1,65 @@
 import 'package:dio/dio.dart';
 
-import 'api_client.dart';
+/// Parsed once for auth repositories and refresh transport.
+class ApiErrorDetails {
+  ApiErrorDetails(Object? body, [Headers? headers]) {
+    final details = body is Map ? body['details'] : null;
+    code = details is Map && details['code'] is String
+        ? details['code'] as String
+        : null;
+    field = details is Map && details['field'] is String
+        ? details['field'] as String
+        : null;
+    final bodyDelay = details is Map
+        ? int.tryParse('${details['retryAfter']}')
+        : null;
+    final header = headers?.value('retry-after');
+    var headerDelay = int.tryParse(header ?? '');
+    if (header != null && headerDelay == null) {
+      final match = RegExp(
+        r'^[A-Za-z]{3}, (\d{2}) ([A-Za-z]{3}) (\d{4}) (\d{2}):(\d{2}):(\d{2}) GMT$',
+      ).firstMatch(header);
+      if (match != null) {
+        const months = [
+          'Jan',
+          'Feb',
+          'Mar',
+          'Apr',
+          'May',
+          'Jun',
+          'Jul',
+          'Aug',
+          'Sep',
+          'Oct',
+          'Nov',
+          'Dec',
+        ];
+        final month = months.indexOf(match[2]!);
+        if (month >= 0) {
+          final date = DateTime.utc(
+            int.parse(match[3]!),
+            month + 1,
+            int.parse(match[1]!),
+            int.parse(match[4]!),
+            int.parse(match[5]!),
+            int.parse(match[6]!),
+          );
+          headerDelay =
+              (date.difference(DateTime.now().toUtc()).inMilliseconds / 1000)
+                  .ceil();
+        }
+      }
+    }
+    final delays = [
+      if (bodyDelay != null && bodyDelay >= 0) bodyDelay,
+      if (headerDelay != null && headerDelay >= 0) headerDelay,
+    ];
+    retryAfter = delays.isEmpty ? null : delays.reduce((a, b) => a > b ? a : b);
+  }
+  late final String? code;
+  late final String? field;
+  late final int? retryAfter;
+}
 
 /// Общая классификация сбоев, возникающих до получения корректного API-ответа.
 enum ApiTransportFailureKind {
@@ -34,6 +93,8 @@ class ApiTransportException implements Exception {
   /// Неизменённое тело HTTP-ошибки для feature-specific parsing.
   final Object? responseData;
   final DioException? source;
+  ApiErrorDetails get details =>
+      ApiErrorDetails(responseData, source?.response?.headers);
 }
 
 /// Серверный отказ внутри корректного JSON envelope.
@@ -73,11 +134,14 @@ class ApiEnvelope<T> {
 ///
 /// Handler не создаёт Dio, не управляет cookie или поколениями сессий и не
 /// выполняет retry. Переданные [Options] проходят через interceptor-ы
-/// [ApiClient], поэтому `SessionRequestPolicy` и generation fencing сохраняются.
+/// ApiClient, поэтому SessionRequestPolicy и generation fencing сохраняются.
 class ApiHandler {
   const ApiHandler(this._dio);
 
   final Dio _dio;
+
+  ApiTransportException classify(DioException error) =>
+      _transportFailure(error);
 
   /// Выполняет запрос без навязывания JSON envelope.
   ///
@@ -248,8 +312,9 @@ class ApiHandler {
     }
   }
 
-  ApiTransportException _invalidResponse() =>
-      const ApiTransportException(kind: ApiTransportFailureKind.invalidResponse);
+  ApiTransportException _invalidResponse() => const ApiTransportException(
+    kind: ApiTransportFailureKind.invalidResponse,
+  );
 
   ApiTransportException _transportFailure(DioException error) {
     final status = error.response?.statusCode;
@@ -265,12 +330,14 @@ class ApiHandler {
           : switch (error.type) {
               DioExceptionType.connectionTimeout ||
               DioExceptionType.sendTimeout ||
-              DioExceptionType.receiveTimeout => ApiTransportFailureKind.timeout,
+              DioExceptionType.receiveTimeout =>
+                ApiTransportFailureKind.timeout,
               DioExceptionType.badCertificate => ApiTransportFailureKind.tls,
               DioExceptionType.cancel => ApiTransportFailureKind.cancelled,
-              DioExceptionType.connectionError => _isTls(error)
-                  ? ApiTransportFailureKind.tls
-                  : ApiTransportFailureKind.connection,
+              DioExceptionType.connectionError =>
+                _isTls(error)
+                    ? ApiTransportFailureKind.tls
+                    : ApiTransportFailureKind.connection,
               _ => ApiTransportFailureKind.unknown,
             },
       statusCode: status,

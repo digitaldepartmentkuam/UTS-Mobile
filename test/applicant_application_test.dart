@@ -4,6 +4,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_application_1/features/admissions/documents/application/document_checklist_provider.dart';
+import 'package:flutter_application_1/features/admissions/documents/presentation/documents_screen.dart';
 import 'package:flutter_application_1/features/admissions/documents/data/admission_document_catalog.dart';
 import 'package:flutter_application_1/features/admissions/documents/domain/admission_document.dart';
 import 'package:flutter_application_1/features/admissions/application/data/mock_application_repository.dart';
@@ -228,7 +229,7 @@ void main() {
     await tester.tap(find.byKey(const Key('open-required-documents-button')));
     await tester.pumpAndSettle();
 
-    expect(find.text('Документы'), findsOneWidget);
+    expect(find.byType(DocumentsScreen), findsOneWidget);
   });
 
   testWidgets('invalid access is rejected without adding a recent item', (

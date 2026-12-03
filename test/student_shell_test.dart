@@ -1,4 +1,15 @@
+import 'package:flutter_application_1/features/student/attendance/data/attendance_dto.dart';
+import 'package:flutter_application_1/features/student/schedule/data/schedule_dto.dart';
+import 'package:flutter_application_1/features/student/attendance/domain/attendance_checkin_repository.dart';
+import 'package:flutter_application_1/features/student/schedule/domain/schedule_reference_repository.dart';
+
 import 'dart:typed_data';
+
+import 'package:flutter_application_1/features/student/academic_calendar/application/academic_calendar_controller.dart';
+import 'package:flutter_application_1/features/student/academic_calendar/domain/academic_calendar.dart';
+import 'package:flutter_application_1/features/student/academic_calendar/presentation/academic_calendar_screen.dart';
+
+import 'academic_calendar/calendar_fixture.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -6,10 +17,10 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:flutter_application_1/core/providers/locale_provider.dart';
 import 'package:flutter_application_1/app/app_navigator_observer.dart';
-import 'package:flutter_application_1/core/constants/app_colors.dart';
 import 'package:flutter_application_1/features/auth/application/auth_controller.dart';
 import 'package:flutter_application_1/features/auth/domain/auth_repository.dart';
 import 'package:flutter_application_1/features/auth/domain/auth_user.dart';
+import 'package:flutter_application_1/features/auth/domain/mobile_session.dart';
 import 'package:flutter_application_1/features/student/attendance/application/attendance_summary_provider.dart';
 import 'package:flutter_application_1/features/student/attendance/domain/attendance_summary.dart';
 import 'package:flutter_application_1/features/student/attendance/domain/attendance_summary_repository.dart';
@@ -18,7 +29,9 @@ import 'package:flutter_application_1/features/student/profile/application/profi
 import 'package:flutter_application_1/features/student/profile/domain/profile_photo.dart';
 import 'package:flutter_application_1/features/student/profile/domain/profile_photo_repository.dart';
 import 'package:flutter_application_1/features/student/profile/presentation/student_profile_screen.dart';
-import 'package:flutter_application_1/features/student/schedule/domain/attendance_models.dart';
+import 'package:flutter_application_1/features/student/profile/presentation/mobile_sessions_screen.dart';
+import 'package:flutter_application_1/features/student/shell/presentation/floating_glass_dock.dart';
+import 'package:flutter_application_1/features/student/attendance/domain/attendance_models.dart';
 import 'package:flutter_application_1/features/student/schedule/domain/schedule_models.dart';
 import 'package:flutter_application_1/features/student/schedule/domain/schedule_references.dart';
 import 'package:flutter_application_1/features/student/schedule/domain/schedule_repository.dart';
@@ -37,8 +50,11 @@ Future<void> _revealDock(WidgetTester tester) async {
 
 class _AuthRepo implements AuthRepository {
   int logoutCalls = 0;
+  int logoutAllCalls = 0;
+  int logoutOthersCalls = 0;
+  int clearCalls = 0;
   @override
-  Future<bool> hasSession() async => true;
+  Future<AuthUser?> restoreSession() => getCurrentUser();
   @override
   Future<AuthUser> getCurrentUser() async =>
       const AuthUser(userType: 'STUDENT', fullName: 'Test Student');
@@ -53,10 +69,30 @@ class _AuthRepo implements AuthRepository {
   Future<void> updateProfile(AuthProfileUpdate update) async {}
 
   @override
-  Future<void> clearLocalSession() async {}
+  Future<void> clearLocalSession() async {
+    clearCalls++;
+  }
+
+  @override
+  Future<List<MobileSession>> getMobileSessions() async => const [];
+  @override
+  Future<void> revokeMobileSession(String sessionIdEnc) async {}
+  @override
+  Future<void> logoutAll(String currentPassword) async {
+    logoutAllCalls++;
+  }
+
+  @override
+  Future<void> logoutOthers(String currentPassword) async {
+    logoutOthersCalls++;
+  }
 }
 
-class _ScheduleRepo implements ScheduleRepository {
+class _ScheduleRepo
+    implements
+        ScheduleRepository,
+        ScheduleReferenceRepository,
+        AttendanceCheckinRepository {
   int gridCalls = 0;
   int studentCalls = 0;
   int termCalls = 0;
@@ -95,7 +131,7 @@ class _ScheduleRepo implements ScheduleRepository {
     required int week,
   }) async {
     gridCalls++;
-    return TimetableGrid.fromJson({
+    return TimetableGridDto.fromJson({
       'weekNo': week,
       'dates': [
         '2026-10-26',
@@ -143,7 +179,7 @@ class _ScheduleRepo implements ScheduleRepository {
 
   @override
   Future<MyAttendanceStatus> getAttendanceStatus(String sessionIdEnc) async =>
-      MyAttendanceStatus.fromJson({
+      MyAttendanceStatusDto.fromJson({
         'marked': false,
         'codeState': 'off',
         'codeWindowMin': 0,
@@ -165,7 +201,7 @@ class _SummaryRepo implements AttendanceSummaryRepository {
   @override
   Future<MyAttendanceSummary> getMySummary(String termIdEnc) async {
     calls++;
-    return MyAttendanceSummary.fromJson({
+    return MyAttendanceSummaryDto.fromJson({
       'termID_Enc': termIdEnc,
       'subjects': const [],
       'absences': const [],
@@ -186,13 +222,24 @@ class _PhotoRepo implements ProfilePhotoRepository {
 }
 
 Future<(ProviderContainer, _AuthRepo, _ScheduleRepo, _SummaryRepo)> _pumpShell(
-  WidgetTester tester,
-) async {
+  WidgetTester tester, {
+  bool calendar = false,
+  bool globalSettings = false,
+}) async {
   final auth = _AuthRepo();
   final schedule = _ScheduleRepo();
   final summary = _SummaryRepo();
   final container = ProviderContainer(
     overrides: [
+      if (calendar) ...[
+        calendarYearsProvider.overrideWith(
+          (ref) async => [const CalendarYear('enc-year-2026', '2026–2027')],
+        ),
+        calendarTypesProvider.overrideWith((ref) async => sampleTypes()),
+        academicCalendarProvider.overrideWith(
+          (ref, year) async => sampleCalendar(),
+        ),
+      ],
       authRepositoryProvider.overrideWithValue(auth),
       scheduleRepositoryProvider.overrideWithValue(schedule),
       attendanceSummaryRepositoryProvider.overrideWithValue(summary),
@@ -200,18 +247,41 @@ Future<(ProviderContainer, _AuthRepo, _ScheduleRepo, _SummaryRepo)> _pumpShell(
     ],
   );
   await container.read(authStateProvider.notifier).checkSession();
+  final navigatorKey = GlobalKey<NavigatorState>();
+  final observer = AppNavigatorObserver();
+  if (globalSettings) {
+    addTearDown(() async {
+      await tester.pumpWidget(const SizedBox.shrink());
+      observer.dispose();
+    });
+  }
   await tester.pumpWidget(
     UncontrolledProviderScope(
       container: container,
       child: Consumer(
         builder: (context, ref, _) => MaterialApp(
+          navigatorKey: globalSettings ? navigatorKey : null,
+          navigatorObservers: globalSettings ? [observer] : [],
+          initialRoute: globalSettings ? studentShellRouteName : null,
           locale: ref.watch(localeProvider),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           routes: {
+            studentShellRouteName: (_) => const StudentShell(),
             '/student-login': (_) => const Scaffold(key: Key('login-screen')),
           },
           home: const StudentShell(),
+          builder: globalSettings
+              ? (context, child) => Stack(
+                  children: [
+                    ?child,
+                    GlobalSettingsOverlay(
+                      navigatorKey: navigatorKey,
+                      navigatorObserver: observer,
+                    ),
+                  ],
+                )
+              : null,
         ),
       ),
     ),
@@ -221,8 +291,167 @@ Future<(ProviderContainer, _AuthRepo, _ScheduleRepo, _SummaryRepo)> _pumpShell(
 }
 
 void main() {
-  test('uses the centralized UTS brand color', () {
-    expect(AppColors.primary, const Color(0xFF0F52BA));
+  for (final action in ['current', 'all', 'others']) {
+    for (final dismissal in [
+      'button',
+      'back',
+      'barrier',
+      if (action != 'current') 'screen-disposed',
+    ]) {
+      testWidgets(
+        dismissal == 'screen-disposed'
+            ? 'cancel $action logout after screen disposal ignores stale context'
+            : 'cancel $action logout via $dismissal preserves session and route',
+        (tester) async {
+          final (container, auth, _, _) = await _pumpShell(
+            tester,
+            globalSettings: true,
+          );
+          addTearDown(() async {
+            await tester.pumpWidget(const SizedBox.shrink());
+            container.dispose();
+          });
+          await tester.tap(find.byKey(const Key('student-tab-profile')));
+          await tester.pumpAndSettle();
+          await tester.drag(find.byType(ListView).last, const Offset(0, -650));
+          await tester.pumpAndSettle();
+          if (action != 'current') {
+            await tester.tap(find.byIcon(Icons.verified_user_outlined));
+            await tester.pumpAndSettle();
+          }
+          final screen = action == 'current'
+              ? find.byType(StudentProfileScreen)
+              : find.byType(MobileSessionsScreen);
+          final screenElement = tester.element(screen);
+          final rootNavigator = tester.state<NavigatorState>(
+            find.byType(Navigator).first,
+          );
+          final moduleNavigator = tester.state<NavigatorState>(
+            find.byType(Navigator).last,
+          );
+          final canPopModule = moduleNavigator.canPop();
+          final canPopRoot = rootNavigator.canPop();
+          final authBefore = container.read(authStateProvider);
+          for (
+            var repeat = 0;
+            repeat < (dismissal == 'screen-disposed' ? 1 : 2);
+            repeat++
+          ) {
+            final button = action == 'current'
+                ? find.byKey(const Key('profile-logout-button'))
+                : find.widgetWithText(
+                    OutlinedButton,
+                    action == 'all'
+                        ? 'Sign out on all devices'
+                        : 'Sign out on other devices',
+                  );
+            await tester.ensureVisible(button);
+            await tester.tap(button);
+            await tester.pumpAndSettle();
+            expect(find.byType(AlertDialog), findsOneWidget);
+            if (action != 'current') {
+              await tester.enterText(find.byType(TextField), 'test-password');
+            }
+            if (dismissal == 'screen-disposed') {
+              moduleNavigator.pop();
+              await tester.pumpAndSettle();
+              expect(find.byType(AlertDialog), findsOneWidget);
+            }
+            if (dismissal == 'button' || dismissal == 'screen-disposed') {
+              await tester.tap(
+                find.descendant(
+                  of: find.byType(AlertDialog),
+                  matching: find.byType(TextButton),
+                ),
+              );
+            } else if (dismissal == 'back') {
+              await tester.binding.handlePopRoute();
+            } else {
+              await tester.tapAt(const Offset(5, 5));
+            }
+            await tester.pumpAndSettle();
+            expect(tester.takeException(), isNull);
+            expect(find.byType(AlertDialog), findsNothing);
+            if (dismissal == 'screen-disposed') {
+              expect(screenElement.mounted, isFalse);
+              expect(find.byType(StudentProfileScreen), findsOneWidget);
+              expect(moduleNavigator.canPop(), isFalse);
+            } else {
+              expect(tester.element(screen), same(screenElement));
+              expect(moduleNavigator.canPop(), canPopModule);
+            }
+            expect(rootNavigator.canPop(), canPopRoot);
+            expect(container.read(authStateProvider), same(authBefore));
+            expect(auth.logoutCalls, 0);
+            expect(auth.logoutAllCalls, 0);
+            expect(auth.logoutOthersCalls, 0);
+            expect(auth.clearCalls, 0);
+            await _revealDock(tester);
+            expect(find.byType(FloatingGlassDock), findsOneWidget);
+          }
+          await tester.pumpWidget(const SizedBox.shrink());
+        },
+      );
+    }
+  }
+
+  testWidgets(
+    'academic calendar opens inside Shell, preserves dock and handles back',
+    (tester) async {
+      final (container, _, schedule, _) = await _pumpShell(
+        tester,
+        calendar: true,
+      );
+      addTearDown(container.dispose);
+      final calls = schedule.gridCalls;
+      final entry = find.byKey(
+        const Key('dashboard-academic-calendar-service'),
+      );
+      await tester.ensureVisible(entry);
+      await tester.tap(entry);
+      await tester.pumpAndSettle();
+      expect(find.byType(AcademicCalendarScreen), findsOneWidget);
+      expect(find.byKey(const Key('student-navigation-bar')), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byType(AcademicCalendarScreen), findsNothing);
+      expect(find.byKey(const Key('student-navigation-bar')), findsOneWidget);
+      expect(schedule.gridCalls, calls);
+      await tester.ensureVisible(entry);
+      await tester.tap(entry);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('student-tab-schedule')));
+      await tester.pumpAndSettle();
+      expect(find.byType(AcademicCalendarScreen), findsNothing);
+      expect(
+        find.byKey(const Key('schedule-view-mode-switch')),
+        findsOneWidget,
+      );
+    },
+  );
+  testWidgets('existing Dock stays usable on wide screens and after resizing', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(1280, 900);
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final (container, _, repo, _) = await _pumpShell(tester);
+    addTearDown(container.dispose);
+    expect(find.byKey(const Key('student-navigation-bar')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('student-tab-schedule')));
+    await tester.pumpAndSettle();
+    final calls = repo.gridCalls;
+    await tester.tap(find.byKey(const Key('student-tab-profile')));
+    await tester.pumpAndSettle();
+    expect(find.text('Test Student'), findsWidgets);
+    tester.view.physicalSize = const Size(390, 844);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('student-navigation-bar')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('student-tab-schedule')));
+    await tester.pumpAndSettle();
+    expect(repo.gridCalls, calls);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('switches three tabs and keeps schedule state without reload', (

@@ -1,9 +1,10 @@
+import 'package:flutter_application_1/features/student/syllabus/data/syllabus_json.dart';
+import 'package:flutter_application_1/features/student/syllabus/data/syllabus_dto.dart';
 import 'package:flutter/foundation.dart';
 
 import '../../../../core/network/api_handler.dart';
 import '../../../../core/network/session_coordinator.dart';
 import '../domain/syllabus_failure.dart';
-import '../domain/syllabus_json.dart';
 import '../domain/syllabus_models.dart';
 import '../domain/syllabus_repository.dart';
 
@@ -25,7 +26,7 @@ class ApiSyllabusRepository implements SyllabusRepository {
         if (items is! List) {
           throw const FormatException('Syllabus list has no items');
         }
-        final parsed = SyllabusListItem.parseAll(items);
+        final parsed = SyllabusListItemDto.parseAll(items);
         if (parsed.length != items.length) {
           debugPrint(
             'SYLLABUS list: skipped ${items.length - parsed.length} item(s) without subjectID_Enc',
@@ -49,7 +50,7 @@ class ApiSyllabusRepository implements SyllabusRepository {
             if (map == null) {
               throw const FormatException('Study plan is not an object');
             }
-            return StudentSyllabusList.fromJson(map);
+            return StudentSyllabusListDto.fromJson(map);
           },
           options: protectedSessionOptions,
         );
@@ -73,7 +74,7 @@ class ApiSyllabusRepository implements SyllabusRepository {
           if (map == null) {
             throw const FormatException('Syllabus data is not an object');
           }
-          return SyllabusDetails.fromJson(map);
+          return SyllabusDetailsDto.fromJson(map);
         },
         options: protectedSessionOptions,
       );
