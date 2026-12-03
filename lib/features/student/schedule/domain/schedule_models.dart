@@ -166,12 +166,14 @@ class TimetableGrid {
     required this.sessions,
     required this.rawSessionCount,
     required this.invalidDateCount,
+    this.isStudentWeek = false,
   });
   final int? weekNo;
   final List<DateTime> dates;
   final List<TimetableSession> sessions;
   final int rawSessionCount;
   final int invalidDateCount;
+  final bool isStudentWeek;
 }
 
 /// Результат применения локальных фильтров к загруженному расписанию.

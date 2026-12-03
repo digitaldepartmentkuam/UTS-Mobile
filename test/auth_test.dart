@@ -211,6 +211,41 @@ void main() {
   });
 
   group('session generations', () {
+    test('session check after logout uses the new client generation', () async {
+      final store = MemoryTokenStore();
+      final adapter = JsonQueueAdapter([
+        _tokens,
+        _me,
+        const JsonReply(200, {'success': true}),
+      ]);
+      final container = ProviderContainer(
+        overrides: [
+          tokenStoreProvider.overrideWithValue(store),
+          deviceIdentityProvider.overrideWithValue(MemoryDeviceIdentityService()),
+          mobileDeviceInfoProvider.overrideWithValue(_TestDeviceInfo()),
+          dioProvider.overrideWith((ref) {
+            final dio = ref.watch(apiClientProvider).dio;
+            dio.httpClientAdapter = adapter;
+            return dio;
+          }),
+        ],
+      );
+      addTearDown(container.dispose);
+      final controller = container.read(authStateProvider.notifier);
+
+      expect(await controller.login('student-test', 'secret'), isNotNull);
+      await controller.logout();
+      await controller.checkSession();
+
+      expect(container.read(authStateProvider).status, AuthStatus.unauthenticated);
+      expect(await store.readRecord(), isNull);
+      expect(adapter.requests.map((request) => request.path), [
+        '/api/auth/mobile/login',
+        '/api/auth/me',
+        '/api/auth/mobile/logout',
+      ]);
+    });
+
     test('login 401 does not publish a global expiration event', () async {
       final coordinator = SessionCoordinator();
       addTearDown(coordinator.dispose);

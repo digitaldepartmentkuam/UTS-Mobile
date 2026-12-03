@@ -241,6 +241,7 @@ class AuthController extends Notifier<AuthState> {
       }
       await repository.clearLocalSession();
       if (!ref.mounted || operation != _operation) return null;
+      ref.invalidate(apiClientProvider);
       invalidateUserSessionCache(ref);
       state = AuthState.error(
         _messageFor(failure.type),
@@ -251,6 +252,7 @@ class AuthController extends Notifier<AuthState> {
       if (!_isCurrent(generation, operation)) return null;
       await repository.clearLocalSession();
       if (!ref.mounted || operation != _operation) return null;
+      ref.invalidate(apiClientProvider);
       invalidateUserSessionCache(ref);
       state = const AuthState.error(AuthMessage.unknown);
       return null;
@@ -488,6 +490,7 @@ class AuthController extends Notifier<AuthState> {
       await repository.clearLocalSession();
     }
     if (!ref.mounted || operation != _operation) return;
+    ref.invalidate(apiClientProvider);
     invalidateUserSessionCache(ref);
     state = const AuthState.error(AuthMessage.notStudent);
   }
@@ -533,6 +536,9 @@ class AuthController extends Notifier<AuthState> {
       }
     }
     if (!ref.mounted || operation != _operation) return;
+    // Local cleanup advances the generation. The login screen needs a new
+    // client when it checks whether a session exists.
+    ref.invalidate(apiClientProvider);
     invalidateUserSessionCache(ref);
     if (cleanupError != null) {
       _pendingLocalCleanup = repository;

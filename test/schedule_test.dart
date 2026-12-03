@@ -1118,6 +1118,52 @@ void main() {
     expect(result.undeterminedCount, 1);
   });
 
+  test('loads the signed-in student week when the group grid is blocked', () async {
+    final adapter = JsonQueueAdapter([
+      const JsonReply(403, {'details': {'code': 'not_for_app'}}),
+      const JsonReply(200, {
+        'success': true,
+        'data': {
+          'weekNo': 9,
+          'dates': ['2026-10-26'],
+          'classes': [
+            {
+              'sessionID_Enc': 'lesson',
+              'date': '2026-10-26',
+              'day': 1,
+              'slotNo': 2,
+              'timeStart': '10:00',
+              'timeEnd': '10:50',
+              'subject': 'Math',
+              'activityType': 0,
+              'room': '204',
+              'teachers': ['Teacher'],
+              'cancelled': false,
+            },
+          ],
+        },
+      }),
+    ]);
+    final grid = await ApiScheduleRepository(_dio(adapter))
+        .getGrid(termIdEnc: 'term', groupIdEnc: 'group', week: 9);
+
+    expect(adapter.requests.map((request) => request.path), [
+      '/api/timetable/grid/byGroup',
+      '/api/timetable/student/week',
+    ]);
+    expect(adapter.requests.last.queryParameters, {
+      'termIdEnc': 'term',
+      'week': 9,
+    });
+    expect(grid.isStudentWeek, isTrue);
+    final lesson = grid.sessions.single;
+    expect(lesson.idEnc, 'lesson');
+    expect(lesson.subjectName, 'Math');
+    expect(lesson.roomName, '204');
+    expect(lesson.primaryTeacher?.name, 'Teacher');
+    expect(lesson.state, TimetableSessionState.scheduled);
+  });
+
   for (final status in [400, 403]) {
     test('surfaces HTTP $status without converting it to empty data', () async {
       final repository = ApiScheduleRepository(
