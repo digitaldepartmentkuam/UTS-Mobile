@@ -1,13 +1,14 @@
-import 'package:flutter_application_1/features/student/attendance/application/attendance_action_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_application_1/core/constants/app_colors.dart';
-import 'package:flutter_application_1/features/student/attendance/domain/attendance_models.dart';
-import 'package:flutter_application_1/l10n/app_localizations.dart';
-import 'package:flutter_application_1/l10n/localization_extensions.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+
+import '../../../../core/constants/app_colors.dart';
+import '../../../../l10n/app_localizations.dart';
+import '../../../../l10n/localization_extensions.dart';
+import '../application/attendance_action_controller.dart';
 import '../domain/attendance_location.dart';
+import '../domain/attendance_models.dart';
 import 'attendance_labels.dart';
 
 class AttendancePanel extends ConsumerStatefulWidget {
@@ -27,14 +28,17 @@ class _AttendancePanelState extends ConsumerState<AttendancePanel> {
 
   Future<void> _submitPin() async {
     final code = _pin.text;
-    if (code.length != 4) return;
+    if (!isValidAttendancePin(code)) return;
     final controller = ref.read(attendanceActionProvider.notifier);
     final result = await controller.submitPin(widget.sessionId, code);
     if (!mounted) return;
     _pin.clear();
     if (result?.askLocation == true) {
-      await controller.sendRequestedLocation(widget.sessionId,
-        explain: () => mounted ? explainAttendanceLocation(context) : Future.value(false));
+      await controller.sendRequestedLocation(
+        widget.sessionId,
+        explain: () =>
+            mounted ? explainAttendanceLocation(context) : Future.value(false),
+      );
     }
   }
 
@@ -45,7 +49,9 @@ class _AttendancePanelState extends ConsumerState<AttendancePanel> {
     final action = ref.watch(attendanceActionProvider)[widget.sessionId];
     final sending = action?.isLoading == true;
     final current = status.value;
-    final location = ref.watch(attendanceLocationProgressProvider)[widget.sessionId];
+    final location = ref.watch(
+      attendanceLocationProgressProvider,
+    )[widget.sessionId];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -88,7 +94,7 @@ class _AttendancePanelState extends ConsumerState<AttendancePanel> {
           keyboardType: TextInputType.number,
           inputFormatters: [
             FilteringTextInputFormatter.digitsOnly,
-            LengthLimitingTextInputFormatter(4),
+            LengthLimitingTextInputFormatter(attendancePinLength),
           ],
           decoration: InputDecoration(
             labelText: l10n.attendancePinLabel,
@@ -108,7 +114,7 @@ class _AttendancePanelState extends ConsumerState<AttendancePanel> {
           onPressed:
               !sending &&
                   current?.codeState == AttendanceCodeState.open &&
-                  _pin.text.length == 4
+                  isValidAttendancePin(_pin.text)
               ? _submitPin
               : null,
           child: sending
@@ -125,11 +131,12 @@ class _AttendancePanelState extends ConsumerState<AttendancePanel> {
             attendanceErrorText(error, l10n),
             style: TextStyle(color: Theme.of(context).colorScheme.error),
           ),
-        if (location != null) Text(switch (location) {
-          AttendanceLocationProgress.requesting => l10n.attendanceLocationRequesting,
-          AttendanceLocationProgress.saved => l10n.attendanceLocationSaved,
-          AttendanceLocationProgress.notSaved => l10n.attendanceLocationNotSaved,
-        }),
+        if (location != null)
+          Text(switch (location) {
+            AttendanceLocationProgress.requesting => l10n.attendanceLocationRequesting,
+            AttendanceLocationProgress.saved => l10n.attendanceLocationSaved,
+            AttendanceLocationProgress.notSaved => l10n.attendanceLocationNotSaved,
+          }),
       ],
     );
   }

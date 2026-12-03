@@ -233,6 +233,17 @@ QR/PIN передают `deviceID` из существующего `SecureDevice
 QR передаёт `sessionID_Enc` и `token`, PIN — `sessionID_Enc` и строковый `code`,
 включая ведущие нули. Локальный AppLock PIN с посещаемостью не связан.
 
+Формат PIN посещаемости задан `attendancePinLength` и `isValidAttendancePin`
+в существующем Attendance Domain. Presentation, Application и граница API
+используют одно правило: ровно четыре ASCII-цифры, включая ведущие нули.
+Некорректный формат не отправляется серверу; правильный по формату, но неверный
+код проверяется и ограничивается сервером, без локального счётчика попыток.
+`AttendanceFailureCode` даёт типизированное представление details.code,
+сохраняя исходный serverCode и прежний fallback неизвестных/отсутствующих кодов.
+`AttendanceCheckinStatus` (0/1/2/3) намеренно отделён от `AttendanceRecordStatus`
+истории (1/2/3/4): их числовые протоколы различаются. DTO использует типизированные
+значения для проверки, публичный результат сохраняет прежние поля API.
+
 Успех проверяется по `success:true` и валидному `data`: `status` только 0/2,
 verdict present/late/already/already-teacher/corrected, nullable previousStatus
 только null/1/3 и обязательный boolean askLocation. Внешний API status=200 не

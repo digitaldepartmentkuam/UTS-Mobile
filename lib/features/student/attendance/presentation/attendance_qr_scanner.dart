@@ -8,9 +8,6 @@ import 'package:flutter_application_1/features/student/attendance/domain/attenda
 import 'package:flutter_application_1/l10n/localization_extensions.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
-const _scannerErrorBackground = Color(0xFFFF5A5F);
-const _scannerErrorText = Color(0xFFFFB4B4);
-
 class CameraLease {
   CameraLease({required this.stop, required this.disposeResource});
   final Future<void> Function() stop;
@@ -60,6 +57,12 @@ class AttendanceQrScanner extends StatefulWidget {
 
 class _AttendanceQrScannerState extends State<AttendanceQrScanner>
     with SingleTickerProviderStateMixin, WidgetsBindingObserver {
+  static const _minCutoutExtent = 200.0;
+  static const _maxCutoutExtent = 320.0;
+  static const _cutoutExtentRatio = 0.72;
+  static const _minFrameExtent = 210.0;
+  static const _maxFrameExtent = 280.0;
+  static const _frameCenterHeightRatio = 0.46;
   late final MobileScannerController _controller;
   late final CameraLease _lease;
   late final AnimationController _scanLineController;
@@ -212,12 +215,12 @@ class _AttendanceQrScannerState extends State<AttendanceQrScanner>
           final cutoutSize =
               math
                   .min(constraints.maxWidth, constraints.maxHeight)
-                  .clamp(200.0, 320.0) *
-              0.72;
-          final frameSize = cutoutSize.clamp(210.0, 280.0);
+                  .clamp(_minCutoutExtent, _maxCutoutExtent) *
+              _cutoutExtentRatio;
+          final frameSize = cutoutSize.clamp(_minFrameExtent, _maxFrameExtent);
           final center = Offset(
             constraints.maxWidth / 2,
-            constraints.maxHeight * 0.46,
+            constraints.maxHeight * _frameCenterHeightRatio,
           );
           final frameRect = Rect.fromCenter(
             center: center,
@@ -250,7 +253,7 @@ class _AttendanceQrScannerState extends State<AttendanceQrScanner>
                       scanProgress: _scanLineController.value,
                       showScanLine: !_sending,
                       accentColor: _invalid
-                          ? _scannerErrorBackground
+                          ? AppColors.scannerError
                           : AppColors.primary,
                     ),
                   ),
@@ -276,11 +279,11 @@ class _AttendanceQrScannerState extends State<AttendanceQrScanner>
                     child: Text(
                       _invalid
                           ? l10n.attendanceInvalidQr
-                          : context.l10n.studentUiPointCamera,
+                          : l10n.studentUiPointCamera,
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         color: _invalid
-                            ? _scannerErrorText
+                            ? AppColors.onScannerError
                             : Colors.white.withValues(alpha: 0.92),
                         fontSize: 13,
                         fontWeight: FontWeight.w600,

@@ -21,18 +21,33 @@ abstract final class CheckinResultDto {
   static CheckinResult fromJson(Map<String, dynamic> json) {
     final status = json['status'];
     final previous = json['previousStatus'];
+    final attendanceStatus = AttendanceCheckinStatus.fromServer(status);
+    final previousStatus = AttendanceCheckinStatus.fromServer(previous);
     final verdict = CheckinVerdict.fromServer(json['verdict']);
-    if (status is! int || !{0, 2}.contains(status) ||
+    if (!{
+          AttendanceCheckinStatus.present,
+          AttendanceCheckinStatus.late,
+        }.contains(attendanceStatus) ||
         verdict == CheckinVerdict.unknown ||
         !json.containsKey('previousStatus') ||
-        previous != null && (previous is! int || !{1, 3}.contains(previous)) ||
+        previous != null &&
+            !{
+              AttendanceCheckinStatus.absent,
+              AttendanceCheckinStatus.excused,
+            }.contains(previousStatus) ||
         json['askLocation'] is! bool ||
-        verdict == CheckinVerdict.present && status != 0 ||
-        verdict == CheckinVerdict.late && status != 2) {
+        verdict == CheckinVerdict.present &&
+            attendanceStatus != AttendanceCheckinStatus.present ||
+        verdict == CheckinVerdict.late &&
+            attendanceStatus != AttendanceCheckinStatus.late) {
       throw const FormatException('Invalid attendance result');
     }
-    return CheckinResult(status: status, verdict: verdict,
-      previousStatus: previous as int?, askLocation: json['askLocation'] as bool);
+    return CheckinResult(
+      status: status as int,
+      verdict: verdict,
+      previousStatus: previous as int?,
+      askLocation: json['askLocation'] as bool,
+    );
   }
 }
 
