@@ -7,6 +7,8 @@ import 'package:flutter_application_1/l10n/app_localizations.dart';
 import 'package:flutter_application_1/l10n/localization_extensions.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import '../domain/attendance_location.dart';
+import 'attendance_labels.dart';
 
 class AttendancePanel extends ConsumerStatefulWidget {
   const AttendancePanel({super.key, required this.sessionId});
@@ -26,11 +28,14 @@ class _AttendancePanelState extends ConsumerState<AttendancePanel> {
   Future<void> _submitPin() async {
     final code = _pin.text;
     if (code.length != 4) return;
-    await ref
-        .read(attendanceActionProvider.notifier)
-        .submitPin(widget.sessionId, code);
+    final controller = ref.read(attendanceActionProvider.notifier);
+    final result = await controller.submitPin(widget.sessionId, code);
     if (!mounted) return;
     _pin.clear();
+    if (result?.askLocation == true) {
+      await controller.sendRequestedLocation(widget.sessionId,
+        explain: () => mounted ? explainAttendanceLocation(context) : Future.value(false));
+    }
   }
 
   @override
@@ -40,6 +45,7 @@ class _AttendancePanelState extends ConsumerState<AttendancePanel> {
     final action = ref.watch(attendanceActionProvider)[widget.sessionId];
     final sending = action?.isLoading == true;
     final current = status.value;
+    final location = ref.watch(attendanceLocationProgressProvider)[widget.sessionId];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -113,12 +119,17 @@ class _AttendancePanelState extends ConsumerState<AttendancePanel> {
               : Text(l10n.attendanceCheckin),
         ),
         if (action case AsyncData(value: final result?))
-          Text(_verdictText(result.verdict, l10n)),
+          Text(attendanceVerdictText(result.verdict, l10n)),
         if (action case AsyncError(error: final error))
           Text(
-            _errorText(error, l10n),
+            attendanceErrorText(error, l10n),
             style: TextStyle(color: Theme.of(context).colorScheme.error),
           ),
+        if (location != null) Text(switch (location) {
+          AttendanceLocationProgress.requesting => l10n.attendanceLocationRequesting,
+          AttendanceLocationProgress.saved => l10n.attendanceLocationSaved,
+          AttendanceLocationProgress.notSaved => l10n.attendanceLocationNotSaved,
+        }),
       ],
     );
   }
@@ -137,25 +148,4 @@ class _AttendancePanelState extends ConsumerState<AttendancePanel> {
     AttendanceCodeState.unavailable => l10n.attendanceUnavailable,
   };
 
-  String _verdictText(CheckinVerdict verdict, AppLocalizations l10n) =>
-      switch (verdict) {
-        CheckinVerdict.present => l10n.attendancePresent,
-        CheckinVerdict.late => l10n.attendanceLate,
-        CheckinVerdict.already => l10n.attendanceAlready,
-        CheckinVerdict.alreadyTeacher => l10n.attendanceAlreadyTeacher,
-        CheckinVerdict.corrected => l10n.attendanceCorrected,
-        CheckinVerdict.unknown => l10n.attendanceUnavailable,
-      };
-
-  String _errorText(Object error, AppLocalizations l10n) {
-    final status = error is AttendanceFailure ? error.statusCode : null;
-    return switch (status) {
-      400 => l10n.attendanceBadRequest,
-      401 => l10n.attendanceUnauthorized,
-      403 => l10n.attendanceForbidden,
-      429 => l10n.attendanceRateLimited,
-      != null && >= 500 => l10n.attendanceServerError,
-      _ => l10n.attendanceNetworkError,
-    };
-  }
 }

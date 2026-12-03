@@ -66,10 +66,12 @@ class CheckinResult {
     required this.status,
     required this.verdict,
     required this.previousStatus,
+    this.askLocation = false,
   });
   final int status;
   final CheckinVerdict verdict;
   final int? previousStatus;
+  final bool askLocation;
 }
 
 /// Контекстная ошибка attendance endpoint.
@@ -78,10 +80,19 @@ class AttendanceFailure implements Exception {
     required this.statusCode,
     this.serverCode,
     this.safeMessage,
+    this.opensAt,
+    this.closesAt,
+    this.minutes,
+    this.left,
   });
   final int? statusCode;
   final String? serverCode;
   final String? safeMessage;
+  /// Campus wall clock yyyy-MM-dd HH:mm; never convert to device timezone.
+  final String? opensAt;
+  final String? closesAt;
+  final int? minutes;
+  final int? left;
 }
 
 /// Проверенный payload доверенной QR-ссылки без выполнения HTTP-запроса.

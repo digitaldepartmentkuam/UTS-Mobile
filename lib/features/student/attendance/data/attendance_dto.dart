@@ -18,11 +18,22 @@ abstract final class MyAttendanceStatusDto {
 }
 
 abstract final class CheckinResultDto {
-  static CheckinResult fromJson(Map<String, dynamic> json) => CheckinResult(
-    status: (json['status'] as num?)?.toInt() ?? -1,
-    verdict: CheckinVerdict.fromServer(json['verdict']),
-    previousStatus: (json['previousStatus'] as num?)?.toInt(),
-  );
+  static CheckinResult fromJson(Map<String, dynamic> json) {
+    final status = json['status'];
+    final previous = json['previousStatus'];
+    final verdict = CheckinVerdict.fromServer(json['verdict']);
+    if (status is! int || !{0, 2}.contains(status) ||
+        verdict == CheckinVerdict.unknown ||
+        !json.containsKey('previousStatus') ||
+        previous != null && (previous is! int || !{1, 3}.contains(previous)) ||
+        json['askLocation'] is! bool ||
+        verdict == CheckinVerdict.present && status != 0 ||
+        verdict == CheckinVerdict.late && status != 2) {
+      throw const FormatException('Invalid attendance result');
+    }
+    return CheckinResult(status: status, verdict: verdict,
+      previousStatus: previous as int?, askLocation: json['askLocation'] as bool);
+  }
 }
 
 abstract final class SubjectAttendanceSummaryDto {

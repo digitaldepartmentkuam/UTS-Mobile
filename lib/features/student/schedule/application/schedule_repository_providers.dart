@@ -8,7 +8,8 @@ import '../../attendance/domain/attendance_checkin_repository.dart';
 
 /// Один адаптер существующего ApiHandler, три независимых представления.
 final _apiScheduleRepositoryProvider = Provider(
-  (ref) => ApiScheduleRepository.withHandler(ref.watch(apiHandlerProvider)),
+  (ref) => ApiScheduleRepository.withHandler(ref.watch(apiHandlerProvider),
+    deviceIdentity: ref.watch(deviceIdentityProvider), deviceInfo: ref.watch(mobileDeviceInfoProvider)),
 );
 final scheduleRepositoryProvider = Provider<ScheduleRepository>(
   (ref) => ref.watch(_apiScheduleRepositoryProvider),
@@ -21,3 +22,6 @@ final attendanceCheckinRepositoryProvider =
     Provider<AttendanceCheckinRepository>(
       (ref) => ref.watch(_apiScheduleRepositoryProvider),
     );
+final attendanceLocationRepositoryProvider = Provider<AttendanceLocationRepository>(
+  (ref) => ref.watch(_apiScheduleRepositoryProvider),
+);

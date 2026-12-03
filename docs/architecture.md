@@ -152,6 +152,7 @@ UTS envelope обязательно проверяется `success`. `success: 
 | Attendance | `GET /api/attendance/myStatus` | raw JSON/query | protected |
 | Attendance | `POST /api/attendance/checkin/pin` | raw JSON | protected |
 | Attendance | `POST /api/attendance/checkin` | raw JSON | protected |
+| Attendance | `POST /api/attendance/checkin/location` | raw JSON | protected |
 | Attendance | `GET /api/attendance/mySummary` | raw JSON/query | protected |
 | References | `GET /api/subject/all` | raw JSON/query | protected |
 | References | `GET /api/room/all` | raw JSON | protected |
@@ -206,7 +207,7 @@ Timeout, HTTP 429/5xx или потеря сети при refresh не удал�
 `ScheduleRepository` отвечает за student profile, terms и timetable.
 `ScheduleReferenceRepository` — за независимые справочники.
 `AttendanceCheckinRepository` — за статус и QR/PIN check-in. Один
-`ApiScheduleRepository` реализует три контракта; provider wiring в
+`ApiScheduleRepository` реализует эти контракты и `AttendanceLocationRepository`; provider wiring в
 `schedule_repository_providers.dart` создаёт один адаптер общего ApiHandler.
 Отдельные HTTP-клиенты не создаются.
 
@@ -221,6 +222,85 @@ Application и сериализует отправки по занятию. Ст
 QR payload сначала локально проверяется `AttendanceQrPayload`; повторная
 отправка ограничивается `QrSubmissionGate`. Check-in является изменяющей
 операцией и не получает автоматический retry.
+
+QR/PIN передают `deviceID` из существующего `SecureDeviceIdentityService` через
+`deviceIdentityProvider`. Это прежний 43-символьный deviceKey; ключ хранения и
+его lifecycle не менялись, очистка пользовательских кешей не меняет устройство.
+При ошибке чтения ключа отметка без deviceID не отправляется. `X-UTS-Client`
+строится из `MobileDeviceInfoService` (платформа в нижнем регистре/фактическая
+версия приложения), без вручную заданной версии. Все POST используют JSON и
+существующие ApiHandler/protectedSessionOptions, без отдельного HTTP-клиента.
+QR передаёт `sessionID_Enc` и `token`, PIN — `sessionID_Enc` и строковый `code`,
+включая ведущие нули. Локальный AppLock PIN с посещаемостью не связан.
+
+Успех проверяется по `success:true` и валидному `data`: `status` только 0/2,
+verdict present/late/already/already-teacher/corrected, nullable previousStatus
+только null/1/3 и обязательный boolean askLocation. Внешний API status=200 не
+является статусом посещаемости. Повреждённый результат не публикуется как успех.
+Ошибки распознаются по `details.code`, включая shared_phone/stale/locked и
+maintenance/not_for_app; английский message не используется для решений или UI.
+opensAt/closesAt проверяются как календарное yyyy-MM-dd HH:mm и отображаются как
+время кампуса без конвертации часового пояса; minutes/left показываются через
+ARB. Неизвестный код даёт общую локализованную ошибку, пустые 401/503 — typed
+HTTP failure. Feature сам не вызывает refresh/logout для not_for_app; общая
+серверная авторизация не менялась. Ограничение попыток PIN остаётся серверным.
+
+После принятой отметки action-state сразу хранит результат. Обновление статуса
+и сводки независимо: его ошибка не отменяет отметку и не задерживает QR из-за
+GPS. Только при askLocation=true Presentation объясняет назначение разрешения
+через RU/KK/EN диалог и вызывает `sendRequestedLocation`. Для QR это происходит
+после закрытия сканера; успех также остаётся виден на карточке занятия. Отказ от
+передачи/разрешения отправляет denied; GPS без доступной позиции — unavailable,
+таймаут — timeout, неподдерживаемая платформа — unsupported. Только ok содержит
+lat/lng/accuracyM. Ложные координаты не формируются. Location endpoint разбирает
+`saved/reason`, включая no_checkin/already, отдельно от check-in result.
+
+`DeviceAttendanceLocationService` получает один fix через geolocator (20 секунд
+после ответа на запрос разрешения),
+затем отменяет stream. Android foreground service не настраивается, iOS
+allowBackgroundLocationUpdates=false. Уход в hidden/paused/detached, смена
+поколения серверной сессии и dispose action-контроллера отменяют сбор. Открытый
+системный диалог разрешения ОС нельзя закрыть через geolocator; поздний ответ не
+запустит GPS после отмены. Application проверяет generation/epoch/foreground
+после каждого await и хранит запрос только в пределах 10 минут после успеха.
+Location отправляется не более одного раза для занятия в текущем lifecycle;
+ошибка передачи не вызывает повторный check-in и не отменяет успех. Состояние
+запроса location сбрасывается в существующем invalidateUserSessionCache; сама
+авторизация и ApiClient/TokenStore/SessionCoordinator не изменялись.
+Координаты не сохраняются в хранилище или логах, история перемещений не ведётся.
+
+Ответ `requestPermission` может прийти до lifecycle `resumed`. Поэтому временный
+`inactive` не завершает получение как unavailable: сервис ждёт resumed перед
+стартом GPS и выдачей статуса отказа. Переход в hidden/paused/detached, cancel
+при logout/смене поколения/dispose и таймаут прерывают также это ожидание; позднее
+разрешение не запускает GPS заново. Время выбора в системном диалоге не расходует
+20-секундный бюджет получения позиции. Проверка состояния сервисов и разрешений
+тоже ограничена таймаутом. Используется `getPositionStream` с отменой после одного
+fix, а не неотменяемый Future `getCurrentPosition`; фонового получения нет.
+Регрессия воспроизводит permission-result в inactive → resumed и проверяет
+реальную цепочку check-in → GPS → POST location с тем же sessionID_Enc, status=ok,
+lat/lng/accuracyM и обработкой saved/reason. Временная диагностика геолокации
+удалена; payload, координаты, идентификаторы и токены не выводятся в логи.
+Проверки исправления permission/lifecycle: `flutter analyze` без замечаний,
+полный `flutter test` — 601 passed (596 исходных + 5 регрессий). Тест гонки
+permission-result до resumed падал до исправления и проходит после него.
+
+Платформы: добавлены только Android COARSE/FINE_LOCATION и iOS
+NSLocationWhenInUseUsageDescription с EN/RU/KK переводами. Background permission,
+UIBackgroundModes/location и Always permission не добавлены. Проект iOS
+использует SPM; при будущей сборке/разрешении пакетов окружение
+`BYPASS_PERMISSION_LOCATION_ALWAYS=1` исключает необязательный Always-код
+geolocator_apple из бинарника. Нативная сборка в этой задаче не выполняется.
+Регрессии проверяют wire JSON/заголовки, все verdict и machine codes,
+сохранность deviceID, отказ/timeout/отмену GPS, отсутствие дублей, logout и RU/KK/EN.
+На устройствах остаётся проверить камеру, системные разрешения (включая отказ
+навсегда и приблизительную позицию), реальный GPS, переход в фон и logout во
+время системного диалога, а также интеграцию с UTS.MS-Timetable/Gateway.
+
+Проверки актуализации QR/PIN: полный `flutter test` — 596 passed
+(532 исходных + 64 новых); после финальной сверки отдельно повторены wire-contract
+тесты с действительно пустыми HTTP 401/503. `flutter gen-l10n` и `flutter analyze`
+проходят. Нативные сборки и проверка реального GPS/сервера здесь не выполнялись.
 
 Сводка посещаемости отделена в `AttendanceSummaryRepository`. Ответ обязан
 соответствовать запрошенному `termIdEnc`; повреждённый ответ не превращается в

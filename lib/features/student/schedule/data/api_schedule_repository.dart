@@ -5,6 +5,9 @@ import 'package:dio/dio.dart';
 
 import '../../../../core/network/api_handler.dart';
 import '../../../../core/network/session_coordinator.dart';
+import '../../../../core/security/device_identity_service.dart';
+import '../../../../core/security/mobile_device_info_service.dart';
+import '../../attendance/domain/attendance_location.dart';
 
 import '../domain/schedule_models.dart';
 import '../domain/schedule_repository.dart';
@@ -22,10 +25,16 @@ class ApiScheduleRepository
     implements
         ScheduleRepository,
         ScheduleReferenceRepository,
-        AttendanceCheckinRepository {
-  ApiScheduleRepository(Dio dio) : this.withHandler(ApiHandler(dio));
-  ApiScheduleRepository.withHandler(this._handler);
+        AttendanceCheckinRepository,
+        AttendanceLocationRepository {
+  ApiScheduleRepository(Dio dio, {DeviceIdentityService? deviceIdentity, MobileDeviceInfoService? deviceInfo})
+      : this.withHandler(ApiHandler(dio), deviceIdentity: deviceIdentity, deviceInfo: deviceInfo);
+  ApiScheduleRepository.withHandler(this._handler, {DeviceIdentityService? deviceIdentity, MobileDeviceInfoService? deviceInfo})
+      : _deviceIdentity = deviceIdentity ?? SecureDeviceIdentityService(),
+        _deviceInfo = deviceInfo ?? PlatformMobileDeviceInfoService();
   final ApiHandler _handler;
+  final DeviceIdentityService _deviceIdentity;
+  final MobileDeviceInfoService _deviceInfo;
 
   Map<String, dynamic> _data(Response<Map<String, dynamic>> response) {
     final value = _payload(response);
@@ -165,40 +174,108 @@ class ApiScheduleRepository
 
   Future<CheckinResult> _checkin(String path, Map<String, String> body) async {
     try {
+      String device;
+      MobileDeviceInfo info;
+      try {
+        device = await _deviceIdentity.getOrCreateDeviceKey();
+        if (!RegExp(r'^[A-Za-z0-9_-]{43}$').hasMatch(device)) {
+          throw const FormatException('Invalid device key');
+        }
+        info = await _deviceInfo.read();
+        if (info.clientType.trim().isEmpty || info.appVersion.trim().isEmpty) {
+          throw const FormatException('Missing client information');
+        }
+      } catch (_) {
+        throw const AttendanceFailure(statusCode: null, serverCode: 'device_unavailable');
+      }
       final response = await _handler.request<Map<String, dynamic>>(
         path,
         method: 'POST',
-        data: body,
-        options: protectedSessionOptions,
+        data: {...body, 'deviceID': device},
+        options: protectedSessionOptions.copyWith(
+          contentType: Headers.jsonContentType,
+          headers: {'X-UTS-Client': '${info.clientType.toLowerCase()}/${info.appVersion}'},
+        ),
       );
-      final value = _payload(response);
+      final envelope = response.data;
+      if (envelope == null || envelope['success'] != true) {
+        throw _attendanceBodyFailure(response.statusCode, envelope);
+      }
+      final value = envelope['data'];
       if (value is! Map<String, dynamic>) {
-        throw const AttendanceFailure(statusCode: null);
+        throw const AttendanceFailure(statusCode: null, serverCode: 'invalid_response');
       }
-      final result = CheckinResultDto.fromJson(value);
-      if (result.verdict == CheckinVerdict.unknown) {
-        throw const AttendanceFailure(
-          statusCode: 200,
-          serverCode: 'unknown-verdict',
-        );
-      }
-      return result;
+      return CheckinResultDto.fromJson(value);
     } on ApiTransportException catch (e) {
       throw _attendanceFailure(e);
+    } on FormatException {
+      throw const AttendanceFailure(statusCode: null, serverCode: 'invalid_response');
     }
   }
 
   AttendanceFailure _attendanceFailure(ApiTransportException error) {
-    final body = error.responseData;
+    return _attendanceBodyFailure(error.statusCode, error.responseData);
+  }
+
+  AttendanceFailure _attendanceBodyFailure(int? statusCode, Object? body) {
     final map = body is Map<String, dynamic> ? body : const <String, dynamic>{};
     final details = map['details'];
     return AttendanceFailure(
-      statusCode: error.statusCode,
+      statusCode: statusCode,
       serverCode: details is Map<String, dynamic>
           ? details['code']?.toString()
           : null,
-      safeMessage: map['message']?.toString(),
+      opensAt: details is Map && details['opensAt'] is String ? _campusTime(details['opensAt'] as String) : null,
+      closesAt: details is Map && details['closesAt'] is String ? _campusTime(details['closesAt'] as String) : null,
+      minutes: details is Map && details['minutes'] is int ? details['minutes'] as int : null,
+      left: details is Map && details['left'] is int ? details['left'] as int : null,
     );
+  }
+
+  String? _campusTime(String value) {
+    if (!RegExp(r'^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$').hasMatch(value)) return null;
+    // UTC is only used to validate components, independently of device DST.
+    // The original campus wall clock is returned without timezone conversion.
+    final parsed = DateTime.tryParse('${value.replaceFirst(' ', 'T')}:00Z');
+    if (parsed == null || parsed.year != int.parse(value.substring(0, 4)) ||
+        parsed.month != int.parse(value.substring(5, 7)) || parsed.day != int.parse(value.substring(8, 10)) ||
+        parsed.hour != int.parse(value.substring(11, 13)) || parsed.minute != int.parse(value.substring(14, 16))) {
+      return null;
+    }
+    return value;
+  }
+
+  @override
+  Future<AttendanceLocationReceipt> sendLocation({required String sessionIdEnc, required AttendanceLocation location}) async {
+    if (!location.isValid) {
+      throw const AttendanceFailure(statusCode: null, serverCode: 'bad_location');
+    }
+    try {
+      final info = await _deviceInfo.read();
+      if (info.clientType.trim().isEmpty || info.appVersion.trim().isEmpty) {
+        throw const AttendanceFailure(statusCode: null, serverCode: 'device_unavailable');
+      }
+      final response = await _handler.request<Map<String, dynamic>>(
+        '/api/attendance/checkin/location', method: 'POST',
+        data: {
+          'sessionID_Enc': sessionIdEnc, 'status': location.status.name,
+          if (location.status == AttendanceLocationStatus.ok) ...{
+            'lat': location.lat, 'lng': location.lng, 'accuracyM': location.accuracyM,
+          },
+        },
+        options: protectedSessionOptions.copyWith(contentType: Headers.jsonContentType,
+          headers: {'X-UTS-Client': '${info.clientType.toLowerCase()}/${info.appVersion}'}),
+      );
+      final body = response.data;
+      if (body == null || body['saved'] is! bool ||
+          body['saved'] == false && !{'no_checkin', 'already'}.contains(body['reason']) ||
+          body['saved'] == true && body['reason'] != null) {
+        throw const AttendanceFailure(statusCode: null, serverCode: 'invalid_response');
+      }
+      return AttendanceLocationReceipt(saved: body['saved'] as bool, reason: body['reason'] as String?);
+    } on ApiTransportException catch (e) {
+      throw _attendanceFailure(e);
+    }
   }
 
   @override

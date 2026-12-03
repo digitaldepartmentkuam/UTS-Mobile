@@ -10,6 +10,93 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String attendanceOpensAt(String time) {
+    return 'Opens: $time (campus time).';
+  }
+
+  @override
+  String attendanceClosesAt(String time) {
+    return 'Closes: $time (campus time).';
+  }
+
+  @override
+  String get attendanceDeviceUnavailable =>
+      'Device information unavailable. Check-in was not sent. Try again.';
+
+  @override
+  String get attendanceSharedPhone =>
+      'Another student has already checked in for this lesson on this device.';
+
+  @override
+  String get attendanceStaleQr =>
+      'This QR code has expired. Scan the current code.';
+
+  @override
+  String get attendanceNotFound => 'Lesson or QR code not found.';
+
+  @override
+  String get attendanceNotInList =>
+      'You are not on this lesson’s student list.';
+
+  @override
+  String get attendanceNotStudent => 'Only students can check in.';
+
+  @override
+  String get attendancePinWrong => 'Incorrect attendance code.';
+
+  @override
+  String get attendancePinLocked =>
+      'The server has locked attendance code entry after failed attempts.';
+
+  @override
+  String get attendancePinDigits => 'Enter the four-digit attendance code.';
+
+  @override
+  String get attendanceMaintenance =>
+      'Service temporarily unavailable for maintenance.';
+
+  @override
+  String get attendanceNotForApp =>
+      'This operation is unavailable in the mobile app.';
+
+  @override
+  String get attendanceGeneralError => 'Check-in failed. Please try again.';
+
+  @override
+  String attendanceAttemptsLeft(int count) {
+    return 'Attempts remaining: $count.';
+  }
+
+  @override
+  String attendanceWaitMinutes(int count) {
+    return 'Wait $count min.';
+  }
+
+  @override
+  String get attendanceLocationTitle => 'Location confirmation';
+
+  @override
+  String get attendanceLocationExplanation =>
+      'Your attendance is already recorded. The university requested your location to verify this check-in. A single location is sent while the app is open; no movement history is stored. You may decline.';
+
+  @override
+  String get attendanceLocationAllow => 'Continue';
+
+  @override
+  String get attendanceLocationDecline => 'Do not share';
+
+  @override
+  String get attendanceLocationRequesting =>
+      'Attendance recorded. Requesting location…';
+
+  @override
+  String get attendanceLocationSaved => 'Location submitted.';
+
+  @override
+  String get attendanceLocationNotSaved =>
+      'Attendance recorded. Location was not saved; no new check-in is needed.';
+
+  @override
   String get lockTitle => 'App protection';
 
   @override

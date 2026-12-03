@@ -10,6 +10,93 @@ class AppLocalizationsKk extends AppLocalizations {
   AppLocalizationsKk([String locale = 'kk']) : super(locale);
 
   @override
+  String attendanceOpensAt(String time) {
+    return 'Ашылуы: $time (кампус уақыты).';
+  }
+
+  @override
+  String attendanceClosesAt(String time) {
+    return 'Жабылуы: $time (кампус уақыты).';
+  }
+
+  @override
+  String get attendanceDeviceUnavailable =>
+      'Құрылғы деректерін алу мүмкін болмады. Белгі жіберілмеді. Қайталап көріңіз.';
+
+  @override
+  String get attendanceSharedPhone =>
+      'Осы құрылғыдан бұл сабаққа басқа студент белгіленген.';
+
+  @override
+  String get attendanceStaleQr => 'QR коды ескірген. Жаңа кодты сканерлеңіз.';
+
+  @override
+  String get attendanceNotFound => 'Сабақ немесе QR коды табылмады.';
+
+  @override
+  String get attendanceNotInList =>
+      'Сіз бұл сабақтың студенттер тізімінде жоқсыз.';
+
+  @override
+  String get attendanceNotStudent => 'Белгі қою тек студенттерге қолжетімді.';
+
+  @override
+  String get attendancePinWrong => 'Қатысу коды қате.';
+
+  @override
+  String get attendancePinLocked =>
+      'Сәтсіз әрекеттерден кейін код енгізуді сервер бұғаттады.';
+
+  @override
+  String get attendancePinDigits => 'Төрт таңбалы қатысу кодын енгізіңіз.';
+
+  @override
+  String get attendanceMaintenance =>
+      'Техникалық жұмыстарға байланысты сервис уақытша қолжетімсіз.';
+
+  @override
+  String get attendanceNotForApp =>
+      'Бұл әрекет мобильді қолданбада қолжетімсіз.';
+
+  @override
+  String get attendanceGeneralError =>
+      'Қатысуды белгілеу мүмкін болмады. Қайталап көріңіз.';
+
+  @override
+  String attendanceAttemptsLeft(int count) {
+    return 'Қалған әрекеттер: $count.';
+  }
+
+  @override
+  String attendanceWaitMinutes(int count) {
+    return '$count мин күтіңіз.';
+  }
+
+  @override
+  String get attendanceLocationTitle => 'Орналасқан жерді растау';
+
+  @override
+  String get attendanceLocationExplanation =>
+      'Қатысу белгіленді. Университет осы белгіні тексеру үшін орналасқан жерді сұрады. Координаттар қолданба ашық кезде бір рет жіберіледі; қозғалыс тарихы сақталмайды. Бас тартуға болады.';
+
+  @override
+  String get attendanceLocationAllow => 'Жалғастыру';
+
+  @override
+  String get attendanceLocationDecline => 'Жібермеу';
+
+  @override
+  String get attendanceLocationRequesting =>
+      'Қатысу белгіленді. Орналасқан жер сұралуда…';
+
+  @override
+  String get attendanceLocationSaved => 'Орналасқан жер жіберілді.';
+
+  @override
+  String get attendanceLocationNotSaved =>
+      'Қатысу белгіленді. Орналасқан жер сақталмады; қайта белгілеу қажет емес.';
+
+  @override
   String get lockTitle => 'Қолданбаны қорғау';
 
   @override

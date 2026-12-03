@@ -100,6 +100,144 @@ abstract class AppLocalizations {
     Locale('ru'),
   ];
 
+  /// No description provided for @attendanceOpensAt.
+  ///
+  /// In ru, this message translates to:
+  /// **'Открывается: {time} (время кампуса).'**
+  String attendanceOpensAt(String time);
+
+  /// No description provided for @attendanceClosesAt.
+  ///
+  /// In ru, this message translates to:
+  /// **'Закрывается: {time} (время кампуса).'**
+  String attendanceClosesAt(String time);
+
+  /// No description provided for @attendanceDeviceUnavailable.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось получить данные устройства. Отметка не отправлена. Повторите попытку.'**
+  String get attendanceDeviceUnavailable;
+
+  /// No description provided for @attendanceSharedPhone.
+  ///
+  /// In ru, this message translates to:
+  /// **'С этого устройства на данном занятии уже отмечен другой студент.'**
+  String get attendanceSharedPhone;
+
+  /// No description provided for @attendanceStaleQr.
+  ///
+  /// In ru, this message translates to:
+  /// **'QR-код устарел. Отсканируйте актуальный код.'**
+  String get attendanceStaleQr;
+
+  /// No description provided for @attendanceNotFound.
+  ///
+  /// In ru, this message translates to:
+  /// **'Занятие или QR-код не найден.'**
+  String get attendanceNotFound;
+
+  /// No description provided for @attendanceNotInList.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вас нет в списке студентов этого занятия.'**
+  String get attendanceNotInList;
+
+  /// No description provided for @attendanceNotStudent.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отметка доступна только студентам.'**
+  String get attendanceNotStudent;
+
+  /// No description provided for @attendancePinWrong.
+  ///
+  /// In ru, this message translates to:
+  /// **'Неверный код посещаемости.'**
+  String get attendancePinWrong;
+
+  /// No description provided for @attendancePinLocked.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ввод кода заблокирован сервером после неудачных попыток.'**
+  String get attendancePinLocked;
+
+  /// No description provided for @attendancePinDigits.
+  ///
+  /// In ru, this message translates to:
+  /// **'Введите четырёхзначный код посещаемости.'**
+  String get attendancePinDigits;
+
+  /// No description provided for @attendanceMaintenance.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сервис временно недоступен: технические работы.'**
+  String get attendanceMaintenance;
+
+  /// No description provided for @attendanceNotForApp.
+  ///
+  /// In ru, this message translates to:
+  /// **'Эта операция недоступна в мобильном приложении.'**
+  String get attendanceNotForApp;
+
+  /// No description provided for @attendanceGeneralError.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось отметить посещение. Повторите попытку.'**
+  String get attendanceGeneralError;
+
+  /// No description provided for @attendanceAttemptsLeft.
+  ///
+  /// In ru, this message translates to:
+  /// **'Осталось попыток: {count}.'**
+  String attendanceAttemptsLeft(int count);
+
+  /// No description provided for @attendanceWaitMinutes.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подождите {count} мин.'**
+  String attendanceWaitMinutes(int count);
+
+  /// No description provided for @attendanceLocationTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подтверждение местоположения'**
+  String get attendanceLocationTitle;
+
+  /// No description provided for @attendanceLocationExplanation.
+  ///
+  /// In ru, this message translates to:
+  /// **'Посещение уже отмечено. Университет запросил местоположение для проверки этой отметки. Координаты передаются однократно, только пока приложение открыто; история перемещений не сохраняется. Можно отказаться.'**
+  String get attendanceLocationExplanation;
+
+  /// No description provided for @attendanceLocationAllow.
+  ///
+  /// In ru, this message translates to:
+  /// **'Продолжить'**
+  String get attendanceLocationAllow;
+
+  /// No description provided for @attendanceLocationDecline.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не передавать'**
+  String get attendanceLocationDecline;
+
+  /// No description provided for @attendanceLocationRequesting.
+  ///
+  /// In ru, this message translates to:
+  /// **'Посещение отмечено. Запрашивается местоположение…'**
+  String get attendanceLocationRequesting;
+
+  /// No description provided for @attendanceLocationSaved.
+  ///
+  /// In ru, this message translates to:
+  /// **'Местоположение передано.'**
+  String get attendanceLocationSaved;
+
+  /// No description provided for @attendanceLocationNotSaved.
+  ///
+  /// In ru, this message translates to:
+  /// **'Посещение отмечено. Местоположение не сохранено; повторная отметка не требуется.'**
+  String get attendanceLocationNotSaved;
+
   /// No description provided for @lockTitle.
   ///
   /// In ru, this message translates to:

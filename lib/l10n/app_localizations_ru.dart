@@ -10,6 +10,93 @@ class AppLocalizationsRu extends AppLocalizations {
   AppLocalizationsRu([String locale = 'ru']) : super(locale);
 
   @override
+  String attendanceOpensAt(String time) {
+    return 'Открывается: $time (время кампуса).';
+  }
+
+  @override
+  String attendanceClosesAt(String time) {
+    return 'Закрывается: $time (время кампуса).';
+  }
+
+  @override
+  String get attendanceDeviceUnavailable =>
+      'Не удалось получить данные устройства. Отметка не отправлена. Повторите попытку.';
+
+  @override
+  String get attendanceSharedPhone =>
+      'С этого устройства на данном занятии уже отмечен другой студент.';
+
+  @override
+  String get attendanceStaleQr =>
+      'QR-код устарел. Отсканируйте актуальный код.';
+
+  @override
+  String get attendanceNotFound => 'Занятие или QR-код не найден.';
+
+  @override
+  String get attendanceNotInList => 'Вас нет в списке студентов этого занятия.';
+
+  @override
+  String get attendanceNotStudent => 'Отметка доступна только студентам.';
+
+  @override
+  String get attendancePinWrong => 'Неверный код посещаемости.';
+
+  @override
+  String get attendancePinLocked =>
+      'Ввод кода заблокирован сервером после неудачных попыток.';
+
+  @override
+  String get attendancePinDigits => 'Введите четырёхзначный код посещаемости.';
+
+  @override
+  String get attendanceMaintenance =>
+      'Сервис временно недоступен: технические работы.';
+
+  @override
+  String get attendanceNotForApp =>
+      'Эта операция недоступна в мобильном приложении.';
+
+  @override
+  String get attendanceGeneralError =>
+      'Не удалось отметить посещение. Повторите попытку.';
+
+  @override
+  String attendanceAttemptsLeft(int count) {
+    return 'Осталось попыток: $count.';
+  }
+
+  @override
+  String attendanceWaitMinutes(int count) {
+    return 'Подождите $count мин.';
+  }
+
+  @override
+  String get attendanceLocationTitle => 'Подтверждение местоположения';
+
+  @override
+  String get attendanceLocationExplanation =>
+      'Посещение уже отмечено. Университет запросил местоположение для проверки этой отметки. Координаты передаются однократно, только пока приложение открыто; история перемещений не сохраняется. Можно отказаться.';
+
+  @override
+  String get attendanceLocationAllow => 'Продолжить';
+
+  @override
+  String get attendanceLocationDecline => 'Не передавать';
+
+  @override
+  String get attendanceLocationRequesting =>
+      'Посещение отмечено. Запрашивается местоположение…';
+
+  @override
+  String get attendanceLocationSaved => 'Местоположение передано.';
+
+  @override
+  String get attendanceLocationNotSaved =>
+      'Посещение отмечено. Местоположение не сохранено; повторная отметка не требуется.';
+
+  @override
   String get lockTitle => 'Защита приложения';
 
   @override

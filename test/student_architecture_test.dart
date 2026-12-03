@@ -9,6 +9,7 @@ const _wiring = {
   'profile/application/profile_photo_controller.dart',
   'schedule/application/schedule_repository_providers.dart',
   'attendance/application/attendance_summary_provider.dart',
+  'attendance/application/attendance_location_provider.dart',
   'syllabus/application/syllabus_providers.dart',
 };
 
