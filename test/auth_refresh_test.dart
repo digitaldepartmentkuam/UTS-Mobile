@@ -47,6 +47,24 @@ class _Adapter implements HttpClientAdapter {
   void close({bool force = false}) {}
 }
 
+class _RefreshContractAdapter extends _Adapter {
+  _RefreshContractAdapter() : super((_, _) => _response(200, _body));
+
+  String? jsonBody;
+
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? stream,
+    Future<void>? cancel,
+  ) async {
+    if (stream != null) {
+      jsonBody = utf8.decode(await stream.expand((chunk) => chunk).toList());
+    }
+    return super.fetch(options, stream, cancel);
+  }
+}
+
 class _FailingStore extends MemoryTokenStore {
   bool failRead = false;
   @override
@@ -118,6 +136,24 @@ void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues({});
     SecureTokenStore.debugResetProcessBarrier();
+  });
+
+  test('refresh sends POST to the mobile endpoint with a JSON body', () async {
+    final store = MemoryTokenStore();
+    await store.writeRefreshToken('old-refresh');
+    final adapter = _RefreshContractAdapter();
+    final client = _client(store, adapter);
+
+    expect((await client.refreshAccessToken()).isSuccess, isTrue);
+
+    expect(adapter.requests, hasLength(1));
+    final request = adapter.requests.single;
+    expect(request.method, 'POST');
+    expect(request.uri.path, '/api/auth/mobile/refresh');
+    expect(request.uri.query, isEmpty);
+    expect(request.contentType, Headers.jsonContentType);
+    expect(adapter.jsonBody, isNotNull);
+    expect(jsonDecode(adapter.jsonBody!), {'refreshToken': 'old-refresh'});
   });
 
   test('a new generation never joins a previous refresh flight', () async {

@@ -407,7 +407,7 @@ class ApiClient {
       final timeout = Duration(milliseconds: min(15000, budget.inMilliseconds));
       final cancel = CancelToken();
       final request =
-          Options(sendTimeout: timeout, receiveTimeout: timeout).compose(
+          Options(method: 'POST', sendTimeout: timeout, receiveTimeout: timeout).compose(
             _refreshDio.options,
             '/api/auth/mobile/refresh',
             data: {'refreshToken': old.refreshToken},
