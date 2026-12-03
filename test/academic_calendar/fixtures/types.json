@@ -1,0 +1,43 @@
+{
+  "success": true,
+  "status": 200,
+  "message": "Academic period type options retrieved successfully.",
+  "data": [
+    {
+      "periodTypeID_Enc": "enc-type-0",
+      "value": 0,
+      "code": "STUDY",
+      "nameRu": "Учебный период",
+      "nameKk": "Оқу кезеңі",
+      "nameEn": "Study period",
+      "color": "#1677FF",
+      "isSystem": true,
+      "isActive": true
+    },
+    {
+      "periodTypeID_Enc": "enc-type-10",
+      "value": 10,
+      "code": "CUSTOM_10",
+      "nameRu": "Военная подготовка",
+      "nameKk": "Әскери дайындық",
+      "nameEn": "Military training",
+      "color": "#7C3AED",
+      "isSystem": false,
+      "isActive": true
+    },
+    {
+      "periodTypeID_Enc": "enc-type-11",
+      "value": 11,
+      "code": "CUSTOM_11",
+      "nameRu": "Устаревший тип",
+      "nameKk": "Ескірген түр",
+      "nameEn": "Legacy type",
+      "color": "#64748B",
+      "isSystem": false,
+      "isActive": false
+    }
+  ],
+  "errors": null,
+  "requestId": null,
+  "responseTime": "2026-12-02T08:15:31.1234567Z"
+}

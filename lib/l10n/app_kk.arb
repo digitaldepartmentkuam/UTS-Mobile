@@ -738,6 +738,99 @@
     }
   },
 
-  "studentUiCurriculumSubtitle": "Пәндер мен сағаттар"
-
+  "studentUiCurriculumSubtitle": "Пәндер мен сағаттар",
+  "acTitle": "Академиялық күнтізбе",
+  "acSubtitle": "Кезеңдер мен маңызды күндер",
+  "acToday": "Бүгін",
+  "acMonth": "Ай",
+  "acYear": "Жыл",
+  "acList": "Тізім",
+  "acNoYears": "Оқу жылдары қолжетімсіз",
+  "acUnnamedYear": "Жыл атауы қолжетімсіз ({number})",
+  "@acUnnamedYear": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "acEmpty": "Жарияланған күнтізбеде кезеңдер әлі жоқ",
+  "acNoEvents": "Бұл күні кезеңдер мен ерекшеліктер жоқ",
+  "acNoCurrent": "Ағымдағы және алдағы кезеңдер жоқ",
+  "acCurrent": "Қазір",
+  "acUpcoming": "Алдағы",
+  "acPast": "Аяқталған",
+  "acDays": "Күн саны: {count}",
+  "@acDays": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "acRemaining": "Аяқталуына {count} күн қалды",
+  "@acRemaining": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "acWeek": "Оқу аптасы: {number}",
+  "@acWeek": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "acSemester": "{number}-семестр",
+  "@acSemester": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "acNoTerm": "Семестрсіз",
+  "acAllTypes": "Барлық түрлер",
+  "acAllTerms": "Барлық семестрлер",
+  "acUnknownType": "Белгісіз түр ({id})",
+  "@acUnknownType": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "acInactive": "Белсенді емес",
+  "acExceptions": "Ерекшеліктер",
+  "acException": "Оқу күнтізбесіндегі ерекшелік",
+  "acVersion": "{number}-нұсқа",
+  "@acVersion": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "acTypesError": "Кезең түрлерінің анықтамалығын жүктеу мүмкін болмады",
+  "acInvalidRequest": "Таңдалған оқу жылын сұрату мүмкін болмады",
+  "acUnauthorized": "Сессия аяқталды. Қайта кіріңіз",
+  "acUnavailable": "Күнтізбе мобильді қолданбаға қолжетімсіз",
+  "acUnassigned": "Бұл оқу жылына жарияланған күнтізбе тағайындалмаған",
+  "acGroup": "Оқу тобын анықтау мүмкін болмады. Университетке хабарласыңыз",
+  "acRateLimit": "Сұраулар тым көп. Кейінірек қайталаңыз",
+  "acServer": "Сервердің уақытша қатесі. Кейінірек қайталаңыз",
+  "acOffline": "Интернет байланысы жоқ",
+  "acTimeout": "Сервер уақытында жауап бермеді",
+  "acMalformed": "Сервер күнтізбенің жарамсыз деректерін қайтарды",
+  "acError": "Күнтізбені жүктеу мүмкін болмады",
+  "acWarningMismatch": "Кезең мен семестр күндері сәйкес келмейді",
+  "acWarningInvalid": "Семестрлердің бірінің оқу апталары қолжетімсіз",
+  "acWarningCoverage": "Оқу апталары бүкіл семестрді қамтымайды",
+  "acPreviousMonth": "Алдыңғы ай",
+  "acNextMonth": "Келесі ай",
+  "acNoMatches": "Таңдалған сүзгілерге сәйкес кезеңдер жоқ",
+  "acLoading": "Күнтізбе жүктелуде"
 }

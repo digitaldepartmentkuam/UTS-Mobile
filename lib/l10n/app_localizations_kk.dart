@@ -2358,4 +2358,157 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get studentUiCurriculumSubtitle => 'Пәндер мен сағаттар';
+
+  @override
+  String get acTitle => 'Академиялық күнтізбе';
+
+  @override
+  String get acSubtitle => 'Кезеңдер мен маңызды күндер';
+
+  @override
+  String get acToday => 'Бүгін';
+
+  @override
+  String get acMonth => 'Ай';
+
+  @override
+  String get acYear => 'Жыл';
+
+  @override
+  String get acList => 'Тізім';
+
+  @override
+  String get acNoYears => 'Оқу жылдары қолжетімсіз';
+
+  @override
+  String acUnnamedYear(String number) {
+    return 'Жыл атауы қолжетімсіз ($number)';
+  }
+
+  @override
+  String get acEmpty => 'Жарияланған күнтізбеде кезеңдер әлі жоқ';
+
+  @override
+  String get acNoEvents => 'Бұл күні кезеңдер мен ерекшеліктер жоқ';
+
+  @override
+  String get acNoCurrent => 'Ағымдағы және алдағы кезеңдер жоқ';
+
+  @override
+  String get acCurrent => 'Қазір';
+
+  @override
+  String get acUpcoming => 'Алдағы';
+
+  @override
+  String get acPast => 'Аяқталған';
+
+  @override
+  String acDays(String count) {
+    return 'Күн саны: $count';
+  }
+
+  @override
+  String acRemaining(String count) {
+    return 'Аяқталуына $count күн қалды';
+  }
+
+  @override
+  String acWeek(String number) {
+    return 'Оқу аптасы: $number';
+  }
+
+  @override
+  String acSemester(String number) {
+    return '$number-семестр';
+  }
+
+  @override
+  String get acNoTerm => 'Семестрсіз';
+
+  @override
+  String get acAllTypes => 'Барлық түрлер';
+
+  @override
+  String get acAllTerms => 'Барлық семестрлер';
+
+  @override
+  String acUnknownType(String id) {
+    return 'Белгісіз түр ($id)';
+  }
+
+  @override
+  String get acInactive => 'Белсенді емес';
+
+  @override
+  String get acExceptions => 'Ерекшеліктер';
+
+  @override
+  String get acException => 'Оқу күнтізбесіндегі ерекшелік';
+
+  @override
+  String acVersion(String number) {
+    return '$number-нұсқа';
+  }
+
+  @override
+  String get acTypesError =>
+      'Кезең түрлерінің анықтамалығын жүктеу мүмкін болмады';
+
+  @override
+  String get acInvalidRequest => 'Таңдалған оқу жылын сұрату мүмкін болмады';
+
+  @override
+  String get acUnauthorized => 'Сессия аяқталды. Қайта кіріңіз';
+
+  @override
+  String get acUnavailable => 'Күнтізбе мобильді қолданбаға қолжетімсіз';
+
+  @override
+  String get acUnassigned =>
+      'Бұл оқу жылына жарияланған күнтізбе тағайындалмаған';
+
+  @override
+  String get acGroup =>
+      'Оқу тобын анықтау мүмкін болмады. Университетке хабарласыңыз';
+
+  @override
+  String get acRateLimit => 'Сұраулар тым көп. Кейінірек қайталаңыз';
+
+  @override
+  String get acServer => 'Сервердің уақытша қатесі. Кейінірек қайталаңыз';
+
+  @override
+  String get acOffline => 'Интернет байланысы жоқ';
+
+  @override
+  String get acTimeout => 'Сервер уақытында жауап бермеді';
+
+  @override
+  String get acMalformed => 'Сервер күнтізбенің жарамсыз деректерін қайтарды';
+
+  @override
+  String get acError => 'Күнтізбені жүктеу мүмкін болмады';
+
+  @override
+  String get acWarningMismatch => 'Кезең мен семестр күндері сәйкес келмейді';
+
+  @override
+  String get acWarningInvalid =>
+      'Семестрлердің бірінің оқу апталары қолжетімсіз';
+
+  @override
+  String get acWarningCoverage => 'Оқу апталары бүкіл семестрді қамтымайды';
+
+  @override
+  String get acPreviousMonth => 'Алдыңғы ай';
+
+  @override
+  String get acNextMonth => 'Келесі ай';
+
+  @override
+  String get acNoMatches => 'Таңдалған сүзгілерге сәйкес кезеңдер жоқ';
+
+  @override
+  String get acLoading => 'Күнтізбе жүктелуде';
 }

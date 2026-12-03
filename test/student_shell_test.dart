@@ -5,6 +5,12 @@ import 'package:flutter_application_1/features/student/schedule/domain/schedule_
 
 import 'dart:typed_data';
 
+import 'package:flutter_application_1/features/student/academic_calendar/application/academic_calendar_controller.dart';
+import 'package:flutter_application_1/features/student/academic_calendar/domain/academic_calendar.dart';
+import 'package:flutter_application_1/features/student/academic_calendar/presentation/academic_calendar_screen.dart';
+
+import 'academic_calendar/calendar_fixture.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -204,13 +210,23 @@ class _PhotoRepo implements ProfilePhotoRepository {
 }
 
 Future<(ProviderContainer, _AuthRepo, _ScheduleRepo, _SummaryRepo)> _pumpShell(
-  WidgetTester tester,
-) async {
+  WidgetTester tester, {
+  bool calendar = false,
+}) async {
   final auth = _AuthRepo();
   final schedule = _ScheduleRepo();
   final summary = _SummaryRepo();
   final container = ProviderContainer(
     overrides: [
+      if (calendar) ...[
+        calendarYearsProvider.overrideWith(
+          (ref) async => [const CalendarYear('enc-year-2026', '2026–2027')],
+        ),
+        calendarTypesProvider.overrideWith((ref) async => sampleTypes()),
+        academicCalendarProvider.overrideWith(
+          (ref, year) async => sampleCalendar(),
+        ),
+      ],
       authRepositoryProvider.overrideWithValue(auth),
       scheduleRepositoryProvider.overrideWithValue(schedule),
       attendanceSummaryRepositoryProvider.overrideWithValue(summary),
@@ -239,6 +255,40 @@ Future<(ProviderContainer, _AuthRepo, _ScheduleRepo, _SummaryRepo)> _pumpShell(
 }
 
 void main() {
+  testWidgets(
+    'academic calendar opens inside Shell, preserves dock and handles back',
+    (tester) async {
+      final (container, _, schedule, _) = await _pumpShell(
+        tester,
+        calendar: true,
+      );
+      addTearDown(container.dispose);
+      final calls = schedule.gridCalls;
+      final entry = find.byKey(
+        const Key('dashboard-academic-calendar-service'),
+      );
+      await tester.ensureVisible(entry);
+      await tester.tap(entry);
+      await tester.pumpAndSettle();
+      expect(find.byType(AcademicCalendarScreen), findsOneWidget);
+      expect(find.byKey(const Key('student-navigation-bar')), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byType(AcademicCalendarScreen), findsNothing);
+      expect(find.byKey(const Key('student-navigation-bar')), findsOneWidget);
+      expect(schedule.gridCalls, calls);
+      await tester.ensureVisible(entry);
+      await tester.tap(entry);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('student-tab-schedule')));
+      await tester.pumpAndSettle();
+      expect(find.byType(AcademicCalendarScreen), findsNothing);
+      expect(
+        find.byKey(const Key('schedule-view-mode-switch')),
+        findsOneWidget,
+      );
+    },
+  );
   testWidgets('existing Dock stays usable on wide screens and after resizing', (
     tester,
   ) async {

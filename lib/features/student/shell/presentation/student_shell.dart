@@ -14,6 +14,8 @@ import 'package:flutter_application_1/features/student/syllabus/presentation/syl
 import 'package:flutter_application_1/l10n/localization_extensions.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../academic_calendar/presentation/academic_calendar_screen.dart';
+
 class StudentShell extends ConsumerStatefulWidget {
   const StudentShell({super.key});
   @override
@@ -39,6 +41,7 @@ class _StudentShellState extends ConsumerState<StudentShell> {
   ScheduleSection _scheduleSection = ScheduleSection.lessons;
   bool _redirecting = false;
   bool _dockVisible = true;
+  bool _calendarOpen = false;
   double _lastScrollPixels = 0;
   Timer? _dockRevealTimer;
 
@@ -99,7 +102,7 @@ class _StudentShellState extends ConsumerState<StudentShell> {
   }
 
   bool _onScroll(ScrollNotification notification) {
-    if (_index == 0) {
+    if (_index == 0 && !_calendarOpen) {
       _showDock();
       return false;
     }
@@ -156,6 +159,24 @@ class _StudentShellState extends ConsumerState<StudentShell> {
     }
   }
 
+  Future<void> _openAcademicCalendar() async {
+    final navigator = _moduleNavigatorKey.currentState;
+    if (navigator == null || _calendarOpen) return;
+    setState(() {
+      _calendarOpen = true;
+      _dockVisible = true;
+    });
+    await navigator.push<void>(
+      MaterialPageRoute(builder: (_) => const AcademicCalendarScreen()),
+    );
+    if (mounted) {
+      setState(() {
+        _calendarOpen = false;
+        _dockVisible = true;
+      });
+    }
+  }
+
   void _openLogin() {
     if (_redirecting || !mounted) return;
     _redirecting = true;
@@ -177,7 +198,9 @@ class _StudentShellState extends ConsumerState<StudentShell> {
     }
     final l10n = context.l10n;
     final handlesBack =
-        _index != 0 || _scheduleSection == ScheduleSection.attendance;
+        _calendarOpen ||
+        _index != 0 ||
+        _scheduleSection == ScheduleSection.attendance;
     return PopScope<Object?>(
       canPop: !handlesBack,
       onPopInvokedWithResult: _handleBack,
@@ -203,6 +226,7 @@ class _StudentShellState extends ConsumerState<StudentShell> {
                                 openSchedule: _openSchedule,
                                 openSyllabus: _openSyllabus,
                                 openCurriculum: _openCurriculum,
+                                openAcademicCalendar: _openAcademicCalendar,
                               ),
                               if (_visitedTabs.contains(1))
                                 ScheduleScreen(

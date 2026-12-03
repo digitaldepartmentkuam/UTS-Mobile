@@ -738,6 +738,99 @@
     }
   },
 
-  "studentUiCurriculumSubtitle": "Subjects and hours"
-
+  "studentUiCurriculumSubtitle": "Subjects and hours",
+  "acTitle": "Academic calendar",
+  "acSubtitle": "Periods and important dates",
+  "acToday": "Today",
+  "acMonth": "Month",
+  "acYear": "Year",
+  "acList": "List",
+  "acNoYears": "No academic years available",
+  "acUnnamedYear": "Year name unavailable ({number})",
+  "@acUnnamedYear": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "acEmpty": "The published calendar has no periods yet",
+  "acNoEvents": "No periods or exceptions on this date",
+  "acNoCurrent": "No current or upcoming periods",
+  "acCurrent": "Current",
+  "acUpcoming": "Upcoming",
+  "acPast": "Completed",
+  "acDays": "Days: {count}",
+  "@acDays": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "acRemaining": "Days remaining: {count}",
+  "@acRemaining": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "acWeek": "Academic week: {number}",
+  "@acWeek": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "acSemester": "Semester {number}",
+  "@acSemester": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "acNoTerm": "No semester",
+  "acAllTypes": "All types",
+  "acAllTerms": "All semesters",
+  "acUnknownType": "Unknown type ({id})",
+  "@acUnknownType": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "acInactive": "Inactive",
+  "acExceptions": "Exceptions",
+  "acException": "Academic calendar exception",
+  "acVersion": "Version {number}",
+  "@acVersion": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "acTypesError": "Could not load period types",
+  "acInvalidRequest": "Could not request the selected academic year",
+  "acUnauthorized": "Your session has ended. Sign in again",
+  "acUnavailable": "The calendar is unavailable in the mobile app",
+  "acUnassigned": "No published calendar is assigned for this academic year",
+  "acGroup": "Could not identify your study group. Contact the university",
+  "acRateLimit": "Too many requests. Try again later",
+  "acServer": "Temporary server error. Try again later",
+  "acOffline": "No internet connection",
+  "acTimeout": "The server timed out",
+  "acMalformed": "The server returned invalid calendar data",
+  "acError": "Could not load the calendar",
+  "acWarningMismatch": "Period and semester dates differ",
+  "acWarningInvalid": "Academic weeks are unavailable for one semester",
+  "acWarningCoverage": "Academic weeks do not cover the entire semester",
+  "acPreviousMonth": "Previous month",
+  "acNextMonth": "Next month",
+  "acNoMatches": "No periods match the selected filters",
+  "acLoading": "Loading calendar"
 }

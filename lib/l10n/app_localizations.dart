@@ -4407,6 +4407,276 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Дисциплины и часы'**
   String get studentUiCurriculumSubtitle;
+
+  /// No description provided for @acTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Академический календарь'**
+  String get acTitle;
+
+  /// No description provided for @acSubtitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Периоды и важные даты'**
+  String get acSubtitle;
+
+  /// No description provided for @acToday.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сегодня'**
+  String get acToday;
+
+  /// No description provided for @acMonth.
+  ///
+  /// In ru, this message translates to:
+  /// **'Месяц'**
+  String get acMonth;
+
+  /// No description provided for @acYear.
+  ///
+  /// In ru, this message translates to:
+  /// **'Год'**
+  String get acYear;
+
+  /// No description provided for @acList.
+  ///
+  /// In ru, this message translates to:
+  /// **'Список'**
+  String get acList;
+
+  /// No description provided for @acNoYears.
+  ///
+  /// In ru, this message translates to:
+  /// **'Учебные годы недоступны'**
+  String get acNoYears;
+
+  /// No description provided for @acUnnamedYear.
+  ///
+  /// In ru, this message translates to:
+  /// **'Название года недоступно ({number})'**
+  String acUnnamedYear(String number);
+
+  /// No description provided for @acEmpty.
+  ///
+  /// In ru, this message translates to:
+  /// **'Опубликованный календарь пока не содержит периодов'**
+  String get acEmpty;
+
+  /// No description provided for @acNoEvents.
+  ///
+  /// In ru, this message translates to:
+  /// **'На эту дату нет периодов и исключений'**
+  String get acNoEvents;
+
+  /// No description provided for @acNoCurrent.
+  ///
+  /// In ru, this message translates to:
+  /// **'Текущих и предстоящих периодов нет'**
+  String get acNoCurrent;
+
+  /// No description provided for @acCurrent.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сейчас'**
+  String get acCurrent;
+
+  /// No description provided for @acUpcoming.
+  ///
+  /// In ru, this message translates to:
+  /// **'Предстоящие'**
+  String get acUpcoming;
+
+  /// No description provided for @acPast.
+  ///
+  /// In ru, this message translates to:
+  /// **'Завершённые'**
+  String get acPast;
+
+  /// No description provided for @acDays.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дней: {count}'**
+  String acDays(String count);
+
+  /// No description provided for @acRemaining.
+  ///
+  /// In ru, this message translates to:
+  /// **'До окончания — {count} дн.'**
+  String acRemaining(String count);
+
+  /// No description provided for @acWeek.
+  ///
+  /// In ru, this message translates to:
+  /// **'Учебная неделя: {number}'**
+  String acWeek(String number);
+
+  /// No description provided for @acSemester.
+  ///
+  /// In ru, this message translates to:
+  /// **'Семестр {number}'**
+  String acSemester(String number);
+
+  /// No description provided for @acNoTerm.
+  ///
+  /// In ru, this message translates to:
+  /// **'Без семестра'**
+  String get acNoTerm;
+
+  /// No description provided for @acAllTypes.
+  ///
+  /// In ru, this message translates to:
+  /// **'Все типы'**
+  String get acAllTypes;
+
+  /// No description provided for @acAllTerms.
+  ///
+  /// In ru, this message translates to:
+  /// **'Все семестры'**
+  String get acAllTerms;
+
+  /// No description provided for @acUnknownType.
+  ///
+  /// In ru, this message translates to:
+  /// **'Неизвестный тип ({id})'**
+  String acUnknownType(String id);
+
+  /// No description provided for @acInactive.
+  ///
+  /// In ru, this message translates to:
+  /// **'Неактивен'**
+  String get acInactive;
+
+  /// No description provided for @acExceptions.
+  ///
+  /// In ru, this message translates to:
+  /// **'Исключения'**
+  String get acExceptions;
+
+  /// No description provided for @acException.
+  ///
+  /// In ru, this message translates to:
+  /// **'Исключение в учебном календаре'**
+  String get acException;
+
+  /// No description provided for @acVersion.
+  ///
+  /// In ru, this message translates to:
+  /// **'Версия {number}'**
+  String acVersion(String number);
+
+  /// No description provided for @acTypesError.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось загрузить справочник типов периодов'**
+  String get acTypesError;
+
+  /// No description provided for @acInvalidRequest.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось запросить выбранный учебный год'**
+  String get acInvalidRequest;
+
+  /// No description provided for @acUnauthorized.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сессия завершена. Войдите снова'**
+  String get acUnauthorized;
+
+  /// No description provided for @acUnavailable.
+  ///
+  /// In ru, this message translates to:
+  /// **'Календарь недоступен мобильному приложению'**
+  String get acUnavailable;
+
+  /// No description provided for @acUnassigned.
+  ///
+  /// In ru, this message translates to:
+  /// **'На этот учебный год нет назначенного опубликованного календаря'**
+  String get acUnassigned;
+
+  /// No description provided for @acGroup.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось определить учебную группу. Обратитесь в университет'**
+  String get acGroup;
+
+  /// No description provided for @acRateLimit.
+  ///
+  /// In ru, this message translates to:
+  /// **'Слишком много запросов. Повторите позже'**
+  String get acRateLimit;
+
+  /// No description provided for @acServer.
+  ///
+  /// In ru, this message translates to:
+  /// **'Временная ошибка сервера. Повторите позже'**
+  String get acServer;
+
+  /// No description provided for @acOffline.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет соединения с интернетом'**
+  String get acOffline;
+
+  /// No description provided for @acTimeout.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сервер не ответил вовремя'**
+  String get acTimeout;
+
+  /// No description provided for @acMalformed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сервер вернул некорректные данные календаря'**
+  String get acMalformed;
+
+  /// No description provided for @acError.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось загрузить календарь'**
+  String get acError;
+
+  /// No description provided for @acWarningMismatch.
+  ///
+  /// In ru, this message translates to:
+  /// **'Даты периода и семестра различаются'**
+  String get acWarningMismatch;
+
+  /// No description provided for @acWarningInvalid.
+  ///
+  /// In ru, this message translates to:
+  /// **'Учебные недели одного из семестров недоступны'**
+  String get acWarningInvalid;
+
+  /// No description provided for @acWarningCoverage.
+  ///
+  /// In ru, this message translates to:
+  /// **'Учебные недели покрывают не весь семестр'**
+  String get acWarningCoverage;
+
+  /// No description provided for @acPreviousMonth.
+  ///
+  /// In ru, this message translates to:
+  /// **'Предыдущий месяц'**
+  String get acPreviousMonth;
+
+  /// No description provided for @acNextMonth.
+  ///
+  /// In ru, this message translates to:
+  /// **'Следующий месяц'**
+  String get acNextMonth;
+
+  /// No description provided for @acNoMatches.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет периодов с выбранными фильтрами'**
+  String get acNoMatches;
+
+  /// No description provided for @acLoading.
+  ///
+  /// In ru, this message translates to:
+  /// **'Загрузка календаря'**
+  String get acLoading;
 }
 
 class _AppLocalizationsDelegate
