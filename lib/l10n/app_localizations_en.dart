@@ -2597,19 +2597,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get acTitle => 'Academic calendar';
 
   @override
+  String get acInfo => 'About the calendar';
+
+  @override
+  String acPublished(String date) {
+    return 'Published: $date';
+  }
+
+  @override
   String get acSubtitle => 'Periods and important dates';
-
-  @override
-  String get acToday => 'Today';
-
-  @override
-  String get acMonth => 'Month';
-
-  @override
-  String get acYear => 'Year';
-
-  @override
-  String get acList => 'List';
 
   @override
   String get acNoYears => 'No academic years available';
@@ -2621,12 +2617,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get acEmpty => 'The published calendar has no periods yet';
-
-  @override
-  String get acNoEvents => 'No periods or exceptions on this date';
-
-  @override
-  String get acNoCurrent => 'No current or upcoming periods';
 
   @override
   String get acCurrent => 'Current';
@@ -2747,23 +2737,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'Academic weeks do not cover the entire semester';
 
   @override
-  String get acPreviousMonth => 'Previous month';
-
-  @override
-  String get acNextMonth => 'Next month';
-
-  @override
   String get acNoMatches => 'No periods match the selected filters';
 
   @override
   String get acLoading => 'Loading calendar';
 
   @override
-  String get acLegend => 'Period types';
+  String get acResetFilters => 'Reset filters';
 
   @override
-  String get acTypeFilter => 'Period type';
-
-  @override
-  String get acTermFilter => 'Semester';
+  String get acWeeksAndExceptions => 'Academic weeks and exceptions';
 }

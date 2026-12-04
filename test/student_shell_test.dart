@@ -225,6 +225,7 @@ Future<(ProviderContainer, _AuthRepo, _ScheduleRepo, _SummaryRepo)> _pumpShell(
   WidgetTester tester, {
   bool calendar = false,
   bool globalSettings = false,
+  bool namedStudentRoute = true,
 }) async {
   final auth = _AuthRepo();
   final schedule = _ScheduleRepo();
@@ -262,7 +263,9 @@ Future<(ProviderContainer, _AuthRepo, _ScheduleRepo, _SummaryRepo)> _pumpShell(
         builder: (context, ref, _) => MaterialApp(
           navigatorKey: globalSettings ? navigatorKey : null,
           navigatorObservers: globalSettings ? [observer] : [],
-          initialRoute: globalSettings ? studentShellRouteName : null,
+          initialRoute: globalSettings && namedStudentRoute
+              ? studentShellRouteName
+              : null,
           locale: ref.watch(localeProvider),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
@@ -291,6 +294,46 @@ Future<(ProviderContainer, _AuthRepo, _ScheduleRepo, _SummaryRepo)> _pumpShell(
 }
 
 void main() {
+  testWidgets(
+    'calendar hides global settings after restored session on unnamed home route',
+    (tester) async {
+      final (container, _, _, _) = await _pumpShell(
+        tester,
+        calendar: true,
+        globalSettings: true,
+        namedStudentRoute: false,
+      );
+      addTearDown(container.dispose);
+      expect(find.byType(GlobalSettingsButton), findsOneWidget);
+      final entry = find.byKey(
+        const Key('dashboard-academic-calendar-service'),
+      );
+      await tester.ensureVisible(entry);
+      await tester.tap(entry);
+      await tester.pumpAndSettle();
+      expect(find.byType(GlobalSettingsButton), findsNothing);
+      expect(find.byType(FloatingGlassDock), findsNothing);
+      await tester.tap(find.byKey(const Key('calendar-info')));
+      await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsOneWidget);
+      expect(find.byType(GlobalSettingsButton), findsNothing);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byType(AcademicCalendarScreen), findsOneWidget);
+      expect(find.byType(GlobalSettingsButton), findsNothing);
+      await tester.tap(find.byTooltip('Academic year'));
+      await tester.pumpAndSettle();
+      expect(find.byType(GlobalSettingsButton), findsNothing);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byType(AcademicCalendarScreen), findsNothing);
+      expect(find.byType(GlobalSettingsButton), findsOneWidget);
+      expect(find.byType(FloatingGlassDock), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
   for (final action in ['current', 'all', 'others']) {
     for (final dismissal in [
       'button',
@@ -346,9 +389,16 @@ void main() {
                         : 'Sign out on other devices',
                   );
             if (action == 'current') {
-              await tester.scrollUntilVisible(button, 250,
-                scrollable: find.descendant(of: find.byType(ListView).last,
-                  matching: find.byType(Scrollable)).first);
+              await tester.scrollUntilVisible(
+                button,
+                250,
+                scrollable: find
+                    .descendant(
+                      of: find.byType(ListView).last,
+                      matching: find.byType(Scrollable),
+                    )
+                    .first,
+              );
             } else {
               await tester.ensureVisible(button);
             }
@@ -402,11 +452,12 @@ void main() {
   }
 
   testWidgets(
-    'academic calendar opens inside Shell, preserves dock and handles back',
+    'academic calendar hides dock and settings, and both back actions work',
     (tester) async {
       final (container, _, schedule, _) = await _pumpShell(
         tester,
         calendar: true,
+        globalSettings: true,
       );
       addTearDown(container.dispose);
       final calls = schedule.gridCalls;
@@ -417,7 +468,23 @@ void main() {
       await tester.tap(entry);
       await tester.pumpAndSettle();
       expect(find.byType(AcademicCalendarScreen), findsOneWidget);
-      expect(find.byKey(const Key('student-navigation-bar')), findsOneWidget);
+      expect(find.byType(FloatingGlassDock), findsNothing);
+      expect(find.byType(GlobalSettingsButton), findsNothing);
+      await tester.tap(find.byKey(const Key('calendar-info')));
+      await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsOneWidget);
+      expect(find.byType(GlobalSettingsButton), findsNothing);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(find.byType(AcademicCalendarScreen), findsOneWidget);
+      await tester.drag(
+        find.byType(SingleChildScrollView).last,
+        const Offset(0, -300),
+      );
+      await tester.pump(const Duration(seconds: 3));
+      await tester.pumpAndSettle();
+      expect(find.byType(FloatingGlassDock), findsNothing);
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       expect(find.byType(AcademicCalendarScreen), findsNothing);
@@ -426,13 +493,11 @@ void main() {
       await tester.ensureVisible(entry);
       await tester.tap(entry);
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('student-tab-schedule')));
+      await tester.tap(find.byType(BackButton));
       await tester.pumpAndSettle();
       expect(find.byType(AcademicCalendarScreen), findsNothing);
-      expect(
-        find.byKey(const Key('schedule-view-mode-switch')),
-        findsOneWidget,
-      );
+      expect(find.byType(FloatingGlassDock), findsOneWidget);
+      expect(find.byType(GlobalSettingsButton), findsNothing);
     },
   );
   testWidgets('existing Dock stays usable on wide screens and after resizing', (
@@ -707,9 +772,16 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('student-tab-profile')));
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(find.byKey(const Key('profile-logout-button')), 250,
-      scrollable: find.descendant(of: find.byType(ListView).last,
-        matching: find.byType(Scrollable)).first);
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('profile-logout-button')),
+      250,
+      scrollable: find
+          .descendant(
+            of: find.byType(ListView).last,
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
     await tester.tap(find.byKey(const Key('profile-logout-button')));
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(FilledButton, 'Sign out'));

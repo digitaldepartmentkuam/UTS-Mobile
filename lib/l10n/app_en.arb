@@ -805,11 +805,14 @@
 
   "studentUiCurriculumSubtitle": "Subjects and hours",
   "acTitle": "Academic calendar",
+  "acInfo": "About the calendar",
+  "acPublished": "Published: {date}",
+  "@acPublished": {
+    "placeholders": {
+      "date": { "type": "String" }
+    }
+  },
   "acSubtitle": "Periods and important dates",
-  "acToday": "Today",
-  "acMonth": "Month",
-  "acYear": "Year",
-  "acList": "List",
   "acNoYears": "No academic years available",
   "acUnnamedYear": "Year name unavailable ({number})",
   "@acUnnamedYear": {
@@ -820,8 +823,6 @@
     }
   },
   "acEmpty": "The published calendar has no periods yet",
-  "acNoEvents": "No periods or exceptions on this date",
-  "acNoCurrent": "No current or upcoming periods",
   "acCurrent": "Current",
   "acUpcoming": "Upcoming",
   "acPast": "Completed",
@@ -882,11 +883,8 @@
   "acWarningMismatch": "Period and semester dates differ",
   "acWarningInvalid": "Academic weeks are unavailable for one semester",
   "acWarningCoverage": "Academic weeks do not cover the entire semester",
-  "acPreviousMonth": "Previous month",
-  "acNextMonth": "Next month",
   "acNoMatches": "No periods match the selected filters",
   "acLoading": "Loading calendar",
-  "acLegend": "Period types",
-  "acTypeFilter": "Period type",
-  "acTermFilter": "Semester"
+  "acResetFilters": "Reset filters",
+  "acWeeksAndExceptions": "Academic weeks and exceptions"
 }

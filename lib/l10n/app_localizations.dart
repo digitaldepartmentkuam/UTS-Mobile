@@ -4768,35 +4768,23 @@ abstract class AppLocalizations {
   /// **'Академический календарь'**
   String get acTitle;
 
+  /// No description provided for @acInfo.
+  ///
+  /// In ru, this message translates to:
+  /// **'О календаре'**
+  String get acInfo;
+
+  /// No description provided for @acPublished.
+  ///
+  /// In ru, this message translates to:
+  /// **'Опубликован: {date}'**
+  String acPublished(String date);
+
   /// No description provided for @acSubtitle.
   ///
   /// In ru, this message translates to:
   /// **'Периоды и важные даты'**
   String get acSubtitle;
-
-  /// No description provided for @acToday.
-  ///
-  /// In ru, this message translates to:
-  /// **'Сегодня'**
-  String get acToday;
-
-  /// No description provided for @acMonth.
-  ///
-  /// In ru, this message translates to:
-  /// **'Месяц'**
-  String get acMonth;
-
-  /// No description provided for @acYear.
-  ///
-  /// In ru, this message translates to:
-  /// **'Год'**
-  String get acYear;
-
-  /// No description provided for @acList.
-  ///
-  /// In ru, this message translates to:
-  /// **'Список'**
-  String get acList;
 
   /// No description provided for @acNoYears.
   ///
@@ -4815,18 +4803,6 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Опубликованный календарь пока не содержит периодов'**
   String get acEmpty;
-
-  /// No description provided for @acNoEvents.
-  ///
-  /// In ru, this message translates to:
-  /// **'На эту дату нет периодов и исключений'**
-  String get acNoEvents;
-
-  /// No description provided for @acNoCurrent.
-  ///
-  /// In ru, this message translates to:
-  /// **'Текущих и предстоящих периодов нет'**
-  String get acNoCurrent;
 
   /// No description provided for @acCurrent.
   ///
@@ -5008,18 +4984,6 @@ abstract class AppLocalizations {
   /// **'Учебные недели покрывают не весь семестр'**
   String get acWarningCoverage;
 
-  /// No description provided for @acPreviousMonth.
-  ///
-  /// In ru, this message translates to:
-  /// **'Предыдущий месяц'**
-  String get acPreviousMonth;
-
-  /// No description provided for @acNextMonth.
-  ///
-  /// In ru, this message translates to:
-  /// **'Следующий месяц'**
-  String get acNextMonth;
-
   /// No description provided for @acNoMatches.
   ///
   /// In ru, this message translates to:
@@ -5032,23 +4996,17 @@ abstract class AppLocalizations {
   /// **'Загрузка календаря'**
   String get acLoading;
 
-  /// No description provided for @acLegend.
+  /// No description provided for @acResetFilters.
   ///
   /// In ru, this message translates to:
-  /// **'Типы периодов'**
-  String get acLegend;
+  /// **'Сбросить фильтры'**
+  String get acResetFilters;
 
-  /// No description provided for @acTypeFilter.
+  /// No description provided for @acWeeksAndExceptions.
   ///
   /// In ru, this message translates to:
-  /// **'Тип периода'**
-  String get acTypeFilter;
-
-  /// No description provided for @acTermFilter.
-  ///
-  /// In ru, this message translates to:
-  /// **'Семестр'**
-  String get acTermFilter;
+  /// **'Учебные недели и исключения'**
+  String get acWeeksAndExceptions;
 }
 
 class _AppLocalizationsDelegate

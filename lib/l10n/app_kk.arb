@@ -805,11 +805,14 @@
 
   "studentUiCurriculumSubtitle": "Пәндер мен сағаттар",
   "acTitle": "Академиялық күнтізбе",
+  "acInfo": "Күнтізбе туралы",
+  "acPublished": "Жарияланған күні: {date}",
+  "@acPublished": {
+    "placeholders": {
+      "date": { "type": "String" }
+    }
+  },
   "acSubtitle": "Кезеңдер мен маңызды күндер",
-  "acToday": "Бүгін",
-  "acMonth": "Ай",
-  "acYear": "Жыл",
-  "acList": "Тізім",
   "acNoYears": "Оқу жылдары қолжетімсіз",
   "acUnnamedYear": "Жыл атауы қолжетімсіз ({number})",
   "@acUnnamedYear": {
@@ -820,8 +823,6 @@
     }
   },
   "acEmpty": "Жарияланған күнтізбеде кезеңдер әлі жоқ",
-  "acNoEvents": "Бұл күні кезеңдер мен ерекшеліктер жоқ",
-  "acNoCurrent": "Ағымдағы және алдағы кезеңдер жоқ",
   "acCurrent": "Қазір",
   "acUpcoming": "Алдағы",
   "acPast": "Аяқталған",
@@ -882,11 +883,8 @@
   "acWarningMismatch": "Кезең мен семестр күндері сәйкес келмейді",
   "acWarningInvalid": "Семестрлердің бірінің оқу апталары қолжетімсіз",
   "acWarningCoverage": "Оқу апталары бүкіл семестрді қамтымайды",
-  "acPreviousMonth": "Алдыңғы ай",
-  "acNextMonth": "Келесі ай",
   "acNoMatches": "Таңдалған сүзгілерге сәйкес кезеңдер жоқ",
   "acLoading": "Күнтізбе жүктелуде",
-  "acLegend": "Кезең түрлері",
-  "acTypeFilter": "Кезең түрі",
-  "acTermFilter": "Семестр"
+  "acResetFilters": "Сүзгілерді қалпына келтіру",
+  "acWeeksAndExceptions": "Оқу апталары мен ерекшеліктер"
 }

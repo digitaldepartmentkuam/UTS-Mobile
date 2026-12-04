@@ -824,11 +824,14 @@
 
   "studentUiCurriculumSubtitle": "Дисциплины и часы",
   "acTitle": "Академический календарь",
+  "acInfo": "О календаре",
+  "acPublished": "Опубликован: {date}",
+  "@acPublished": {
+    "placeholders": {
+      "date": { "type": "String" }
+    }
+  },
   "acSubtitle": "Периоды и важные даты",
-  "acToday": "Сегодня",
-  "acMonth": "Месяц",
-  "acYear": "Год",
-  "acList": "Список",
   "acNoYears": "Учебные годы недоступны",
   "acUnnamedYear": "Название года недоступно ({number})",
   "@acUnnamedYear": {
@@ -839,8 +842,6 @@
     }
   },
   "acEmpty": "Опубликованный календарь пока не содержит периодов",
-  "acNoEvents": "На эту дату нет периодов и исключений",
-  "acNoCurrent": "Текущих и предстоящих периодов нет",
   "acCurrent": "Сейчас",
   "acUpcoming": "Предстоящие",
   "acPast": "Завершённые",
@@ -901,11 +902,8 @@
   "acWarningMismatch": "Даты периода и семестра различаются",
   "acWarningInvalid": "Учебные недели одного из семестров недоступны",
   "acWarningCoverage": "Учебные недели покрывают не весь семестр",
-  "acPreviousMonth": "Предыдущий месяц",
-  "acNextMonth": "Следующий месяц",
   "acNoMatches": "Нет периодов с выбранными фильтрами",
   "acLoading": "Загрузка календаря",
-  "acLegend": "Типы периодов",
-  "acTypeFilter": "Тип периода",
-  "acTermFilter": "Семестр"
+  "acResetFilters": "Сбросить фильтры",
+  "acWeeksAndExceptions": "Учебные недели и исключения"
 }

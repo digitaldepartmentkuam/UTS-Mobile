@@ -2592,19 +2592,15 @@ class AppLocalizationsRu extends AppLocalizations {
   String get acTitle => 'Академический календарь';
 
   @override
+  String get acInfo => 'О календаре';
+
+  @override
+  String acPublished(String date) {
+    return 'Опубликован: $date';
+  }
+
+  @override
   String get acSubtitle => 'Периоды и важные даты';
-
-  @override
-  String get acToday => 'Сегодня';
-
-  @override
-  String get acMonth => 'Месяц';
-
-  @override
-  String get acYear => 'Год';
-
-  @override
-  String get acList => 'Список';
 
   @override
   String get acNoYears => 'Учебные годы недоступны';
@@ -2616,12 +2612,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get acEmpty => 'Опубликованный календарь пока не содержит периодов';
-
-  @override
-  String get acNoEvents => 'На эту дату нет периодов и исключений';
-
-  @override
-  String get acNoCurrent => 'Текущих и предстоящих периодов нет';
 
   @override
   String get acCurrent => 'Сейчас';
@@ -2745,23 +2735,14 @@ class AppLocalizationsRu extends AppLocalizations {
   String get acWarningCoverage => 'Учебные недели покрывают не весь семестр';
 
   @override
-  String get acPreviousMonth => 'Предыдущий месяц';
-
-  @override
-  String get acNextMonth => 'Следующий месяц';
-
-  @override
   String get acNoMatches => 'Нет периодов с выбранными фильтрами';
 
   @override
   String get acLoading => 'Загрузка календаря';
 
   @override
-  String get acLegend => 'Типы периодов';
+  String get acResetFilters => 'Сбросить фильтры';
 
   @override
-  String get acTypeFilter => 'Тип периода';
-
-  @override
-  String get acTermFilter => 'Семестр';
+  String get acWeeksAndExceptions => 'Учебные недели и исключения';
 }

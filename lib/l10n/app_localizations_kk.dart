@@ -2571,19 +2571,15 @@ class AppLocalizationsKk extends AppLocalizations {
   String get acTitle => 'Академиялық күнтізбе';
 
   @override
+  String get acInfo => 'Күнтізбе туралы';
+
+  @override
+  String acPublished(String date) {
+    return 'Жарияланған күні: $date';
+  }
+
+  @override
   String get acSubtitle => 'Кезеңдер мен маңызды күндер';
-
-  @override
-  String get acToday => 'Бүгін';
-
-  @override
-  String get acMonth => 'Ай';
-
-  @override
-  String get acYear => 'Жыл';
-
-  @override
-  String get acList => 'Тізім';
 
   @override
   String get acNoYears => 'Оқу жылдары қолжетімсіз';
@@ -2595,12 +2591,6 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get acEmpty => 'Жарияланған күнтізбеде кезеңдер әлі жоқ';
-
-  @override
-  String get acNoEvents => 'Бұл күні кезеңдер мен ерекшеліктер жоқ';
-
-  @override
-  String get acNoCurrent => 'Ағымдағы және алдағы кезеңдер жоқ';
 
   @override
   String get acCurrent => 'Қазір';
@@ -2719,23 +2709,14 @@ class AppLocalizationsKk extends AppLocalizations {
   String get acWarningCoverage => 'Оқу апталары бүкіл семестрді қамтымайды';
 
   @override
-  String get acPreviousMonth => 'Алдыңғы ай';
-
-  @override
-  String get acNextMonth => 'Келесі ай';
-
-  @override
   String get acNoMatches => 'Таңдалған сүзгілерге сәйкес кезеңдер жоқ';
 
   @override
   String get acLoading => 'Күнтізбе жүктелуде';
 
   @override
-  String get acLegend => 'Кезең түрлері';
+  String get acResetFilters => 'Сүзгілерді қалпына келтіру';
 
   @override
-  String get acTypeFilter => 'Кезең түрі';
-
-  @override
-  String get acTermFilter => 'Семестр';
+  String get acWeeksAndExceptions => 'Оқу апталары мен ерекшеліктер';
 }

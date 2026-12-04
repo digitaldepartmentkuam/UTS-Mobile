@@ -102,6 +102,7 @@ class _StudentShellState extends ConsumerState<StudentShell> {
   }
 
   bool _onScroll(ScrollNotification notification) {
+    if (_calendarOpen) return false;
     if (_index == 0 && !_calendarOpen) {
       _showDock();
       return false;
@@ -162,6 +163,7 @@ class _StudentShellState extends ConsumerState<StudentShell> {
   Future<void> _openAcademicCalendar() async {
     final navigator = _moduleNavigatorKey.currentState;
     if (navigator == null || _calendarOpen) return;
+    _dockRevealTimer?.cancel();
     setState(() {
       _calendarOpen = true;
       _dockVisible = true;
@@ -257,39 +259,42 @@ class _StudentShellState extends ConsumerState<StudentShell> {
                     ),
                   ),
                 ),
-                Positioned(
-                  bottom: bottomInset + 10,
-                  left: 24,
-                  right: 24,
-                  child: IgnorePointer(
-                    ignoring: !_dockVisible,
-                    child: AnimatedSlide(
-                      offset: _dockVisible ? Offset.zero : const Offset(0, 1.5),
-                      duration: const Duration(milliseconds: 260),
-                      curve: Curves.easeOutCubic,
-                      child: AnimatedOpacity(
-                        opacity: _dockVisible ? 1 : 0,
-                        duration: const Duration(milliseconds: 180),
-                        child: Center(
-                          heightFactor: 1,
-                          child: ConstrainedBox(
-                            constraints: const BoxConstraints(maxWidth: 480),
-                            child: FloatingGlassDock(
-                              key: const Key('student-navigation-bar'),
-                              labels: [
-                                l10n.studentHomeTab,
-                                l10n.scheduleTitle,
-                                l10n.studentProfile,
-                              ],
-                              selectedIndex: _index > 2 ? 0 : _index,
-                              onSelected: _selectTab,
+                if (!_calendarOpen)
+                  Positioned(
+                    bottom: bottomInset + 10,
+                    left: 24,
+                    right: 24,
+                    child: IgnorePointer(
+                      ignoring: !_dockVisible,
+                      child: AnimatedSlide(
+                        offset: _dockVisible
+                            ? Offset.zero
+                            : const Offset(0, 1.5),
+                        duration: const Duration(milliseconds: 260),
+                        curve: Curves.easeOutCubic,
+                        child: AnimatedOpacity(
+                          opacity: _dockVisible ? 1 : 0,
+                          duration: const Duration(milliseconds: 180),
+                          child: Center(
+                            heightFactor: 1,
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(maxWidth: 480),
+                              child: FloatingGlassDock(
+                                key: const Key('student-navigation-bar'),
+                                labels: [
+                                  l10n.studentHomeTab,
+                                  l10n.scheduleTitle,
+                                  l10n.studentProfile,
+                                ],
+                                selectedIndex: _index > 2 ? 0 : _index,
+                                onSelected: _selectTab,
+                              ),
                             ),
                           ),
                         ),
                       ),
                     ),
                   ),
-                ),
               ],
             );
           },
