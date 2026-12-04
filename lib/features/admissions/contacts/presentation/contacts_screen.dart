@@ -33,11 +33,11 @@ class ContactsScreen extends ConsumerWidget {
       body: SafeArea(
         child: contacts.when(
           loading: () => const Center(child: CircularProgressIndicator()),
-          error: (error, _) => Center(
+          error: (_, _) => Center(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(admissionsError(error, Localizations.localeOf(context).languageCode, 'Не удалось загрузить контакты')),
+                const ApplicantServerErrorText(),
                 const SizedBox(height: 12),
                 FilledButton(
                   onPressed: () => ref.invalidate(campusContactsProvider),

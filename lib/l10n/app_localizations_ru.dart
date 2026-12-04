@@ -359,6 +359,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get carouselError => 'Не удалось загрузить записи';
 
   @override
+  String get applicantServerError => 'Ошибка сервера';
+
+  @override
   String get catalogPageHint =>
       'Поиск и фильтр применяются к текущей странице.';
 

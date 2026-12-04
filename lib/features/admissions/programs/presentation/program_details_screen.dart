@@ -27,12 +27,12 @@ class ProgramDetailsScreen extends ConsumerWidget {
       appBar: UniversalAppBar(title: Text(l.catalogAbout)),
       body: ref.watch(details).when(
               loading: () => const Center(child: CircularProgressIndicator()),
-              error: (error, _) => Center(child: Padding(
+              error: (_, _) => Center(child: Padding(
                 padding: const EdgeInsets.all(24),
                 child: Column(mainAxisSize: MainAxisSize.min, children: [
                   const Icon(Icons.error_outline, color: AppColors.primary, size: 40),
                   const SizedBox(height: 16),
-                  Text(admissionsError(error, Localizations.localeOf(context).languageCode, l.catalogError), textAlign: TextAlign.center),
+                  const ApplicantServerErrorText(),
                   const SizedBox(height: 12),
                   FilledButton(
                     onPressed: () => ref.invalidate(details),

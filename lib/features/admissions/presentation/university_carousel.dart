@@ -6,6 +6,7 @@ import 'package:flutter_application_1/core/constants/app_colors.dart';
 import 'package:flutter_application_1/features/admissions/content/application/public_content_providers.dart';
 import 'package:flutter_application_1/features/admissions/content/domain/public_content.dart';
 import 'package:flutter_application_1/features/admissions/presentation/public_content_detail_screen.dart';
+import 'package:flutter_application_1/features/admissions/programs/presentation/admissions_error.dart';
 import 'package:flutter_application_1/l10n/app_localizations.dart';
 
 /// Стопка постов: свайп влево уносит карточку и открывает следующую,
@@ -98,7 +99,7 @@ class _UniversityCarouselState extends ConsumerState<UniversityCarousel>
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(l.carouselError, textAlign: TextAlign.center),
+            Text(applicantServerError(context), textAlign: TextAlign.center),
             const SizedBox(height: 12),
             FilledButton(
               onPressed: () =>

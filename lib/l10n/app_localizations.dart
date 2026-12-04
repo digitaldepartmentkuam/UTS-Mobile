@@ -724,6 +724,12 @@ abstract class AppLocalizations {
   /// **'Не удалось загрузить записи'**
   String get carouselError;
 
+  /// No description provided for @applicantServerError.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ошибка сервера'**
+  String get applicantServerError;
+
   /// No description provided for @catalogPageHint.
   ///
   /// In ru, this message translates to:

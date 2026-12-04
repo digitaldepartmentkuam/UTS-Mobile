@@ -361,6 +361,9 @@ class AppLocalizationsKk extends AppLocalizations {
   String get carouselError => 'Жазбалар жүктелмеді';
 
   @override
+  String get applicantServerError => 'Сервер қатесі';
+
+  @override
   String get catalogPageHint => 'Іздеу мен сүзгі ағымдағы бетке қолданылады.';
 
   @override

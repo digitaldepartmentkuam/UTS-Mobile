@@ -112,6 +112,7 @@
   "catalogEmpty": "No programs found",
   "catalogError": "Could not load programs",
   "carouselError": "Could not load posts",
+  "applicantServerError": "Server error",
   "catalogPageHint": "Search and filters apply to the current page.",
   "catalogAbout": "About the program",
   "catalogDescription": "Program description",

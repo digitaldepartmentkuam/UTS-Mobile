@@ -112,6 +112,7 @@
   "catalogEmpty": "Программы не найдены",
   "catalogError": "Не удалось загрузить программы",
   "carouselError": "Не удалось загрузить записи",
+  "applicantServerError": "Ошибка сервера",
   "catalogPageHint": "Поиск и фильтр применяются к текущей странице.",
   "catalogAbout": "О программе",
   "catalogDescription": "Описание программы",

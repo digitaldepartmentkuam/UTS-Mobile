@@ -11,6 +11,7 @@ import 'package:intl/intl.dart';
 import 'package:flutter_application_1/l10n/app_localizations.dart';
 
 import 'package:flutter_application_1/features/admissions/calendar/domain/admission_event.dart';
+import 'package:flutter_application_1/features/admissions/programs/presentation/admissions_error.dart';
 
 class AdmissionCalendarScreen extends ConsumerStatefulWidget {
   const AdmissionCalendarScreen({super.key});
@@ -49,15 +50,6 @@ class _AdmissionCalendarScreenState
     ref.invalidate(provider);
     try { await ref.read(provider.future); } catch (_) {}
   }
-
-  String _error(Object error) => switch (error is AdmissionCalendarFailure ? error.code : '') {
-    'bad_id' => label('Некорректный ID учебного года', 'Оқу жылының ID дұрыс емес', 'Invalid academic year ID'),
-    'unknown_academic_year' => label('Учебный год не найден', 'Оқу жылы табылмады', 'Academic year not found'),
-    'active_year_not_configured' => label('Календарь пока недоступен', 'Күнтізбе әзірге қолжетімсіз', 'Calendar is not available yet'),
-    'not_for_app' => label('Функция недоступна', 'Мүмкіндік қолжетімсіз', 'Feature unavailable'),
-    'rate_limited' => label('Слишком много запросов. Повторите позже.', 'Сұраулар тым көп. Кейінірек қайталаңыз.', 'Too many requests. Try again later.'),
-    _ => AppLocalizations.of(context)!.calendarLoadError,
-  };
 
   @override
   Widget build(BuildContext context) {
@@ -116,8 +108,8 @@ class _AdmissionCalendarScreenState
               skipLoadingOnRefresh: false,
               loading: () => const Padding(padding: EdgeInsets.all(40),
                 child: Center(child: CircularProgressIndicator())),
-              error: (error, _) => _StateMessage(
-                icon: Icons.event_busy_outlined, text: _error(error),
+              error: (_, _) => _StateMessage(
+                icon: Icons.event_busy_outlined, text: applicantServerError(context),
                 action: FilledButton(onPressed: waiting ? null : _refresh, child: Text(l.retry))),
               data: (items) => items.isEmpty
                   ? _SmallEmpty(text: l.calendarNoEvents)

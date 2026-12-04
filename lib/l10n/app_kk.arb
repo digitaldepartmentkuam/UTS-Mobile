@@ -112,6 +112,7 @@
   "catalogEmpty": "Бағдарламалар табылмады",
   "catalogError": "Бағдарламалар жүктелмеді",
   "carouselError": "Жазбалар жүктелмеді",
+  "applicantServerError": "Сервер қатесі",
   "catalogPageHint": "Іздеу мен сүзгі ағымдағы бетке қолданылады.",
   "catalogAbout": "Бағдарлама туралы",
   "catalogDescription": "Бағдарлама сипаттамасы",

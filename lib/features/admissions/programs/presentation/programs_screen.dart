@@ -70,12 +70,12 @@ class _ProgramsScreenState extends ConsumerState<ProgramsScreen> {
       ),
       body: SafeArea(child: ref.watch(_pageProvider).when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, _) => Center(child: SingleChildScrollView(
+        error: (_, _) => Center(child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             const Icon(Icons.wifi_off_outlined, size: 40, color: AppColors.primary),
             const SizedBox(height: 16),
-            Text(admissionsError(error, Localizations.localeOf(context).languageCode, l.catalogError), textAlign: TextAlign.center),
+            const ApplicantServerErrorText(),
             const SizedBox(height: 16),
             FilledButton(onPressed: _refresh, child: Text(l.retry)),
           ]),

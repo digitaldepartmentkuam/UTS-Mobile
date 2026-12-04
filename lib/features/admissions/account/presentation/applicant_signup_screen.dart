@@ -6,6 +6,7 @@ import 'package:flutter_application_1/core/constants/app_colors.dart';
 import 'package:flutter_application_1/features/admissions/account/application/applicant_account_controller.dart';
 import 'package:flutter_application_1/features/admissions/account/domain/applicant_account.dart';
 import 'package:flutter_application_1/features/admissions/account/presentation/applicant_next_step_screen.dart';
+import 'package:flutter_application_1/features/admissions/programs/presentation/admissions_error.dart';
 import 'package:flutter_application_1/shared/widgets/student_glass_card.dart';
 
 class ApplicantSignupScreen extends ConsumerStatefulWidget {
@@ -67,12 +68,9 @@ class _ApplicantSignupScreenState extends ConsumerState<ApplicantSignupScreen> {
           builder: (_) => ApplicantNextStepScreen(account: account),
         ),
       );
-    } on ApplicantRegisterException catch (error) {
-      if (!mounted) return;
-      setState(() => _error = error.message);
     } catch (_) {
       if (!mounted) return;
-      setState(() => _error = 'Не удалось создать учётную запись.');
+      setState(() => _error = applicantServerError(context));
     } finally {
       if (mounted) setState(() => _submitting = false);
     }

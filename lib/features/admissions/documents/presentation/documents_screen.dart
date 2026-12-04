@@ -10,6 +10,7 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/student_glass_card.dart';
 import '../../../../shared/widgets/universal_app_bar.dart';
+import '../../programs/presentation/admissions_error.dart';
 import '../data/public_documents_repository.dart';
 
 final publicDocumentsRepositoryProvider = Provider((ref) =>
@@ -45,20 +46,7 @@ class _DocumentsScreenState extends ConsumerState<DocumentsScreen> {
   bool waiting(DocumentsFailure? failure) =>
       failure?.retryAt?.isAfter(DateTime.now().toUtc()) == true;
 
-  String errorText(Object error) {
-    final code = error is DocumentsFailure ? error.code : 'error';
-    return switch (code) {
-      'endpoint_unavailable' => label('Сервис документов пока недоступен на сервере. Попробуйте позже.', 'Құжаттар қызметі серверде әзірге қолжетімсіз. Кейінірек қайталаңыз.', 'The documents service is not available on the server yet. Please try later.'),
-      'invalid_request' => label('Выберите корректный уровень обучения', 'Оқу деңгейін дұрыс таңдаңыз', 'Select a valid education level'),
-      'open' => label('Файл скачан. Нет приложения для его открытия — используйте «Поделиться».', 'Файл жүктелді. Оны ашатын қолданба жоқ — «Бөлісу» түймесін пайдаланыңыз.', 'File downloaded. No app can open it — use Share.'),
-      'export' => label('Не удалось открыть меню экспорта. Файл сохранён.', 'Экспорт мәзірі ашылмады. Файл сақталды.', 'Could not open the share menu. The file is saved.'),
-      'bad_id' => label('Некорректный идентификатор шаблона', 'Үлгі идентификаторы дұрыс емес', 'Invalid template identifier'),
-      'not_found' => label('Шаблон недоступен. Обновите список.', 'Үлгі қолжетімсіз. Тізімді жаңартыңыз.', 'Template unavailable. Refresh the list.'),
-      'not_for_app' => label('Функция недоступна', 'Бұл мүмкіндік қолжетімсіз', 'Feature unavailable'),
-      'rate_limited' => label('Слишком много запросов. Повторите позже.', 'Сұраулар тым көп. Кейінірек қайталаңыз.', 'Too many requests. Try again later.'),
-      _ => label('Не удалось загрузить. Повторите попытку.', 'Жүктеу мүмкін болмады. Қайталап көріңіз.', 'Could not load. Please retry.'),
-    };
-  }
+  String errorText(Object error) => applicantServerError(context);
 
   Future<void> download(PublicDocument document) async {
     setState(() { _downloading.add(document.id); _failures.remove(document.id); });

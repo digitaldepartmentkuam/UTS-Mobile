@@ -358,6 +358,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get carouselError => 'Could not load posts';
 
   @override
+  String get applicantServerError => 'Server error';
+
+  @override
   String get catalogPageHint => 'Search and filters apply to the current page.';
 
   @override
