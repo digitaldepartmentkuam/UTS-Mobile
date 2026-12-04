@@ -10,6 +10,10 @@ import 'package:flutter_application_1/l10n/app_localizations.dart';
 import 'package:flutter_application_1/shared/widgets/global_settings_overlay.dart';
 
 import 'app_navigator_observer.dart';
+import '../features/app_lock/presentation/app_lock_gate.dart';
+import '../features/auth/application/auth_controller.dart';
+import '../features/auth/presentation/student_home_screen.dart';
+import '../features/app_lock/application/app_lock_binding.dart';
 
 final GlobalKey<NavigatorState> appNavigatorKey = GlobalKey<NavigatorState>();
 
@@ -38,6 +42,11 @@ class _UtsAppState extends ConsumerState<UtsApp> {
   @override
   Widget build(BuildContext context) {
     final locale = ref.watch(localeProvider);
+    final authenticated = ref.watch(authStateProvider.select(
+      (state) => state.status == AuthStatus.authenticated,
+    ));
+    final protectedStartup = ref.watch(appLockStartupProvider).value == true;
+    final loginRequested = ref.watch(appLockLoginRequestedProvider);
 
     return MaterialApp(
       title: 'UTS Mobile',
@@ -70,13 +79,15 @@ class _UtsAppState extends ConsumerState<UtsApp> {
       navigatorKey: appNavigatorKey,
       navigatorObservers: [_navigatorObserver],
 
-      home: const LoginScreen(),
+      home: authenticated
+          ? const StudentHomeScreen()
+          : LoginScreen(restoreSession: !protectedStartup && !loginRequested),
       routes: {'/student-login': (_) => const LoginScreen()},
 
       builder: (context, child) {
         return Directionality(
           textDirection: TextDirection.ltr,
-          child: Stack(
+          child: AppLockGate(child: Stack(
             fit: StackFit.expand,
             children: [
               ?child,
@@ -86,7 +97,7 @@ class _UtsAppState extends ConsumerState<UtsApp> {
                 navigatorObserver: _navigatorObserver,
               ),
             ],
-          ),
+          )),
         );
       },
     );

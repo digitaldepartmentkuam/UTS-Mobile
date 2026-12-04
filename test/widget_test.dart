@@ -9,6 +9,8 @@ import 'package:flutter_application_1/features/admissions/account/application/ap
 import 'package:flutter_application_1/features/admissions/account/domain/applicant_account.dart';
 import 'package:flutter_application_1/features/admissions/content/application/public_content_providers.dart';
 import 'package:flutter_application_1/features/admissions/content/domain/public_content.dart';
+import 'package:flutter_application_1/features/app_lock/application/app_lock_providers.dart';
+import 'app_lock/lock_fixture.dart';
 
 class _NoApplicantAccount extends ApplicantAccountController {
   @override
@@ -47,6 +49,7 @@ Widget _testApp() => ProviderScope(
     authStateProvider.overrideWith(_UnauthenticatedAuth.new),
     applicantAccountProvider.overrideWith(_NoApplicantAccount.new),
     publicContentRepositoryProvider.overrideWithValue(_HomeCarousel()),
+    appLockRepositoryProvider.overrideWithValue(FakeLockRepository()),
   ],
   child: const UtsApp(),
 );
@@ -66,6 +69,7 @@ void main() {
 
   testWidgets('Applicant navigation works', (WidgetTester tester) async {
     await tester.pumpWidget(_testApp());
+    await tester.pumpAndSettle();
 
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('auth-applicant-button')));

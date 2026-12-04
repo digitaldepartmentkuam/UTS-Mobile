@@ -1,4 +1,5 @@
 import 'dart:typed_data';
+import '../../../app_lock/presentation/app_lock_settings_section.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_application_1/core/constants/app_colors.dart';
@@ -252,6 +253,7 @@ class StudentProfileScreen extends ConsumerWidget {
               ),
             ],
           ),
+          const AppLockSettingsSection(),
           const SizedBox(height: 8),
           OutlinedButton.icon(
             key: const Key('profile-logout-button'),

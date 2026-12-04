@@ -1,3 +1,62 @@
+/// Attendance check-in PIN; independent from the local AppLock PIN.
+const attendancePinLength = 4;
+final _attendancePinDigits = RegExp(r'^[0-9]+$');
+
+bool isValidAttendancePin(String code) => code.length == attendancePinLength && _attendancePinDigits.hasMatch(code);
+
+/// Check-in API codes differ from AttendanceRecordStatus (summary/history).
+enum AttendanceCheckinStatus {
+  present(0),
+  absent(1),
+  late(2),
+  excused(3),
+  unknown(-1);
+
+  const AttendanceCheckinStatus(this.serverValue);
+  final int serverValue;
+
+  static AttendanceCheckinStatus fromServer(Object? value) => value is int
+      ? values.firstWhere(
+          (status) => status.serverValue == value,
+          orElse: () => unknown,
+        )
+      : unknown;
+}
+
+enum AttendanceFailureCode {
+  deviceUnavailable('device_unavailable'),
+  invalidResponse('invalid_response'),
+  sharedPhone('shared_phone'),
+  stale('stale'),
+  badLink('bad_link'),
+  badId('bad_id'),
+  signin('signin'),
+  notFound('not_found'),
+  notOpen('not_open'),
+  notYet('notyet'),
+  over('over'),
+  closed('closed'),
+  off('off'),
+  notStudent('not_student'),
+  notInList('not_in_list'),
+  digits('digits'),
+  wrong('wrong'),
+  locked('locked'),
+  maintenance('maintenance'),
+  notForApp('not_for_app'),
+  badLocation('bad_location'),
+  error('error'),
+  unknown(null);
+
+  const AttendanceFailureCode(this.serverCode);
+  final String? serverCode;
+
+  static AttendanceFailureCode fromServer(String code) => values.firstWhere(
+    (value) => value.serverCode == code,
+    orElse: () => unknown,
+  );
+}
+
 /// Состояние доступности PIN/QR check-in для занятия.
 enum AttendanceCodeState {
   open,
@@ -66,22 +125,40 @@ class CheckinResult {
     required this.status,
     required this.verdict,
     required this.previousStatus,
+    this.askLocation = false,
   });
   final int status;
   final CheckinVerdict verdict;
   final int? previousStatus;
+  final bool askLocation;
 }
 
 /// Контекстная ошибка attendance endpoint.
 class AttendanceFailure implements Exception {
   const AttendanceFailure({
     required this.statusCode,
-    this.serverCode,
+    this._serverCode,
+    this._code,
     this.safeMessage,
+    this.opensAt,
+    this.closesAt,
+    this.minutes,
+    this.left,
   });
   final int? statusCode;
-  final String? serverCode;
+  final String? _serverCode;
+  final AttendanceFailureCode? _code;
+  String? get serverCode => _serverCode ?? _code?.serverCode;
+  AttendanceFailureCode? get code => _serverCode == null
+      ? _code
+      : AttendanceFailureCode.fromServer(_serverCode);
   final String? safeMessage;
+
+  /// Campus wall clock yyyy-MM-dd HH:mm; never convert to device timezone.
+  final String? opensAt;
+  final String? closesAt;
+  final int? minutes;
+  final int? left;
 }
 
 /// Проверенный payload доверенной QR-ссылки без выполнения HTTP-запроса.

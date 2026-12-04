@@ -100,6 +100,360 @@ abstract class AppLocalizations {
     Locale('ru'),
   ];
 
+  /// No description provided for @attendanceOpensAt.
+  ///
+  /// In ru, this message translates to:
+  /// **'Открывается: {time} (время кампуса).'**
+  String attendanceOpensAt(String time);
+
+  /// No description provided for @attendanceClosesAt.
+  ///
+  /// In ru, this message translates to:
+  /// **'Закрывается: {time} (время кампуса).'**
+  String attendanceClosesAt(String time);
+
+  /// No description provided for @attendanceDeviceUnavailable.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось получить данные устройства. Отметка не отправлена. Повторите попытку.'**
+  String get attendanceDeviceUnavailable;
+
+  /// No description provided for @attendanceSharedPhone.
+  ///
+  /// In ru, this message translates to:
+  /// **'С этого устройства на данном занятии уже отмечен другой студент.'**
+  String get attendanceSharedPhone;
+
+  /// No description provided for @attendanceStaleQr.
+  ///
+  /// In ru, this message translates to:
+  /// **'QR-код устарел. Отсканируйте актуальный код.'**
+  String get attendanceStaleQr;
+
+  /// No description provided for @attendanceNotFound.
+  ///
+  /// In ru, this message translates to:
+  /// **'Занятие или QR-код не найден.'**
+  String get attendanceNotFound;
+
+  /// No description provided for @attendanceNotInList.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вас нет в списке студентов этого занятия.'**
+  String get attendanceNotInList;
+
+  /// No description provided for @attendanceNotStudent.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отметка доступна только студентам.'**
+  String get attendanceNotStudent;
+
+  /// No description provided for @attendancePinWrong.
+  ///
+  /// In ru, this message translates to:
+  /// **'Неверный код посещаемости.'**
+  String get attendancePinWrong;
+
+  /// No description provided for @attendancePinLocked.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ввод кода заблокирован сервером после неудачных попыток.'**
+  String get attendancePinLocked;
+
+  /// No description provided for @attendancePinDigits.
+  ///
+  /// In ru, this message translates to:
+  /// **'Введите четырёхзначный код посещаемости.'**
+  String get attendancePinDigits;
+
+  /// No description provided for @attendanceMaintenance.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сервис временно недоступен: технические работы.'**
+  String get attendanceMaintenance;
+
+  /// No description provided for @attendanceNotForApp.
+  ///
+  /// In ru, this message translates to:
+  /// **'Эта операция недоступна в мобильном приложении.'**
+  String get attendanceNotForApp;
+
+  /// No description provided for @attendanceGeneralError.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось отметить посещение. Повторите попытку.'**
+  String get attendanceGeneralError;
+
+  /// No description provided for @attendanceAttemptsLeft.
+  ///
+  /// In ru, this message translates to:
+  /// **'Осталось попыток: {count}.'**
+  String attendanceAttemptsLeft(int count);
+
+  /// No description provided for @attendanceWaitMinutes.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подождите {count} мин.'**
+  String attendanceWaitMinutes(int count);
+
+  /// No description provided for @attendanceLocationTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подтверждение местоположения'**
+  String get attendanceLocationTitle;
+
+  /// No description provided for @attendanceLocationExplanation.
+  ///
+  /// In ru, this message translates to:
+  /// **'Посещение уже отмечено. Университет запросил местоположение для проверки этой отметки. Координаты передаются однократно, только пока приложение открыто; история перемещений не сохраняется. Можно отказаться.'**
+  String get attendanceLocationExplanation;
+
+  /// No description provided for @attendanceLocationAllow.
+  ///
+  /// In ru, this message translates to:
+  /// **'Продолжить'**
+  String get attendanceLocationAllow;
+
+  /// No description provided for @attendanceLocationDecline.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не передавать'**
+  String get attendanceLocationDecline;
+
+  /// No description provided for @attendanceLocationRequesting.
+  ///
+  /// In ru, this message translates to:
+  /// **'Посещение отмечено. Запрашивается местоположение…'**
+  String get attendanceLocationRequesting;
+
+  /// No description provided for @attendanceLocationSaved.
+  ///
+  /// In ru, this message translates to:
+  /// **'Местоположение передано.'**
+  String get attendanceLocationSaved;
+
+  /// No description provided for @attendanceLocationNotSaved.
+  ///
+  /// In ru, this message translates to:
+  /// **'Посещение отмечено. Местоположение не сохранено; повторная отметка не требуется.'**
+  String get attendanceLocationNotSaved;
+
+  /// No description provided for @lockTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Защита приложения'**
+  String get lockTitle;
+
+  /// No description provided for @lockEnterPin.
+  ///
+  /// In ru, this message translates to:
+  /// **'Введите PIN-код'**
+  String get lockEnterPin;
+
+  /// No description provided for @lockCreatePin.
+  ///
+  /// In ru, this message translates to:
+  /// **'Создайте PIN-код'**
+  String get lockCreatePin;
+
+  /// No description provided for @lockConfirmPin.
+  ///
+  /// In ru, this message translates to:
+  /// **'Повторите PIN-код'**
+  String get lockConfirmPin;
+
+  /// No description provided for @lockCurrentPin.
+  ///
+  /// In ru, this message translates to:
+  /// **'Введите текущий PIN-код'**
+  String get lockCurrentPin;
+
+  /// No description provided for @lockSetupDescription.
+  ///
+  /// In ru, this message translates to:
+  /// **'Защитите приложение четырёхзначным PIN-кодом. Его можно включить позднее в настройках безопасности.'**
+  String get lockSetupDescription;
+
+  /// No description provided for @lockSkip.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пропустить'**
+  String get lockSkip;
+
+  /// No description provided for @lockMismatch.
+  ///
+  /// In ru, this message translates to:
+  /// **'PIN-коды не совпадают. Создайте PIN заново.'**
+  String get lockMismatch;
+
+  /// No description provided for @lockWrongPin.
+  ///
+  /// In ru, this message translates to:
+  /// **'Неверный PIN-код'**
+  String get lockWrongPin;
+
+  /// No description provided for @lockStorageError.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось прочитать или сохранить защиту. Повторите попытку или завершите сеанс и войдите заново.'**
+  String get lockStorageError;
+
+  /// No description provided for @lockBiometricTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Включить биометрию?'**
+  String get lockBiometricTitle;
+
+  /// No description provided for @lockBiometricDescription.
+  ///
+  /// In ru, this message translates to:
+  /// **'Разблокируйте приложение системной биометрией. PIN-код останется резервным способом входа.'**
+  String get lockBiometricDescription;
+
+  /// No description provided for @lockBiometricReason.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подтвердите доступ к UTS Mobile'**
+  String get lockBiometricReason;
+
+  /// No description provided for @lockBiometricEnable.
+  ///
+  /// In ru, this message translates to:
+  /// **'Включить биометрию'**
+  String get lockBiometricEnable;
+
+  /// No description provided for @lockBiometricUse.
+  ///
+  /// In ru, this message translates to:
+  /// **'Использовать биометрию'**
+  String get lockBiometricUse;
+
+  /// No description provided for @lockBiometricCanceled.
+  ///
+  /// In ru, this message translates to:
+  /// **'Биометрия отменена. Введите PIN-код.'**
+  String get lockBiometricCanceled;
+
+  /// No description provided for @lockBiometricUnavailable.
+  ///
+  /// In ru, this message translates to:
+  /// **'Биометрия недоступна или не настроена. Используйте PIN-код.'**
+  String get lockBiometricUnavailable;
+
+  /// No description provided for @lockBiometricLocked.
+  ///
+  /// In ru, this message translates to:
+  /// **'Система заблокировала биометрию. Используйте PIN-код.'**
+  String get lockBiometricLocked;
+
+  /// No description provided for @lockBiometricError.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось проверить биометрию. Используйте PIN-код.'**
+  String get lockBiometricError;
+
+  /// No description provided for @lockNotNow.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не сейчас'**
+  String get lockNotNow;
+
+  /// No description provided for @lockForgotPin.
+  ///
+  /// In ru, this message translates to:
+  /// **'Забыли PIN-код?'**
+  String get lockForgotPin;
+
+  /// No description provided for @lockForgotDescription.
+  ///
+  /// In ru, this message translates to:
+  /// **'Для сброса PIN-кода необходимо завершить текущий сеанс и повторно войти с логином и паролем. Локальная защита будет очищена.'**
+  String get lockForgotDescription;
+
+  /// No description provided for @lockSignOut.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выйти и войти заново'**
+  String get lockSignOut;
+
+  /// No description provided for @lockPinEnabled.
+  ///
+  /// In ru, this message translates to:
+  /// **'PIN-код включён'**
+  String get lockPinEnabled;
+
+  /// No description provided for @lockPinDisabled.
+  ///
+  /// In ru, this message translates to:
+  /// **'PIN-код отключён'**
+  String get lockPinDisabled;
+
+  /// No description provided for @lockEnablePin.
+  ///
+  /// In ru, this message translates to:
+  /// **'Включить PIN-код'**
+  String get lockEnablePin;
+
+  /// No description provided for @lockDisablePin.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отключить PIN-код'**
+  String get lockDisablePin;
+
+  /// No description provided for @lockChangePin.
+  ///
+  /// In ru, this message translates to:
+  /// **'Изменить PIN-код'**
+  String get lockChangePin;
+
+  /// No description provided for @lockBiometrics.
+  ///
+  /// In ru, this message translates to:
+  /// **'Биометрия'**
+  String get lockBiometrics;
+
+  /// No description provided for @lockOn.
+  ///
+  /// In ru, this message translates to:
+  /// **'Включена'**
+  String get lockOn;
+
+  /// No description provided for @lockOff.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отключена'**
+  String get lockOff;
+
+  /// No description provided for @lockDeleteDigit.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить последнюю цифру'**
+  String get lockDeleteDigit;
+
+  /// No description provided for @lockRetry.
+  ///
+  /// In ru, this message translates to:
+  /// **'Повторить'**
+  String get lockRetry;
+
+  /// No description provided for @lockCancel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отмена'**
+  String get lockCancel;
+
+  /// No description provided for @lockWait.
+  ///
+  /// In ru, this message translates to:
+  /// **'Слишком много попыток. Подождите {seconds} с.'**
+  String lockWait(int seconds);
+
+  /// No description provided for @lockPinProgress.
+  ///
+  /// In ru, this message translates to:
+  /// **'Введено цифр: {count} из 4'**
+  String lockPinProgress(int count);
+
   /// No description provided for @authRetryAfter.
   ///
   /// In ru, this message translates to:

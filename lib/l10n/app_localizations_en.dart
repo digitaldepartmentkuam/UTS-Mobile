@@ -10,6 +10,211 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String attendanceOpensAt(String time) {
+    return 'Opens: $time (campus time).';
+  }
+
+  @override
+  String attendanceClosesAt(String time) {
+    return 'Closes: $time (campus time).';
+  }
+
+  @override
+  String get attendanceDeviceUnavailable =>
+      'Device information unavailable. Check-in was not sent. Try again.';
+
+  @override
+  String get attendanceSharedPhone =>
+      'Another student has already checked in for this lesson on this device.';
+
+  @override
+  String get attendanceStaleQr =>
+      'This QR code has expired. Scan the current code.';
+
+  @override
+  String get attendanceNotFound => 'Lesson or QR code not found.';
+
+  @override
+  String get attendanceNotInList =>
+      'You are not on this lesson’s student list.';
+
+  @override
+  String get attendanceNotStudent => 'Only students can check in.';
+
+  @override
+  String get attendancePinWrong => 'Incorrect attendance code.';
+
+  @override
+  String get attendancePinLocked =>
+      'The server has locked attendance code entry after failed attempts.';
+
+  @override
+  String get attendancePinDigits => 'Enter the four-digit attendance code.';
+
+  @override
+  String get attendanceMaintenance =>
+      'Service temporarily unavailable for maintenance.';
+
+  @override
+  String get attendanceNotForApp =>
+      'This operation is unavailable in the mobile app.';
+
+  @override
+  String get attendanceGeneralError => 'Check-in failed. Please try again.';
+
+  @override
+  String attendanceAttemptsLeft(int count) {
+    return 'Attempts remaining: $count.';
+  }
+
+  @override
+  String attendanceWaitMinutes(int count) {
+    return 'Wait $count min.';
+  }
+
+  @override
+  String get attendanceLocationTitle => 'Location confirmation';
+
+  @override
+  String get attendanceLocationExplanation =>
+      'Your attendance is already recorded. The university requested your location to verify this check-in. A single location is sent while the app is open; no movement history is stored. You may decline.';
+
+  @override
+  String get attendanceLocationAllow => 'Continue';
+
+  @override
+  String get attendanceLocationDecline => 'Do not share';
+
+  @override
+  String get attendanceLocationRequesting =>
+      'Attendance recorded. Requesting location…';
+
+  @override
+  String get attendanceLocationSaved => 'Location submitted.';
+
+  @override
+  String get attendanceLocationNotSaved =>
+      'Attendance recorded. Location was not saved; no new check-in is needed.';
+
+  @override
+  String get lockTitle => 'App protection';
+
+  @override
+  String get lockEnterPin => 'Enter PIN';
+
+  @override
+  String get lockCreatePin => 'Create a PIN';
+
+  @override
+  String get lockConfirmPin => 'Confirm PIN';
+
+  @override
+  String get lockCurrentPin => 'Enter current PIN';
+
+  @override
+  String get lockSetupDescription =>
+      'Protect the app with a four-digit PIN. You can enable it later in security settings.';
+
+  @override
+  String get lockSkip => 'Skip';
+
+  @override
+  String get lockMismatch => 'PINs do not match. Create your PIN again.';
+
+  @override
+  String get lockWrongPin => 'Incorrect PIN';
+
+  @override
+  String get lockStorageError =>
+      'Unable to read or save protection. Retry or sign out and sign in again.';
+
+  @override
+  String get lockBiometricTitle => 'Enable biometrics?';
+
+  @override
+  String get lockBiometricDescription =>
+      'Unlock using system biometrics. Your app PIN remains available as a backup.';
+
+  @override
+  String get lockBiometricReason => 'Confirm access to UTS Mobile';
+
+  @override
+  String get lockBiometricEnable => 'Enable biometrics';
+
+  @override
+  String get lockBiometricUse => 'Use biometrics';
+
+  @override
+  String get lockBiometricCanceled => 'Biometrics canceled. Enter your PIN.';
+
+  @override
+  String get lockBiometricUnavailable =>
+      'Biometrics unavailable or not enrolled. Use your PIN.';
+
+  @override
+  String get lockBiometricLocked => 'System biometrics locked. Use your PIN.';
+
+  @override
+  String get lockBiometricError =>
+      'Biometric authentication failed. Use your PIN.';
+
+  @override
+  String get lockNotNow => 'Not now';
+
+  @override
+  String get lockForgotPin => 'Forgot PIN?';
+
+  @override
+  String get lockForgotDescription =>
+      'Resetting your PIN signs you out and clears local protection. Sign in again with your username and password.';
+
+  @override
+  String get lockSignOut => 'Sign out and sign in again';
+
+  @override
+  String get lockPinEnabled => 'PIN enabled';
+
+  @override
+  String get lockPinDisabled => 'PIN disabled';
+
+  @override
+  String get lockEnablePin => 'Enable PIN';
+
+  @override
+  String get lockDisablePin => 'Disable PIN';
+
+  @override
+  String get lockChangePin => 'Change PIN';
+
+  @override
+  String get lockBiometrics => 'Biometrics';
+
+  @override
+  String get lockOn => 'Enabled';
+
+  @override
+  String get lockOff => 'Disabled';
+
+  @override
+  String get lockDeleteDigit => 'Delete last digit';
+
+  @override
+  String get lockRetry => 'Retry';
+
+  @override
+  String get lockCancel => 'Cancel';
+
+  @override
+  String lockWait(int seconds) {
+    return 'Too many attempts. Wait $seconds s.';
+  }
+
+  @override
+  String lockPinProgress(int count) {
+    return 'Digits entered: $count of 4';
+  }
+
+  @override
   String authRetryAfter(int seconds) {
     return 'Try again in $seconds s.';
   }

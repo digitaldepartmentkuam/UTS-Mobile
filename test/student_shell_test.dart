@@ -345,7 +345,13 @@ void main() {
                         ? 'Sign out on all devices'
                         : 'Sign out on other devices',
                   );
-            await tester.ensureVisible(button);
+            if (action == 'current') {
+              await tester.scrollUntilVisible(button, 250,
+                scrollable: find.descendant(of: find.byType(ListView).last,
+                  matching: find.byType(Scrollable)).first);
+            } else {
+              await tester.ensureVisible(button);
+            }
             await tester.tap(button);
             await tester.pumpAndSettle();
             expect(find.byType(AlertDialog), findsOneWidget);
@@ -701,8 +707,9 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('student-tab-profile')));
     await tester.pumpAndSettle();
-    await tester.drag(find.byType(ListView).last, const Offset(0, -600));
-    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.byKey(const Key('profile-logout-button')), 250,
+      scrollable: find.descendant(of: find.byType(ListView).last,
+        matching: find.byType(Scrollable)).first);
     await tester.tap(find.byKey(const Key('profile-logout-button')));
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(FilledButton, 'Sign out'));

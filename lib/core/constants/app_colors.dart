@@ -17,6 +17,9 @@ abstract final class AppColors {
 
   static const error = Color(0xFFB42318);
   static const errorContainer = Color(0xFFFFECEC);
+  // Existing high-contrast scanner errors, preserved over the camera preview.
+  static const scannerError = Color(0xFFFF5A5F);
+  static const onScannerError = Color(0xFFFFB4B4);
   static const warning = Color(0xFFD97706);
   static const warningText = Color(0xFF8A5B00);
   static const warningContainer = Color(0xFFFFF4DC);

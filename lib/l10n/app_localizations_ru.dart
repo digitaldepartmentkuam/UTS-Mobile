@@ -10,6 +10,212 @@ class AppLocalizationsRu extends AppLocalizations {
   AppLocalizationsRu([String locale = 'ru']) : super(locale);
 
   @override
+  String attendanceOpensAt(String time) {
+    return 'Открывается: $time (время кампуса).';
+  }
+
+  @override
+  String attendanceClosesAt(String time) {
+    return 'Закрывается: $time (время кампуса).';
+  }
+
+  @override
+  String get attendanceDeviceUnavailable =>
+      'Не удалось получить данные устройства. Отметка не отправлена. Повторите попытку.';
+
+  @override
+  String get attendanceSharedPhone =>
+      'С этого устройства на данном занятии уже отмечен другой студент.';
+
+  @override
+  String get attendanceStaleQr =>
+      'QR-код устарел. Отсканируйте актуальный код.';
+
+  @override
+  String get attendanceNotFound => 'Занятие или QR-код не найден.';
+
+  @override
+  String get attendanceNotInList => 'Вас нет в списке студентов этого занятия.';
+
+  @override
+  String get attendanceNotStudent => 'Отметка доступна только студентам.';
+
+  @override
+  String get attendancePinWrong => 'Неверный код посещаемости.';
+
+  @override
+  String get attendancePinLocked =>
+      'Ввод кода заблокирован сервером после неудачных попыток.';
+
+  @override
+  String get attendancePinDigits => 'Введите четырёхзначный код посещаемости.';
+
+  @override
+  String get attendanceMaintenance =>
+      'Сервис временно недоступен: технические работы.';
+
+  @override
+  String get attendanceNotForApp =>
+      'Эта операция недоступна в мобильном приложении.';
+
+  @override
+  String get attendanceGeneralError =>
+      'Не удалось отметить посещение. Повторите попытку.';
+
+  @override
+  String attendanceAttemptsLeft(int count) {
+    return 'Осталось попыток: $count.';
+  }
+
+  @override
+  String attendanceWaitMinutes(int count) {
+    return 'Подождите $count мин.';
+  }
+
+  @override
+  String get attendanceLocationTitle => 'Подтверждение местоположения';
+
+  @override
+  String get attendanceLocationExplanation =>
+      'Посещение уже отмечено. Университет запросил местоположение для проверки этой отметки. Координаты передаются однократно, только пока приложение открыто; история перемещений не сохраняется. Можно отказаться.';
+
+  @override
+  String get attendanceLocationAllow => 'Продолжить';
+
+  @override
+  String get attendanceLocationDecline => 'Не передавать';
+
+  @override
+  String get attendanceLocationRequesting =>
+      'Посещение отмечено. Запрашивается местоположение…';
+
+  @override
+  String get attendanceLocationSaved => 'Местоположение передано.';
+
+  @override
+  String get attendanceLocationNotSaved =>
+      'Посещение отмечено. Местоположение не сохранено; повторная отметка не требуется.';
+
+  @override
+  String get lockTitle => 'Защита приложения';
+
+  @override
+  String get lockEnterPin => 'Введите PIN-код';
+
+  @override
+  String get lockCreatePin => 'Создайте PIN-код';
+
+  @override
+  String get lockConfirmPin => 'Повторите PIN-код';
+
+  @override
+  String get lockCurrentPin => 'Введите текущий PIN-код';
+
+  @override
+  String get lockSetupDescription =>
+      'Защитите приложение четырёхзначным PIN-кодом. Его можно включить позднее в настройках безопасности.';
+
+  @override
+  String get lockSkip => 'Пропустить';
+
+  @override
+  String get lockMismatch => 'PIN-коды не совпадают. Создайте PIN заново.';
+
+  @override
+  String get lockWrongPin => 'Неверный PIN-код';
+
+  @override
+  String get lockStorageError =>
+      'Не удалось прочитать или сохранить защиту. Повторите попытку или завершите сеанс и войдите заново.';
+
+  @override
+  String get lockBiometricTitle => 'Включить биометрию?';
+
+  @override
+  String get lockBiometricDescription =>
+      'Разблокируйте приложение системной биометрией. PIN-код останется резервным способом входа.';
+
+  @override
+  String get lockBiometricReason => 'Подтвердите доступ к UTS Mobile';
+
+  @override
+  String get lockBiometricEnable => 'Включить биометрию';
+
+  @override
+  String get lockBiometricUse => 'Использовать биометрию';
+
+  @override
+  String get lockBiometricCanceled => 'Биометрия отменена. Введите PIN-код.';
+
+  @override
+  String get lockBiometricUnavailable =>
+      'Биометрия недоступна или не настроена. Используйте PIN-код.';
+
+  @override
+  String get lockBiometricLocked =>
+      'Система заблокировала биометрию. Используйте PIN-код.';
+
+  @override
+  String get lockBiometricError =>
+      'Не удалось проверить биометрию. Используйте PIN-код.';
+
+  @override
+  String get lockNotNow => 'Не сейчас';
+
+  @override
+  String get lockForgotPin => 'Забыли PIN-код?';
+
+  @override
+  String get lockForgotDescription =>
+      'Для сброса PIN-кода необходимо завершить текущий сеанс и повторно войти с логином и паролем. Локальная защита будет очищена.';
+
+  @override
+  String get lockSignOut => 'Выйти и войти заново';
+
+  @override
+  String get lockPinEnabled => 'PIN-код включён';
+
+  @override
+  String get lockPinDisabled => 'PIN-код отключён';
+
+  @override
+  String get lockEnablePin => 'Включить PIN-код';
+
+  @override
+  String get lockDisablePin => 'Отключить PIN-код';
+
+  @override
+  String get lockChangePin => 'Изменить PIN-код';
+
+  @override
+  String get lockBiometrics => 'Биометрия';
+
+  @override
+  String get lockOn => 'Включена';
+
+  @override
+  String get lockOff => 'Отключена';
+
+  @override
+  String get lockDeleteDigit => 'Удалить последнюю цифру';
+
+  @override
+  String get lockRetry => 'Повторить';
+
+  @override
+  String get lockCancel => 'Отмена';
+
+  @override
+  String lockWait(int seconds) {
+    return 'Слишком много попыток. Подождите $seconds с.';
+  }
+
+  @override
+  String lockPinProgress(int count) {
+    return 'Введено цифр: $count из 4';
+  }
+
+  @override
   String authRetryAfter(int seconds) {
     return 'Повторить можно через $seconds с.';
   }

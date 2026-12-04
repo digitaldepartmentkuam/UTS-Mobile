@@ -5,6 +5,7 @@ import 'package:flutter_application_1/features/student/schedule/domain/schedule_
 import 'package:flutter_application_1/features/student/attendance/application/attendance_action_controller.dart';
 
 import 'dart:async';
+import 'helpers/attendance_device.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_application_1/l10n/app_localizations.dart';
@@ -17,7 +18,6 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:flutter_application_1/features/student/schedule/data/api_schedule_repository.dart';
 import 'package:flutter_application_1/features/student/attendance/domain/attendance_models.dart';
 import 'package:flutter_application_1/features/student/schedule/domain/schedule_models.dart';
 import 'package:flutter_application_1/features/student/schedule/domain/schedule_references.dart';
@@ -188,6 +188,8 @@ void main() {
           ? action.submitQr('session', 'token')
           : action.submitPin('session', '0123'));
       expect(result?.verdict, CheckinVerdict.present);
+      await expectLater(container.read(attendanceStatusProvider('session').future),
+        throwsA(isA<ScheduleFailure>()));
       expect(
         container.read(attendanceActionProvider)['session']?.hasError,
         isFalse,
@@ -314,12 +316,13 @@ void main() {
   test('preserves leading zero PIN and parses verdict', () async {
     final adapter = _Adapter([
       const _Spec(200, {
-        'data': {'status': 1, 'verdict': 'present', 'previousStatus': null},
+        'success': true,
+        'data': {'status': 0, 'verdict': 'present', 'previousStatus': null, 'askLocation': false},
       }),
     ]);
     final dio = Dio(BaseOptions(baseUrl: 'https://example.test'))
       ..httpClientAdapter = adapter;
-    final result = await ApiScheduleRepository(dio)
+    final result = await attendanceTestRepository(dio)
         .checkinWithPin(sessionIdEnc: 'session', code: '0123');
     expect((adapter.requests.single.data as Map)['code'], '0123');
     expect(result.verdict, CheckinVerdict.present);
@@ -381,7 +384,7 @@ void main() {
     final dio = Dio(BaseOptions(baseUrl: 'https://example.test'))
       ..httpClientAdapter = adapter;
     try {
-      await ApiScheduleRepository(dio)
+      await attendanceTestRepository(dio)
           .checkinWithPin(sessionIdEnc: 'session', code: '0000');
       fail('Expected failure');
     } on AttendanceFailure catch (error) {

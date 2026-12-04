@@ -8,7 +8,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 
 class LoginScreen extends ConsumerStatefulWidget {
-  const LoginScreen({super.key});
+  const LoginScreen({super.key, this.restoreSession = true});
+  final bool restoreSession;
 
   @override
   ConsumerState<LoginScreen> createState() => _LoginScreenState();
@@ -24,7 +25,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) ref.read(authStateProvider.notifier).checkSession();
+      if (mounted && widget.restoreSession) ref.read(authStateProvider.notifier).checkSession();
     });
   }
 

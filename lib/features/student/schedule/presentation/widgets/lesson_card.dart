@@ -11,6 +11,8 @@ import 'package:flutter_application_1/l10n/localization_extensions.dart';
 import 'package:flutter_application_1/l10n/localized_formatters.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import '../../../attendance/domain/attendance_models.dart';
+import '../../../attendance/presentation/attendance_labels.dart';
 
 class LessonCard extends ConsumerWidget {
   static const _borderRadius = BorderRadius.all(Radius.circular(24));
@@ -34,6 +36,7 @@ class LessonCard extends ConsumerWidget {
     final today = DateUtils.dateOnly(DateTime.now());
     final locale = Localizations.localeOf(context).languageCode;
     final l10n = context.l10n;
+    final checkin = ref.watch(attendanceActionProvider)[session.idEnc]?.value;
     final relative = switch (date.difference(today).inDays) {
       0 => l10n.studentUiToday,
       1 => l10n.studentUiTomorrow,
@@ -46,19 +49,32 @@ class LessonCard extends ConsumerWidget {
     final time =
         '${localizedTime(context, session.slot.startTime)}–${localizedTime(context, session.slot.endTime)}';
 
-    Future<void> scanQr() =>
-        Navigator.of(context, rootNavigator: true).push<void>(
+    Future<void> scanQr() async {
+      final controller = ref.read(attendanceActionProvider.notifier);
+      CheckinResult? accepted;
+      await Navigator.of(context, rootNavigator: true).push<void>(
           MaterialPageRoute(
             builder: (_) => AttendanceQrScanner(
               sessionId: session.idEnc,
-              onToken: (token) async =>
-                  await ref
-                      .read(attendanceActionProvider.notifier)
-                      .submitQr(session.idEnc, token) !=
-                  null,
+              onToken: (token) async {
+                accepted = await controller.submitQr(session.idEnc, token);
+                if (accepted == null && context.mounted) {
+                  final error = ref.read(attendanceActionProvider)[session.idEnc]?.error;
+                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(attendanceErrorText(error, context.l10n))));
+                }
+                return accepted != null;
+              },
             ),
           ),
         );
+      if (!context.mounted || accepted == null) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(attendanceVerdictText(accepted!.verdict, context.l10n))));
+      if (accepted!.askLocation) {
+        await controller.sendRequestedLocation(session.idEnc,
+          explain: () => context.mounted ? explainAttendanceLocation(context) : Future.value(false));
+      }
+    }
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 5, 16, 5),
@@ -156,6 +172,10 @@ class LessonCard extends ConsumerWidget {
                                       const SizedBox(height: 6),
                                       _StatusBadge(cancelled: cancelled),
                                     ],
+                                    if (checkin != null) Text(
+                                      attendanceVerdictText(checkin.verdict, l10n),
+                                      style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w600),
+                                    ),
                                   ],
                                 ),
                               ),
