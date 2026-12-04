@@ -2,7 +2,8 @@ import 'syllabus_labels.dart';
 
 import 'package:flutter_application_1/features/student/syllabus/presentation/syllabus_formatters.dart';
 
-import 'dart:ui';
+import 'package:flutter_application_1/shared/widgets/student_glass_card.dart';
+import 'package:flutter_application_1/shared/widgets/universal_app_bar.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_application_1/core/constants/app_colors.dart';
@@ -41,10 +42,8 @@ class SyllabusDetailsScreen extends ConsumerWidget {
     final state = ref.watch(syllabusDetailsProvider(syllabusId));
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
+      appBar: UniversalAppBar(
         title: Text(subject, maxLines: 1, overflow: TextOverflow.ellipsis),
-        backgroundColor: AppColors.background,
-        surfaceTintColor: Colors.transparent,
       ),
       body: state.when(
         loading: () => const Center(child: CircularProgressIndicator()),

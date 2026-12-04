@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/shared/widgets/universal_app_bar.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -53,7 +54,7 @@ class _OfficialPdfScreenState extends ConsumerState<OfficialPdfScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.documentsOriginalTitle)),
+      appBar: UniversalAppBar(title: Text(l10n.documentsOriginalTitle)),
       body: FutureBuilder<void>(
         future: _validation,
         builder: (context, snapshot) {

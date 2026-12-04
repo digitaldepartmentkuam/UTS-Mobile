@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/intl.dart';
 import 'package:flutter_application_1/features/student/academic_calendar/application/academic_calendar_repository_provider.dart';
 import 'package:flutter_application_1/features/student/academic_calendar/domain/academic_calendar.dart';
 import 'package:flutter_application_1/features/student/academic_calendar/domain/academic_calendar_failure.dart';
@@ -14,8 +15,6 @@ import 'package:flutter_application_1/l10n/app_localizations.dart';
 import 'calendar_fixture.dart';
 
 import 'package:flutter_application_1/core/constants/app_colors.dart';
-import 'package:flutter_application_1/shared/widgets/student_glass_card.dart';
-import 'package:flutter_application_1/features/student/academic_calendar/presentation/widgets/calendar_period_list.dart';
 
 class _Repository implements AcademicCalendarRepository {
   int calendarCalls = 0, typeCalls = 0;
@@ -76,17 +75,21 @@ Future<void> _show(
   await tester.pump(const Duration(milliseconds: 100));
 }
 
-Future<void> _tapMode(WidgetTester tester, int mode) async {
-  final finder = find.byKey(ValueKey('calendar-mode-$mode'));
-  await tester.ensureVisible(finder);
-  await tester.tap(finder);
+Future<void> _expandGrid(WidgetTester tester) async {
+  final month = find.byKey(const Key('calendar-month-panel'));
+  if (month.hitTestable().evaluate().isNotEmpty) return;
+  final toggle = find.byKey(const Key('calendar-grid-toggle'));
+  await tester.ensureVisible(toggle);
+  await tester.tap(toggle);
   await tester.pumpAndSettle();
 }
 
 Future<void> _selectMonth(WidgetTester tester, DateTime target) async {
+  await _expandGrid(tester);
   final month = find.byType(CalendarMonthView);
   final current = tester.widget<CalendarMonthView>(month).month;
-  final delta = (target.year - current.year) * 12 + target.month - current.month;
+  final delta =
+      (target.year - current.year) * 12 + target.month - current.month;
   final arrow = find.descendant(
     of: month,
     matching: find.byIcon(delta < 0 ? Icons.chevron_left : Icons.chevron_right),
@@ -102,7 +105,7 @@ void main() {
   for (final language in ['ru', 'kk', 'en']) {
     for (final (width, scale) in [(320.0, 2.0), (1000.0, 1.3)]) {
       testWidgets(
-        '$language width $width scale $scale all modes have no overflow',
+        '$language width $width scale $scale calendar list has no overflow',
         (tester) async {
           final repo = _Repository();
           repo.options = [longType(), ...repo.options.skip(1)];
@@ -114,11 +117,7 @@ void main() {
             scale: scale,
           );
           expect(tester.takeException(), isNull);
-          await _tapMode(tester, 1);
-          expect(tester.takeException(), isNull);
-          await _tapMode(tester, 2);
-          expect(tester.takeException(), isNull);
-          await _tapMode(tester, 0);
+          await _expandGrid(tester);
           expect(repo.calendarCalls, 1);
           expect(repo.typeCalls, 1);
           expect(tester.takeException(), isNull);
@@ -164,7 +163,6 @@ void main() {
         });
       });
       await _show(tester, repo);
-      await _tapMode(tester, 2);
       expect(find.text('Unknown type (0)'), findsWidgets);
       expect(find.text('Unknown type (10)'), findsWidgets);
       expect(find.text('Legacy type · Inactive'), findsWidgets);
@@ -191,66 +189,34 @@ void main() {
       await tester.tap(find.text('Retry'));
       await tester.pumpAndSettle();
       expect(repo.typeCalls, 2);
-      expect(find.byKey(const ValueKey('calendar-mode-0')), findsOneWidget);
+      expect(find.byKey(const Key('calendar-grid-toggle')), findsOneWidget);
     },
   );
-  testWidgets(
-    'new year failure never leaves previous calendar under new heading',
-    (tester) async {
-      final repo = _Repository()
-        ..available = [
-          const CalendarYear('enc-year-2026', '2026–2027'),
-          const CalendarYear('other', '2027–2028'),
-        ];
-      await _show(tester, repo);
-      expect(find.text(repo.data.name), findsOneWidget);
-      repo.calendarError = const AcademicCalendarFailure(
-        CalendarFailureKind.unassigned,
-      );
-      await tester.tap(find.byType(DropdownButtonFormField<String>));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('2027–2028').last);
-      await tester.pumpAndSettle();
-      expect(find.text(repo.data.name), findsNothing);
-      expect(
-        find.text('No published calendar is assigned for this academic year'),
-        findsOneWidget,
-      );
-    },
-  );
-  testWidgets('loading new year removes previous data before response', (
-    tester,
-  ) async {
-    final repo = _Repository()
-      ..available = [
-        const CalendarYear('enc-year-2026', '2026–2027'),
-        const CalendarYear('other', '2027–2028'),
-      ];
-    await _show(tester, repo);
-    repo.waiting = Completer<AcademicCalendar>();
-    await tester.tap(find.byType(DropdownButtonFormField<String>));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('2027–2028').last);
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 300));
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
-    expect(find.text(repo.data.name), findsNothing);
-    repo.waiting!.complete(repo.data);
-    await tester.pumpAndSettle();
-  });
-  testWidgets('month switching, year drill-down and Today do not fetch', (
+  testWidgets('header shows the published version and date full width', (
     tester,
   ) async {
     final repo = _Repository();
     await _show(tester, repo);
+    expect(find.byType(DropdownButtonFormField<String>), findsNothing);
+    expect(find.text(repo.data.name), findsNothing);
+    expect(find.text(repo.data.description!), findsNothing);
+    expect(find.text('Version 3'), findsOneWidget);
+    final published = DateFormat.yMd('en').format(DateTime.parse('2026-08-15'));
+    expect(find.text(published), findsOneWidget);
+    final version = tester.getRect(find.text('Version 3'));
+    final date = tester.getRect(find.text(published));
+    expect(version.left, closeTo(32, 2));
+    expect(date.right, closeTo(358, 2));
+    expect(date.left, greaterThan(version.right));
+    expect(tester.takeException(), isNull);
+  });
+  testWidgets('month switching and Today do not fetch', (tester) async {
+    final repo = _Repository();
+    await _show(tester, repo);
+    await _expandGrid(tester);
     final next = find.byTooltip('Next month');
     await tester.ensureVisible(next);
     await tester.tap(next);
-    await tester.pumpAndSettle();
-    await _tapMode(tester, 1);
-    final month = find.byType(CalendarMonthView).first;
-    await tester.ensureVisible(month);
-    await tester.tap(month);
     await tester.pumpAndSettle();
     expect(find.byType(CalendarMonthView), findsOneWidget);
     final today = find.byKey(const Key('calendar-today'));
@@ -269,7 +235,6 @@ void main() {
   ) async {
     final repo = _Repository();
     await _show(tester, repo, language: 'ru');
-    await _tapMode(tester, 2);
     expect(find.text('Военная подготовка'), findsWidgets);
     await _show(tester, repo, language: 'kk');
     await tester.pumpAndSettle();
@@ -280,32 +245,11 @@ void main() {
     expect(repo.calendarCalls, 1);
     expect(repo.typeCalls, 1);
   });
-  testWidgets('type and semester filters include periods without semester', (
-    tester,
-  ) async {
+  testWidgets('a period without a semester stays in upcoming', (tester) async {
     final repo = _Repository();
     await _show(tester, repo, width: 320, scale: 2);
-    await _tapMode(tester, 2);
-    final type = find.byKey(const Key('calendar-type-filter'));
-    await tester.ensureVisible(type);
-    await tester.tap(type);
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Military training').last);
-    await tester.pumpAndSettle();
-    expect(tester.takeException(), isNull);
-    final term = find.byKey(const Key('calendar-term-filter'));
-    await tester.ensureVisible(term);
-    await tester.tap(term);
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Semester 1').last);
-    await tester.pumpAndSettle();
-    expect(find.text('No periods match the selected filters'), findsOneWidget);
-    await tester.ensureVisible(term);
-    await tester.tap(term);
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('No semester').last);
-    await tester.pumpAndSettle();
-    expect(find.text('No periods match the selected filters'), findsNothing);
+    expect(find.text('Military training'), findsWidgets);
+    expect(find.text('No semester'), findsWidgets);
     expect(repo.calendarCalls, 1);
     expect(repo.typeCalls, 1);
     expect(tester.takeException(), isNull);
@@ -369,6 +313,7 @@ void main() {
       tester,
     ) async {
       await _show(tester, _Repository(), width: width, scale: scale);
+      await _expandGrid(tester);
       final month = tester.getRect(
         find.byKey(const Key('calendar-month-panel')),
       );
@@ -380,7 +325,8 @@ void main() {
         expect(date.top, greaterThan(month.bottom));
         expect(date.left, closeTo(month.left, 1));
       }
-      expect(find.byType(SegmentedButton<int>), findsOneWidget);
+      expect(find.byType(SegmentedButton<int>), findsNothing);
+      expect(find.text('Calendar'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   }
@@ -432,32 +378,11 @@ void main() {
     expect(en.acDays(1), '1 day');
     expect(en.acDays(2), '2 days');
   });
-  testWidgets('year month cards have equal height within each row', (
-    tester,
-  ) async {
-    await _show(tester, _Repository(), width: 1000);
-    await _tapMode(tester, 1);
-    final cards = find.byWidgetPredicate(
-      (w) =>
-          w is StudentGlassCard &&
-          (w.key?.toString().contains('calendar-year-card-') ?? false),
-    );
-    expect(cards, findsNWidgets(12));
-    final rects = [
-      for (var index = 0; index < 12; index++) tester.getRect(cards.at(index)),
-    ];
-    for (final row in rects) {
-      final siblings = rects.where((rect) => (rect.top - row.top).abs() < 1);
-      for (final sibling in siblings) {
-        expect(sibling.height, closeTo(row.height, .1));
-      }
-    }
-    expect(tester.takeException(), isNull);
-  });
   testWidgets('Today and selected date use different visible treatments', (
     tester,
   ) async {
     await _show(tester, _Repository());
+    await _expandGrid(tester);
     final todayAction = find.byKey(const Key('calendar-today'));
     await tester.ensureVisible(todayAction);
     await tester.tap(todayAction);
@@ -485,16 +410,13 @@ void main() {
     expect((selectedCell.decoration as BoxDecoration).color, AppColors.primary);
   });
   testWidgets(
-    'list statuses are shown in group headings without repeating in cards',
+    'section headings are Current, Upcoming and Calendar without repeating status in cards',
     (tester) async {
       await _show(tester, _Repository());
-      await _tapMode(tester, 2);
-      final texts = tester.widgetList<Text>(
-        find.descendant(
-          of: find.byType(CalendarPeriodList),
-          matching: find.byType(Text),
-        ),
-      );
+      expect(find.text('Current'), findsOneWidget);
+      expect(find.text('Upcoming'), findsOneWidget);
+      expect(find.text('Calendar'), findsOneWidget);
+      final texts = tester.widgetList<Text>(find.byType(Text));
       expect(
         texts.where(
           (text) =>
@@ -503,7 +425,6 @@ void main() {
         ),
         isEmpty,
       );
-      expect(find.byKey(const Key('calendar-type-legend')), findsOneWidget);
     },
   );
   testWidgets(
@@ -528,6 +449,7 @@ void main() {
       );
       final padding = scroll.padding! as EdgeInsets;
       expect(padding.bottom, greaterThanOrEqualTo(76 + 10 + 16 + 34));
+      await _expandGrid(tester);
       expect(
         tester.getRect(find.byKey(const Key('calendar-month-panel'))).left,
         greaterThanOrEqualTo(20 + 16),

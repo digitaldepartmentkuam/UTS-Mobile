@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/shared/widgets/universal_app_bar.dart';
 
 import 'package:flutter_application_1/features/admissions/application/application/application_preview_builder.dart';
 import 'package:flutter_application_1/features/admissions/application/domain/application_preview_data.dart';
@@ -83,7 +84,7 @@ class _ApplicationPreviewScreenState extends State<ApplicationPreviewScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFFE7EBF0),
-      appBar: AppBar(
+      appBar: UniversalAppBar(
         title: const Text('Предпросмотр заявления'),
         actions: [
           IconButton(

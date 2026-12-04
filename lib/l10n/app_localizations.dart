@@ -490,6 +490,18 @@ abstract class AppLocalizations {
   /// **'Неизвестное устройство'**
   String get authUnknownDevice;
 
+  /// No description provided for @applicantApplicationsTab.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заявки'**
+  String get applicantApplicationsTab;
+
+  /// No description provided for @applicantApplicationsDevelopment.
+  ///
+  /// In ru, this message translates to:
+  /// **'В разработке'**
+  String get applicantApplicationsDevelopment;
+
   /// No description provided for @universityAbout.
   ///
   /// In ru, this message translates to:
@@ -567,6 +579,12 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Собеседование'**
   String get examInterview;
+
+  /// No description provided for @examInternal.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вступительный экзамен'**
+  String get examInternal;
 
   /// No description provided for @subjectMathematics.
   ///
@@ -5133,6 +5151,12 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Список'**
   String get acList;
+
+  /// No description provided for @acCalendar.
+  ///
+  /// In ru, this message translates to:
+  /// **'Календарь'**
+  String get acCalendar;
 
   /// No description provided for @acNoYears.
   ///

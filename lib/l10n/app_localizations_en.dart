@@ -238,6 +238,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authUnknownDevice => 'Unknown device';
 
   @override
+  String get applicantApplicationsTab => 'Applications';
+
+  @override
+  String get applicantApplicationsDevelopment => 'In development';
+
+  @override
   String get universityAbout => 'About the university';
 
   @override
@@ -278,6 +284,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get examInterview => 'Interview';
+
+  @override
+  String get examInternal => 'Entrance exam';
 
   @override
   String get subjectMathematics => 'Mathematics';
@@ -2786,6 +2795,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get acList => 'List';
+
+  @override
+  String get acCalendar => 'Calendar';
 
   @override
   String get acNoYears => 'No academic years available';

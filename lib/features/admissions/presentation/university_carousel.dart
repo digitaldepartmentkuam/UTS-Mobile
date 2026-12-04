@@ -120,7 +120,11 @@ class _UniversityCarouselState extends ConsumerState<UniversityCarousel>
                 _width = constraints.maxWidth;
                 final imageHeight = _width * 9 / 16;
                 final textScale = (scale - 1).clamp(0.0, 2.2);
-                final height = imageHeight + 84 + textScale * 36.0;
+                final contentHeight = imageHeight + 84 + textScale * 36.0;
+                final screenHeight = MediaQuery.sizeOf(context).height * .4;
+                final height = contentHeight > screenHeight
+                    ? contentHeight
+                    : screenHeight;
                 return SizedBox(
                   height: height,
                   child: _Deck(

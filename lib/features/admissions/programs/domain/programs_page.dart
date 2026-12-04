@@ -5,12 +5,16 @@ class ProgramsPage {
   final int totalCount;
   final int pageNumber;
   final int pageSize;
+  final String? academicYearId;
+  final String? academicYear;
 
   const ProgramsPage({
     required this.items,
     required this.totalCount,
     required this.pageNumber,
     required this.pageSize,
+    this.academicYearId,
+    this.academicYear,
   });
 
   factory ProgramsPage.fromJson(Map<String, dynamic> json) {
@@ -20,7 +24,17 @@ class ProgramsPage {
       throw const FormatException('Expected items list');
     }
 
+    int integer(String key, int minimum) {
+      final value = json[key];
+      if (value is! int || value < minimum) {
+        throw FormatException('Invalid $key');
+      }
+      return value;
+    }
+
     return ProgramsPage(
+      academicYearId: json['academicYearID_Enc'] as String?,
+      academicYear: json['academicYear'] as String?,
       items: rawItems.expand<EducationProgram>((item) {
         if (item is! Map) {
           throw const FormatException('Expected program object');
@@ -48,9 +62,9 @@ class ProgramsPage {
           });
         });
       }).toList(growable: false),
-      totalCount: (json['totalCount'] as num).toInt(),
-      pageNumber: (json['pageNumber'] as num).toInt(),
-      pageSize: (json['pageSize'] as num).toInt(),
+      totalCount: integer('totalCount', 0),
+      pageNumber: integer('pageNumber', 1),
+      pageSize: integer('pageSize', 1),
     );
   }
 

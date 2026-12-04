@@ -6,6 +6,7 @@ import '../../../../../shared/widgets/student_glass_card.dart';
 import '../../../../../l10n/localized_formatters.dart';
 import '../../domain/academic_calendar.dart';
 import '../calendar_formatters.dart';
+import 'calendar_section.dart';
 import 'current_period_card.dart';
 
 class CalendarPeriodList extends StatefulWidget {
@@ -41,9 +42,24 @@ class _CalendarPeriodListState extends State<CalendarPeriodList> {
         )
         .toList();
     final groups = [
-      (l10n.acPast, periods.where((p) => p.end.isBefore(today))),
-      (l10n.acCurrent, periods.where((p) => p.contains(today))),
-      (l10n.acUpcoming, periods.where((p) => p.start.isAfter(today))),
+      (
+        l10n.acPast,
+        periods.where((p) => p.end.isBefore(today)),
+        false,
+        Icons.history,
+      ),
+      (
+        l10n.acCurrent,
+        periods.where((p) => p.contains(today)),
+        true,
+        Icons.today_outlined,
+      ),
+      (
+        l10n.acUpcoming,
+        periods.where((p) => p.start.isAfter(today)),
+        false,
+        Icons.event_outlined,
+      ),
     ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -104,16 +120,16 @@ class _CalendarPeriodListState extends State<CalendarPeriodList> {
               ),
             ];
             final labels = [l10n.acTypeFilter, l10n.acTermFilter];
-            return Wrap(
-              spacing: _gap,
-              runSpacing: _gap,
-              children: [
-                for (var index = 0; index < controls.length; index++)
-                  SizedBox(
-                    width: width,
-                    child: StudentGlassCard(
-                      child: Padding(
-                        padding: const EdgeInsets.all(_filterPadding),
+            return StudentGlassCard(
+              child: Padding(
+                padding: const EdgeInsets.all(_filterPadding),
+                child: Wrap(
+                  spacing: _gap,
+                  runSpacing: _gap,
+                  children: [
+                    for (var index = 0; index < controls.length; index++)
+                      SizedBox(
+                        width: width,
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -122,14 +138,14 @@ class _CalendarPeriodListState extends State<CalendarPeriodList> {
                               style: Theme.of(context).textTheme.labelSmall
                                   ?.copyWith(color: AppColors.textSecondary),
                             ),
-                            const SizedBox(height: _gap),
+                            const SizedBox(height: 4),
                             controls[index],
                           ],
                         ),
                       ),
-                    ),
-                  ),
-              ],
+                  ],
+                ),
+              ),
             );
           },
         ),
@@ -138,23 +154,23 @@ class _CalendarPeriodListState extends State<CalendarPeriodList> {
             padding: const EdgeInsets.all(_filterPadding),
             child: Text(l10n.acNoMatches),
           ),
-        for (final (title, group) in groups)
-          if (group.isNotEmpty) ...[
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: _gap),
-              child: Text(
-                title,
-                style: const TextStyle(fontWeight: FontWeight.w700),
-              ),
+        for (final (title, group, expanded, icon) in groups)
+          if (group.isNotEmpty)
+            CalendarSection(
+              icon: icon,
+              title: title,
+              initiallyExpanded: expanded,
+              children: [
+                for (final period in group)
+                  CalendarPeriodCard(
+                    period: period,
+                    calendar: calendar,
+                    types: widget.types,
+                    showStatus: false,
+                    embedded: true,
+                  ),
+              ],
             ),
-            for (final period in group)
-              CalendarPeriodCard(
-                period: period,
-                calendar: calendar,
-                types: widget.types,
-                showStatus: false,
-              ),
-          ],
       ],
     );
   }

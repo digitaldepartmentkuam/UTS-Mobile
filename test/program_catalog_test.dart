@@ -118,9 +118,8 @@ void main() {
     await tester.pumpWidget(ProviderScope(
       overrides: [
         programsProvider(1).overrideWith((ref) async => page),
-        programDetailsProvider(page.items.single.id).overrideWith((ref) async {
-          throw StateError('Catalog details must not call the old endpoint');
-        }),
+        catalogVariantProvider((course: page.items.single.courseId, year: page.items.single.academicYearId))
+            .overrideWith((ref) async => page.items.single),
       ],
       child: MaterialApp(
         locale: const Locale('ru'),
@@ -157,5 +156,30 @@ void main() {
     expect(find.text('Информатика · Математика'), findsOneWidget);
     expect(find.text('ent'), findsNothing);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('internal exam code is shown as an entrance exam', (tester) async {
+    final response = nestedCatalog();
+    final group = (response['items'] as List).single as Map<String, dynamic>;
+    final variant = (group['variants'] as List).single as Map<String, dynamic>;
+    (variant['admission'] as Map<String, dynamic>)['examType'] = 'Internal';
+    final page = ProgramsPage.fromJson(response);
+    await tester.pumpWidget(ProviderScope(
+      overrides: [
+        programsProvider(1).overrideWith((ref) async => page),
+      ],
+      child: MaterialApp(
+        locale: const Locale('ru'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: const ProgramsScreen(),
+      ),
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('exam-null')));
+    await tester.pumpAndSettle();
+    expect(find.text('Вступительный экзамен'), findsWidgets);
+    expect(find.text('internal'), findsNothing);
+    expect(find.text('Internal'), findsNothing);
   });
 }

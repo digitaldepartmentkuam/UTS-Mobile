@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/shared/widgets/universal_app_bar.dart';
 import 'package:flutter_application_1/core/constants/app_colors.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -45,7 +46,7 @@ class _FaqScreenState extends ConsumerState<FaqScreen> {
     final faqAsync = ref.watch(faqProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Частые вопросы')),
+      appBar: const UniversalAppBar(title: Text('Частые вопросы')),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
@@ -72,7 +73,7 @@ class _FaqScreenState extends ConsumerState<FaqScreen> {
                 final filtered = _filter(questions);
 
                 return ListView(
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 120),
                   children: [
                     Text(
                       'Чем мы можем помочь?',

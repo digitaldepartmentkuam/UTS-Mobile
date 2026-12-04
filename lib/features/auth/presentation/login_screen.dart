@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import '../../../shared/widgets/global_settings_button.dart';
+import '../../../shared/widgets/quick_settings_sheet.dart';
+import 'package:flutter_application_1/shared/widgets/universal_app_bar.dart';
 import 'package:flutter_application_1/app/app_navigator_observer.dart';
 import 'package:flutter_application_1/features/admissions/account/presentation/applicant_entry.dart';
 import 'package:flutter_application_1/features/auth/application/auth_controller.dart';
@@ -78,7 +81,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   void _openApplicant() {
     Navigator.of(context)
-        .push(MaterialPageRoute<void>(builder: (_) => const ApplicantEntry()));
+        .push(MaterialPageRoute<void>(
+          settings: const RouteSettings(name: admissionsHomeRouteName),
+          builder: (_) => const ApplicantEntry(),
+        ));
   }
 
   String _errorText(AuthMessage? message) {
@@ -129,7 +135,20 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         !profileSyncFailed;
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.studentUiLoginTitle)),
+      appBar: UniversalAppBar(
+        title: Text(l10n.studentUiLoginTitle),
+        actions: [
+          GlobalSettingsButton(
+            onPressed: () => showModalBottomSheet<void>(
+              context: context,
+              isScrollControlled: true,
+              useSafeArea: true,
+              showDragHandle: true,
+              builder: (_) => const QuickSettingsSheet(),
+            ),
+          ),
+        ],
+      ),
       body: SafeArea(
         child: Column(
           children: [

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 const studentShellRouteName = '/student';
+const admissionsHomeRouteName = '/admissions';
 
 class AppNavigatorObserver extends NavigatorObserver {
   final ValueNotifier<bool> showGlobalSettings = ValueNotifier<bool>(true);
@@ -42,8 +43,7 @@ class AppNavigatorObserver extends NavigatorObserver {
       _updateScheduled = false;
       if (_disposed) return;
       final routeName = _topRoute?.settings.name;
-      final shouldShow = routeName != studentShellRouteName &&
-          !(routeName?.startsWith('$studentShellRouteName/') ?? false);
+      final shouldShow = routeName == '/' || routeName == '/student-login';
       if (showGlobalSettings.value != shouldShow) {
         showGlobalSettings.value = shouldShow;
       }

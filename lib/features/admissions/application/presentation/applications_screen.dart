@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/shared/widgets/universal_app_bar.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
@@ -38,7 +39,7 @@ class _ApplicationsScreenState extends ConsumerState<ApplicationsScreen> {
     final l10n = AppLocalizations.of(context)!;
     final recent = ref.watch(recentApplicationsProvider);
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.applicationSectionTitle)),
+      appBar: UniversalAppBar(title: Text(l10n.applicationSectionTitle)),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(

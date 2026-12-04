@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/shared/widgets/universal_app_bar.dart';
+import 'package:flutter_application_1/app/app_navigator_observer.dart';
 
 import 'package:flutter_application_1/core/constants/app_colors.dart';
 import 'package:flutter_application_1/features/admissions/account/domain/applicant_account.dart';
@@ -14,7 +16,10 @@ class ApplicantNextStepScreen extends StatelessWidget {
   void _continue(BuildContext context, {required bool fillNow}) {
     final navigator = Navigator.of(context);
     navigator.pushAndRemoveUntil(
-      MaterialPageRoute<void>(builder: (_) => const AdmissionsHomeScreen()),
+      MaterialPageRoute<void>(
+        settings: const RouteSettings(name: admissionsHomeRouteName),
+        builder: (_) => const AdmissionsHomeScreen(),
+      ),
       (route) => route.isFirst,
     );
     if (!fillNow) return;
@@ -29,11 +34,7 @@ class ApplicantNextStepScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: AppColors.background,
-        elevation: 0,
-        title: const Text('Абитуриент'),
-      ),
+      appBar: const UniversalAppBar(title: Text('Абитуриент')),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),

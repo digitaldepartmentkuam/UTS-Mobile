@@ -56,12 +56,12 @@ lib/
 | Функция | Источник / статус |
 | --- | --- |
 | Выбор роли, навигация | Реализовано |
-| Образовательные программы | API или Mock (`DATA_SOURCE`) |
+| Образовательные программы и тарифы | Admin API через общий gateway |
 | Стоимость обучения, календарь, FAQ | Mock |
 | Документы и чек-лист | Локальные данные, SharedPreferences |
 | Предварительное заявление | In-memory Mock |
 | Предпросмотр заявления | Лист A4, масштабирование; без PDF/DOCX |
-| Контакты | Локальная реализация |
+| Контакты | GET `/api/admissions/public/contacts` через gateway |
 
 Mock-разделы не являются официальными сведениями приёмной комиссии.
 
@@ -88,10 +88,16 @@ flutter run
 Для публичного API:
 
 ```bash
-flutter run --dart-define=API_BASE_URL=https://example.com --dart-define=DATA_SOURCE=api
+flutter run --dart-define=API_BASE_URL=https://uts.kuam.kz
 ```
 
-`DATA_SOURCE=mock|api` относится к источнику образовательных программ; авторизация, расписание и посещаемость всегда используют серверные API. Значения по умолчанию проверяйте в `lib/core/config/app_config.dart`.
+Каталог и контакты всегда используют общий gateway, отдельный admissions-api не нужен. Production: `https://uts.kuam.kz` (мобильное руководство UTS-MS). Android Emulator: `flutter run --dart-define=API_BASE_URL=http://10.0.2.2:5000`; на хосте gateway доступен как `http://localhost:5000`. Для USB-устройства используйте `adb reverse` ниже.
+
+Каталог: `GET /api/admissions/public/catalog?pageNumber=1&pageSize=20&academicYearIdEnc=...`. Без года сервер выбирает настроенный год приёма либо текущий учебный год. `ProgramsScreen(academicYearId: encryptedYear)` позволяет передать выбранный год без подстановки числового ID. Пагинация считает группы, UI показывает их языковые варианты. Поиск и фильтры UI применяются к текущей странице. Детали: `GET /api/admissions/public/catalog/get?courseIdEnc=...&academicYearIdEnc=...`; передаются ID курса и год из каталога, а не ID admission_program. Отсутствующие тарифы не превращаются в нулевую стоимость.
+
+Публичные запросы приложения не требуют Authorization. При явном мобильном токене доступ определяет таблица `mobile_api_path`; 403 `not_for_app` не означает истечение сессии и не вызывает refresh/logout. 400/404/429/503 сохраняют `details.code`; ошибки каталога показываются с возможностью ручного повтора. В существующей локальной БД перед мобильной проверкой нужен добавочный `UTS-MS/docs/db/admin-admissions/04-mobile-api-paths.sql` после схемы mobile-access. Не переимпортировать БД и не удалять volumes.
+
+Опциональная проверка живого локального gateway: `flutter test --no-pub test/admissions/gateway_contract_test.dart --dart-define=LIVE_ADMISSIONS=true --dart-define=LIVE_USERNAME=<test-user> --dart-define=LIVE_PASSWORD=<test-password>`. Нужна тестовая учётка, которой разрешён мобильный вход и не требуется смена пароля; тест завершает только созданную им сессию. Без флага live-тест пропускается.
 
 Для Android устройства с USB-отладкой:
 

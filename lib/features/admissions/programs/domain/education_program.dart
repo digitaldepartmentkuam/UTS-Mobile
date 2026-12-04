@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 class EducationProgram {
   final String id;
   final String courseId;
@@ -68,9 +70,10 @@ class EducationProgram {
       languageTrack: json['courseLanguageTrack'] as String?,
       profileSubjects: switch (json['profileSubjects']) {
         final String value => value,
-        final List values => values.whereType<String>().join(', '),
+        final List values when values.every((v) => v is String) => values.join(', '),
+        final Object value => jsonEncode(value),
         null => null,
-        _ => throw const FormatException('Invalid profileSubjects'),
+
       },
       examType: json['examType'] as String? ?? '',
       minScorePaid: parseNumber(json['minScorePaid']),

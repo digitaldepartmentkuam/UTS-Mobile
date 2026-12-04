@@ -1,8 +1,5 @@
 part of '../curriculum_screen.dart';
 
-const _controlDisabledSurface = Color(0x0D111111);
-const _controlDisabledText = Color(0x66111111);
-
 class _PlanBody extends StatelessWidget {
   const _PlanBody({
     required this.list,
@@ -171,8 +168,8 @@ class _NavButton extends StatelessWidget {
     style: IconButton.styleFrom(
       backgroundColor: AppColors.primary.withValues(alpha: .11),
       foregroundColor: AppColors.primary,
-      disabledBackgroundColor: _controlDisabledSurface,
-      disabledForegroundColor: _controlDisabledText,
+      disabledBackgroundColor: AppColors.disabledSurface,
+      disabledForegroundColor: AppColors.textDisabled,
     ),
   );
 }

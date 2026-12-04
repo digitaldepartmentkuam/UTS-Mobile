@@ -33,38 +33,47 @@ class StudentGlassCard extends StatelessWidget {
     ),
     child: ClipRRect(
       borderRadius: _borderRadius,
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: color ?? Colors.white.withValues(alpha: .62),
-            borderRadius: _borderRadius,
-            border: Border.all(color: Colors.white.withValues(alpha: .86)),
-          ),
-          child: Material(
-            type: MaterialType.transparency,
-            child: ListTileTheme(
-              data: const ListTileThemeData(
-                iconColor: AppColors.primary,
-                contentPadding: EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 4,
-                ),
-                titleTextStyle: TextStyle(
-                  color: AppColors.text,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
-                ),
-                subtitleTextStyle: TextStyle(
-                  color: AppColors.textSecondary,
-                  fontSize: 12,
-                  height: 1.4,
-                ),
-              ),
-              child: child,
+      child: Stack(
+        children: [
+          // Blur cannot accept the route fade opacity on Impeller, so the
+          // card content is a sibling. Otherwise the whole card stays blank.
+          Positioned.fill(
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+              child: const SizedBox.expand(),
             ),
           ),
-        ),
+          DecoratedBox(
+            decoration: BoxDecoration(
+              color: color ?? AppColors.glassSurface,
+              borderRadius: _borderRadius,
+              border: Border.all(color: AppColors.glassBorder),
+            ),
+            child: Material(
+              type: MaterialType.transparency,
+              child: ListTileTheme(
+                data: const ListTileThemeData(
+                  iconColor: AppColors.primary,
+                  contentPadding: EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 4,
+                  ),
+                  titleTextStyle: TextStyle(
+                    color: AppColors.text,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                  ),
+                  subtitleTextStyle: TextStyle(
+                    color: AppColors.textSecondary,
+                    fontSize: 12,
+                    height: 1.4,
+                  ),
+                ),
+                child: child,
+              ),
+            ),
+          ),
+        ],
       ),
     ),
   );

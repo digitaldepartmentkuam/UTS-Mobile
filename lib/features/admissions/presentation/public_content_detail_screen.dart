@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/shared/widgets/universal_app_bar.dart';
 
 import 'package:flutter_application_1/core/config/app_config.dart';
 import 'package:flutter_application_1/core/constants/app_colors.dart';
@@ -15,11 +16,8 @@ class PublicContentDetailScreen extends StatelessWidget {
     final image = item.imageUri(AppConfig.apiBaseUrl);
     return Scaffold(
       backgroundColor: Colors.white,
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        surfaceTintColor: Colors.transparent,
-        scrolledUnderElevation: 0,
-        foregroundColor: _postText,
+      appBar: UniversalAppBar(
+        title: Text(item.title, maxLines: 1, overflow: TextOverflow.ellipsis),
       ),
       body: ListView(
         padding: EdgeInsets.zero,

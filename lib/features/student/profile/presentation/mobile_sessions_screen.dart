@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_application_1/shared/widgets/universal_app_bar.dart';
 
 import '../../../auth/application/mobile_sessions_controller.dart';
 import '../../../auth/domain/mobile_session.dart';
@@ -16,7 +17,7 @@ class MobileSessionsScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context)!;
     final sessions = ref.watch(mobileSessionsProvider);
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.mobileSessionsTitle)),
+      appBar: UniversalAppBar(title: Text(l10n.mobileSessionsTitle)),
       body: sessions.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (_, _) => Center(

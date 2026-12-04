@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/shared/widgets/universal_app_bar.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -79,7 +80,7 @@ class _ApplicationFormScreenState extends ConsumerState<ApplicationFormScreen> {
       Localizations.localeOf(context).languageCode,
     );
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.applicationCreate)),
+      appBar: UniversalAppBar(title: Text(l10n.applicationCreate)),
       body: Form(
         key: _formKey,
         child: Stepper(

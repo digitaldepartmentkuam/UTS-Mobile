@@ -77,7 +77,14 @@ void main() {
     // Дожидаемся завершения анимации перехода.
     await tester.pumpAndSettle();
 
-    expect(find.text('Знакомьтесь, это наш университет'), findsOneWidget);
+    expect(find.byKey(const Key('admissions-navigation-bar')), findsOneWidget);
+    expect(find.byTooltip('Настройки'), findsNothing);
+    await tester.tap(find.text('Заявки'));
+    await tester.pumpAndSettle();
+    expect(find.text('В разработке'), findsOneWidget);
+    await tester.tap(find.text('Главная'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('admissions-navigation-bar')), findsOneWidget);
     await tester.scrollUntilVisible(
       find.text('Образовательные программы'),
       200,

@@ -239,6 +239,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get authUnknownDevice => 'Неизвестное устройство';
 
   @override
+  String get applicantApplicationsTab => 'Заявки';
+
+  @override
+  String get applicantApplicationsDevelopment => 'В разработке';
+
+  @override
   String get universityAbout => 'Об университете';
 
   @override
@@ -279,6 +285,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get examInterview => 'Собеседование';
+
+  @override
+  String get examInternal => 'Вступительный экзамен';
 
   @override
   String get subjectMathematics => 'Математика';
@@ -2783,6 +2792,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get acList => 'Список';
+
+  @override
+  String get acCalendar => 'Календарь';
 
   @override
   String get acNoYears => 'Учебные годы недоступны';

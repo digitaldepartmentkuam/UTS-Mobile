@@ -1,7 +1,5 @@
 part of '../syllabus_details_screen.dart';
 
-const _syllabusTopicSurface = Color(0xFFF7F7F5);
-
 class _TopicSection extends StatelessWidget {
   const _TopicSection({required this.view});
   final SyllabusEnrollmentView view;
@@ -46,7 +44,7 @@ class _TopicGroup extends StatelessWidget {
   @override
   Widget build(BuildContext context) => _GlassTile(
     margin: const EdgeInsets.only(bottom: 10),
-    color: _syllabusTopicSurface,
+    color: AppColors.background,
     borderRadius: BorderRadius.circular(18),
     child: ExpansionTile(
       tilePadding: const EdgeInsets.symmetric(horizontal: 12),

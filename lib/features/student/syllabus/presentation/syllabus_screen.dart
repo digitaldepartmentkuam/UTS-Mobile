@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/shared/widgets/student_glass_card.dart';
+import 'package:flutter_application_1/shared/widgets/universal_app_bar.dart';
 import 'package:flutter_application_1/core/constants/app_colors.dart';
 import 'package:flutter_application_1/features/student/schedule/application/schedule_references_controller.dart';
 import 'package:flutter_application_1/features/student/shared/academic_localizations.dart';
@@ -10,7 +12,8 @@ import 'package:flutter_application_1/l10n/localized_formatters.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class SyllabusScreen extends ConsumerWidget {
-  const SyllabusScreen({super.key});
+  const SyllabusScreen({super.key, this.onBack});
+  final VoidCallback? onBack;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -18,10 +21,9 @@ class SyllabusScreen extends ConsumerWidget {
     final syllabi = ref.watch(syllabusListProvider);
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
+      appBar: UniversalAppBar(
         title: Text(context.l10n.studentUiSyllabusModule),
-        backgroundColor: Colors.transparent,
-        surfaceTintColor: Colors.transparent,
+        onBack: onBack,
       ),
       body: syllabi.when(
         loading: () => const Center(child: CircularProgressIndicator()),
@@ -83,28 +85,15 @@ class _SyllabusListCard extends StatelessWidget {
     final author = item.authorNames.isEmpty ? '' : item.authorNames.first;
     final semester = item.lineSemester ?? '—';
     final credits = item.credits ?? '—';
-    return Material(
-      color: Colors.transparent,
+    return StudentGlassCard(
+      margin: const EdgeInsets.only(bottom: 12),
       child: InkWell(
-        borderRadius: BorderRadius.circular(22),
         onTap: () => _openSyllabus(context, item, subject),
         child: Container(
-          height: 146,
-          margin: const EdgeInsets.only(bottom: 12),
+          constraints: const BoxConstraints(minHeight: 146),
           padding: const EdgeInsets.all(18),
-          decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: .62),
-            borderRadius: BorderRadius.circular(22),
-            border: Border.all(color: Colors.white.withValues(alpha: .8)),
-            boxShadow: const [
-              BoxShadow(
-                color: AppColors.shadowSubtle,
-                blurRadius: 18,
-                offset: Offset(0, 6),
-              ),
-            ],
-          ),
           child: Column(
+            mainAxisSize: MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [

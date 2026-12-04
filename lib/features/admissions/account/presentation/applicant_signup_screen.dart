@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/shared/widgets/universal_app_bar.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:flutter_application_1/core/constants/app_colors.dart';
@@ -81,13 +82,7 @@ class _ApplicantSignupScreenState extends ConsumerState<ApplicantSignupScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: AppColors.background,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        foregroundColor: const Color(0xFF111111),
-        title: const Text('Я абитуриент'),
-      ),
+      appBar: const UniversalAppBar(title: Text('Я абитуриент')),
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(

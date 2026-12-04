@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/shared/widgets/universal_app_bar.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:flutter_application_1/core/constants/app_colors.dart';
@@ -7,6 +8,7 @@ import 'package:flutter_application_1/shared/widgets/student_glass_card.dart';
 import '../application/program_providers.dart';
 import '../domain/education_program.dart';
 import 'program_widgets.dart';
+import 'admissions_error.dart';
 
 class ProgramDetailsScreen extends ConsumerWidget {
   const ProgramDetailsScreen({super.key, required this.programId, this.program});
@@ -16,29 +18,24 @@ class ProgramDetailsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context)!;
-    // Вариант каталога уже содержит сведения и тарифы. Не теряем их,
-    // запрашивая старый endpoint деталей без стоимости.
     final supplied = program;
+    final details = supplied == null
+        ? programDetailsProvider(programId)
+        : catalogVariantProvider((course: supplied.courseId, year: supplied.academicYearId));
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        title: Text(l.catalogAbout),
-        backgroundColor: AppColors.background,
-        scrolledUnderElevation: 0,
-      ),
-      body: supplied != null
-          ? _ProgramContent(program: supplied)
-          : ref.watch(programDetailsProvider(programId)).when(
+      appBar: UniversalAppBar(title: Text(l.catalogAbout)),
+      body: ref.watch(details).when(
               loading: () => const Center(child: CircularProgressIndicator()),
-              error: (_, _) => Center(child: Padding(
+              error: (error, _) => Center(child: Padding(
                 padding: const EdgeInsets.all(24),
                 child: Column(mainAxisSize: MainAxisSize.min, children: [
                   const Icon(Icons.error_outline, color: AppColors.primary, size: 40),
                   const SizedBox(height: 16),
-                  Text(l.catalogError, textAlign: TextAlign.center),
+                  Text(admissionsError(error, Localizations.localeOf(context).languageCode, l.catalogError), textAlign: TextAlign.center),
                   const SizedBox(height: 12),
                   FilledButton(
-                    onPressed: () => ref.invalidate(programDetailsProvider(programId)),
+                    onPressed: () => ref.invalidate(details),
                     child: Text(l.retry),
                   ),
                 ]),
@@ -59,7 +56,7 @@ class _ProgramContent extends StatelessWidget {
     return SafeArea(child: Center(child: ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 800),
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
+        padding: const EdgeInsets.fromLTRB(20, 8, 20, 120),
         children: [
           StudentGlassCard(child: Padding(
             padding: const EdgeInsets.all(20),

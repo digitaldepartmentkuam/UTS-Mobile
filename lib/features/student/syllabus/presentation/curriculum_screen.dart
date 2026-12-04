@@ -9,6 +9,7 @@ import 'package:flutter_application_1/features/student/syllabus/presentation/syl
 import 'package:flutter_application_1/l10n/localization_extensions.dart';
 import 'package:flutter_application_1/l10n/localized_formatters.dart';
 import 'package:flutter_application_1/shared/widgets/student_glass_card.dart';
+import 'package:flutter_application_1/shared/widgets/universal_app_bar.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 part 'widgets/curriculum_plan.dart';
@@ -17,7 +18,8 @@ part 'widgets/curriculum_discipline.dart';
 /// Учебный план года: дисциплины по семестрам, часы сразу на карточке.
 /// Открытие дисциплины открывает её утверждённый силлабус.
 class CurriculumScreen extends ConsumerStatefulWidget {
-  const CurriculumScreen({super.key});
+  const CurriculumScreen({super.key, this.onBack});
+  final VoidCallback? onBack;
 
   @override
   ConsumerState<CurriculumScreen> createState() => _CurriculumScreenState();
@@ -63,10 +65,9 @@ class _CurriculumScreenState extends ConsumerState<CurriculumScreen> {
     final plan = ref.watch(curriculumProvider);
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
+      appBar: UniversalAppBar(
         title: Text(context.l10n.studentUiCurriculum),
-        backgroundColor: Colors.transparent,
-        surfaceTintColor: Colors.transparent,
+        onBack: widget.onBack,
       ),
       body: plan.when(
         loading: () => const Center(child: CircularProgressIndicator()),

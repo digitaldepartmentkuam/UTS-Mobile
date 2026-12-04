@@ -1,198 +1,100 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_application_1/core/constants/app_colors.dart';
+import 'package:flutter_application_1/shared/widgets/universal_app_bar.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
+import '../../programs/presentation/admissions_error.dart';
 
-class ContactsScreen extends StatelessWidget {
+import 'package:flutter_application_1/core/constants/app_colors.dart';
+import 'package:flutter_application_1/features/admissions/contacts/application/campus_contacts_provider.dart';
+import 'package:flutter_application_1/features/admissions/contacts/data/campus_contacts.dart';
+
+class ContactsScreen extends ConsumerWidget {
   const ContactsScreen({super.key});
 
   static const _blue = AppColors.primary;
 
-  static const _buildings = [
-    (
-      number: '№1',
-      address: 'ул. М. Ауэзова, 189а',
-      description:
-          'Администрация, гуманитарно-педагогический '
-          'и экономический факультеты',
-    ),
-    (
-      number: '№2',
-      address: 'ул. М. Ауэзова, 189а',
-      description: 'Инженерно-экологический факультет',
-    ),
-    (
-      number: '№3',
-      address: 'ул. Ауельбекова, 106',
-      description: 'Юридический факультет',
-    ),
-    (number: '№4', address: 'ул. Пушкина, 11а', description: 'Военная кафедра'),
-    (number: '№5', address: 'ул. Абая, 139а', description: 'Учебный корпус'),
-    (
-      number: '№6',
-      address: 'ул. Темирбекова, 49',
-      description: 'Учебный корпус',
-    ),
-  ];
-
   Future<void> _openUrl(BuildContext context, Uri uri) async {
     try {
       final opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
-
-      if (!opened) {
-        throw Exception('Не удалось открыть ссылку');
-      }
+      if (!opened) throw Exception('Не удалось открыть ссылку');
     } catch (_) {
       if (!context.mounted) return;
-
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Не удалось открыть приложение')),
       );
     }
   }
 
-  void _call(BuildContext context) {
-    _openUrl(context, Uri(scheme: 'tel', path: '+77085791208'));
-  }
-
-  void _openMap(BuildContext context, String address) {
-    final query = 'Кокшетау, $address';
-
-    final uri = Uri.https('www.google.com', '/maps/search/', {
-      'api': '1',
-      'query': query,
-    });
-
-    _openUrl(context, uri);
-  }
-
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final contacts = ref.watch(campusContactsProvider);
     return Scaffold(
-      appBar: AppBar(title: const Text('Контакты')),
+      appBar: const UniversalAppBar(title: Text('Контакты')),
       body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 800),
-            child: ListView(
-              padding: const EdgeInsets.all(16),
+        child: contacts.when(
+          loading: () => const Center(child: CircularProgressIndicator()),
+          error: (error, _) => Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
               children: [
-                _buildCallCenter(context),
-
-                const SizedBox(height: 24),
-
-                Text(
-                  'Наши корпуса',
-                  style: Theme.of(context).textTheme.titleLarge
-                      ?.copyWith(fontWeight: FontWeight.bold),
-                ),
-
+                Text(admissionsError(error, Localizations.localeOf(context).languageCode, 'Не удалось загрузить контакты')),
                 const SizedBox(height: 12),
-
-                for (final building in _buildings)
-                  Card(
-                    margin: const EdgeInsets.only(bottom: 12),
-                    child: Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              const Icon(
-                                Icons.apartment_outlined,
-                                color: _blue,
-                              ),
-                              const SizedBox(width: 10),
-                              Text(
-                                'Корпус ${building.number}',
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 16,
-                                ),
-                              ),
-                            ],
-                          ),
-
-                          const SizedBox(height: 12),
-
-                          Text(building.address),
-
-                          const SizedBox(height: 6),
-
-                          Text(
-                            building.description,
-                            style: TextStyle(
-                              color: Theme.of(context)
-                                  .colorScheme
-                                  .onSurfaceVariant,
-                            ),
-                          ),
-
-                          const SizedBox(height: 12),
-
-                          Align(
-                            alignment: Alignment.centerRight,
-                            child: TextButton.icon(
-                              onPressed: () =>
-                                  _openMap(context, building.address),
-                              icon: const Icon(Icons.map_outlined),
-                              label: const Text('Открыть на карте'),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-
-                const SizedBox(height: 16),
-
-                _buildUniversityPhones(),
+                FilledButton(
+                  onPressed: () => ref.invalidate(campusContactsProvider),
+                  child: const Text('Повторить'),
+                ),
               ],
             ),
           ),
+          data: (data) => _content(context, data),
         ),
       ),
     );
   }
 
-  Widget _buildCallCenter(BuildContext context) {
+  Widget _content(BuildContext context, CampusContacts data) {
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 800),
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 120),
+          children: [
+            if (data.callCenter != null) ...[
+              _callCenter(context, data.callCenter!),
+              const SizedBox(height: 24),
+            ],
+            Text(
+              'Наши корпуса',
+              style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 12),
+            for (final place in data.places) _place(context, place),
+            if (data.phones.isNotEmpty) ...[
+              const SizedBox(height: 16),
+              _phones(data.phones),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _callCenter(BuildContext context, CampusCallCenter callCenter) {
     return Container(
       padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: _blue,
-        borderRadius: BorderRadius.circular(20),
-      ),
+      decoration: BoxDecoration(color: _blue, borderRadius: BorderRadius.circular(20)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Icon(Icons.support_agent, color: Colors.white, size: 36),
-
           const SizedBox(height: 12),
-
-          const Text(
-            'Call-центр',
-            style: TextStyle(
-              color: Colors.white,
-              fontSize: 22,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-
+          Text(callCenter.title, style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.bold)),
           const SizedBox(height: 8),
-
-          const Text(
-            '+7 708 579 12 08',
-            style: TextStyle(color: Colors.white, fontSize: 18),
-          ),
-
+          Text(callCenter.phone, style: const TextStyle(color: Colors.white, fontSize: 18)),
           const SizedBox(height: 16),
-
           FilledButton.icon(
-            onPressed: () => _call(context),
-            style: FilledButton.styleFrom(
-              backgroundColor: Colors.white,
-              foregroundColor: _blue,
-            ),
+            onPressed: () => _openUrl(context, Uri(scheme: 'tel', path: callCenter.dial)),
+            style: FilledButton.styleFrom(backgroundColor: Colors.white, foregroundColor: _blue),
             icon: const Icon(Icons.phone),
             label: const Text('Позвонить'),
           ),
@@ -201,24 +103,50 @@ class ContactsScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildUniversityPhones() {
-    return const Card(
+  Widget _place(BuildContext context, CampusPlace place) {
+    return Card(
+      margin: const EdgeInsets.only(bottom: 12),
       child: Padding(
-        padding: EdgeInsets.all(20),
+        padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              'Телефоны университета',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            Row(children: [
+              const Icon(Icons.apartment_outlined, color: _blue),
+              const SizedBox(width: 10),
+              Expanded(child: Text(place.title, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16))),
+            ]),
+            const SizedBox(height: 12),
+            Text(place.address),
+            if (place.description != null && place.description!.isNotEmpty) ...[
+              const SizedBox(height: 6),
+              Text(place.description!, style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant)),
+            ],
+            const SizedBox(height: 12),
+            Align(
+              alignment: Alignment.centerRight,
+              child: TextButton.icon(
+                onPressed: () => _openUrl(context, Uri.https('www.google.com', '/maps/search/', {'api': '1', 'query': place.mapQuery})),
+                icon: const Icon(Icons.map_outlined),
+                label: const Text('Открыть на карте'),
+              ),
             ),
+          ],
+        ),
+      ),
+    );
+  }
 
-            SizedBox(height: 12),
-
-            Text('25-42-59'),
-            Text('25-29-78'),
-            Text('25-66-70'),
-            Text('25-58-02'),
+  Widget _phones(List<String> phones) {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text('Телефоны университета', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            const SizedBox(height: 12),
+            for (final phone in phones) Text(phone),
           ],
         ),
       ),

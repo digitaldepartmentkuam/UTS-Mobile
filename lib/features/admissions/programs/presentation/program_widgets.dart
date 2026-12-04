@@ -26,6 +26,7 @@ String programExam(BuildContext context, String code) {
     'complex_testing' || 'ct' => l.examComplex,
     'creative' || 'creative_exam' => l.examCreative,
     'interview' => l.examInterview,
+    'internal' || 'internal_exam' => l.examInternal,
     _ => code,
   };
 }

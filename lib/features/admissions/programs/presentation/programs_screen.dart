@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/shared/widgets/universal_app_bar.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:flutter_application_1/core/constants/app_colors.dart';
@@ -9,9 +10,11 @@ import '../domain/education_program.dart';
 import '../domain/programs_page.dart';
 import 'program_details_screen.dart';
 import 'program_widgets.dart';
+import 'admissions_error.dart';
 
 class ProgramsScreen extends ConsumerStatefulWidget {
-  const ProgramsScreen({super.key});
+  const ProgramsScreen({super.key, this.academicYearId});
+  final String? academicYearId;
 
   @override
   ConsumerState<ProgramsScreen> createState() => _ProgramsScreenState();
@@ -30,10 +33,16 @@ class _ProgramsScreenState extends ConsumerState<ProgramsScreen> {
     super.dispose();
   }
 
+  FutureProvider<ProgramsPage> get _pageProvider {
+    final year = widget.academicYearId;
+    return year == null ? programsProvider(_page)
+        : catalogForYearProvider((page: _page, year: year));
+  }
+
   Future<void> _refresh() async {
-    ref.invalidate(programsProvider(_page));
+    ref.invalidate(_pageProvider);
     try {
-      await ref.read(programsProvider(_page).future);
+      await ref.read(_pageProvider.future);
     } catch (_) {
       // Ошибка отображается через AsyncValue.
     }
@@ -51,9 +60,7 @@ class _ProgramsScreenState extends ConsumerState<ProgramsScreen> {
     final l = AppLocalizations.of(context)!;
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: AppColors.background,
-        scrolledUnderElevation: 0,
+      appBar: UniversalAppBar(
         title: Text(l.programsTitle),
         actions: [IconButton(
           tooltip: l.catalogRefresh,
@@ -61,14 +68,14 @@ class _ProgramsScreenState extends ConsumerState<ProgramsScreen> {
           icon: const Icon(Icons.refresh_rounded, color: AppColors.primary),
         )],
       ),
-      body: SafeArea(child: ref.watch(programsProvider(_page)).when(
+      body: SafeArea(child: ref.watch(_pageProvider).when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (_, _) => Center(child: SingleChildScrollView(
+        error: (error, _) => Center(child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             const Icon(Icons.wifi_off_outlined, size: 40, color: AppColors.primary),
             const SizedBox(height: 16),
-            Text(l.catalogError, textAlign: TextAlign.center),
+            Text(admissionsError(error, Localizations.localeOf(context).languageCode, l.catalogError), textAlign: TextAlign.center),
             const SizedBox(height: 16),
             FilledButton(onPressed: _refresh, child: Text(l.retry)),
           ]),
@@ -80,7 +87,9 @@ class _ProgramsScreenState extends ConsumerState<ProgramsScreen> {
 
   InputDecoration _filterDecoration(String label, IconData icon) => InputDecoration(
     labelText: label,
-    prefixIcon: Icon(icon, color: AppColors.primary),
+    isDense: true,
+    contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+    labelStyle: const TextStyle(fontSize: 11),
     filled: true,
     fillColor: Colors.white.withValues(alpha: .6),
     border: OutlineInputBorder(
@@ -112,12 +121,12 @@ class _ProgramsScreenState extends ConsumerState<ProgramsScreen> {
       child: ListView(
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
+        padding: const EdgeInsets.fromLTRB(20, 8, 20, 120),
         children: [Center(child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 800),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             StudentGlassCard(child: Padding(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(12),
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 TextField(
                   key: const Key('program-search'),
@@ -125,6 +134,8 @@ class _ProgramsScreenState extends ConsumerState<ProgramsScreen> {
                   textInputAction: TextInputAction.search,
                   onChanged: (value) => setState(() => _query = value.trim()),
                   decoration: InputDecoration(
+                    isDense: true,
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
                     hintText: l.catalogSearch,
                     hintStyle: const TextStyle(fontSize: 13, color: programSecondary),
                     prefixIcon: const Icon(Icons.search_rounded, color: AppColors.primary),
@@ -144,8 +155,10 @@ class _ProgramsScreenState extends ConsumerState<ProgramsScreen> {
                     ),
                   ),
                 ),
-                const SizedBox(height: 14),
-                DropdownButtonFormField<String>(
+                const SizedBox(height: 10),
+                Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Expanded(child: DropdownButtonFormField<String>(
+                  style: const TextStyle(fontSize: 12, color: programText),
                   key: ValueKey('level-$_level'),
                   initialValue: _level,
                   isExpanded: true,
@@ -154,29 +167,31 @@ class _ProgramsScreenState extends ConsumerState<ProgramsScreen> {
                     for (final value in ['all', 'bachelor', 'master', 'doctorate'])
                       DropdownMenuItem(
                         value: value,
-                        child: Text(value == 'all' ? l.catalogAll : programLevel(context, value)),
+                        child: Text(value == 'all' ? l.catalogAll : programLevel(context, value), maxLines: 1, overflow: TextOverflow.ellipsis),
                       ),
                   ],
                   onChanged: (value) => setState(() => _level = value ?? 'all'),
-                ),
-                const SizedBox(height: 14),
-                DropdownButtonFormField<String>(
+                )),
+                const SizedBox(width: 10),
+                Expanded(child: DropdownButtonFormField<String>(
+                  style: const TextStyle(fontSize: 12, color: programText),
                   key: ValueKey('exam-$_exam'),
                   initialValue: _exam,
                   isExpanded: true,
-                  hint: Text(l.catalogAllTests),
+                  hint: Text(l.catalogAllTests, maxLines: 1, overflow: TextOverflow.ellipsis),
                   decoration: _filterDecoration(l.catalogExam, Icons.assignment_outlined),
                   items: [
-                    DropdownMenuItem(value: null, child: Text(l.catalogAllTests)),
+                    DropdownMenuItem(value: null, child: Text(l.catalogAllTests, maxLines: 1, overflow: TextOverflow.ellipsis)),
                     for (final code in exams)
                       DropdownMenuItem(
                         value: code,
-                        child: Text(programExam(context, code), maxLines: 2,
+                        child: Text(programExam(context, code), maxLines: 1,
                           overflow: TextOverflow.ellipsis),
                       ),
                   ],
                   onChanged: (value) => setState(() => _exam = value),
-                ),
+                )),
+                ]),
               ]),
             )),
             const SizedBox(height: 18),
@@ -245,7 +260,7 @@ class _ProgramCard extends StatelessWidget {
         ));
       },
       child: Padding(
-        padding: const EdgeInsets.all(18),
+        padding: const EdgeInsets.all(14),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Row(children: [
             const Icon(Icons.school_outlined, color: AppColors.primary, size: 22),
@@ -255,21 +270,17 @@ class _ProgramCard extends StatelessWidget {
             ))),
             const Icon(Icons.arrow_forward_rounded, color: AppColors.primary, size: 19),
           ]),
-          const SizedBox(height: 12),
+          const SizedBox(height: 8),
           Text(program.name.isEmpty ? l.catalogAbout : program.name,
             maxLines: 2, overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontSize: 17, height: 1.3,
+            style: const TextStyle(fontSize: 15, height: 1.25,
               fontWeight: FontWeight.w700, color: programText)),
-          const SizedBox(height: 12),
-          Wrap(spacing: 8, runSpacing: 8, children: [
+          const SizedBox(height: 8),
+          Wrap(spacing: 6, runSpacing: 4, children: [
             ProgramBadge(programLevel(context, program.educationLevel)),
             if (program.languageTrack?.isNotEmpty == true) ProgramBadge(program.languageTrack!),
           ]),
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 14),
-            child: Divider(height: 1, color: programText.withValues(alpha: .07)),
-          ),
-          ProgramTuitionView(program: program, compact: true),
+
         ]),
       ),
     ));

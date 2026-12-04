@@ -241,6 +241,12 @@ class AppLocalizationsKk extends AppLocalizations {
   String get authUnknownDevice => 'Белгісіз құрылғы';
 
   @override
+  String get applicantApplicationsTab => 'Өтініштер';
+
+  @override
+  String get applicantApplicationsDevelopment => 'Әзірленуде';
+
+  @override
   String get universityAbout => 'Университет туралы';
 
   @override
@@ -281,6 +287,9 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get examInterview => 'Әңгімелесу';
+
+  @override
+  String get examInternal => 'Қабылдау емтиханы';
 
   @override
   String get subjectMathematics => 'Математика';
@@ -2760,6 +2769,9 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get acList => 'Тізім';
+
+  @override
+  String get acCalendar => 'Күнтізбе';
 
   @override
   String get acNoYears => 'Оқу жылдары қолжетімсіз';

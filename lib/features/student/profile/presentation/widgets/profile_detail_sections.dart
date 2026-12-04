@@ -79,10 +79,8 @@ class _ProfileDetailScaffold extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: AppColors.background,
-    appBar: AppBar(
+    appBar: UniversalAppBar(
       title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
-      backgroundColor: AppColors.background,
-      surfaceTintColor: Colors.transparent,
     ),
     body: ListView(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 110),
