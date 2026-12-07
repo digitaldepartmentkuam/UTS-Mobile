@@ -25,8 +25,16 @@ Map<String, dynamic> catalog() => {
           'minScorePaid': 50,
           'minScoreGrant': 55,
           'tuitions': [
-            {'enrollmentTypeName': 'Очная', 'amount': 500000, 'currency': 'KZT'},
-            {'enrollmentTypeName': 'Дистанционная', 'amount': 350000, 'currency': 'KZT'},
+            {
+              'enrollmentTypeName': 'Очная',
+              'amount': 500000,
+              'currency': 'KZT',
+            },
+            {
+              'enrollmentTypeName': 'Дистанционная',
+              'amount': 350000,
+              'currency': 'KZT',
+            },
           ],
         },
       ],
@@ -44,7 +52,11 @@ Map<String, dynamic> nestedCatalog() {
   final variant = (group['variants'] as List).single as Map<String, dynamic>;
   final admission = <String, dynamic>{};
   for (final key in [
-    'programID_Enc', 'examType', 'minScorePaid', 'minScoreGrant', 'tuitions',
+    'programID_Enc',
+    'examType',
+    'minScorePaid',
+    'minScoreGrant',
+    'tuitions',
   ]) {
     admission[key] = variant.remove(key);
   }
@@ -97,40 +109,50 @@ void main() {
     expect(program.tuitions, isEmpty);
   });
 
-  test('catalog preserves variant identity, inherited year and all tariffs', () {
-    final page = ProgramsPage.fromJson(catalog());
-    final program = page.items.single;
-    expect(program.id, 'Qp++W4G4nYoQeiHrWmlvtw==');
-    expect(program.academicYearId, 'year');
-    expect(program.educationLevel, 'bachelor');
-    expect(program.tuitions.map((t) => t.amount), [500000, 350000]);
-    expect(program.tuitions.first.enrollmentTypeName, 'Очная');
-    expect(program.minScoreGrant, 55);
-    expect(page.hasMore, isFalse);
-  });
+  test(
+    'catalog preserves variant identity, inherited year and all tariffs',
+    () {
+      final page = ProgramsPage.fromJson(catalog());
+      final program = page.items.single;
+      expect(program.id, 'Qp++W4G4nYoQeiHrWmlvtw==');
+      expect(program.academicYearId, 'year');
+      expect(program.educationLevel, 'bachelor');
+      expect(program.tuitions.map((t) => t.amount), [500000, 350000]);
+      expect(program.tuitions.first.enrollmentTypeName, 'Очная');
+      expect(program.minScoreGrant, 55);
+      expect(page.hasMore, isFalse);
+    },
+  );
 
-  testWidgets('search and details preserve catalog prices on a narrow screen', (tester) async {
+  testWidgets('search and details preserve catalog prices on a narrow screen', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(360, 900);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     final page = ProgramsPage.fromJson(nestedCatalog());
-    await tester.pumpWidget(ProviderScope(
-      overrides: [
-        programsProvider(1).overrideWith((ref) async => page),
-        catalogVariantProvider((course: page.items.single.courseId, year: page.items.single.academicYearId))
-            .overrideWith((ref) async => page.items.single),
-      ],
-      child: MaterialApp(
-        locale: const Locale('ru'),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: const ProgramsScreen(),
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          programsProvider(1).overrideWith((ref) async => page),
+          catalogVariantProvider((
+            course: page.items.single.courseId,
+            year: page.items.single.academicYearId,
+          )).overrideWith((ref) async => page.items.single),
+        ],
+        child: MaterialApp(
+          locale: const Locale('ru'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const ProgramsScreen(),
+        ),
       ),
-    ));
+    );
     await tester.pumpAndSettle();
-    expect(find.textContaining('500'), findsOneWidget);
-    expect(find.text('Очная'), findsOneWidget);
+    // Prices and study form are shown in details, keeping list cards compact.
+    expect(find.textContaining('500'), findsNothing);
+    expect(find.text('Очная'), findsNothing);
     expect(tester.takeException(), isNull);
 
     await tester.tap(find.byKey(const ValueKey('exam-null')));
@@ -158,23 +180,25 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('internal exam code is shown as an entrance exam', (tester) async {
+  testWidgets('internal exam code is shown as an entrance exam', (
+    tester,
+  ) async {
     final response = nestedCatalog();
     final group = (response['items'] as List).single as Map<String, dynamic>;
     final variant = (group['variants'] as List).single as Map<String, dynamic>;
     (variant['admission'] as Map<String, dynamic>)['examType'] = 'Internal';
     final page = ProgramsPage.fromJson(response);
-    await tester.pumpWidget(ProviderScope(
-      overrides: [
-        programsProvider(1).overrideWith((ref) async => page),
-      ],
-      child: MaterialApp(
-        locale: const Locale('ru'),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: const ProgramsScreen(),
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [programsProvider(1).overrideWith((ref) async => page)],
+        child: MaterialApp(
+          locale: const Locale('ru'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const ProgramsScreen(),
+        ),
       ),
-    ));
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('exam-null')));
     await tester.pumpAndSettle();

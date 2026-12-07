@@ -2957,4 +2957,19 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get acTermFilter => 'Семестр';
+
+  @override
+  String get contactsPlacesTitle => 'Наши корпуса';
+
+  @override
+  String get contactsPhonesTitle => 'Телефоны университета';
+
+  @override
+  String get contactsCall => 'Позвонить';
+
+  @override
+  String get contactsOpenMap => 'Открыть на карте';
+
+  @override
+  String get contactsOpenFailed => 'Не удалось открыть приложение';
 }

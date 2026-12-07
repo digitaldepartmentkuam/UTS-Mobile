@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+
+import 'auth_error_localization.dart';
 import '../../../shared/widgets/global_settings_button.dart';
 import '../../../shared/widgets/quick_settings_sheet.dart';
+
 import 'package:flutter_application_1/shared/widgets/universal_app_bar.dart';
 import 'package:flutter_application_1/app/app_navigator_observer.dart';
 import 'package:flutter_application_1/features/admissions/account/presentation/applicant_entry.dart';
@@ -8,7 +11,6 @@ import 'package:flutter_application_1/features/auth/application/auth_controller.
 import 'package:flutter_application_1/features/auth/presentation/student_home_screen.dart';
 import 'package:flutter_application_1/l10n/localization_extensions.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key, this.restoreSession = true});
@@ -28,7 +30,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted && widget.restoreSession) ref.read(authStateProvider.notifier).checkSession();
+      if (mounted && widget.restoreSession) {
+        ref.read(authStateProvider.notifier).checkSession();
+      }
     });
   }
 
@@ -40,6 +44,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   }
 
   Future<void> _submit() async {
+    final current = ref.read(authStateProvider);
+    if (current.retryAt?.isAfter(DateTime.now().toUtc()) == true ||
+        current.status == AuthStatus.syncingProfile) {
+      return;
+    }
     if (!(_formKey.currentState?.validate() ?? false)) return;
 
     if (ref.read(authStateProvider).status == AuthStatus.loggingIn) {
@@ -80,11 +89,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   }
 
   void _openApplicant() {
-    Navigator.of(context)
-        .push(MaterialPageRoute<void>(
-          settings: const RouteSettings(name: admissionsHomeRouteName),
-          builder: (_) => const ApplicantEntry(),
-        ));
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        settings: const RouteSettings(name: admissionsHomeRouteName),
+        builder: (_) => const ApplicantEntry(),
+      ),
+    );
   }
 
   String _errorText(AuthMessage? message) {
@@ -111,6 +121,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     };
   }
 
+  Widget _retryNotice(DateTime until) => AuthRetryNotice(
+    key: ValueKey(until),
+    until: until,
+    onExpired: () {
+      if (mounted) setState(() {});
+    },
+  );
+
   @override
   Widget build(BuildContext context) {
     ref.listen<AuthState>(authStateProvider, (previous, next) {
@@ -128,6 +146,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final loading =
         authState.status == AuthStatus.loggingIn ||
         authState.status == AuthStatus.syncingProfile;
+    final waiting = authState.retryAt?.isAfter(DateTime.now().toUtc()) == true;
     final profileSyncFailed = authState.status == AuthStatus.profileSyncFailed;
     final showApplicant =
         authState.status != AuthStatus.checkingSession &&
@@ -184,10 +203,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                 l10n.authProfileSyncUnavailable,
                                 textAlign: TextAlign.center,
                               ),
+                              if (authState.retryAt case final until?)
+                                _retryNotice(until),
                               const SizedBox(height: 24),
                               FilledButton(
                                 key: const Key('auth-profile-sync-retry'),
-                                onPressed: _retryProfileSync,
+                                onPressed: waiting ? null : _retryProfileSync,
                                 child: Text(l10n.retry),
                               ),
                               const SizedBox(height: 8),
@@ -230,7 +251,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                   decoration: InputDecoration(
                                     labelText: l10n.studentUiUsername,
                                     border: const OutlineInputBorder(),
-                                    prefixIcon: const Icon(Icons.person_outline),
+                                    prefixIcon: const Icon(
+                                      Icons.person_outline,
+                                    ),
                                   ),
                                   validator: (value) =>
                                       value?.trim().isEmpty ?? true
@@ -286,10 +309,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                     ),
                                   ),
                                 ],
+                                if (authState.retryAt case final until?)
+                                  _retryNotice(until),
                                 const SizedBox(height: 24),
                                 FilledButton(
                                   key: const Key('auth-login-button'),
-                                  onPressed: loading ? null : _submit,
+                                  onPressed: loading || waiting
+                                      ? null
+                                      : _submit,
                                   child: loading
                                       ? const SizedBox.square(
                                           dimension: 20,
@@ -306,12 +333,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                         AuthMessage.notStudent) ...[
                                   const SizedBox(height: 8),
                                   TextButton(
-                                    onPressed: loading
+                                    onPressed: loading || waiting
                                         ? null
                                         : () => ref
                                               .read(authStateProvider.notifier)
                                               .checkSession(),
-                                    child: Text(l10n.studentUiRetrySessionCheck),
+                                    child: Text(
+                                      l10n.studentUiRetrySessionCheck,
+                                    ),
                                   ),
                                 ],
                               ],

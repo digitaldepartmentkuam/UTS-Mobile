@@ -2929,4 +2929,19 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get acTermFilter => 'Семестр';
+
+  @override
+  String get contactsPlacesTitle => 'Біздің ғимараттар';
+
+  @override
+  String get contactsPhonesTitle => 'Университет телефондары';
+
+  @override
+  String get contactsCall => 'Қоңырау шалу';
+
+  @override
+  String get contactsOpenMap => 'Картадан ашу';
+
+  @override
+  String get contactsOpenFailed => 'Қолданбаны ашу мүмкін болмады';
 }

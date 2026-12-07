@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../../../../shared/widgets/floating_glass_dock.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_application_1/shared/widgets/universal_app_bar.dart';
 
@@ -30,7 +33,12 @@ class MobileSessionsScreen extends ConsumerWidget {
         data: (items) => RefreshIndicator(
           onRefresh: () async => ref.refresh(mobileSessionsProvider.future),
           child: ListView(
-            padding: const EdgeInsets.all(16),
+            padding: EdgeInsets.fromLTRB(
+              16,
+              16,
+              16,
+              FloatingGlassDock.clearance(context),
+            ),
             children: [
               if (items.isEmpty)
                 Padding(

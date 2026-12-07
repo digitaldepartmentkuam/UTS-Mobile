@@ -82,6 +82,25 @@ void _expectDockReachable() {
   );
 }
 
+Future<void> _openProfileSection(WidgetTester tester, String key) async {
+  final section = find.byKey(Key(key));
+  await tester.scrollUntilVisible(
+    section,
+    220,
+    scrollable: find
+        .descendant(
+          of: find.byType(StudentProfileScreen),
+          matching: find.byType(Scrollable),
+        )
+        .first,
+  );
+  await tester.pumpAndSettle();
+  await tester.tap(
+    find.descendant(of: section, matching: find.byType(InkWell)).first,
+  );
+  await tester.pumpAndSettle();
+}
+
 Future<void> _openScheduleFromMore(WidgetTester tester) async {
   await _revealDock(tester);
   await tester.tap(find.byKey(const Key('student-tab-more')));
@@ -356,17 +375,12 @@ void main() {
           });
           await tester.tap(find.byKey(const Key('student-tab-profile')));
           await tester.pumpAndSettle();
-          if (action != 'current') {
-            await tester.tap(
-              find
-                  .descendant(
-                    of: find.byKey(const Key('profile-section-security')),
-                    matching: find.byType(InkWell),
-                  )
-                  .first,
-            );
-            await tester.pumpAndSettle();
-          }
+          await _openProfileSection(
+            tester,
+            action == 'current'
+                ? 'profile-section-settings'
+                : 'profile-section-security',
+          );
           await tester.drag(find.byType(ListView).last, const Offset(0, -650));
           await tester.pumpAndSettle();
           if (action != 'current') {
@@ -631,7 +645,7 @@ void main() {
     expect(find.byKey(const Key('dashboard-schedule-service')), findsOneWidget);
   });
 
-  testWidgets('profile groups start closed and reveal their actions', (
+  testWidgets('personal section starts open; settings reveal their actions', (
     tester,
   ) async {
     final (container, _, _, _) = await _pumpShell(tester);
@@ -642,15 +656,7 @@ void main() {
       find.byKey(const Key('profile-language')).hitTestable(),
       findsNothing,
     );
-    await tester.tap(
-      find
-          .descendant(
-            of: find.byKey(const Key('profile-section-settings')),
-            matching: find.byType(InkWell),
-          )
-          .first,
-    );
-    await tester.pumpAndSettle();
+    await _openProfileSection(tester, 'profile-section-settings');
     expect(
       find.byKey(const Key('profile-language')).hitTestable(),
       findsOneWidget,
@@ -665,15 +671,7 @@ void main() {
     expect(find.byType(GlobalSettingsButton), findsNothing);
     await tester.tap(find.byKey(const Key('student-tab-profile')));
     await tester.pumpAndSettle();
-    await tester.tap(
-      find
-          .descendant(
-            of: find.byKey(const Key('profile-section-settings')),
-            matching: find.byType(InkWell),
-          )
-          .first,
-    );
-    await tester.pumpAndSettle();
+    await _openProfileSection(tester, 'profile-section-settings');
     await tester.scrollUntilVisible(
       find.byKey(const Key('profile-language')),
       300,
@@ -852,6 +850,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('student-tab-profile')));
     await tester.pumpAndSettle();
+    await _openProfileSection(tester, 'profile-section-settings');
     await tester.scrollUntilVisible(
       find.byKey(const Key('profile-logout-button')),
       250,

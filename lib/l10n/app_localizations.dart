@@ -5415,6 +5415,36 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Семестр'**
   String get acTermFilter;
+
+  /// No description provided for @contactsPlacesTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Наши корпуса'**
+  String get contactsPlacesTitle;
+
+  /// No description provided for @contactsPhonesTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Телефоны университета'**
+  String get contactsPhonesTitle;
+
+  /// No description provided for @contactsCall.
+  ///
+  /// In ru, this message translates to:
+  /// **'Позвонить'**
+  String get contactsCall;
+
+  /// No description provided for @contactsOpenMap.
+  ///
+  /// In ru, this message translates to:
+  /// **'Открыть на карте'**
+  String get contactsOpenMap;
+
+  /// No description provided for @contactsOpenFailed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось открыть приложение'**
+  String get contactsOpenFailed;
 }
 
 class _AppLocalizationsDelegate

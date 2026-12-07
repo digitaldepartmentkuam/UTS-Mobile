@@ -1,4 +1,6 @@
 import 'package:flutter/widgets.dart';
+import 'package:flutter_application_1/features/admissions/faq/application/faq_providers.dart';
+import 'package:flutter_application_1/features/admissions/faq/presentation/faq_screen.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_application_1/app/app.dart';
@@ -10,6 +12,7 @@ import 'package:flutter_application_1/features/admissions/account/domain/applica
 import 'package:flutter_application_1/features/admissions/content/application/public_content_providers.dart';
 import 'package:flutter_application_1/features/admissions/content/domain/public_content.dart';
 import 'package:flutter_application_1/features/app_lock/application/app_lock_providers.dart';
+
 import 'app_lock/lock_fixture.dart';
 
 class _NoApplicantAccount extends ApplicantAccountController {
@@ -46,6 +49,7 @@ class _RussianLocaleNotifier extends LocaleNotifier {
 Widget _testApp() => ProviderScope(
   overrides: [
     localeProvider.overrideWith(_RussianLocaleNotifier.new),
+    faqProvider.overrideWith((ref) async => []),
     authStateProvider.overrideWith(_UnauthenticatedAuth.new),
     applicantAccountProvider.overrideWith(_NoApplicantAccount.new),
     publicContentRepositoryProvider.overrideWithValue(_HomeCarousel()),
@@ -66,6 +70,45 @@ void main() {
     expect(find.text('Абитуриент'), findsNothing);
     expect(find.text('Студент'), findsNothing);
   });
+
+  testWidgets(
+    'admissions nested Back preserves shell; home Back exits to login',
+    (tester) async {
+      await tester.pumpWidget(_testApp());
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('auth-applicant-button')));
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.text('Частые вопросы'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.drag(find.byType(Scrollable).first, const Offset(0, -160));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Частые вопросы').hitTestable());
+      await tester.pumpAndSettle();
+      expect(find.byType(FaqScreen), findsOneWidget);
+      expect(
+        find.byKey(const Key('admissions-navigation-bar')).hitTestable(),
+        findsOneWidget,
+      );
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byType(FaqScreen), findsNothing);
+      expect(
+        find.byKey(const Key('admissions-navigation-bar')),
+        findsOneWidget,
+      );
+      await tester.tap(find.byKey(const Key('universal-header-back')));
+      await tester.pumpAndSettle();
+      expect(find.byType(LoginScreen), findsOneWidget);
+      await tester.tap(find.byKey(const Key('auth-applicant-button')));
+      await tester.pumpAndSettle();
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byType(LoginScreen), findsOneWidget);
+    },
+  );
 
   testWidgets('Applicant navigation works', (WidgetTester tester) async {
     await tester.pumpWidget(_testApp());
@@ -94,8 +137,9 @@ void main() {
     expect(find.byKey(const Key('applicant-last-name')), findsNothing);
     expect(find.byType(LoginScreen), findsNothing);
 
-    final context = tester.element(find.text('Образовательные программы'));
-    Navigator.of(context).pop();
+    // The home header exits the outer admissions route; nested Navigator.pop
+    // would only address its first route.
+    await tester.tap(find.byKey(const Key('universal-header-back')));
     await tester.pumpAndSettle();
 
     expect(find.byType(LoginScreen), findsOneWidget);

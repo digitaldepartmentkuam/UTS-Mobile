@@ -1,7 +1,11 @@
+import '../../../../l10n/localization_extensions.dart';
+import '../../../../shared/widgets/student_glass_card.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_application_1/shared/widgets/universal_app_bar.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
+
 import '../../programs/presentation/admissions_error.dart';
 
 import 'package:flutter_application_1/core/constants/app_colors.dart';
@@ -19,9 +23,9 @@ class ContactsScreen extends ConsumerWidget {
       if (!opened) throw Exception('Не удалось открыть ссылку');
     } catch (_) {
       if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Не удалось открыть приложение')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(context.l10n.contactsOpenFailed)));
     }
   }
 
@@ -29,7 +33,7 @@ class ContactsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final contacts = ref.watch(campusContactsProvider);
     return Scaffold(
-      appBar: const UniversalAppBar(title: Text('Контакты')),
+      appBar: UniversalAppBar(title: Text(context.l10n.contactsTitle)),
       body: SafeArea(
         child: contacts.when(
           loading: () => const Center(child: CircularProgressIndicator()),
@@ -41,7 +45,7 @@ class ContactsScreen extends ConsumerWidget {
                 const SizedBox(height: 12),
                 FilledButton(
                   onPressed: () => ref.invalidate(campusContactsProvider),
-                  child: const Text('Повторить'),
+                  child: Text(context.l10n.retry),
                 ),
               ],
             ),
@@ -64,14 +68,15 @@ class ContactsScreen extends ConsumerWidget {
               const SizedBox(height: 24),
             ],
             Text(
-              'Наши корпуса',
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+              context.l10n.contactsPlacesTitle,
+              style: Theme.of(context).textTheme.titleLarge
+                  ?.copyWith(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 12),
             for (final place in data.places) _place(context, place),
             if (data.phones.isNotEmpty) ...[
               const SizedBox(height: 16),
-              _phones(data.phones),
+              _phones(context, data.phones),
             ],
           ],
         ),
@@ -82,21 +87,38 @@ class ContactsScreen extends ConsumerWidget {
   Widget _callCenter(BuildContext context, CampusCallCenter callCenter) {
     return Container(
       padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(color: _blue, borderRadius: BorderRadius.circular(20)),
+      decoration: BoxDecoration(
+        color: _blue,
+        borderRadius: BorderRadius.circular(20),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Icon(Icons.support_agent, color: Colors.white, size: 36),
           const SizedBox(height: 12),
-          Text(callCenter.title, style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.bold)),
+          Text(
+            callCenter.title,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 22,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
           const SizedBox(height: 8),
-          Text(callCenter.phone, style: const TextStyle(color: Colors.white, fontSize: 18)),
+          Text(
+            callCenter.phone,
+            style: const TextStyle(color: Colors.white, fontSize: 18),
+          ),
           const SizedBox(height: 16),
           FilledButton.icon(
-            onPressed: () => _openUrl(context, Uri(scheme: 'tel', path: callCenter.dial)),
-            style: FilledButton.styleFrom(backgroundColor: Colors.white, foregroundColor: _blue),
+            onPressed: () =>
+                _openUrl(context, Uri(scheme: 'tel', path: callCenter.dial)),
+            style: FilledButton.styleFrom(
+              backgroundColor: Colors.white,
+              foregroundColor: _blue,
+            ),
             icon: const Icon(Icons.phone),
-            label: const Text('Позвонить'),
+            label: Text(context.l10n.contactsCall),
           ),
         ],
       ),
@@ -104,31 +126,52 @@ class ContactsScreen extends ConsumerWidget {
   }
 
   Widget _place(BuildContext context, CampusPlace place) {
-    return Card(
+    return StudentGlassCard(
       margin: const EdgeInsets.only(bottom: 12),
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(children: [
-              const Icon(Icons.apartment_outlined, color: _blue),
-              const SizedBox(width: 10),
-              Expanded(child: Text(place.title, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16))),
-            ]),
+            Row(
+              children: [
+                const Icon(Icons.apartment_outlined, color: _blue),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    place.title,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 16,
+                    ),
+                  ),
+                ),
+              ],
+            ),
             const SizedBox(height: 12),
             Text(place.address),
             if (place.description != null && place.description!.isNotEmpty) ...[
               const SizedBox(height: 6),
-              Text(place.description!, style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant)),
+              Text(
+                place.description!,
+                style: TextStyle(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
+              ),
             ],
             const SizedBox(height: 12),
             Align(
               alignment: Alignment.centerRight,
               child: TextButton.icon(
-                onPressed: () => _openUrl(context, Uri.https('www.google.com', '/maps/search/', {'api': '1', 'query': place.mapQuery})),
+                onPressed: () => _openUrl(
+                  context,
+                  Uri.https('www.google.com', '/maps/search/', {
+                    'api': '1',
+                    'query': place.mapQuery,
+                  }),
+                ),
                 icon: const Icon(Icons.map_outlined),
-                label: const Text('Открыть на карте'),
+                label: Text(context.l10n.contactsOpenMap),
               ),
             ),
           ],
@@ -137,14 +180,17 @@ class ContactsScreen extends ConsumerWidget {
     );
   }
 
-  Widget _phones(List<String> phones) {
-    return Card(
+  Widget _phones(BuildContext context, List<String> phones) {
+    return StudentGlassCard(
       child: Padding(
         padding: const EdgeInsets.all(20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Телефоны университета', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            Text(
+              context.l10n.contactsPhonesTitle,
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 12),
             for (final phone in phones) Text(phone),
           ],

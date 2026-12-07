@@ -949,5 +949,10 @@
   "acLoading": "Күнтізбе жүктелуде",
   "acLegend": "Кезең түрлері",
   "acTypeFilter": "Кезең түрі",
-  "acTermFilter": "Семестр"
+  "acTermFilter": "Семестр",
+  "contactsPlacesTitle": "Біздің ғимараттар",
+  "contactsPhonesTitle": "Университет телефондары",
+  "contactsCall": "Қоңырау шалу",
+  "contactsOpenMap": "Картадан ашу",
+  "contactsOpenFailed": "Қолданбаны ашу мүмкін болмады"
 }

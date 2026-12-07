@@ -2957,4 +2957,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get acTermFilter => 'Semester';
+
+  @override
+  String get contactsPlacesTitle => 'Our campuses';
+
+  @override
+  String get contactsPhonesTitle => 'University phone numbers';
+
+  @override
+  String get contactsCall => 'Call';
+
+  @override
+  String get contactsOpenMap => 'Open map';
+
+  @override
+  String get contactsOpenFailed => 'Could not open the application';
 }

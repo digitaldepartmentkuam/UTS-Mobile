@@ -479,19 +479,22 @@ class _FloatingGlassDockState extends State<FloatingGlassDock> {
                       ),
                       const SizedBox(height: 4),
                       SizedBox(
-                        height: 12,
-                        child: Text(
-                          tab.label,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontFamily: 'Geist',
-                            fontFamilyFallback: const ['Inter', 'Arial'],
-                            fontSize: 10,
-                            height: 1.2,
-                            fontWeight: FontWeight.w600,
-                            color: color,
+                        height: 16,
+                        child: MediaQuery.withClampedTextScaling(
+                          maxScaleFactor: 1.3,
+                          child: Text(
+                            tab.label,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontFamily: 'Geist',
+                              fontFamilyFallback: const ['Inter', 'Arial'],
+                              fontSize: 10,
+                              height: 1.2,
+                              fontWeight: FontWeight.w600,
+                              color: color,
+                            ),
                           ),
                         ),
                       ),

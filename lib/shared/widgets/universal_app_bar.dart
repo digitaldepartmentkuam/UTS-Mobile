@@ -24,8 +24,8 @@ class UniversalAppBar extends ConsumerWidget implements PreferredSizeWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final auth = ref.watch(authStateProvider);
-    final isStudent = auth.status == AuthStatus.authenticated &&
-        auth.user?.isStudent == true;
+    final isStudent =
+        auth.status == AuthStatus.authenticated && auth.user?.isStudent == true;
     final locale = Localizations.localeOf(context).languageCode;
     final backLabel = switch (locale) {
       'kk' => 'Артқа',
@@ -48,11 +48,13 @@ class UniversalAppBar extends ConsumerWidget implements PreferredSizeWidget {
       centerTitle: true,
       titleSpacing: 0,
       toolbarHeight: toolbarHeight,
-      title: title,
-      titleTextStyle: Theme.of(context).textTheme.titleMedium?.copyWith(
-        color: AppColors.text,
-        fontWeight: FontWeight.w800,
+      title: DefaultTextStyle.merge(
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        child: title,
       ),
+      titleTextStyle: Theme.of(context).textTheme.titleMedium
+          ?.copyWith(color: AppColors.text, fontWeight: FontWeight.w800),
       backgroundColor: AppColors.background.withValues(alpha: .80),
       surfaceTintColor: Colors.transparent,
       elevation: 0,
@@ -70,22 +72,25 @@ class UniversalAppBar extends ConsumerWidget implements PreferredSizeWidget {
           ),
         ),
       ),
-      leading: Builder(builder: (buttonContext) {
-        if (onBack == null && !Navigator.of(buttonContext).canPop()) {
-          return const SizedBox.shrink();
-        }
-        return Padding(
-          padding: const EdgeInsets.only(left: 12),
-          child: Center(
-            child: _HeaderAction(
-              key: const Key('universal-header-back'),
-              icon: Icons.arrow_back_ios_new_rounded,
-              tooltip: backLabel,
-              onPressed: onBack ?? () => Navigator.of(buttonContext).maybePop(),
+      leading: Builder(
+        builder: (buttonContext) {
+          if (onBack == null && !Navigator.of(buttonContext).canPop()) {
+            return const SizedBox.shrink();
+          }
+          return Padding(
+            padding: const EdgeInsets.only(left: 12),
+            child: Center(
+              child: _HeaderAction(
+                key: const Key('universal-header-back'),
+                icon: Icons.arrow_back_ios_new_rounded,
+                tooltip: backLabel,
+                onPressed:
+                    onBack ?? () => Navigator.of(buttonContext).maybePop(),
+              ),
             ),
-          ),
-        );
-      }),
+          );
+        },
+      ),
       actions: [
         ...actions,
         if (isStudent)
@@ -114,8 +119,12 @@ class UniversalAppBar extends ConsumerWidget implements PreferredSizeWidget {
 }
 
 class _HeaderAction extends StatelessWidget {
-  const _HeaderAction({super.key, required this.icon,
-    required this.tooltip, required this.onPressed});
+  const _HeaderAction({
+    super.key,
+    required this.icon,
+    required this.tooltip,
+    required this.onPressed,
+  });
 
   final IconData icon;
   final String tooltip;
@@ -132,8 +141,8 @@ class _HeaderAction extends StatelessWidget {
       borderRadius: BorderRadius.circular(14),
       onTap: onPressed,
       child: SizedBox(
-        width: 38,
-        height: 38,
+        width: 48,
+        height: 48,
         child: Tooltip(
           message: tooltip,
           child: Icon(icon, color: AppColors.primary, size: 20),

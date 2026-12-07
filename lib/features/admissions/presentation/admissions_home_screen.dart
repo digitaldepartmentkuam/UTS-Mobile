@@ -81,8 +81,16 @@ class _AdmissionsHomeScreenState extends State<AdmissionsHomeScreen> {
       ),
       _Section(
         section: AdmissionsSection.faq,
-        title: 'Частые вопросы',
-        subtitle: 'Ответы о поступлении',
+        title: switch (Localizations.localeOf(context).languageCode) {
+          'kk' => 'Жиі қойылатын сұрақтар',
+          'en' => 'Frequently asked questions',
+          _ => 'Частые вопросы',
+        },
+        subtitle: switch (Localizations.localeOf(context).languageCode) {
+          'kk' => 'Оқуға түсу туралы жауаптар',
+          'en' => 'Answers about admission',
+          _ => 'Ответы о поступлении',
+        },
         icon: Icons.help_outline_rounded,
       ),
     ];
@@ -98,76 +106,95 @@ class _AdmissionsHomeScreenState extends State<AdmissionsHomeScreen> {
                 child: NavigatorPopHandler<Object?>(
                   onPopWithResult: (_) => _navigatorKey.currentState?.pop(),
                   child: Navigator(
-                  key: _navigatorKey,
-                  onGenerateRoute: (_) => MaterialPageRoute<void>(
-                    builder: (context) => Scaffold(
-                      backgroundColor: AppColors.background,
-                      appBar: UniversalAppBar(title: Text(l10n.applicant)),
-                      body: ValueListenableBuilder<int>(
-                        valueListenable: _tab,
-                        builder: (context, index, _) => IndexedStack(
-                  index: index,
-                  children: [
-                    SafeArea(
-                      child: ListView(
-                        key: const PageStorageKey('admissions-home-scroll'),
-                        padding: const EdgeInsets.fromLTRB(
-                          20,
-                          4,
-                          20,
-                          28 + FloatingGlassDock.barHeight + 10,
+                    key: _navigatorKey,
+                    onGenerateRoute: (_) => MaterialPageRoute<void>(
+                      builder: (context) => Scaffold(
+                        backgroundColor: AppColors.background,
+                        appBar: UniversalAppBar(
+                          title: Text(l10n.applicant),
+                          // This State's context belongs to the outer login route.
+                          onBack: () => Navigator.of(this.context).maybePop(),
                         ),
-                        children: [
-                          Text(
-                            l10n.admissionSection,
-                            style: Theme.of(context).textTheme.titleMedium
-                                ?.copyWith(fontWeight: FontWeight.w700),
-                          ),
-                          const SizedBox(height: 12),
-                          for (final section in sections) ...[
-                            StudentGlassCard(
-                              child: ListTile(
-                                leading: Icon(section.icon),
-                                title: Text(section.title),
-                                subtitle: Text(section.subtitle),
-                                trailing: const Icon(Icons.chevron_right),
-                                onTap: () => _openSection(context, section),
+                        body: ValueListenableBuilder<int>(
+                          valueListenable: _tab,
+                          builder: (context, index, _) => IndexedStack(
+                            index: index,
+                            children: [
+                              SafeArea(
+                                child: ListView(
+                                  key: const PageStorageKey(
+                                    'admissions-home-scroll',
+                                  ),
+                                  padding: const EdgeInsets.fromLTRB(
+                                    20,
+                                    4,
+                                    20,
+                                    28 + FloatingGlassDock.barHeight + 10,
+                                  ),
+                                  children: [
+                                    Text(
+                                      l10n.admissionSection,
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .titleMedium
+                                          ?.copyWith(
+                                            fontWeight: FontWeight.w700,
+                                          ),
+                                    ),
+                                    const SizedBox(height: 12),
+                                    for (final section in sections) ...[
+                                      StudentGlassCard(
+                                        child: ListTile(
+                                          leading: Icon(section.icon),
+                                          title: Text(section.title),
+                                          subtitle: Text(section.subtitle),
+                                          trailing: const Icon(
+                                            Icons.chevron_right,
+                                          ),
+                                          onTap: () =>
+                                              _openSection(context, section),
+                                        ),
+                                      ),
+                                      const SizedBox(height: 10),
+                                    ],
+                                    const SizedBox(height: 8),
+                                    Text(
+                                      l10n.admissionInfo,
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .bodyMedium
+                                          ?.copyWith(
+                                            color: AppColors.primaryText,
+                                          ),
+                                    ),
+                                  ],
+                                ),
                               ),
-                            ),
-                            const SizedBox(height: 10),
-                          ],
-                          const SizedBox(height: 8),
-                          Text(
-                            l10n.admissionInfo,
-                            style: Theme.of(context).textTheme.bodyMedium
-                                ?.copyWith(color: AppColors.primaryText),
+                              SafeArea(
+                                child: Padding(
+                                  padding: const EdgeInsets.fromLTRB(
+                                    24,
+                                    24,
+                                    24,
+                                    24 + FloatingGlassDock.barHeight + 10,
+                                  ),
+                                  child: Center(
+                                    child: Text(
+                                      l10n.applicantApplicationsDevelopment,
+                                      textAlign: TextAlign.center,
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .titleMedium,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
-                        ],
-                      ),
-                    ),
-                    SafeArea(
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(
-                          24,
-                          24,
-                          24,
-                          24 + FloatingGlassDock.barHeight + 10,
-                        ),
-                        child: Center(
-                          child: Text(
-                            l10n.applicantApplicationsDevelopment,
-                            textAlign: TextAlign.center,
-                            style: Theme.of(context).textTheme.titleMedium,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
                         ),
                       ),
                     ),
                   ),
-                ),
                 ),
               ),
               Positioned(
@@ -178,35 +205,32 @@ class _AdmissionsHomeScreenState extends State<AdmissionsHomeScreen> {
                   heightFactor: 1,
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 480),
-                          child: FloatingGlassDock(
-                            key: const Key('admissions-navigation-bar'),
-                            tabs: [
-                              GlassDockTab(
-                                label: l10n.studentHomeTab,
-                                semanticsKey: const Key('admissions-tab-home'),
-                                icon: (color, _) => Icon(
-                                  Icons.home_outlined,
-                                  size: 22,
-                                  color: color,
-                                ),
-                              ),
-                              GlassDockTab(
-                                label: l10n.applicantApplicationsTab,
-                                semanticsKey: const Key(
-                                  'admissions-tab-applications',
-                                ),
-                                icon: (color, _) => Icon(
-                                  Icons.description_outlined,
-                                  size: 22,
-                                  color: color,
-                                ),
-                              ),
-                            ],
-                            selectedIndex: _selectedTab,
-                            onSelected: _selectTab,
+                    child: FloatingGlassDock(
+                      key: const Key('admissions-navigation-bar'),
+                      tabs: [
+                        GlassDockTab(
+                          label: l10n.studentHomeTab,
+                          semanticsKey: const Key('admissions-tab-home'),
+                          icon: (color, _) =>
+                              Icon(Icons.home_outlined, size: 22, color: color),
+                        ),
+                        GlassDockTab(
+                          label: l10n.applicantApplicationsTab,
+                          semanticsKey: const Key(
+                            'admissions-tab-applications',
+                          ),
+                          icon: (color, _) => Icon(
+                            Icons.description_outlined,
+                            size: 22,
+                            color: color,
                           ),
                         ),
+                      ],
+                      selectedIndex: _selectedTab,
+                      onSelected: _selectTab,
+                    ),
                   ),
+                ),
               ),
             ],
           );
@@ -225,8 +249,9 @@ class _AdmissionsHomeScreenState extends State<AdmissionsHomeScreen> {
       AdmissionsSection.dormitory => null,
     };
     if (screen != null) {
-      _navigatorKey.currentState!
-          .push(MaterialPageRoute<void>(builder: (_) => screen));
+      _navigatorKey.currentState!.push(
+        MaterialPageRoute<void>(builder: (_) => screen),
+      );
       return;
     }
     final language = Localizations.localeOf(context).languageCode;

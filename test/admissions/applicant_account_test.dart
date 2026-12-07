@@ -187,7 +187,11 @@ void main() {
 
     expect(accounts.registerCalls, 0);
     expect(accounts.last, isNull);
-    expect(find.text('Регистрация временно недоступна.'), findsOneWidget);
+    final context = tester.element(find.byType(ApplicantSignupScreen));
+    expect(
+      find.text(AppLocalizations.of(context)!.applicantServerError),
+      findsOneWidget,
+    );
     expect(find.byType(ApplicantSignupScreen), findsOneWidget);
   });
 }

@@ -968,5 +968,10 @@
   "acLoading": "Загрузка календаря",
   "acLegend": "Типы периодов",
   "acTypeFilter": "Тип периода",
-  "acTermFilter": "Семестр"
+  "acTermFilter": "Семестр",
+  "contactsPlacesTitle": "Наши корпуса",
+  "contactsPhonesTitle": "Телефоны университета",
+  "contactsCall": "Позвонить",
+  "contactsOpenMap": "Открыть на карте",
+  "contactsOpenFailed": "Не удалось открыть приложение"
 }

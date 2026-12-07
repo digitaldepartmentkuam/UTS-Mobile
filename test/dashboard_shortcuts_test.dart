@@ -43,8 +43,10 @@ void main() {
     expect(find.byType(Dialog), findsOneWidget);
     expect(find.byType(BottomSheet), findsNothing);
     await tester.pump(const Duration(milliseconds: 400));
-    await tester.ensureVisible(find.widgetWithText(ListTile, 'Module 3'));
-    await tester.tap(find.widgetWithText(ListTile, 'Module 3'));
+    // Only the removed module is offered; already installed modules stay out.
+    expect(find.widgetWithText(ListTile, 'Module 3'), findsNothing);
+    await tester.ensureVisible(find.widgetWithText(ListTile, 'Module 0'));
+    await tester.tap(find.widgetWithText(ListTile, 'Module 0'));
     await tester.pump(const Duration(milliseconds: 400));
     await tester.pump(const Duration(milliseconds: 400));
     await tester.tap(find.text('Done'));
@@ -57,7 +59,7 @@ void main() {
     await tester.pumpWidget(app());
     await tester.pumpAndSettle();
     expect(
-      find.descendant(of: slot, matching: find.text('Module 3')),
+      find.descendant(of: slot, matching: find.text('Module 0')),
       findsOneWidget,
     );
     expect(tester.takeException(), isNull);

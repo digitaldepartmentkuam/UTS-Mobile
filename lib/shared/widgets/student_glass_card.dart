@@ -43,7 +43,8 @@ class StudentGlassCard extends StatelessWidget {
               child: const SizedBox.expand(),
             ),
           ),
-          DecoratedBox(
+          Container(
+            width: double.infinity,
             decoration: BoxDecoration(
               color: color ?? AppColors.glassSurface,
               borderRadius: _borderRadius,
