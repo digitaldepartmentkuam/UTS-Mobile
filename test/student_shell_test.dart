@@ -745,13 +745,16 @@ void main() {
         {0},
       );
 
+      expect(find.byKey(const Key('schedule-term-selector')), findsNothing);
       await tester.tap(find.byKey(const Key('schedule-next-week')));
       await tester.pumpAndSettle();
+      expect(find.byKey(const Key('schedule-term-selector')), findsNothing);
       await tester.drag(
         find.byKey(const ValueKey('schedule-content')),
         const Offset(0, -180),
       );
       await tester.pumpAndSettle();
+      await tester.ensureVisible(find.byKey(const Key('schedule-view-day')));
       await tester.tap(find.byKey(const Key('schedule-view-day')));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('schedule-day-0')));

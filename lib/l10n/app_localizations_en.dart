@@ -2972,4 +2972,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get contactsOpenFailed => 'Could not open the application';
+
+  @override
+  String get catalogShowFilters => 'Show filters';
+
+  @override
+  String get catalogHideFilters => 'Hide filters';
+
+  @override
+  String get scheduleSettingsTitle => 'Schedule settings';
+
+  @override
+  String get schedulePreviousWeek => 'Previous week';
+
+  @override
+  String get scheduleNextWeek => 'Next week';
 }

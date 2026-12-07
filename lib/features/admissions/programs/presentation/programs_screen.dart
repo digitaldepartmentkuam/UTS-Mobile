@@ -27,6 +27,7 @@ class _ProgramsScreenState extends ConsumerState<ProgramsScreen> {
   String _level = 'all';
   String? _exam;
   int _page = 1;
+  bool _filtersExpanded = false;
 
   @override
   void dispose() {
@@ -157,145 +158,180 @@ class _ProgramsScreenState extends ConsumerState<ProgramsScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          TextField(
-                            key: const Key('program-search'),
-                            controller: _search,
-                            textInputAction: TextInputAction.search,
-                            onChanged: (value) =>
-                                setState(() => _query = value.trim()),
-                            decoration: InputDecoration(
-                              isDense: true,
-                              contentPadding: const EdgeInsets.symmetric(
-                                horizontal: 12,
-                                vertical: 12,
-                              ),
-                              hintText: l.catalogSearch,
-                              hintStyle: const TextStyle(
-                                fontSize: 13,
-                                color: programSecondary,
-                              ),
-                              prefixIcon: const Icon(
-                                Icons.search_rounded,
-                                color: AppColors.primary,
-                              ),
-                              suffixIcon: _query.isEmpty
-                                  ? null
-                                  : IconButton(
-                                      tooltip: l.catalogClear,
-                                      icon: const Icon(Icons.close_rounded),
-                                      onPressed: () => setState(() {
-                                        _search.clear();
-                                        _query = '';
-                                      }),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: TextField(
+                                  key: const Key('program-search'),
+                                  controller: _search,
+                                  textInputAction: TextInputAction.search,
+                                  onChanged: (value) =>
+                                      setState(() => _query = value.trim()),
+                                  decoration: InputDecoration(
+                                    isDense: true,
+                                    contentPadding: const EdgeInsets.symmetric(
+                                      horizontal: 12,
+                                      vertical: 12,
                                     ),
-                              filled: true,
-                              fillColor: Colors.white.withValues(alpha: .6),
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(16),
-                                borderSide: BorderSide.none,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 10),
-                          LayoutBuilder(
-                            builder: (context, constraints) {
-                              final stacked =
-                                  constraints.maxWidth < 300 ||
-                                  MediaQuery.textScalerOf(context).scale(12) >
-                                      17;
-                              final fieldWidth = stacked
-                                  ? constraints.maxWidth
-                                  : (constraints.maxWidth - 10) / 2;
-                              return Wrap(
-                                spacing: 10,
-                                runSpacing: 12,
-                                children: [
-                                  SizedBox(
-                                    width: fieldWidth,
-                                    child: DropdownButtonFormField<String>(
-                                      style: const TextStyle(
-                                        fontSize: 12,
-                                        color: programText,
-                                      ),
-                                      key: ValueKey('level-$_level'),
-                                      initialValue: _level,
-                                      isExpanded: true,
-                                      decoration: _filterDecoration(
-                                        l.catalogLevel,
-                                        Icons.school_outlined,
-                                      ),
-                                      items: [
-                                        for (final value in [
-                                          'all',
-                                          'bachelor',
-                                          'master',
-                                          'doctorate',
-                                        ])
-                                          DropdownMenuItem(
-                                            value: value,
-                                            child: Text(
-                                              value == 'all'
-                                                  ? l.catalogAll
-                                                  : programLevel(
-                                                      context,
-                                                      value,
-                                                    ),
-                                              maxLines: 1,
-                                              overflow: TextOverflow.ellipsis,
+                                    hintText: l.catalogSearch,
+                                    hintStyle: const TextStyle(
+                                      fontSize: 13,
+                                      color: programSecondary,
+                                    ),
+                                    prefixIcon: const Icon(
+                                      Icons.search_rounded,
+                                      color: AppColors.primary,
+                                    ),
+                                    suffixIcon: _query.isEmpty
+                                        ? null
+                                        : IconButton(
+                                            tooltip: l.catalogClear,
+                                            icon: const Icon(
+                                              Icons.close_rounded,
                                             ),
+                                            onPressed: () => setState(() {
+                                              _search.clear();
+                                              _query = '';
+                                            }),
                                           ),
-                                      ],
-                                      onChanged: (value) => setState(
-                                        () => _level = value ?? 'all',
-                                      ),
+                                    filled: true,
+                                    fillColor: Colors.white.withValues(
+                                      alpha: .6,
+                                    ),
+                                    border: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(16),
+                                      borderSide: BorderSide.none,
                                     ),
                                   ),
-                                  SizedBox(
-                                    width: fieldWidth,
-                                    child: DropdownButtonFormField<String>(
-                                      style: const TextStyle(
-                                        fontSize: 12,
-                                        color: programText,
-                                      ),
-                                      key: ValueKey('exam-$_exam'),
-                                      initialValue: _exam,
-                                      isExpanded: true,
-                                      hint: Text(
-                                        l.catalogAllTests,
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                      ),
-                                      decoration: _filterDecoration(
-                                        l.catalogExam,
-                                        Icons.assignment_outlined,
-                                      ),
-                                      items: [
-                                        DropdownMenuItem(
-                                          value: null,
-                                          child: Text(
-                                            l.catalogAllTests,
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                          ),
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Semantics(
+                                expanded: _filtersExpanded,
+                                child: SizedBox.square(
+                                  dimension: 48,
+                                  child: IconButton.filledTonal(
+                                    key: const Key('program-filters-toggle'),
+                                    tooltip: _filtersExpanded
+                                        ? l.catalogHideFilters
+                                        : l.catalogShowFilters,
+                                    style: IconButton.styleFrom(
+                                      foregroundColor: AppColors.primary,
+                                      backgroundColor: AppColors.primary
+                                          .withValues(alpha: .08),
+                                    ),
+                                    onPressed: () => setState(
+                                      () =>
+                                          _filtersExpanded = !_filtersExpanded,
+                                    ),
+                                    icon: const Icon(Icons.tune_rounded),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          if (_filtersExpanded) ...[
+                            const SizedBox(height: 10),
+                            LayoutBuilder(
+                              builder: (context, constraints) {
+                                final stacked =
+                                    constraints.maxWidth < 300 ||
+                                    MediaQuery.textScalerOf(context).scale(12) >
+                                        17;
+                                final fieldWidth = stacked
+                                    ? constraints.maxWidth
+                                    : (constraints.maxWidth - 10) / 2;
+                                return Wrap(
+                                  spacing: 10,
+                                  runSpacing: 12,
+                                  children: [
+                                    SizedBox(
+                                      width: fieldWidth,
+                                      child: DropdownButtonFormField<String>(
+                                        style: const TextStyle(
+                                          fontSize: 12,
+                                          color: programText,
                                         ),
-                                        for (final code in exams)
+                                        key: ValueKey('level-$_level'),
+                                        initialValue: _level,
+                                        isExpanded: true,
+                                        decoration: _filterDecoration(
+                                          l.catalogLevel,
+                                          Icons.school_outlined,
+                                        ),
+                                        items: [
+                                          for (final value in [
+                                            'all',
+                                            'bachelor',
+                                            'master',
+                                            'doctorate',
+                                          ])
+                                            DropdownMenuItem(
+                                              value: value,
+                                              child: Text(
+                                                value == 'all'
+                                                    ? l.catalogAll
+                                                    : programLevel(
+                                                        context,
+                                                        value,
+                                                      ),
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                              ),
+                                            ),
+                                        ],
+                                        onChanged: (value) => setState(
+                                          () => _level = value ?? 'all',
+                                        ),
+                                      ),
+                                    ),
+                                    SizedBox(
+                                      width: fieldWidth,
+                                      child: DropdownButtonFormField<String>(
+                                        style: const TextStyle(
+                                          fontSize: 12,
+                                          color: programText,
+                                        ),
+                                        key: ValueKey('exam-$_exam'),
+                                        initialValue: _exam,
+                                        isExpanded: true,
+                                        hint: Text(
+                                          l.catalogAllTests,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                        decoration: _filterDecoration(
+                                          l.catalogExam,
+                                          Icons.assignment_outlined,
+                                        ),
+                                        items: [
                                           DropdownMenuItem(
-                                            value: code,
+                                            value: null,
                                             child: Text(
-                                              programExam(context, code),
+                                              l.catalogAllTests,
                                               maxLines: 1,
                                               overflow: TextOverflow.ellipsis,
                                             ),
                                           ),
-                                      ],
-                                      onChanged: (value) =>
-                                          setState(() => _exam = value),
+                                          for (final code in exams)
+                                            DropdownMenuItem(
+                                              value: code,
+                                              child: Text(
+                                                programExam(context, code),
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                              ),
+                                            ),
+                                        ],
+                                        onChanged: (value) =>
+                                            setState(() => _exam = value),
+                                      ),
                                     ),
-                                  ),
-                                ],
-                              );
-                            },
-                          ),
+                                  ],
+                                );
+                              },
+                            ),
+                          ],
                         ],
                       ),
                     ),

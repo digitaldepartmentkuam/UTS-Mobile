@@ -973,5 +973,10 @@
   "contactsPhonesTitle": "Телефоны университета",
   "contactsCall": "Позвонить",
   "contactsOpenMap": "Открыть на карте",
-  "contactsOpenFailed": "Не удалось открыть приложение"
+  "contactsOpenFailed": "Не удалось открыть приложение",
+  "catalogShowFilters": "Показать фильтры",
+  "catalogHideFilters": "Скрыть фильтры",
+  "scheduleSettingsTitle": "Настройки расписания",
+  "schedulePreviousWeek": "Предыдущая неделя",
+  "scheduleNextWeek": "Следующая неделя"
 }

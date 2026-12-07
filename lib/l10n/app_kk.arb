@@ -954,5 +954,10 @@
   "contactsPhonesTitle": "Университет телефондары",
   "contactsCall": "Қоңырау шалу",
   "contactsOpenMap": "Картадан ашу",
-  "contactsOpenFailed": "Қолданбаны ашу мүмкін болмады"
+  "contactsOpenFailed": "Қолданбаны ашу мүмкін болмады",
+  "catalogShowFilters": "Сүзгілерді көрсету",
+  "catalogHideFilters": "Сүзгілерді жасыру",
+  "scheduleSettingsTitle": "Сабақ кестесінің баптаулары",
+  "schedulePreviousWeek": "Алдыңғы апта",
+  "scheduleNextWeek": "Келесі апта"
 }

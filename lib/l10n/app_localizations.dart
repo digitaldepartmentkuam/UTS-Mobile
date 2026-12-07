@@ -5445,6 +5445,36 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Не удалось открыть приложение'**
   String get contactsOpenFailed;
+
+  /// No description provided for @catalogShowFilters.
+  ///
+  /// In ru, this message translates to:
+  /// **'Показать фильтры'**
+  String get catalogShowFilters;
+
+  /// No description provided for @catalogHideFilters.
+  ///
+  /// In ru, this message translates to:
+  /// **'Скрыть фильтры'**
+  String get catalogHideFilters;
+
+  /// No description provided for @scheduleSettingsTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Настройки расписания'**
+  String get scheduleSettingsTitle;
+
+  /// No description provided for @schedulePreviousWeek.
+  ///
+  /// In ru, this message translates to:
+  /// **'Предыдущая неделя'**
+  String get schedulePreviousWeek;
+
+  /// No description provided for @scheduleNextWeek.
+  ///
+  /// In ru, this message translates to:
+  /// **'Следующая неделя'**
+  String get scheduleNextWeek;
 }
 
 class _AppLocalizationsDelegate

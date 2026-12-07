@@ -2944,4 +2944,19 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get contactsOpenFailed => 'Қолданбаны ашу мүмкін болмады';
+
+  @override
+  String get catalogShowFilters => 'Сүзгілерді көрсету';
+
+  @override
+  String get catalogHideFilters => 'Сүзгілерді жасыру';
+
+  @override
+  String get scheduleSettingsTitle => 'Сабақ кестесінің баптаулары';
+
+  @override
+  String get schedulePreviousWeek => 'Алдыңғы апта';
+
+  @override
+  String get scheduleNextWeek => 'Келесі апта';
 }

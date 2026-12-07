@@ -155,11 +155,29 @@ void main() {
     expect(find.text('Очная'), findsNothing);
     expect(tester.takeException(), isNull);
 
+    final toggle = find.byKey(const Key('program-filters-toggle'));
+    expect(find.byKey(const ValueKey('exam-null')), findsNothing);
+    expect(
+      tester.getCenter(toggle).dx,
+      greaterThan(
+        tester.getRect(find.byKey(const Key('program-search'))).right,
+      ),
+    );
+    await tester.tap(toggle);
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('exam-null')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Единое национальное тестирование (ЕНТ)').last);
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('exam-ent')), findsOneWidget);
+    await tester.tap(toggle);
+    await tester.pumpAndSettle();
+    expect(find.byType(DropdownButtonFormField<String>), findsNothing);
+    await tester.tap(toggle);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('exam-ent')), findsOneWidget);
+    await tester.tap(toggle);
+    await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
 
     await tester.enterText(find.byKey(const Key('program-search')), 'missing');
@@ -199,6 +217,16 @@ void main() {
         ),
       ),
     );
+    await tester.pumpAndSettle();
+    final toggle = find.byKey(const Key('program-filters-toggle'));
+    expect(find.byKey(const ValueKey('exam-null')), findsNothing);
+    expect(
+      tester.getCenter(toggle).dx,
+      greaterThan(
+        tester.getRect(find.byKey(const Key('program-search'))).right,
+      ),
+    );
+    await tester.tap(toggle);
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('exam-null')));
     await tester.pumpAndSettle();

@@ -2972,4 +2972,19 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get contactsOpenFailed => 'Не удалось открыть приложение';
+
+  @override
+  String get catalogShowFilters => 'Показать фильтры';
+
+  @override
+  String get catalogHideFilters => 'Скрыть фильтры';
+
+  @override
+  String get scheduleSettingsTitle => 'Настройки расписания';
+
+  @override
+  String get schedulePreviousWeek => 'Предыдущая неделя';
+
+  @override
+  String get scheduleNextWeek => 'Следующая неделя';
 }

@@ -954,5 +954,10 @@
   "contactsPhonesTitle": "University phone numbers",
   "contactsCall": "Call",
   "contactsOpenMap": "Open map",
-  "contactsOpenFailed": "Could not open the application"
+  "contactsOpenFailed": "Could not open the application",
+  "catalogShowFilters": "Show filters",
+  "catalogHideFilters": "Hide filters",
+  "scheduleSettingsTitle": "Schedule settings",
+  "schedulePreviousWeek": "Previous week",
+  "scheduleNextWeek": "Next week"
 }
