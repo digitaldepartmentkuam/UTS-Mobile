@@ -1,7 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../domain/schedule_references.dart';
-import 'schedule_controller.dart';
+import '../domain/schedule_reference_repository.dart';
+import 'schedule_repository_providers.dart';
 
 final scheduleReferencesProvider =
     AsyncNotifierProvider<ScheduleReferencesController, ScheduleReferences>(
@@ -11,20 +12,30 @@ final scheduleReferencesProvider =
 
 class ScheduleReferencesController extends AsyncNotifier<ScheduleReferences> {
   @override
-  Future<ScheduleReferences> build() => _load();
-
-  Future<void> reload() async {
-    state = const AsyncLoading();
-    state = await AsyncValue.guard(_load);
+  Future<ScheduleReferences> build() {
+    final repository = ref.watch(scheduleReferenceRepositoryProvider);
+    return _load(repository);
   }
 
-  Future<ScheduleReferences> _load() async {
-    final repository = ref.read(scheduleRepositoryProvider);
+  Future<void> reload() async {
+    final current = state.value;
+    final repository = ref.read(scheduleReferenceRepositoryProvider);
+    if (current == null || current.failed.isEmpty) {
+      state = const AsyncLoading();
+      state = await AsyncValue.guard(() => _load(repository));
+      return;
+    }
+    state = await AsyncValue.guard(() => _retryFailed(repository, current));
+  }
+
+  Future<ScheduleReferences> _load(
+    ScheduleReferenceRepository repository,
+  ) async {
     final failed = <ScheduleReferenceKind>{};
 
     final subjectsFuture = _capture(
       ScheduleReferenceKind.subjects,
-      _loadAllSubjects,
+      () => _loadAllSubjects(repository),
       failed,
     );
     final teachersFuture = _capture(
@@ -58,8 +69,52 @@ class ScheduleReferencesController extends AsyncNotifier<ScheduleReferences> {
     );
   }
 
-  Future<Map<String, String>> _loadAllSubjects() async {
-    final repository = ref.read(scheduleRepositoryProvider);
+  Future<ScheduleReferences> _retryFailed(
+    ScheduleReferenceRepository repository,
+    ScheduleReferences current,
+  ) async {
+    final failed = <ScheduleReferenceKind>{};
+    final toRetry = current.failed;
+
+    final subjectsFuture = toRetry.contains(ScheduleReferenceKind.subjects)
+        ? _capture(
+            ScheduleReferenceKind.subjects,
+            () => _loadAllSubjects(repository),
+            failed,
+          )
+        : Future.value(current.subjects);
+    final teachersFuture = toRetry.contains(ScheduleReferenceKind.teachers)
+        ? _capture(
+            ScheduleReferenceKind.teachers,
+            repository.getTeachers,
+            failed,
+          )
+        : Future.value(current.teachers);
+    final roomsFuture = toRetry.contains(ScheduleReferenceKind.rooms)
+        ? _capture(ScheduleReferenceKind.rooms, repository.getRooms, failed)
+        : Future.value(current.rooms);
+    final groupsFuture = toRetry.contains(ScheduleReferenceKind.groups)
+        ? _capture(ScheduleReferenceKind.groups, repository.getGroups, failed)
+        : Future.value(current.groups);
+
+    final values = await Future.wait([
+      subjectsFuture,
+      teachersFuture,
+      roomsFuture,
+      groupsFuture,
+    ]);
+    return ScheduleReferences(
+      subjects: values[0],
+      teachers: values[1],
+      rooms: values[2],
+      groups: values[3],
+      failed: failed,
+    );
+  }
+
+  Future<Map<String, String>> _loadAllSubjects(
+    ScheduleReferenceRepository repository,
+  ) async {
     final result = <String, String>{};
     for (var pageNumber = 1; pageNumber <= 100; pageNumber++) {
       final page = await repository.getSubjectsPage(pageNumber: pageNumber);

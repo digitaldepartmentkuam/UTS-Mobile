@@ -2,7 +2,10 @@ import 'dart:typed_data';
 
 import 'package:flutter_application_1/features/auth/application/auth_controller.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:image_picker/image_picker.dart';
+
+import '../data/device_profile_image_picker.dart';
+import '../domain/profile_image_picker.dart';
+export '../domain/profile_image_picker.dart';
 
 import '../../../../core/providers/api_providers.dart';
 import '../data/api_profile_photo_repository.dart';
@@ -107,43 +110,6 @@ class ProfilePhotoController extends Notifier<ProfilePhotoActionState> {
       return false;
     }
   }
-}
-
-abstract interface class ProfileImagePicker {
-  Future<ProfilePhotoFile?> pick(ImageSource source);
-}
-
-class DeviceProfileImagePicker implements ProfileImagePicker {
-  DeviceProfileImagePicker([ImagePicker? picker])
-    : _picker = picker ?? ImagePicker();
-
-  final ImagePicker _picker;
-
-  @override
-  Future<ProfilePhotoFile?> pick(ImageSource source) async {
-    final image = await _picker.pickImage(
-      source: source,
-      maxWidth: 1600,
-      maxHeight: 1600,
-      imageQuality: 88,
-      requestFullMetadata: false,
-    );
-    if (image == null) return null;
-    final mimeType = image.mimeType ?? _mimeFromName(image.name);
-    return ProfilePhotoFile(
-      bytes: await image.readAsBytes(),
-      fileName: image.name,
-      mimeType: mimeType ?? 'application/octet-stream',
-    );
-  }
-
-  String? _mimeFromName(String name) =>
-      switch (name.split('.').last.toLowerCase()) {
-        'jpg' || 'jpeg' => 'image/jpeg',
-        'png' => 'image/png',
-        'webp' => 'image/webp',
-        _ => null,
-      };
 }
 
 final profileImagePickerProvider = Provider<ProfileImagePicker>((ref) {

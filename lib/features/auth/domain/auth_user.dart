@@ -10,8 +10,17 @@ class AuthUser {
     this.firstName,
     this.lastName,
     this.middleName,
+    this.email,
     this.photoUrl,
     this.phoneNumber,
+    this.courseName,
+    this.courseLanguageTrack,
+    this.groupName,
+    this.subgroupName,
+    this.year,
+    this.enrollmentTypeName,
+    this.hasScholarship,
+    this.scholarshipTypeName,
     this.permissions = const [],
   });
 
@@ -21,8 +30,17 @@ class AuthUser {
   final String? firstName;
   final String? lastName;
   final String? middleName;
+  final String? email;
   final String? photoUrl;
   final String? phoneNumber;
+  final String? courseName;
+  final String? courseLanguageTrack;
+  final String? groupName;
+  final String? subgroupName;
+  final String? year;
+  final String? enrollmentTypeName;
+  final bool? hasScholarship;
+  final String? scholarshipTypeName;
   final List<String> permissions;
 
   bool get isStudent => userType.toUpperCase() == 'STUDENT';
@@ -36,24 +54,7 @@ class AuthUser {
         .map((part) => part.trim())
         .where((part) => part.isNotEmpty);
     final composed = parts.join(' ');
-    return composed.isNotEmpty ? composed : (username ?? 'Студент');
-  }
-
-  factory AuthUser.fromJson(Map<String, dynamic> json) {
-    final permissions = json['permissions'];
-    return AuthUser(
-      userType: json['userType'] as String? ?? '',
-      username: json['username'] as String?,
-      fullName: json['fullName'] as String?,
-      firstName: json['firstName'] as String?,
-      lastName: json['lastName'] as String?,
-      middleName: json['middleName'] as String?,
-      photoUrl: json['photoUrl'] as String?,
-      phoneNumber: json['phoneNumber'] as String?,
-      permissions: permissions is List
-          ? permissions.whereType<String>().toList(growable: false)
-          : const [],
-    );
+    return composed.isNotEmpty ? composed : (username ?? '');
   }
 
   AuthUser copyWith({List<String>? permissions}) => AuthUser(
@@ -63,8 +64,17 @@ class AuthUser {
     firstName: firstName,
     lastName: lastName,
     middleName: middleName,
+    email: email,
     photoUrl: photoUrl,
     phoneNumber: phoneNumber,
+    courseName: courseName,
+    courseLanguageTrack: courseLanguageTrack,
+    groupName: groupName,
+    subgroupName: subgroupName,
+    year: year,
+    enrollmentTypeName: enrollmentTypeName,
+    hasScholarship: hasScholarship,
+    scholarshipTypeName: scholarshipTypeName,
     permissions: permissions ?? this.permissions,
   );
 }

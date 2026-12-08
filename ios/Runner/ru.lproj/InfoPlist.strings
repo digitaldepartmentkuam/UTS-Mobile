@@ -1,0 +1,2 @@
+"NSFaceIDUsageDescription" = "Использовать Face ID для разблокировки UTS Mobile с вашего согласия.";
+"NSLocationWhenInUseUsageDescription" = "Местоположение передаётся однократно для проверки принятой отметки посещаемости, только пока приложение открыто.";

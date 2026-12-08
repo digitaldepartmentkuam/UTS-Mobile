@@ -15,16 +15,21 @@ import 'package:flutter_application_1/features/notifications/application/push_co
 import 'package:flutter_application_1/features/notifications/domain/push_gateway.dart';
 import 'package:flutter_application_1/features/notifications/presentation/notifications_screen.dart';
 import 'package:flutter_application_1/features/student/attendance/application/attendance_summary_provider.dart';
+import 'package:flutter_application_1/features/student/attendance/data/attendance_dto.dart';
+import 'package:flutter_application_1/features/student/attendance/domain/attendance_checkin_repository.dart';
+import 'package:flutter_application_1/features/student/attendance/domain/attendance_models.dart';
 import 'package:flutter_application_1/features/student/attendance/domain/attendance_summary.dart';
 import 'package:flutter_application_1/features/student/attendance/domain/attendance_summary_repository.dart';
 import 'package:flutter_application_1/features/student/profile/application/profile_photo_controller.dart';
 import 'package:flutter_application_1/features/student/profile/domain/profile_photo.dart';
 import 'package:flutter_application_1/features/student/profile/domain/profile_photo_repository.dart';
 import 'package:flutter_application_1/features/student/schedule/application/schedule_controller.dart';
-import 'package:flutter_application_1/features/student/schedule/domain/attendance_models.dart';
+import 'package:flutter_application_1/features/student/schedule/data/schedule_dto.dart';
 import 'package:flutter_application_1/features/student/schedule/domain/schedule_models.dart';
+import 'package:flutter_application_1/features/student/schedule/domain/schedule_reference_repository.dart';
 import 'package:flutter_application_1/features/student/schedule/domain/schedule_references.dart';
 import 'package:flutter_application_1/features/student/schedule/domain/schedule_repository.dart';
+import 'package:flutter_application_1/features/student/shell/presentation/floating_glass_dock.dart';
 import 'package:flutter_application_1/features/student/shell/presentation/student_shell.dart';
 import 'package:flutter_application_1/l10n/app_localizations.dart';
 
@@ -62,7 +67,11 @@ class _Auth implements AuthRepository {
   Future<void> logoutOthers(String currentPassword) async {}
 }
 
-class _Schedule implements ScheduleRepository {
+class _Schedule
+    implements
+        ScheduleRepository,
+        ScheduleReferenceRepository,
+        AttendanceCheckinRepository {
   @override
   Future<StudentProfile> getStudent() async => const StudentProfile(
     idEnc: 'student',
@@ -87,7 +96,7 @@ class _Schedule implements ScheduleRepository {
     required String termIdEnc,
     required String groupIdEnc,
     required int week,
-  }) async => TimetableGrid.fromJson({
+  }) async => TimetableGridDto.fromJson({
     'weekNo': week,
     'dates': [
       '2026-10-26',
@@ -117,7 +126,7 @@ class _Schedule implements ScheduleRepository {
   );
   @override
   Future<MyAttendanceStatus> getAttendanceStatus(String sessionIdEnc) async =>
-      MyAttendanceStatus.fromJson({
+      MyAttendanceStatusDto.fromJson({
         'marked': false,
         'codeState': 'off',
         'codeWindowMin': 0,
@@ -137,7 +146,7 @@ class _Schedule implements ScheduleRepository {
 class _Summary implements AttendanceSummaryRepository {
   @override
   Future<MyAttendanceSummary> getMySummary(String termIdEnc) async =>
-      MyAttendanceSummary.fromJson({
+      MyAttendanceSummaryDto.fromJson({
         'termID_Enc': termIdEnc,
         'subjects': const [],
         'absences': const [],
@@ -208,7 +217,7 @@ Future<(ProviderContainer, _Auth, _OrderedRepo, FakePushGateway)> _pumpShell(
 }
 
 int _tab(WidgetTester tester) => tester
-    .widget<NavigationBar>(find.byKey(const Key('student-navigation-bar')))
+    .widget<FloatingGlassDock>(find.byKey(const Key('student-navigation-bar')))
     .selectedIndex;
 
 void main() {
@@ -315,9 +324,10 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(NotificationsScreen), findsOneWidget);
 
-      // Back returns to the shell, not to another inbox.
-      final navigator = tester.state<NavigatorState>(
-        find.byType(Navigator).first,
+      // Back returns to the shell, not to another inbox. The inbox lives in the
+      // shell's module navigator (so the dock stays), i.e. the nearest navigator.
+      final navigator = Navigator.of(
+        tester.element(find.byType(NotificationsScreen)),
       );
       navigator.pop();
       await tester.pumpAndSettle();
@@ -366,9 +376,19 @@ void main() {
       final (container, auth, repo, gateway) = await _pumpShell(tester);
       await tester.tap(find.byKey(const Key('student-tab-profile')));
       await tester.pumpAndSettle();
-      await tester.drag(find.byType(ListView).last, const Offset(0, -600));
+      final logoutButton = find.byKey(const Key('profile-logout-button'));
+      await tester.scrollUntilVisible(
+        logoutButton,
+        250,
+        scrollable: find
+            .descendant(
+              of: find.byType(ListView).last,
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('profile-logout-button')));
+      await tester.tap(logoutButton);
       await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(FilledButton, 'Sign out'));
       await tester.pumpAndSettle();

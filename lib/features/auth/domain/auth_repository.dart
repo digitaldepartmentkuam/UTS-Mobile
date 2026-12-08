@@ -15,14 +15,11 @@ class AuthProfileUpdate {
   final String? currentPassword;
   final String? newPassword;
 
-  Map<String, String> toJson() {
-    final result = <String, String>{};
-    if (username case final value?) result['username'] = value;
-    if (phoneNumber case final value?) result['phoneNumber'] = value;
-    if (currentPassword case final value?) result['currentPassword'] = value;
-    if (newPassword case final value?) result['newPassword'] = value;
-    return result;
-  }
+  bool get isEmpty =>
+      username == null &&
+      phoneNumber == null &&
+      currentPassword == null &&
+      newPassword == null;
 }
 
 /// Контракт серверной авторизации и профиля текущего пользователя.

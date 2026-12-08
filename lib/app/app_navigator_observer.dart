@@ -8,6 +8,13 @@ class AppNavigatorObserver extends NavigatorObserver {
   Route<dynamic>? _topRoute;
   bool _updateScheduled = false;
   bool _disposed = false;
+  bool _academicCalendarVisible = false;
+
+  void setAcademicCalendarVisible(bool visible) {
+    if (_disposed || _academicCalendarVisible == visible) return;
+    _academicCalendarVisible = visible;
+    _setTopRoute(_topRoute);
+  }
 
   @override
   void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
@@ -41,7 +48,11 @@ class AppNavigatorObserver extends NavigatorObserver {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _updateScheduled = false;
       if (_disposed) return;
-      final shouldShow = _topRoute?.settings.name != studentShellRouteName;
+      final routeName = _topRoute?.settings.name;
+      final shouldShow =
+          !_academicCalendarVisible &&
+          routeName != studentShellRouteName &&
+          !(routeName?.startsWith('$studentShellRouteName/') ?? false);
       if (showGlobalSettings.value != shouldShow) {
         showGlobalSettings.value = shouldShow;
       }

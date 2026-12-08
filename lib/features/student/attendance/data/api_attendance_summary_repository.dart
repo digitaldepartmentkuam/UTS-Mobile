@@ -1,3 +1,4 @@
+import 'package:flutter_application_1/features/student/attendance/data/attendance_dto.dart';
 import 'package:dio/dio.dart';
 
 import '../../../../core/network/api_handler.dart';
@@ -28,7 +29,7 @@ class ApiAttendanceSummaryRepository implements AttendanceSummaryRepository {
       if (data is! Map<String, dynamic>) {
         throw const FormatException('Missing data');
       }
-      final summary = MyAttendanceSummary.fromJson(data);
+      final summary = MyAttendanceSummaryDto.fromJson(data);
       if (summary.termIdEnc != termIdEnc) {
         throw const FormatException('Unexpected term');
       }

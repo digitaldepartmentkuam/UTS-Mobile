@@ -1,207 +1,230 @@
+import '../application/upcoming_sessions.dart';
+import '../../academic_calendar/presentation/academic_calendar_screen.dart';
+import '../../../../shared/widgets/student_glass_card.dart';
+
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/core/constants/app_colors.dart';
+import 'package:flutter_application_1/features/notifications/presentation/notification_bell.dart';
+import 'package:flutter_application_1/features/student/schedule/application/schedule_controller.dart';
+import 'package:flutter_application_1/features/student/schedule/application/schedule_references_controller.dart';
+import 'package:flutter_application_1/features/student/schedule/presentation/widgets/lesson_card.dart';
+import 'package:flutter_application_1/features/student/schedule/presentation/widgets/lesson_details_sheet.dart';
+import 'package:flutter_application_1/features/student/shell/presentation/student_shell_navigation.dart';
+import 'package:flutter_application_1/l10n/localization_extensions.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/constants/app_colors.dart';
-import '../../../../l10n/app_localizations.dart';
-import '../../../auth/application/auth_controller.dart';
-import '../../../notifications/presentation/notification_bell.dart';
-import '../../schedule/application/schedule_controller.dart';
-import '../../schedule/domain/schedule_models.dart';
-import '../../shell/presentation/student_shell_navigation.dart';
-
 class StudentDashboardScreen extends ConsumerWidget {
-  const StudentDashboardScreen({super.key, required this.openSchedule});
+  const StudentDashboardScreen({
+    super.key,
+    required this.openSchedule,
+    required this.openSyllabus,
+    required this.openCurriculum,
+    this.openAcademicCalendar,
+  });
   final ValueChanged<ScheduleSection> openSchedule;
+  final VoidCallback openSyllabus;
+  final VoidCallback openCurriculum;
+  final VoidCallback? openAcademicCalendar;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context)!;
-    final user = ref.watch(authStateProvider).user;
-    final schedule = ref.watch(scheduleProvider);
+    final l10n = context.l10n;
+    final schedule = ref.watch(currentScheduleProvider);
+    final references = ref.watch(scheduleReferencesProvider);
     return Scaffold(
+      backgroundColor: AppColors.background,
       body: SafeArea(
-        child: CustomScrollView(
-          key: const PageStorageKey<String>('student-dashboard-scroll'),
-          slivers: [
-            SliverToBoxAdapter(
-              child: Container(
-                margin: const EdgeInsets.all(16),
-                padding: const EdgeInsets.all(22),
-                decoration: BoxDecoration(
-                  color: AppColors.primary,
-                  borderRadius: BorderRadius.circular(24),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            l10n.studentGreeting,
-                            style: TextStyle(
-                              color: Theme.of(context).colorScheme.onPrimary
-                                  .withValues(alpha: .75),
+        child: RefreshIndicator(
+          onRefresh: () async {
+            final futures = <Future<Object?>>[
+              ref.refresh(currentScheduleProvider.future),
+            ];
+            final refs = ref.read(scheduleReferencesProvider);
+            if (refs.hasError || refs.value?.failed.isNotEmpty == true) {
+              futures.add(
+                ref.read(scheduleReferencesProvider.notifier).reload(),
+              );
+            }
+            await Future.wait(futures);
+          },
+          child: CustomScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            key: const PageStorageKey<String>('student-dashboard-scroll'),
+            slivers: [
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(16, 24, 16, 24),
+                sliver: SliverToBoxAdapter(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              l10n.studentUniversityServices,
+                              style: Theme.of(context).textTheme.titleLarge
+                                  ?.copyWith(fontWeight: FontWeight.w800),
                             ),
                           ),
-                        ),
-                        // The bell is taller than the greeting line; let it overflow instead of growing the card.
-                        SizedBox(
-                          height: 20,
-                          width: 48,
-                          child: OverflowBox(
-                            maxHeight: 48,
-                            child: NotificationBell(
-                              color: Theme.of(context).colorScheme.onPrimary,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      user?.displayName ?? l10n.student,
-                      style: Theme.of(context).textTheme.headlineSmall
-                          ?.copyWith(
-                            color: Theme.of(context).colorScheme.onPrimary,
-                            fontWeight: FontWeight.w800,
-                          ),
-                    ),
-                    if (schedule.value?.student.groupName case final group?
-                        when group.isNotEmpty) ...[
-                      const SizedBox(height: 8),
-                      Text(
-                        group,
-                        style: TextStyle(
-                          color: Theme.of(context).colorScheme.onPrimary
-                              .withValues(alpha: .85),
-                        ),
+                          const NotificationBell(),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      LayoutBuilder(
+                        builder: (context, constraints) {
+                          final width = (constraints.maxWidth - 36) / 4;
+                          final l10n = context.l10n;
+                          return Wrap(
+                            spacing: 12,
+                            runSpacing: 16,
+                            children: [
+                              _ServiceCard(
+                                key: const Key('dashboard-schedule-service'),
+                                width: width,
+                                icon: Icons.calendar_month_outlined,
+                                title: l10n.scheduleTitle,
+                                subtitle: l10n.studentScheduleServiceSubtitle,
+                                onTap: () =>
+                                    openSchedule(ScheduleSection.lessons),
+                              ),
+                              _ServiceCard(
+                                key: const Key('dashboard-attendance-service'),
+                                width: width,
+                                icon: Icons.fact_check_outlined,
+                                title: l10n.studentMyAttendance,
+                                subtitle: l10n.studentAttendanceServiceSubtitle,
+                                onTap: () =>
+                                    openSchedule(ScheduleSection.attendance),
+                              ),
+                              _ServiceCard(
+                                key: const Key('dashboard-syllabus-service'),
+                                width: width,
+                                icon: Icons.menu_book_outlined,
+                                title: l10n.studentUiSyllabusModule,
+                                subtitle: l10n.studentUiSyllabiSubtitle,
+                                onTap: openSyllabus,
+                              ),
+                              _ServiceCard(
+                                key: const Key('dashboard-curriculum-service'),
+                                width: width,
+                                icon: Icons.account_tree_outlined,
+                                title: l10n.studentUiCurriculum,
+                                subtitle: l10n.studentUiCurriculumSubtitle,
+                                onTap: openCurriculum,
+                              ),
+                            ],
+                          );
+                        },
                       ),
                     ],
-                  ],
-                ),
-              ),
-            ),
-            SliverPadding(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 22),
-              sliver: SliverToBoxAdapter(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      l10n.studentUniversityServices,
-                      style: Theme.of(context).textTheme.titleLarge
-                          ?.copyWith(fontWeight: FontWeight.w800),
-                    ),
-                    const SizedBox(height: 12),
-                    LayoutBuilder(
-                      builder: (context, constraints) {
-                        final width = constraints.maxWidth >= 620
-                            ? (constraints.maxWidth - 12) / 2
-                            : constraints.maxWidth;
-                        return Wrap(
-                          spacing: 12,
-                          runSpacing: 12,
-                          children: [
-                            _ServiceCard(
-                              key: const Key('dashboard-schedule-service'),
-                              width: width,
-                              icon: Icons.calendar_month_outlined,
-                              title: l10n.scheduleTitle,
-                              subtitle: l10n.studentScheduleServiceSubtitle,
-                              onTap: () =>
-                                  openSchedule(ScheduleSection.lessons),
-                            ),
-                            _ServiceCard(
-                              key: const Key('dashboard-attendance-service'),
-                              width: width,
-                              icon: Icons.fact_check_outlined,
-                              title: l10n.studentMyAttendance,
-                              subtitle: l10n.studentAttendanceServiceSubtitle,
-                              onTap: () =>
-                                  openSchedule(ScheduleSection.attendance),
-                            ),
-                          ],
-                        );
-                      },
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            SliverPadding(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
-              sliver: SliverToBoxAdapter(
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        l10n.studentUpcomingLessons,
-                        style: Theme.of(context).textTheme.titleLarge
-                            ?.copyWith(fontWeight: FontWeight.w800),
-                      ),
-                    ),
-                    TextButton(
-                      onPressed: () => openSchedule(ScheduleSection.lessons),
-                      child: Text(l10n.studentOpenSchedule),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            schedule.when(
-              loading: () => const SliverToBoxAdapter(
-                child: Padding(
-                  padding: EdgeInsets.all(32),
-                  child: Center(child: CircularProgressIndicator()),
-                ),
-              ),
-              error: (_, _) => SliverToBoxAdapter(
-                child: _Message(text: l10n.studentScheduleUnavailable),
-              ),
-              data: (data) {
-                final upcoming = _upcoming(data.sessions);
-                if (upcoming.isEmpty) {
-                  return SliverToBoxAdapter(
-                    child: _Message(text: l10n.studentNoUpcomingLessons),
-                  );
-                }
-                return SliverList.builder(
-                  itemCount: upcoming.length,
-                  itemBuilder: (_, index) => _UpcomingLesson(
-                    session: upcoming[index],
-                    onTap: () => openSchedule(ScheduleSection.lessons),
                   ),
-                );
-              },
-            ),
-            const SliverPadding(padding: EdgeInsets.only(bottom: 100)),
-          ],
+                ),
+              ),
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
+                sliver: SliverToBoxAdapter(
+                  child: StudentGlassCard(
+                    child: ListTile(
+                      key: const Key('dashboard-academic-calendar-service'),
+                      leading: const Icon(Icons.date_range_outlined),
+                      title: Text(
+                        l10n.acTitle,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      subtitle: Text(
+                        l10n.acSubtitle,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap:
+                          openAcademicCalendar ??
+                          () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => const AcademicCalendarScreen(),
+                            ),
+                          ),
+                    ),
+                  ),
+                ),
+              ),
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
+                sliver: SliverToBoxAdapter(
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          l10n.studentUpcomingLessons,
+                          style: Theme.of(context).textTheme.titleLarge
+                              ?.copyWith(fontWeight: FontWeight.w800),
+                        ),
+                      ),
+                      TextButton(
+                        onPressed: () => openSchedule(ScheduleSection.lessons),
+                        child: Text(l10n.studentOpenSchedule),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              schedule.when(
+                loading: () => const SliverToBoxAdapter(
+                  child: Padding(
+                    padding: EdgeInsets.all(32),
+                    child: Center(child: CircularProgressIndicator()),
+                  ),
+                ),
+                error: (_, _) => SliverToBoxAdapter(
+                  child: _Message(
+                    text: l10n.studentScheduleUnavailable,
+                    onRetry: () {
+                      ref.invalidate(currentScheduleProvider);
+                      final refs = ref.read(scheduleReferencesProvider);
+                      if (refs.hasError ||
+                          refs.value?.failed.isNotEmpty == true) {
+                        ref.read(scheduleReferencesProvider.notifier).reload();
+                      }
+                    },
+                  ),
+                ),
+                data: (data) {
+                  final upcoming = upcomingSessions(
+                    data.sessions,
+                    DateTime.now(),
+                  );
+                  if (upcoming.isEmpty) {
+                    return SliverToBoxAdapter(
+                      child: _Message(text: l10n.studentNoUpcomingLessons),
+                    );
+                  }
+                  return SliverList.builder(
+                    itemCount: upcoming.length,
+                    itemBuilder: (_, index) {
+                      final session = upcoming[index];
+                      return LessonCard(
+                        session: session,
+                        references: references,
+                        onTap: () => showModalBottomSheet<void>(
+                          context: context,
+                          isScrollControlled: true,
+                          backgroundColor: Colors.transparent,
+                          builder: (_) => LessonDetailsSheet(session: session),
+                        ),
+                      );
+                    },
+                  );
+                },
+              ),
+              const SliverPadding(padding: EdgeInsets.only(bottom: 100)),
+            ],
+          ),
         ),
       ),
     );
-  }
-
-  List<TimetableSession> _upcoming(List<TimetableSession> sessions) {
-    final now = DateTime.now();
-    final result =
-        sessions.where((session) {
-          final parts = session.slot.endTime.split(':');
-          final end = DateTime(
-            session.date.year,
-            session.date.month,
-            session.date.day,
-            int.tryParse(parts.first) ?? 23,
-            parts.length > 1 ? int.tryParse(parts[1]) ?? 59 : 59,
-          );
-          return end.isAfter(now);
-        }).toList()..sort((a, b) {
-          final date = a.date.compareTo(b.date);
-          return date == 0
-              ? a.slot.startTime.compareTo(b.slot.startTime)
-              : date;
-        });
-    return result.take(3).toList(growable: false);
   }
 }
 
@@ -222,90 +245,83 @@ class _ServiceCard extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return SizedBox(
-      width: width,
-      child: Semantics(
-        button: true,
-        label: '$title. $subtitle',
-        child: Card(
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            onTap: onTap,
-            child: Padding(
-              padding: const EdgeInsets.all(18),
-              child: Row(
-                children: [
-                  Container(
-                    width: 48,
-                    height: 48,
-                    decoration: BoxDecoration(
-                      color: colors.primaryContainer,
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    child: Icon(icon, color: colors.onPrimaryContainer),
-                  ),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          title,
-                          style: Theme.of(context).textTheme.titleMedium
-                              ?.copyWith(fontWeight: FontWeight.w700),
-                        ),
-                        const SizedBox(height: 3),
-                        Text(
-                          subtitle,
-                          style: Theme.of(context).textTheme.bodyMedium
-                              ?.copyWith(color: colors.onSurfaceVariant),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Icon(Icons.chevron_right, color: colors.onSurfaceVariant),
-                ],
+  Widget build(BuildContext context) => SizedBox(
+    width: width,
+    child: Semantics(
+      button: true,
+      label: '$title. $subtitle',
+      child: Column(
+        children: [
+          SizedBox.square(
+            dimension: width,
+            child: _GlassSurface(
+              onTap: onTap,
+              child: Center(
+                child: Icon(icon, color: AppColors.primary, size: 30),
               ),
             ),
           ),
-        ),
+          const SizedBox(height: 8),
+          Text(
+            title,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.labelSmall?.copyWith(
+              color: AppColors.text,
+              fontWeight: FontWeight.w600,
+              height: 1.1,
+            ),
+          ),
+        ],
       ),
-    );
-  }
+    ),
+  );
 }
 
-class _UpcomingLesson extends StatelessWidget {
-  const _UpcomingLesson({required this.session, required this.onTap});
-  final TimetableSession session;
-  final VoidCallback onTap;
+class _GlassSurface extends StatelessWidget {
+  static const _borderRadius = BorderRadius.all(Radius.circular(24));
+
+  const _GlassSurface({required this.child, required this.onTap});
+  final Widget child;
+  final VoidCallback? onTap;
+
   @override
-  Widget build(BuildContext context) => Card(
-    margin: const EdgeInsets.fromLTRB(16, 5, 16, 5),
-    child: ListTile(
-      onTap: onTap,
-      leading: CircleAvatar(
-        backgroundColor: AppColors.primaryContainer,
-        foregroundColor: AppColors.primary,
-        child: const Icon(Icons.schedule),
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: BoxDecoration(
+      borderRadius: _borderRadius,
+      boxShadow: const [
+        BoxShadow(
+          color: AppColors.shadow,
+          blurRadius: 24,
+          offset: Offset(0, 8),
+        ),
+      ],
+    ),
+    child: ClipRRect(
+      borderRadius: _borderRadius,
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: .55),
+            borderRadius: _borderRadius,
+            border: Border.all(color: Colors.white.withValues(alpha: .75)),
+          ),
+          child: Material(
+            color: Colors.transparent,
+            child: onTap == null ? child : InkWell(onTap: onTap, child: child),
+          ),
+        ),
       ),
-      title: Text(
-        session.subjectName?.trim().isNotEmpty == true
-            ? session.subjectName!
-            : AppLocalizations.of(context)!.studentLesson,
-      ),
-      subtitle: Text(
-        '${session.slot.startTime}–${session.slot.endTime} · ${session.lessonType.label}',
-      ),
-      trailing: const Icon(Icons.chevron_right),
     ),
   );
 }
 
 class _Message extends StatelessWidget {
-  const _Message({required this.text});
+  const _Message({required this.text, this.onRetry});
   final String text;
+  final VoidCallback? onRetry;
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.all(32),
@@ -318,6 +334,13 @@ class _Message extends StatelessWidget {
         ),
         const SizedBox(height: 12),
         Text(text, textAlign: TextAlign.center),
+        if (onRetry != null) ...[
+          const SizedBox(height: 8),
+          TextButton(
+            onPressed: onRetry,
+            child: Text(context.l10n.studentUiRetry),
+          ),
+        ],
       ],
     ),
   );

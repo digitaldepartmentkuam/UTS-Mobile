@@ -1,3 +1,10 @@
+import 'package:flutter_application_1/features/student/attendance/data/attendance_dto.dart';
+import 'package:flutter_application_1/features/student/schedule/data/schedule_dto.dart';
+import 'package:flutter_application_1/features/student/attendance/domain/attendance_checkin_repository.dart';
+import 'package:flutter_application_1/features/student/schedule/domain/schedule_reference_repository.dart';
+
+import 'helpers/http.dart';
+
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -5,7 +12,6 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:image_picker/image_picker.dart';
 
 import 'package:flutter_application_1/features/auth/application/auth_controller.dart';
 import 'package:flutter_application_1/features/auth/domain/auth_repository.dart';
@@ -20,7 +26,7 @@ import 'package:flutter_application_1/features/student/profile/domain/profile_ph
 import 'package:flutter_application_1/features/student/profile/domain/profile_photo_repository.dart';
 import 'package:flutter_application_1/features/student/profile/presentation/student_profile_screen.dart';
 import 'package:flutter_application_1/features/student/schedule/application/schedule_controller.dart';
-import 'package:flutter_application_1/features/student/schedule/domain/attendance_models.dart';
+import 'package:flutter_application_1/features/student/attendance/domain/attendance_models.dart';
 import 'package:flutter_application_1/features/student/schedule/domain/schedule_models.dart';
 import 'package:flutter_application_1/features/student/schedule/domain/schedule_references.dart';
 import 'package:flutter_application_1/features/student/schedule/domain/schedule_repository.dart';
@@ -50,14 +56,6 @@ Dio _dio(_Adapter adapter) =>
     Dio(BaseOptions(baseUrl: 'https://example.test'))
       ..httpClientAdapter = adapter;
 
-ResponseBody _json(int status, Object body) => ResponseBody.fromString(
-  jsonEncode(body),
-  status,
-  headers: {
-    Headers.contentTypeHeader: [Headers.jsonContentType],
-  },
-);
-
 class _AuthRepo implements AuthRepository {
   _AuthRepo(this.user);
 
@@ -74,7 +72,7 @@ class _AuthRepo implements AuthRepository {
   }
 
   @override
-  Future<AuthUser?> restoreSession() async => user;
+  Future<AuthUser?> restoreSession() async => getCurrentUser();
 
   @override
   Future<AuthUser> login(String username, String password) async => user;
@@ -124,14 +122,19 @@ class _PhotoRepo implements ProfilePhotoRepository {
 
 class _Picker implements ProfileImagePicker {
   @override
-  Future<ProfilePhotoFile?> pick(ImageSource source) async => ProfilePhotoFile(
-    bytes: Uint8List.fromList([0xff, 0xd8, 0xff]),
-    fileName: 'avatar.jpg',
-    mimeType: 'image/jpeg',
-  );
+  Future<ProfilePhotoFile?> pick(ProfileImageSource source) async =>
+      ProfilePhotoFile(
+        bytes: Uint8List.fromList([0xff, 0xd8, 0xff]),
+        fileName: 'avatar.jpg',
+        mimeType: 'image/jpeg',
+      );
 }
 
-class _ScheduleRepo implements ScheduleRepository {
+class _ScheduleRepo
+    implements
+        ScheduleRepository,
+        ScheduleReferenceRepository,
+        AttendanceCheckinRepository {
   @override
   Future<StudentProfile> getStudent() async => const StudentProfile(
     idEnc: 'student',
@@ -158,7 +161,7 @@ class _ScheduleRepo implements ScheduleRepository {
     required String termIdEnc,
     required String groupIdEnc,
     required int week,
-  }) async => TimetableGrid.fromJson({
+  }) async => TimetableGridDto.fromJson({
     'weekNo': week,
     'dates': ['2026-10-26'],
     'sessions': const [],
@@ -198,7 +201,7 @@ class _ScheduleRepo implements ScheduleRepository {
 class _SummaryRepo implements AttendanceSummaryRepository {
   @override
   Future<MyAttendanceSummary> getMySummary(String termIdEnc) async =>
-      MyAttendanceSummary.fromJson({
+      MyAttendanceSummaryDto.fromJson({
         'termID_Enc': termIdEnc,
         'subjects': const [],
         'absences': const [],
@@ -212,6 +215,47 @@ final _file = ProfilePhotoFile(
 );
 
 void main() {
+  for (final body in <Object>[
+    {},
+    {'data': null},
+    {'data': {}},
+    {'data': []},
+    {
+      'data': {'photoChangeRequested': 'false'},
+    },
+    {
+      'data': {'replacementRequired': false, 'reason': 5},
+    },
+    {
+      'success': false,
+      'data': {'replacementRequired': false},
+    },
+  ]) {
+    test(
+      'photo state rejects unknown or malformed data ${jsonEncode(body)}',
+      () async {
+        final adapter = _Adapter((_) async => jsonResponse(200, body));
+        await expectLater(
+          ApiProfilePhotoRepository(_dio(adapter)).getState(),
+          throwsA(isA<ProfilePhotoFailure>()),
+        );
+      },
+    );
+  }
+  test('explicit negative photo state remains valid', () async {
+    final adapter = _Adapter(
+      (_) async => jsonResponse(200, {
+        'data': {'photoChangeRequested': false},
+      }),
+    );
+    expect(
+      (await ApiProfilePhotoRepository(
+        _dio(adapter),
+      ).getState()).replacementRequired,
+      isFalse,
+    );
+  });
+
   test('extracts only safe image file names from relative photoUrl', () {
     expect(
       profilePhotoFileName('/uploads/profile/student.webp'),
@@ -238,7 +282,7 @@ void main() {
     'uploads multipart field file with per-request 60 second timeouts',
     () async {
       final adapter = _Adapter(
-        (options) async => _json(200, {'success': true}),
+        (options) async => jsonResponse(200, {'success': true}),
       );
       await ApiProfilePhotoRepository(_dio(adapter)).upload(
         ProfilePhotoFile(
@@ -268,7 +312,7 @@ void main() {
 
   test('reads the server replacement requirement state', () async {
     final adapter = _Adapter(
-      (options) async => _json(200, {
+      (options) async => jsonResponse(200, {
         'data': {
           'photoChangeRequested': true,
           'photoChangeReason': 'Use a recent portrait',
@@ -283,7 +327,7 @@ void main() {
 
   test('maps AI refusal and server reason from HTTP 400', () async {
     final adapter = _Adapter(
-      (options) async => _json(400, {
+      (options) async => jsonResponse(400, {
         'message': 'Rejected',
         'data': {'refusedByAi': true, 'aiReason': 'Face not visible'},
       }),
@@ -315,7 +359,7 @@ void main() {
   }.entries) {
     test('maps HTTP ${entry.key}', () async {
       final adapter = _Adapter(
-        (options) async => _json(entry.key, {'message': 'failure'}),
+        (options) async => jsonResponse(entry.key, {'message': 'failure'}),
       );
       await expectLater(
         ApiProfilePhotoRepository(_dio(adapter)).upload(_file),

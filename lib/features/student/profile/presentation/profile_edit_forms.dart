@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../l10n/app_localizations.dart';
-import '../../../auth/application/auth_controller.dart';
-import '../../../auth/domain/auth_repository.dart';
-import '../../../auth/domain/auth_user.dart';
+import '../../../auth/presentation/auth_error_localization.dart';
+
+import 'package:flutter_application_1/features/auth/application/auth_controller.dart';
+import 'package:flutter_application_1/features/auth/domain/auth_repository.dart';
+import 'package:flutter_application_1/features/auth/domain/auth_user.dart';
+import 'package:flutter_application_1/features/student/profile/application/person_card_controller.dart';
+import 'package:flutter_application_1/l10n/app_localizations.dart';
+import 'package:flutter_application_1/l10n/localization_extensions.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 final _usernamePattern = RegExp(r'^[A-Za-z0-9._-]+$');
 final _phonePattern = RegExp(r'^\+7\d{10}$');
@@ -21,6 +25,7 @@ String displayPhone(String? value) {
   if (phone.isEmpty) return '';
   return phone.startsWith('+') ? phone : '+$phone';
 }
+
 
 class ProfileDetailsSheet extends ConsumerStatefulWidget {
   const ProfileDetailsSheet({super.key, required this.user});
@@ -39,6 +44,7 @@ class _ProfileDetailsSheetState extends ConsumerState<ProfileDetailsSheet> {
   bool _submitting = false;
   bool _syncPending = false;
   AuthProfileUpdateIssue? _issue;
+  DateTime? _retryAt;
 
   @override
   void initState() {
@@ -63,14 +69,12 @@ class _ProfileDetailsSheetState extends ConsumerState<ProfileDetailsSheet> {
     final changedPhone = phone.isNotEmpty && phone != currentPhone
         ? phoneForApi(phone)
         : null;
+    final l10n = context.l10n;
     if (changedUsername == null && changedPhone == null) {
       setState(() => _issue = null);
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(AppLocalizations.of(context)!.profileNoChanges),
-          ),
-        );
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(l10n.profileNoChanges)));
       }
       return;
     }
@@ -92,13 +96,12 @@ class _ProfileDetailsSheetState extends ConsumerState<ProfileDetailsSheet> {
       _submitting = false;
       _syncPending = result.syncPending;
       _issue = result.issue;
+      _retryAt = result.retryAt;
     });
     if (result.isSuccess) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(AppLocalizations.of(context)!.profileDataUpdated),
-        ),
-      );
+      if (changedPhone != null) ref.invalidate(personCardProvider);
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(l10n.profileDataUpdated)));
       Navigator.pop(context);
     }
   }
@@ -114,20 +117,20 @@ class _ProfileDetailsSheetState extends ConsumerState<ProfileDetailsSheet> {
       _submitting = false;
       _syncPending = result.syncPending;
       _issue = result.issue;
+      _retryAt = result.retryAt;
     });
     if (result.isSuccess) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(AppLocalizations.of(context)!.profileDataUpdated),
-        ),
-      );
+      ref.invalidate(personCardProvider);
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(context.l10n.profileDataUpdated)));
       Navigator.pop(context);
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     return SafeArea(
       child: SingleChildScrollView(
         padding: EdgeInsets.fromLTRB(
@@ -195,6 +198,8 @@ class _ProfileDetailsSheetState extends ConsumerState<ProfileDetailsSheet> {
                   style: TextStyle(color: Theme.of(context).colorScheme.error),
                 ),
               ],
+              if (_retryAt != null)
+                AuthRetryNotice(key: ValueKey(_retryAt), until: _retryAt!),
               if (_syncPending) ...[
                 const SizedBox(height: 8),
                 Text(
@@ -246,6 +251,7 @@ class _ChangePasswordSheetState extends ConsumerState<ChangePasswordSheet> {
   bool _submitting = false;
   bool _syncPending = false;
   AuthProfileUpdateIssue? _issue;
+  DateTime? _retryAt;
 
   @override
   void dispose() {
@@ -282,12 +288,11 @@ class _ChangePasswordSheetState extends ConsumerState<ChangePasswordSheet> {
       _submitting = false;
       _syncPending = result.syncPending;
       _issue = result.issue;
+      _retryAt = result.retryAt;
     });
     if (result.isSuccess) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(AppLocalizations.of(context)!.profilePasswordChanged),
-        ),
+        SnackBar(content: Text(context.l10n.profilePasswordChanged)),
       );
       Navigator.pop(context);
     }
@@ -304,12 +309,11 @@ class _ChangePasswordSheetState extends ConsumerState<ChangePasswordSheet> {
       _submitting = false;
       _syncPending = result.syncPending;
       _issue = result.issue;
+      _retryAt = result.retryAt;
     });
     if (result.isSuccess) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(AppLocalizations.of(context)!.profilePasswordChanged),
-        ),
+        SnackBar(content: Text(context.l10n.profilePasswordChanged)),
       );
       Navigator.pop(context);
     }
@@ -317,7 +321,7 @@ class _ChangePasswordSheetState extends ConsumerState<ChangePasswordSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     return SafeArea(
       child: SingleChildScrollView(
         padding: EdgeInsets.fromLTRB(
@@ -380,6 +384,8 @@ class _ChangePasswordSheetState extends ConsumerState<ChangePasswordSheet> {
                   style: TextStyle(color: Theme.of(context).colorScheme.error),
                 ),
               ],
+              if (_retryAt != null)
+                AuthRetryNotice(key: ValueKey(_retryAt), until: _retryAt!),
               if (_syncPending) ...[
                 const SizedBox(height: 12),
                 Text(

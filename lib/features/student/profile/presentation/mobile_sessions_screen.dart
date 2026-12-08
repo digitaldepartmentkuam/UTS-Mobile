@@ -4,6 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../auth/application/mobile_sessions_controller.dart';
 import '../../../auth/domain/mobile_session.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../l10n/localization_extensions.dart';
+import '../../../auth/domain/auth_failure.dart';
+import '../../../auth/presentation/auth_error_localization.dart';
 
 class MobileSessionsScreen extends ConsumerWidget {
   const MobileSessionsScreen({super.key});
@@ -60,32 +63,10 @@ class MobileSessionsScreen extends ConsumerWidget {
     required bool all,
   }) async {
     final l10n = AppLocalizations.of(context)!;
-    final controller = TextEditingController();
     final password = await showDialog<String>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(
-          all ? l10n.mobileSessionsLogoutAll : l10n.mobileSessionsLogoutOthers,
-        ),
-        content: TextField(
-          controller: controller,
-          obscureText: true,
-          autofocus: true,
-          decoration: InputDecoration(labelText: l10n.mobileSessionsPassword),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext),
-            child: Text(l10n.calendarClose),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(dialogContext, controller.text),
-            child: Text(l10n.mobileSessionsConfirm),
-          ),
-        ],
-      ),
+      builder: (_) => _LogoutPasswordDialog(all: all),
     );
-    controller.dispose();
     if (password?.isNotEmpty != true || !context.mounted) return;
     try {
       final actions = ref.read(mobileSessionActionsProvider);
@@ -95,13 +76,67 @@ class MobileSessionsScreen extends ConsumerWidget {
         await actions.logoutOthers(password!);
       }
       if (context.mounted && all) Navigator.pop(context);
-    } catch (_) {
+    } catch (error) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.mobileSessionsActionFailed)),
+          SnackBar(
+            content: Text(
+              error is AuthFailure
+                  ? authFailureText(context, error)
+                  : l10n.mobileSessionsActionFailed,
+            ),
+          ),
         );
       }
     }
+  }
+}
+
+class _LogoutPasswordDialog extends StatefulWidget {
+  const _LogoutPasswordDialog({required this.all});
+
+  final bool all;
+
+  @override
+  State<_LogoutPasswordDialog> createState() => _LogoutPasswordDialogState();
+}
+
+class _LogoutPasswordDialogState extends State<_LogoutPasswordDialog> {
+  // Keep the controller alive through the route's reverse transition.
+  final _controller = TextEditingController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return AlertDialog(
+      title: Text(
+        widget.all
+            ? l10n.mobileSessionsLogoutAll
+            : l10n.mobileSessionsLogoutOthers,
+      ),
+      content: TextField(
+        controller: _controller,
+        obscureText: true,
+        autofocus: true,
+        decoration: InputDecoration(labelText: l10n.mobileSessionsPassword),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(l10n.calendarClose),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.pop(context, _controller.text),
+          child: Text(l10n.mobileSessionsConfirm),
+        ),
+      ],
+    );
   }
 }
 
@@ -120,7 +155,11 @@ class _SessionCard extends ConsumerWidget {
               ? Icons.phone_iphone
               : Icons.phone_android,
         ),
-        title: Text(session.deviceName),
+        title: Text(
+          session.deviceName.isEmpty
+              ? context.l10n.authUnknownDevice
+              : session.deviceName,
+        ),
         subtitle: Text(
           [
             session.clientType,
@@ -138,11 +177,15 @@ class _SessionCard extends ConsumerWidget {
                     await ref
                         .read(mobileSessionActionsProvider)
                         .revoke(session.id);
-                  } catch (_) {
+                  } catch (error) {
                     if (context.mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
-                          content: Text(l10n.mobileSessionsActionFailed),
+                          content: Text(
+                            error is AuthFailure
+                                ? authFailureText(context, error)
+                                : l10n.mobileSessionsActionFailed,
+                          ),
                         ),
                       );
                     }

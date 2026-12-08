@@ -1,3 +1,5 @@
+import 'helpers/http.dart';
+
 import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
@@ -7,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:flutter_application_1/core/network/api_client.dart';
 import 'package:flutter_application_1/core/network/api_handler.dart';
+import 'package:flutter_application_1/core/network/token_store.dart';
 import 'package:flutter_application_1/core/network/session_coordinator.dart';
 import 'package:flutter_application_1/features/admissions/programs/data/api_program_repository.dart';
 
@@ -104,18 +107,11 @@ Dio _dio(HttpClientAdapter adapter) {
   return dio;
 }
 
-Map<String, Object?> _ok(Object? data) => {
-  'success': true,
-  'status': 200,
-  'message': 'OK',
-  'data': data,
-};
-
 void main() {
   group('ApiHandler envelope requests', () {
     test('GET preserves query parameters and decodes data', () async {
       final adapter = _QueueAdapter([
-        _Spec(200, _ok({'value': 7})),
+        _Spec(200, jsonEnvelope({'value': 7})),
       ]);
       final result = await ApiHandler(_dio(adapter)).getData<int>(
         '/items',
@@ -131,7 +127,7 @@ void main() {
     test('POST, PATCH and DELETE preserve method and body once', () async {
       for (final method in ['POST', 'PATCH', 'DELETE']) {
         final adapter = _QueueAdapter([
-          _Spec(200, _ok({'saved': true})),
+          _Spec(200, jsonEnvelope({'saved': true})),
         ]);
         final handler = ApiHandler(_dio(adapter));
         bool decode(Object? value) => (value as Map<String, dynamic>)['saved'] as bool;
@@ -176,7 +172,7 @@ void main() {
     test(
       'supports null data and HTTP 204 only when explicitly allowed',
       () async {
-        for (final spec in [_Spec(200, _ok(null)), const _Spec(204, null)]) {
+        for (final spec in [_Spec(200, jsonEnvelope(null)), const _Spec(204, null)]) {
           final result = await ApiHandler(_dio(_QueueAdapter([spec])))
               .getData<Object?>(
                 '/empty',
@@ -334,6 +330,7 @@ void main() {
       final coordinator = SessionCoordinator();
       addTearDown(coordinator.dispose);
       final client = ApiClient(
+        tokenStore: MemoryTokenStore(),
         coordinator: coordinator,
       );
       final adapter = _DeferredAdapter();
@@ -344,7 +341,7 @@ void main() {
       await client.clearSession();
       adapter.response.complete(
         ResponseBody.fromString(
-          jsonEncode(_ok({})),
+          jsonEncode(jsonEnvelope({})),
           200,
           headers: {
             Headers.contentTypeHeader: [Headers.jsonContentType],
@@ -370,7 +367,7 @@ void main() {
       final adapter = _QueueAdapter([
         _Spec(
           200,
-          _ok({
+          jsonEnvelope({
             'items': [
               {
                 'id_Enc': 'encoded-program-1',
@@ -441,7 +438,7 @@ void main() {
       final adapter = _QueueAdapter([
         _Spec(
           200,
-          _ok({
+          jsonEnvelope({
             'id_Enc': 'encoded-program-1',
             'courseID_Enc': 'encoded-course-1',
             'courseCode': '6B001',

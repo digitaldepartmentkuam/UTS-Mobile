@@ -3,6 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_application_1/app/app.dart';
 import 'package:flutter_application_1/core/providers/locale_provider.dart';
+import 'package:flutter_application_1/features/app_lock/application/app_lock_providers.dart';
+import 'app_lock/lock_fixture.dart';
 
 class _RussianLocaleNotifier extends LocaleNotifier {
   @override
@@ -10,7 +12,10 @@ class _RussianLocaleNotifier extends LocaleNotifier {
 }
 
 Widget _testApp() => ProviderScope(
-  overrides: [localeProvider.overrideWith(_RussianLocaleNotifier.new)],
+  overrides: [
+    localeProvider.overrideWith(_RussianLocaleNotifier.new),
+    appLockRepositoryProvider.overrideWithValue(FakeLockRepository()),
+  ],
   child: const UtsApp(),
 );
 
@@ -20,6 +25,7 @@ void main() {
   ) async {
     // Запускаем приложение в тестовом окружении.
     await tester.pumpWidget(_testApp());
+    await tester.pumpAndSettle();
 
     // Проверяем название приложения.
     expect(find.text('UTS Mobile'), findsOneWidget);
@@ -31,6 +37,7 @@ void main() {
 
   testWidgets('Applicant navigation works', (WidgetTester tester) async {
     await tester.pumpWidget(_testApp());
+    await tester.pumpAndSettle();
 
     // Нажимаем на карточку абитуриента.
     await tester.tap(find.text('Абитуриент'));

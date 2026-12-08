@@ -42,6 +42,8 @@ dependencies:
   intl: ^0.20.3
   shared_preferences: ^2.5.6
   flutter_secure_storage: ^9.2.4
+  local_auth: ^3.0.2
+  cryptography: ^2.9.0
   mobile_scanner: ^7.4.2
   image_picker: ^1.2.4
   # Phone pushes (Android + iOS) through Firebase Cloud Messaging. Optional at runtime: without the
@@ -52,6 +54,7 @@ dependencies:
   # Only used to open the system settings page when notifications are blocked for the app.
   # Keep ^12: 13.x requires every app that uses it to compile against Android API 37.
   permission_handler: ^12.0.1
+  geolocator: ^14.0.2
 
 dev_dependencies:
   flutter_test:

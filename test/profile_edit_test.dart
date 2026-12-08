@@ -1,3 +1,4 @@
+import 'package:flutter_application_1/features/auth/data/auth_dto.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -8,7 +9,7 @@ import 'package:flutter_application_1/features/auth/domain/auth_repository.dart'
 import 'package:flutter_application_1/features/auth/domain/auth_user.dart';
 import 'package:flutter_application_1/features/auth/domain/mobile_session.dart';
 import 'package:flutter_application_1/features/student/profile/presentation/profile_edit_forms.dart';
-import 'package:flutter_application_1/l10n/app_localizations.dart';
+import 'helpers/localized_app.dart';
 
 class _AuthRepo implements AuthRepository {
   AuthUser user = const AuthUser(
@@ -29,6 +30,7 @@ class _AuthRepo implements AuthRepository {
     if (meFailure case final failure?) throw failure;
     return user;
   }
+
   @override
   Future<AuthUser?> restoreSession() async => user;
   @override
@@ -40,6 +42,7 @@ class _AuthRepo implements AuthRepository {
     updateCalls++;
     lastUpdate = update;
   }
+
   @override
   Future<List<MobileSession>> getMobileSessions() async => const [];
   @override
@@ -57,13 +60,9 @@ Future<(ProviderContainer, _AuthRepo)> _pumpDetails(WidgetTester tester) async {
   );
   await container.read(authStateProvider.notifier).checkSession();
   await tester.pumpWidget(
-    UncontrolledProviderScope(
+    localizedTestApp(
       container: container,
-      child: MaterialApp(
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: Scaffold(body: ProfileDetailsSheet(user: repository.user)),
-      ),
+      home: Scaffold(body: ProfileDetailsSheet(user: repository.user)),
     ),
   );
   await tester.pumpAndSettle();
@@ -79,13 +78,9 @@ Future<(ProviderContainer, _AuthRepo)> _pumpPassword(
   );
   await container.read(authStateProvider.notifier).checkSession();
   await tester.pumpWidget(
-    UncontrolledProviderScope(
+    localizedTestApp(
       container: container,
-      child: const MaterialApp(
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: Scaffold(body: ChangePasswordSheet()),
-      ),
+      home: const Scaffold(body: ChangePasswordSheet()),
     ),
   );
   await tester.pumpAndSettle();
@@ -188,52 +183,61 @@ void main() {
     expect(repository.lastUpdate?.toJson(), isNot(contains('confirmPassword')));
   });
 
-  testWidgets('clears passwords and retries only profile synchronization', (
-    tester,
-  ) async {
-    final (container, repository) = await _pumpPassword(tester);
-    addTearDown(container.dispose);
-    repository
-      ..meCalls = 0
-      ..meFailure = const AuthFailure(AuthFailureType.timeout);
+  testWidgets(
+    'clears passwords and ends session without profile synchronization',
+    (tester) async {
+      final (container, repository) = await _pumpPassword(tester);
+      addTearDown(container.dispose);
+      repository
+        ..meCalls = 0
+        ..meFailure = const AuthFailure(AuthFailureType.timeout);
 
-    await tester.enterText(
-      find.byKey(const Key('profile-current-password')),
-      'current-secret',
-    );
-    await tester.enterText(
-      find.byKey(const Key('profile-new-password')),
-      'new-secret',
-    );
-    await tester.enterText(
-      find.byKey(const Key('profile-confirm-password')),
-      'new-secret',
-    );
-    await tester.tap(find.byKey(const Key('profile-password-save')));
-    await tester.pumpAndSettle();
+      final passwordControllers =
+          [
+                'profile-current-password',
+                'profile-new-password',
+                'profile-confirm-password',
+              ]
+              .map(
+                (key) => tester
+                    .widget<TextFormField>(
+                      find.descendant(
+                        of: find.byKey(Key(key)),
+                        matching: find.byType(TextFormField),
+                      ),
+                    )
+                    .controller!,
+              )
+              .toList();
 
-    expect(repository.updateCalls, 1);
-    expect(repository.meCalls, 1);
-    expect(find.byKey(const Key('profile-password-sync-pending')), findsOneWidget);
-    for (final key in [
-      'profile-current-password',
-      'profile-new-password',
-      'profile-confirm-password',
-    ]) {
-      final field = tester.widget<TextFormField>(
-        find.descendant(
-          of: find.byKey(Key(key)),
-          matching: find.byType(TextFormField),
-        ),
+      await tester.enterText(
+        find.byKey(const Key('profile-current-password')),
+        'current-secret',
       );
-      expect(field.controller?.text, isEmpty);
-    }
+      await tester.enterText(
+        find.byKey(const Key('profile-new-password')),
+        'new-secret',
+      );
+      await tester.enterText(
+        find.byKey(const Key('profile-confirm-password')),
+        'new-secret',
+      );
+      await tester.tap(find.byKey(const Key('profile-password-save')));
+      await tester.pumpAndSettle();
 
-    repository.meFailure = null;
-    await tester.tap(find.byKey(const Key('profile-password-save')));
-    await tester.pumpAndSettle();
-
-    expect(repository.updateCalls, 1);
-    expect(repository.meCalls, 2);
-  });
+      expect(repository.updateCalls, 1);
+      expect(repository.meCalls, 0);
+      expect(
+        container.read(authStateProvider).status,
+        AuthStatus.unauthenticated,
+      );
+      expect(
+        find.byKey(const Key('profile-password-sync-pending')),
+        findsNothing,
+      );
+      for (final controller in passwordControllers) {
+        expect(controller.text, isEmpty);
+      }
+    },
+  );
 }

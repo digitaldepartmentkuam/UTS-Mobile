@@ -1,3 +1,6 @@
+import '../../features/auth/data/api_auth_repository.dart';
+import '../../features/auth/domain/auth_repository.dart';
+
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -46,4 +49,13 @@ final dioProvider = Provider<Dio>((ref) {
 /// Предоставляет общий envelope/transport handler поверх того же Dio.
 final apiHandlerProvider = Provider<ApiHandler>((ref) {
   return ApiHandler(ref.watch(dioProvider));
+});
+
+final authRepositoryProvider = Provider<AuthRepository>((ref) {
+  return ApiAuthRepository(
+    ref.watch(apiClientProvider),
+    ref.watch(deviceIdentityProvider),
+    ref.watch(mobileDeviceInfoProvider),
+    ref.watch(apiHandlerProvider),
+  );
 });

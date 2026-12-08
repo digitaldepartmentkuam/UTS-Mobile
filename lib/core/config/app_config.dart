@@ -1,4 +1,9 @@
 class AppConfig {
+  /// Verified deployment repeat window; zero disables ambiguous-token replay.
+  static const refreshRepeatSeconds = int.fromEnvironment(
+    'MOBILE_REFRESH_REPEAT_WINDOW_SECONDS',
+    defaultValue: 0,
+  );
   static const apiBaseUrl = String.fromEnvironment(
     'API_BASE_URL',
     defaultValue: 'https://uts.kuam.kz',
