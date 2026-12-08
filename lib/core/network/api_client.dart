@@ -216,10 +216,17 @@ class ApiClient {
         }
         return;
       }
+      final body = request.data;
+      if (body is FormData &&
+          request.extra[replayableMultipartExtraKey] != true) {
+        handler.next(error);
+        return;
+      }
       try {
         handler.resolve(
           await dio.fetch<dynamic>(
             request.copyWith(
+              data: body is FormData ? body.clone() : body,
               headers: {
                 ...request.headers,
                 'Authorization': 'Bearer $_accessToken',
@@ -407,12 +414,17 @@ class ApiClient {
       final timeout = Duration(milliseconds: min(15000, budget.inMilliseconds));
       final cancel = CancelToken();
       final request =
-          Options(method: 'POST', sendTimeout: timeout, receiveTimeout: timeout).compose(
-            _refreshDio.options,
-            '/api/auth/mobile/refresh',
-            data: {'refreshToken': old.refreshToken},
-            cancelToken: cancel,
-          )..connectTimeout = timeout;
+          Options(
+              method: 'POST',
+              sendTimeout: timeout,
+              receiveTimeout: timeout,
+            ).compose(
+              _refreshDio.options,
+              '/api/auth/mobile/refresh',
+              data: {'refreshToken': old.refreshToken},
+              cancelToken: cancel,
+            )
+            ..connectTimeout = timeout;
       final response = await _refreshDio
           .fetch<Map<String, dynamic>>(request)
           .timeout(

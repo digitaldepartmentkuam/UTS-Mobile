@@ -264,6 +264,21 @@ class _DelayedRepository extends _ReferencesRepository {
   }
 }
 
+class _TwoTermRepository extends _ReferencesRepository {
+  @override
+  Future<List<AcademicTerm>> getTerms() async => [
+    ...await super.getTerms(),
+    AcademicTerm(
+      idEnc: 'spring',
+      name: '2',
+      startDate: DateTime(2027, 1, 1),
+      endDate: DateTime(2027, 6, 30),
+      weeksCount: 24,
+      isActive: false,
+    ),
+  ];
+}
+
 TimetableGrid _gridFor(int week) => TimetableGridDto.fromJson({
   'weekNo': week,
   'dates': ['2026-12-02'],
@@ -271,6 +286,133 @@ TimetableGrid _gridFor(int week) => TimetableGridDto.fromJson({
 });
 
 void main() {
+  testWidgets('current schedule switches terms at the period boundary', (
+    tester,
+  ) async {
+    final repository = _TwoTermRepository();
+    var now = DateTime(2026, 12, 31, 23, 59, 59);
+    final container = ProviderContainer(
+      overrides: [
+        scheduleRepositoryProvider.overrideWithValue(repository),
+        scheduleNowProvider.overrideWithValue(() => now),
+      ],
+    );
+    addTearDown(container.dispose);
+    container.listen(currentScheduleProvider, (_, _) {});
+    expect(
+      (await container.read(currentScheduleProvider.future)).term.idEnc,
+      'term',
+    );
+    now = DateTime(2027, 1, 1);
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump();
+    final updated = container.read(currentScheduleProvider).requireValue;
+    expect(updated.term.idEnc, 'spring');
+    expect(updated.week, 1);
+    expect(repository.gridCalls, 2);
+    container.dispose();
+  });
+
+  for (final logout in [false, true]) {
+    testWidgets(
+      'week rollover handles ${logout ? 'session invalidation' : 'load failure'}',
+      (tester) async {
+        final repository = _DelayedRepository();
+        var now = DateTime(2026, 10, 25, 23, 59, 59);
+        final container = ProviderContainer(
+          overrides: [
+            scheduleRepositoryProvider.overrideWithValue(repository),
+            scheduleNowProvider.overrideWithValue(() => now),
+          ],
+        );
+        addTearDown(container.dispose);
+        container.listen(currentScheduleProvider, (_, _) {});
+        final initial = await container.read(currentScheduleProvider.future);
+
+        repository.delay = true;
+        now = DateTime(2026, 10, 26);
+        await tester.pump(const Duration(seconds: 1));
+        await tester.pump();
+        final pending = repository.pending.single;
+        if (logout) {
+          repository.delay = false;
+          container.invalidate(currentScheduleProvider);
+          await container.read(currentScheduleProvider.future);
+          pending.complete(_gridFor(18));
+          await tester.pump();
+          expect(
+            container.read(currentScheduleProvider).requireValue.week,
+            initial.week + 1,
+          );
+        } else {
+          pending.completeError(const ScheduleFailure(503));
+          await tester.pump();
+          expect(
+            container.read(currentScheduleProvider).error,
+            isA<ScheduleFailure>(),
+          );
+          expect(repository.pending, hasLength(1));
+        }
+        container.dispose();
+      },
+    );
+  }
+
+  for (final resume in [false, true]) {
+    testWidgets(
+      'current schedule rolls over ${resume ? 'on resume' : 'at midnight'}',
+      (tester) async {
+        final repository = _ReferencesRepository();
+        var now = DateTime(2026, 10, 25, 23, 59, 59);
+        final container = ProviderContainer(
+          overrides: [
+            scheduleRepositoryProvider.overrideWithValue(repository),
+            scheduleNowProvider.overrideWithValue(() => now),
+          ],
+        );
+        addTearDown(container.dispose);
+        container.listen(scheduleProvider, (_, _) {});
+        await container.read(scheduleProvider.future);
+        final initial = container.read(currentScheduleProvider).requireValue;
+        await container.read(scheduleProvider.notifier).changeWeek(-1);
+        final selectedWeek = container.read(scheduleProvider).requireValue.week;
+
+        if (resume) {
+          tester.binding.handleAppLifecycleStateChanged(
+            AppLifecycleState.inactive,
+          );
+          tester.binding.handleAppLifecycleStateChanged(
+            AppLifecycleState.hidden,
+          );
+        }
+        now = DateTime(2026, 10, 26);
+        if (resume) {
+          tester.binding.handleAppLifecycleStateChanged(
+            AppLifecycleState.inactive,
+          );
+          tester.binding.handleAppLifecycleStateChanged(
+            AppLifecycleState.resumed,
+          );
+        }
+        await tester.pump(Duration(seconds: resume ? 0 : 1));
+        await tester.pump();
+
+        expect(
+          container.read(currentScheduleProvider).requireValue.week,
+          initial.week + 1,
+        );
+        expect(
+          container.read(scheduleProvider).requireValue.week,
+          selectedWeek,
+        );
+        expect(repository.gridCalls, 3);
+        now = DateTime(2026, 10, 27);
+        await tester.pump(const Duration(days: 1));
+        expect(repository.gridCalls, 3);
+        container.dispose();
+      },
+    );
+  }
   for (final locale in ['ru', 'kk', 'en']) {
     testWidgets('compact schedule settings fit narrow large text ($locale)', (
       tester,

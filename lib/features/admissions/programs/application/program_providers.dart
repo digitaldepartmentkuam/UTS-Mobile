@@ -12,26 +12,30 @@ final programRepositoryProvider = Provider<ProgramRepository>((ref) {
   return ApiProgramRepository.withHandler(ref.watch(apiHandlerProvider));
 });
 
-final programsProvider = FutureProvider.family<ProgramsPage, int>((ref, page) {
+final programsProvider = FutureProvider.autoDispose.family<ProgramsPage, int>((
+  ref,
+  page,
+) {
   return ref
       .watch(programRepositoryProvider)
       .getPrograms(page: page, pageSize: 20);
 });
 
-final catalogForYearProvider = FutureProvider.family<ProgramsPage, ({int page, String year})>((ref, query) {
-  return ref.watch(programRepositoryProvider).getPrograms(
-    page: query.page, academicYearId: query.year,
-  );
-});
+final catalogForYearProvider = FutureProvider.autoDispose
+    .family<ProgramsPage, ({int page, String year})>((ref, query) {
+      return ref
+          .watch(programRepositoryProvider)
+          .getPrograms(page: query.page, academicYearId: query.year);
+    });
 
-final catalogVariantProvider = FutureProvider.family<EducationProgram, ({String course, String year})>((ref, query) {
-  return ApiProgramRepository.withHandler(ref.watch(apiHandlerProvider))
-      .getCatalogProgram(courseId: query.course, academicYearId: query.year);
-});
+final catalogVariantProvider = FutureProvider.autoDispose
+    .family<EducationProgram, ({String course, String year})>((ref, query) {
+      return ApiProgramRepository.withHandler(
+        ref.watch(apiHandlerProvider),
+      ).getCatalogProgram(courseId: query.course, academicYearId: query.year);
+    });
 
-final programDetailsProvider = FutureProvider.family<EducationProgram, String>((
-  ref,
-  id,
-) {
-  return ref.watch(programRepositoryProvider).getProgram(id);
-});
+final programDetailsProvider = FutureProvider.autoDispose
+    .family<EducationProgram, String>((ref, id) {
+      return ref.watch(programRepositoryProvider).getProgram(id);
+    });

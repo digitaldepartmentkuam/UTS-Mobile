@@ -23,8 +23,9 @@ final curriculumProvider = FutureProvider<StudentSyllabusList>(
 
 /// Силлабус по `syllabusID_Enc`. Каждый экран читает только свой ключ, поэтому
 /// ответ одного силлабуса не может перезаписать состояние другого.
-final syllabusDetailsProvider = FutureProvider.family<SyllabusDetails, String>(
-  (ref, syllabusIdEnc) =>
-      ref.watch(syllabusRepositoryProvider).getSyllabus(syllabusIdEnc),
-  retry: (_, _) => null,
-);
+final syllabusDetailsProvider = FutureProvider.autoDispose
+    .family<SyllabusDetails, String>(
+      (ref, syllabusIdEnc) =>
+          ref.watch(syllabusRepositoryProvider).getSyllabus(syllabusIdEnc),
+      retry: (_, _) => null,
+    );

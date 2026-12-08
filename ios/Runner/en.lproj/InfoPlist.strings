@@ -1,2 +1,4 @@
 "NSFaceIDUsageDescription" = "Use Face ID to unlock UTS Mobile with your permission.";
 "NSLocationWhenInUseUsageDescription" = "Your location is sent once to verify an accepted attendance check-in, only while the app is open.";
+"NSCameraUsageDescription" = "Use the camera to take a profile photo or scan an attendance QR code.";
+"NSPhotoLibraryUsageDescription" = "Choose a profile photo from your photo library.";

@@ -1,5 +1,8 @@
 import 'package:dio/dio.dart';
 
+/// Opt-in for multipart bodies whose files can create a fresh stream on clone.
+const replayableMultipartExtraKey = 'uts.http.replayableMultipart';
+
 /// Parsed once for auth repositories and refresh transport.
 class ApiErrorDetails {
   ApiErrorDetails(Object? body, [Headers? headers]) {

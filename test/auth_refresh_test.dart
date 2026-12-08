@@ -9,6 +9,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_application_1/core/network/api_client.dart';
 import 'package:flutter_application_1/core/network/session_coordinator.dart';
 import 'package:flutter_application_1/core/network/token_store.dart';
+import 'package:flutter_application_1/features/student/profile/data/api_profile_photo_repository.dart';
+import 'package:flutter_application_1/features/student/profile/domain/profile_photo.dart';
 
 const _body = {
   'success': true,
@@ -64,6 +66,29 @@ class _RefreshContractAdapter extends _Adapter {
     return super.fetch(options, stream, cancel);
   }
 }
+
+class _MultipartAdapter extends _Adapter {
+  _MultipartAdapter(super.reply);
+
+  final bodies = <List<int>>[];
+
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? stream,
+    Future<void>? cancel,
+  ) async {
+    expect((options.data as FormData).isFinalized, isTrue);
+    bodies.add(await stream!.expand((chunk) => chunk).toList());
+    return super.fetch(options, stream, cancel);
+  }
+}
+
+ProfilePhotoFile _photo() => ProfilePhotoFile(
+  bytes: Uint8List.fromList([0xff, 0xd8, 0xff, 0x41, 0x42]),
+  fileName: 'avatar.jpg',
+  mimeType: 'image/jpeg',
+);
 
 class _FailingStore extends MemoryTokenStore {
   bool failRead = false;
@@ -137,6 +162,203 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     SecureTokenStore.debugResetProcessBarrier();
   });
+
+  test('profile photo is serialized again after a protected 401', () async {
+    final store = MemoryTokenStore();
+    await store.writeRefreshToken('old-refresh');
+    final refresh = _RefreshContractAdapter();
+    final client = _client(store, refresh, coordinator: SessionCoordinator());
+    client.setAccessToken('access-old');
+    final uploads = _MultipartAdapter(
+      (_, call) => _response(call == 1 ? 401 : 200, const {}),
+    );
+    client.dio.httpClientAdapter = uploads;
+    final bytes = Uint8List.fromList([0xff, 0xd8, 0xff, 0x41, 0x42]);
+
+    await ApiProfilePhotoRepository(client.dio).upload(
+      ProfilePhotoFile(
+        bytes: bytes,
+        fileName: 'avatar.jpg',
+        mimeType: 'image/jpeg',
+      ),
+    );
+
+    expect(refresh.requests, hasLength(1));
+    expect(
+      uploads.requests.map((request) => request.headers['Authorization']),
+      ['Bearer access-old', 'Bearer access-new'],
+    );
+    expect(uploads.bodies, hasLength(2));
+    expect(uploads.bodies.last, uploads.bodies.first);
+    final body = latin1.decode(uploads.bodies.last);
+    expect(body, contains('name="file"; filename="avatar.jpg"'));
+    expect(body, contains('content-type: image/jpeg'));
+    expect(body, contains('\r\n\r\n${latin1.decode(bytes)}\r\n'));
+  });
+
+  for (final (uploadStatus, refreshStatus, expectedCalls, failure) in [
+    (200, 200, 1, null),
+    (403, 200, 1, ProfilePhotoFailureType.forbidden),
+    (401, 401, 1, ProfilePhotoFailureType.unauthorized),
+    (401, 200, 2, ProfilePhotoFailureType.unauthorized),
+  ]) {
+    test('photo upload $uploadStatus with refresh $refreshStatus', () async {
+      final store = MemoryTokenStore();
+      await store.writeRefreshToken('old-refresh');
+      final refresh = _Adapter((_, _) => _response(refreshStatus, _body));
+      final coordinator = SessionCoordinator();
+      addTearDown(coordinator.dispose);
+      final client = _client(store, refresh, coordinator: coordinator)
+        ..setAccessToken('access-old');
+      final uploads = _MultipartAdapter((_, _) => _response(uploadStatus, {}));
+      client.dio.httpClientAdapter = uploads;
+
+      final operation = ApiProfilePhotoRepository(client.dio).upload(_photo());
+      if (failure == null) {
+        await operation;
+      } else {
+        await expectLater(
+          operation,
+          throwsA(
+            isA<ProfilePhotoFailure>().having(
+              (error) => error.type,
+              'type',
+              failure,
+            ),
+          ),
+        );
+      }
+      expect(uploads.bodies, hasLength(expectedCalls));
+      expect(refresh.requests, hasLength(uploadStatus == 401 ? 1 : 0));
+    });
+  }
+
+  test(
+    'parallel photo uploads share refresh and serialize independent bodies',
+    () async {
+      final store = MemoryTokenStore();
+      await store.writeRefreshToken('old-refresh');
+      final coordinator = SessionCoordinator();
+      addTearDown(coordinator.dispose);
+      final refresh = _RefreshContractAdapter();
+      final client = _client(store, refresh, coordinator: coordinator)
+        ..setAccessToken('access-old');
+      final uploads = _MultipartAdapter(
+        (request, _) => _response(
+          request.headers['Authorization'] == 'Bearer access-old' ? 401 : 200,
+          {},
+        ),
+      );
+      client.dio.httpClientAdapter = uploads;
+      final repository = ApiProfilePhotoRepository(client.dio);
+
+      await Future.wait([
+        repository.upload(_photo()),
+        repository.upload(_photo()),
+      ]);
+
+      expect(refresh.requests, hasLength(1));
+      expect(uploads.bodies, hasLength(4));
+      for (final request in uploads.requests.where(
+        (request) => request.headers['Authorization'] == 'Bearer access-new',
+      )) {
+        final index = uploads.requests.indexOf(request);
+        expect(
+          uploads.bodies.take(index).map(latin1.decode),
+          contains(latin1.decode(uploads.bodies[index])),
+        );
+      }
+    },
+  );
+
+  for (final (duringRetry, switchAccount, scenario) in [
+    (false, false, 'logout during refresh'),
+    (true, false, 'logout during retry'),
+    (true, true, 'account switch during retry'),
+  ]) {
+    test('$scenario fences the previous photo upload', () async {
+      final store = MemoryTokenStore();
+      await store.writeRefreshToken('old-refresh');
+      final coordinator = SessionCoordinator();
+      addTearDown(coordinator.dispose);
+      final started = Completer<void>();
+      final release = Completer<ResponseBody>();
+      Future<ResponseBody> delayed() {
+        started.complete();
+        return release.future;
+      }
+
+      final refresh = _Adapter(
+        (_, _) => duringRetry ? _response(200, _body) : delayed(),
+      );
+      final client = _client(store, refresh, coordinator: coordinator)
+        ..setAccessToken('access-old');
+      final uploads = _MultipartAdapter(
+        (_, call) => call == 1 ? _response(401, {}) : delayed(),
+      );
+      client.dio.httpClientAdapter = uploads;
+      final assertion = expectLater(
+        ApiProfilePhotoRepository(client.dio).upload(_photo()),
+        throwsA(isA<ProfilePhotoFailure>()),
+      );
+
+      await started.future;
+      await client.clearSession();
+      if (switchAccount) {
+        await store.beginSession(
+          const TokenRecord(
+            refreshToken: 'other-account-refresh',
+            accessToken: 'other-account-access',
+          ),
+        );
+      }
+      release.complete(_response(200, duringRetry ? {} : _body));
+      await assertion;
+
+      expect(uploads.bodies, hasLength(duringRetry ? 2 : 1));
+      expect(
+        (await store.readRecord())?.refreshToken,
+        switchAccount ? 'other-account-refresh' : null,
+      );
+    });
+  }
+
+  for (final cancel in [false, true]) {
+    test(
+      'multipart ${cancel ? 'cancellation' : 'timeout'} does not trigger replay',
+      () async {
+        final store = MemoryTokenStore();
+        await store.writeRefreshToken('old-refresh');
+        final coordinator = SessionCoordinator();
+        addTearDown(coordinator.dispose);
+        final refresh = _RefreshContractAdapter();
+        final client = _client(store, refresh, coordinator: coordinator)
+          ..setAccessToken('access-old');
+        final token = CancelToken();
+        final uploads = _MultipartAdapter((request, _) {
+          if (cancel) token.cancel();
+          throw DioException(
+            requestOptions: request,
+            type: cancel
+                ? DioExceptionType.cancel
+                : DioExceptionType.receiveTimeout,
+          );
+        });
+        client.dio.httpClientAdapter = uploads;
+        await expectLater(
+          client.dio.post<void>(
+            '/upload',
+            data: FormData.fromMap({'field': 'value'}),
+            cancelToken: token,
+            options: protectedSessionOptions,
+          ),
+          throwsA(isA<DioException>()),
+        );
+        expect(uploads.bodies, hasLength(1));
+        expect(refresh.requests, isEmpty);
+      },
+    );
+  }
 
   test('refresh sends POST to the mobile endpoint with a JSON body', () async {
     final store = MemoryTokenStore();

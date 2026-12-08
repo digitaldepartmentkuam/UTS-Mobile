@@ -66,6 +66,42 @@ Map<String, dynamic> nestedCatalog() {
 }
 
 void main() {
+  test('catalog page state is retained only while listened to', () async {
+    final page = ProgramsPage.fromJson(nestedCatalog());
+    final first = programsProvider(1);
+    final second = catalogForYearProvider((page: 1, year: 'year'));
+    var firstLoads = 0;
+    var secondLoads = 0;
+    final container = ProviderContainer(
+      overrides: [
+        first.overrideWith((ref) async {
+          firstLoads++;
+          return page;
+        }),
+        second.overrideWith((ref) async {
+          secondLoads++;
+          return ProgramsPage.fromJson(catalog());
+        }),
+      ],
+    );
+    addTearDown(container.dispose);
+    final firstListener = container.listen(first, (_, _) {});
+    final secondListener = container.listen(second, (_, _) {});
+    expect(await container.read(first.future), same(page));
+    expect(await container.read(second.future), isNot(same(page)));
+    firstListener.close();
+    await container.pump();
+    expect(container.exists(first), isFalse);
+    expect(container.exists(second), isTrue);
+    expect(secondLoads, 1);
+
+    final reopened = container.listen(first, (_, _) {});
+    expect(await container.read(first.future), same(page));
+    expect(firstLoads, 2);
+    reopened.close();
+    secondListener.close();
+  });
+
   test('live catalog format decodes nested admission and subject arrays', () {
     final program = ProgramsPage.fromJson(nestedCatalog()).items.single;
     expect(program.id, 'Qp++W4G4nYoQeiHrWmlvtw==');

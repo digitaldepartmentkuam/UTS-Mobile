@@ -64,7 +64,12 @@ class ApiProfilePhotoRepository implements ProfilePhotoRepository {
           ),
         }),
         options: Options(
-          extra: const {sessionPolicyExtraKey: SessionRequestPolicy.protected},
+          extra: const {
+            sessionPolicyExtraKey: SessionRequestPolicy.protected,
+            // A protected 401 rejects the upload before applying it. Dio can
+            // clone this body because fromBytes opens a fresh stream each time.
+            replayableMultipartExtraKey: true,
+          },
           sendTimeout: const Duration(seconds: 60),
           receiveTimeout: const Duration(seconds: 60),
         ),
