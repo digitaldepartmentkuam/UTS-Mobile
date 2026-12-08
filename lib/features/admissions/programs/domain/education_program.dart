@@ -2,6 +2,7 @@ import 'dart:convert';
 
 class EducationProgram {
   final String id;
+  final String? admissionId;
   final String courseId;
   final String code;
   final String name;
@@ -19,6 +20,7 @@ class EducationProgram {
 
   const EducationProgram({
     required this.id,
+    this.admissionId,
     required this.courseId,
     required this.code,
     required this.name,
@@ -56,6 +58,7 @@ class EducationProgram {
     }
 
     return EducationProgram(
+      admissionId: encoded('admissionProgramID_Enc'),
       id: encoded('programID_Enc') ??
           encoded('id_Enc') ??
           requiredString('courseID_Enc'),

@@ -127,7 +127,7 @@ class _ProgramsScreenState extends ConsumerState<ProgramsScreen> {
       for (final p in data.items)
         if (p.examType.trim().isNotEmpty && p.examType.toLowerCase() != 'none')
           p.examType.trim().toLowerCase(),
-      if (_exam != null) _exam!,
+      ?_exam,
     }.toList()..sort();
     final items = data.items.where((p) {
       final level = switch (p.educationLevel.toLowerCase()) {
@@ -433,14 +433,15 @@ class _ProgramCard extends StatelessWidget {
     return StudentGlassCard(
       child: InkWell(
         borderRadius: BorderRadius.circular(22),
-        onTap: () {
+        onTap: () async {
           FocusScope.of(context).unfocus();
-          Navigator.of(context).push(
-            MaterialPageRoute<void>(
+          final applied = await Navigator.of(context).push<bool>(
+            MaterialPageRoute<bool>(
               builder: (_) =>
                   ProgramDetailsScreen(programId: program.id, program: program),
             ),
           );
+          if (applied == true && context.mounted) Navigator.pop(context, true);
         },
         child: Padding(
           padding: const EdgeInsets.all(14),

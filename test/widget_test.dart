@@ -1,4 +1,6 @@
 import 'package:flutter/widgets.dart';
+import 'package:flutter_application_1/features/admissions/application/application/admissions_draft_providers.dart';
+import 'admissions/draft_fixture.dart';
 import 'package:flutter_application_1/features/admissions/faq/application/faq_providers.dart';
 import 'package:flutter_application_1/features/admissions/faq/presentation/faq_screen.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -50,6 +52,8 @@ Widget _testApp() => ProviderScope(
   overrides: [
     localeProvider.overrideWith(_RussianLocaleNotifier.new),
     faqProvider.overrideWith((ref) async => []),
+    admissionsDraftRepositoryProvider.overrideWithValue(MemoryAdmissionsDraftRepository()),
+    admissionsDraftProgramsProvider(1).overrideWith((ref) async => draftCatalogPage()),
     authStateProvider.overrideWith(_UnauthenticatedAuth.new),
     applicantAccountProvider.overrideWith(_NoApplicantAccount.new),
     publicContentRepositoryProvider.overrideWithValue(_HomeCarousel()),
@@ -124,7 +128,10 @@ void main() {
     expect(find.byTooltip('Настройки'), findsNothing);
     await tester.tap(find.text('Заявки'));
     await tester.pumpAndSettle();
-    expect(find.text('В разработке'), findsOneWidget);
+    expect(find.byKey(const Key('admission-personal-card')), findsOneWidget);
+    expect(find.byKey(const Key('admission-contract-card')), findsOneWidget);
+    expect(find.byKey(const Key('admission-send-card')), findsOneWidget);
+    expect(find.byKey(const Key('admissions-navigation-bar')).hitTestable(), findsOneWidget);
     await tester.tap(find.text('Главная'));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('admissions-navigation-bar')), findsOneWidget);

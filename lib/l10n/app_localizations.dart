@@ -5475,6 +5475,624 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Следующая неделя'**
   String get scheduleNextWeek;
+
+  /// No description provided for @admissionDraftHeading.
+  ///
+  /// In ru, this message translates to:
+  /// **'Онлайн заявка'**
+  String get admissionDraftHeading;
+
+  /// No description provided for @admissionLocalStatus.
+  ///
+  /// In ru, this message translates to:
+  /// **'Статус заявки'**
+  String get admissionLocalStatus;
+
+  /// No description provided for @admissionAccepted.
+  ///
+  /// In ru, this message translates to:
+  /// **'Принята'**
+  String get admissionAccepted;
+
+  /// No description provided for @admissionAwaitFeedback.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заявка принята. Ожидайте обратной связи из call-центра.'**
+  String get admissionAwaitFeedback;
+
+  /// No description provided for @admissionDraftIntro.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выберите образовательную программу и заполните личную карточку.'**
+  String get admissionDraftIntro;
+
+  /// No description provided for @admissionPersonalCard.
+  ///
+  /// In ru, this message translates to:
+  /// **'Личная карточка'**
+  String get admissionPersonalCard;
+
+  /// No description provided for @admissionPaidContract.
+  ///
+  /// In ru, this message translates to:
+  /// **'Форма договора на оказание платных услуг'**
+  String get admissionPaidContract;
+
+  /// No description provided for @admissionSendApplication.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отправить заявку'**
+  String get admissionSendApplication;
+
+  /// No description provided for @admissionDraftLocalNotice.
+  ///
+  /// In ru, this message translates to:
+  /// **'Черновик хранится только на этом устройстве. Данные ещё не отправлены в университет.'**
+  String get admissionDraftLocalNotice;
+
+  /// No description provided for @admissionDraftProgress.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заполнено: {completed} из 16'**
+  String admissionDraftProgress(int completed);
+
+  /// No description provided for @admissionDraftStep.
+  ///
+  /// In ru, this message translates to:
+  /// **'Шаг {step} из {total}'**
+  String admissionDraftStep(int step, int total);
+
+  /// No description provided for @admissionDraftSelectProgram.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выберите образовательную программу'**
+  String get admissionDraftSelectProgram;
+
+  /// No description provided for @admissionDraftProgramsError.
+  ///
+  /// In ru, this message translates to:
+  /// **'Список программ сейчас недоступен. Личную карточку можно заполнить отдельно.'**
+  String get admissionDraftProgramsError;
+
+  /// No description provided for @admissionDraftProgramsEmpty.
+  ///
+  /// In ru, this message translates to:
+  /// **'Программы пока не опубликованы'**
+  String get admissionDraftProgramsEmpty;
+
+  /// No description provided for @admissionDraftMorePrograms.
+  ///
+  /// In ru, this message translates to:
+  /// **'Загрузить ещё программы'**
+  String get admissionDraftMorePrograms;
+
+  /// No description provided for @admissionDraftLoadError.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось открыть данные заявки.'**
+  String get admissionDraftLoadError;
+
+  /// No description provided for @admissionDraftSaveError.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось сохранить данные. Попробуйте ещё раз.'**
+  String get admissionDraftSaveError;
+
+  /// No description provided for @admissionDraftSaved.
+  ///
+  /// In ru, this message translates to:
+  /// **'Анкета сохранена'**
+  String get admissionDraftSaved;
+
+  /// No description provided for @admissionApplicationsHistory.
+  ///
+  /// In ru, this message translates to:
+  /// **'Моя заявка'**
+  String get admissionApplicationsHistory;
+
+  /// No description provided for @admissionSaveToHistory.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сохранить в историю'**
+  String get admissionSaveToHistory;
+
+  /// No description provided for @admissionApplicationsHistoryEmpty.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сохранённых заявок пока нет.'**
+  String get admissionApplicationsHistoryEmpty;
+
+  /// No description provided for @admissionDraftSave.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сохранить анкету'**
+  String get admissionDraftSave;
+
+  /// No description provided for @admissionDraftFinish.
+  ///
+  /// In ru, this message translates to:
+  /// **'Завершить'**
+  String get admissionDraftFinish;
+
+  /// No description provided for @admissionDraftEdit.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заполнить или продолжить'**
+  String get admissionDraftEdit;
+
+  /// No description provided for @admissionDraftReady.
+  ///
+  /// In ru, this message translates to:
+  /// **'Карточка заполнена'**
+  String get admissionDraftReady;
+
+  /// No description provided for @admissionDraftContractHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Данные для подготовки договора'**
+  String get admissionDraftContractHint;
+
+  /// No description provided for @admissionDraftSubmitHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверьте готовность документов'**
+  String get admissionDraftSubmitHint;
+
+  /// No description provided for @admissionDraftContractPending.
+  ///
+  /// In ru, this message translates to:
+  /// **'Официальный бланк договора будет добавлен позже. Сейчас можно подготовить личную карточку и выбрать программу.'**
+  String get admissionDraftContractPending;
+
+  /// No description provided for @admissionDraftSendingPending.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверьте данные перед отправкой заявки в университет.'**
+  String get admissionDraftSendingPending;
+
+  /// No description provided for @admissionLegacy.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заявка сохранена только на устройстве. Проверьте анкету, выберите программу и подтвердите отправку.'**
+  String get admissionLegacy;
+
+  /// No description provided for @admissionSubmitted.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отправлена'**
+  String get admissionSubmitted;
+
+  /// No description provided for @admissionRejected.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отклонена'**
+  String get admissionRejected;
+
+  /// No description provided for @admissionRejectedBody.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заявка отклонена. Заполните анкету заново и отправьте новую заявку.'**
+  String get admissionRejectedBody;
+
+  /// No description provided for @admissionRestart.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заполнить заново'**
+  String get admissionRestart;
+
+  /// No description provided for @admissionBadFields.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверьте поля анкеты, программу и ознакомление с договором.'**
+  String get admissionBadFields;
+
+  /// No description provided for @admissionMissing.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заявка с этими данными доступа не найдена.'**
+  String get admissionMissing;
+
+  /// No description provided for @admissionConflict.
+  ///
+  /// In ru, this message translates to:
+  /// **'В этом году уже есть активная заявка на этот ИИН.'**
+  String get admissionConflict;
+
+  /// No description provided for @admissionRate.
+  ///
+  /// In ru, this message translates to:
+  /// **'Слишком много запросов. Повторите позже.'**
+  String get admissionRate;
+
+  /// No description provided for @admissionUnavailable.
+  ///
+  /// In ru, this message translates to:
+  /// **'Защищённое хранилище временно недоступно.'**
+  String get admissionUnavailable;
+
+  /// No description provided for @admissionNetwork.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось получить подтверждение сервера. Повторите попытку.'**
+  String get admissionNetwork;
+
+  /// No description provided for @admissionPending.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отправка не подтверждена. Повторите тот же запрос.'**
+  String get admissionPending;
+
+  /// No description provided for @admissionUpdated.
+  ///
+  /// In ru, this message translates to:
+  /// **'Обновлено'**
+  String get admissionUpdated;
+
+  /// No description provided for @admissionDraftChecklistProgram.
+  ///
+  /// In ru, this message translates to:
+  /// **'Образовательная программа выбрана'**
+  String get admissionDraftChecklistProgram;
+
+  /// No description provided for @admissionDraftChecklistCard.
+  ///
+  /// In ru, this message translates to:
+  /// **'Личная карточка заполнена'**
+  String get admissionDraftChecklistCard;
+
+  /// No description provided for @admissionDraftChecklistContract.
+  ///
+  /// In ru, this message translates to:
+  /// **'Официальный бланк договора'**
+  String get admissionDraftChecklistContract;
+
+  /// No description provided for @admissionDraftNotReady.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ещё не готово'**
+  String get admissionDraftNotReady;
+
+  /// No description provided for @admissionDraftClear.
+  ///
+  /// In ru, this message translates to:
+  /// **'Очистить данные'**
+  String get admissionDraftClear;
+
+  /// No description provided for @admissionDraftClearQuestion.
+  ///
+  /// In ru, this message translates to:
+  /// **'Очистить данные заявки?'**
+  String get admissionDraftClearQuestion;
+
+  /// No description provided for @admissionDraftClearBody.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выбранная программа и заполненная личная карточка будут удалены.'**
+  String get admissionDraftClearBody;
+
+  /// No description provided for @admissionDraftCancel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отмена'**
+  String get admissionDraftCancel;
+
+  /// No description provided for @admissionDraftDelete.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить'**
+  String get admissionDraftDelete;
+
+  /// No description provided for @admissionDraftClose.
+  ///
+  /// In ru, this message translates to:
+  /// **'Закрыть'**
+  String get admissionDraftClose;
+
+  /// No description provided for @admissionDraftDiscardTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Изменения не сохранены'**
+  String get admissionDraftDiscardTitle;
+
+  /// No description provided for @admissionDraftDiscardBody.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вернитесь к заполнению или закройте карточку без сохранения последних изменений.'**
+  String get admissionDraftDiscardBody;
+
+  /// No description provided for @admissionDraftContinueEditing.
+  ///
+  /// In ru, this message translates to:
+  /// **'Продолжить заполнение'**
+  String get admissionDraftContinueEditing;
+
+  /// No description provided for @admissionDraftDiscard.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не сохранять'**
+  String get admissionDraftDiscard;
+
+  /// No description provided for @admissionDraftPersonalStep.
+  ///
+  /// In ru, this message translates to:
+  /// **'Личные данные'**
+  String get admissionDraftPersonalStep;
+
+  /// No description provided for @admissionDraftIdentityStep.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удостоверение личности'**
+  String get admissionDraftIdentityStep;
+
+  /// No description provided for @admissionDraftEducationStep.
+  ///
+  /// In ru, this message translates to:
+  /// **'Образование и контакты'**
+  String get admissionDraftEducationStep;
+
+  /// No description provided for @admissionDraftParentsStep.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сведения о родителях'**
+  String get admissionDraftParentsStep;
+
+  /// No description provided for @admissionDraftSocialStep.
+  ///
+  /// In ru, this message translates to:
+  /// **'Социальный статус'**
+  String get admissionDraftSocialStep;
+
+  /// No description provided for @admissionDraftLastName.
+  ///
+  /// In ru, this message translates to:
+  /// **'Фамилия'**
+  String get admissionDraftLastName;
+
+  /// No description provided for @admissionDraftFirstName.
+  ///
+  /// In ru, this message translates to:
+  /// **'Имя'**
+  String get admissionDraftFirstName;
+
+  /// No description provided for @admissionDraftMiddleName.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отчество'**
+  String get admissionDraftMiddleName;
+
+  /// No description provided for @admissionDraftNoMiddleName.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет отчества'**
+  String get admissionDraftNoMiddleName;
+
+  /// No description provided for @admissionDraftGender.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пол'**
+  String get admissionDraftGender;
+
+  /// No description provided for @admissionDraftMale.
+  ///
+  /// In ru, this message translates to:
+  /// **'Мужской'**
+  String get admissionDraftMale;
+
+  /// No description provided for @admissionDraftFemale.
+  ///
+  /// In ru, this message translates to:
+  /// **'Женский'**
+  String get admissionDraftFemale;
+
+  /// No description provided for @admissionDraftBirthDate.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дата рождения'**
+  String get admissionDraftBirthDate;
+
+  /// No description provided for @admissionDraftNationality.
+  ///
+  /// In ru, this message translates to:
+  /// **'Национальность'**
+  String get admissionDraftNationality;
+
+  /// No description provided for @admissionDraftCitizenship.
+  ///
+  /// In ru, this message translates to:
+  /// **'Гражданство'**
+  String get admissionDraftCitizenship;
+
+  /// No description provided for @admissionDraftIdentityNumber.
+  ///
+  /// In ru, this message translates to:
+  /// **'Номер удостоверения личности'**
+  String get admissionDraftIdentityNumber;
+
+  /// No description provided for @admissionDraftIdentityIssuer.
+  ///
+  /// In ru, this message translates to:
+  /// **'Кем выдано'**
+  String get admissionDraftIdentityIssuer;
+
+  /// No description provided for @admissionDraftIdentityDate.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дата выдачи'**
+  String get admissionDraftIdentityDate;
+
+  /// No description provided for @admissionDraftIin.
+  ///
+  /// In ru, this message translates to:
+  /// **'ИИН'**
+  String get admissionDraftIin;
+
+  /// No description provided for @admissionDraftInstitution.
+  ///
+  /// In ru, this message translates to:
+  /// **'Какое учебное заведение окончили'**
+  String get admissionDraftInstitution;
+
+  /// No description provided for @admissionDraftGraduationYear.
+  ///
+  /// In ru, this message translates to:
+  /// **'Год окончания'**
+  String get admissionDraftGraduationYear;
+
+  /// No description provided for @admissionDraftStudyLanguage.
+  ///
+  /// In ru, this message translates to:
+  /// **'Язык обучения'**
+  String get admissionDraftStudyLanguage;
+
+  /// No description provided for @admissionDraftKazakh.
+  ///
+  /// In ru, this message translates to:
+  /// **'Казахский'**
+  String get admissionDraftKazakh;
+
+  /// No description provided for @admissionDraftRussian.
+  ///
+  /// In ru, this message translates to:
+  /// **'Русский'**
+  String get admissionDraftRussian;
+
+  /// No description provided for @admissionDraftEnglish.
+  ///
+  /// In ru, this message translates to:
+  /// **'Английский'**
+  String get admissionDraftEnglish;
+
+  /// No description provided for @admissionDraftAddress.
+  ///
+  /// In ru, this message translates to:
+  /// **'Адрес прописки'**
+  String get admissionDraftAddress;
+
+  /// No description provided for @admissionDraftPhones.
+  ///
+  /// In ru, this message translates to:
+  /// **'Контактные телефоны'**
+  String get admissionDraftPhones;
+
+  /// No description provided for @admissionDraftPhonesHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Несколько номеров укажите через запятую'**
+  String get admissionDraftPhonesHint;
+
+  /// No description provided for @admissionDraftFather.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отец'**
+  String get admissionDraftFather;
+
+  /// No description provided for @admissionDraftMother.
+  ///
+  /// In ru, this message translates to:
+  /// **'Мать'**
+  String get admissionDraftMother;
+
+  /// No description provided for @admissionDraftParentName.
+  ///
+  /// In ru, this message translates to:
+  /// **'ФИО родителя'**
+  String get admissionDraftParentName;
+
+  /// No description provided for @admissionDraftParentWork.
+  ///
+  /// In ru, this message translates to:
+  /// **'Место работы'**
+  String get admissionDraftParentWork;
+
+  /// No description provided for @admissionDraftParentAddress.
+  ///
+  /// In ru, this message translates to:
+  /// **'Место жительства'**
+  String get admissionDraftParentAddress;
+
+  /// No description provided for @admissionDraftParentUnknown.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет сведений'**
+  String get admissionDraftParentUnknown;
+
+  /// No description provided for @admissionDraftSocialHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Можно выбрать несколько подходящих категорий.'**
+  String get admissionDraftSocialHint;
+
+  /// No description provided for @admissionDraftSocialNone.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не отношусь к перечисленным категориям'**
+  String get admissionDraftSocialNone;
+
+  /// No description provided for @admissionDraftSocialOrphan.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сирота'**
+  String get admissionDraftSocialOrphan;
+
+  /// No description provided for @admissionDraftSocialChildDisability.
+  ///
+  /// In ru, this message translates to:
+  /// **'Инвалидность с детства'**
+  String get admissionDraftSocialChildDisability;
+
+  /// No description provided for @admissionDraftSocialGroup1.
+  ///
+  /// In ru, this message translates to:
+  /// **'Инвалидность I группы'**
+  String get admissionDraftSocialGroup1;
+
+  /// No description provided for @admissionDraftSocialGroup2.
+  ///
+  /// In ru, this message translates to:
+  /// **'Инвалидность II группы'**
+  String get admissionDraftSocialGroup2;
+
+  /// No description provided for @admissionDraftSocialLargeFamily.
+  ///
+  /// In ru, this message translates to:
+  /// **'Из многодетной семьи'**
+  String get admissionDraftSocialLargeFamily;
+
+  /// No description provided for @admissionDraftRequired.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заполните это поле'**
+  String get admissionDraftRequired;
+
+  /// No description provided for @admissionDraftInvalidIin.
+  ///
+  /// In ru, this message translates to:
+  /// **'Введите 12 цифр ИИН'**
+  String get admissionDraftInvalidIin;
+
+  /// No description provided for @admissionDraftInvalidDate.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверьте дату'**
+  String get admissionDraftInvalidDate;
+
+  /// No description provided for @admissionDraftInvalidYear.
+  ///
+  /// In ru, this message translates to:
+  /// **'Укажите корректный год окончания'**
+  String get admissionDraftInvalidYear;
+
+  /// No description provided for @admissionDraftInvalidPhone.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверьте номера телефонов'**
+  String get admissionDraftInvalidPhone;
+
+  /// No description provided for @admissionDraftChooseDate.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выберите дату'**
+  String get admissionDraftChooseDate;
 }
 
 class _AppLocalizationsDelegate

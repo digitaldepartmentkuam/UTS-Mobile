@@ -69,6 +69,7 @@ void main() {
   test('live catalog format decodes nested admission and subject arrays', () {
     final program = ProgramsPage.fromJson(nestedCatalog()).items.single;
     expect(program.id, 'Qp++W4G4nYoQeiHrWmlvtw==');
+    expect(program.admissionId, 'Qp++W4G4nYoQeiHrWmlvtw==');
     expect(program.academicYear, '2026-2027');
     expect(program.profileSubjects, 'informatics, mathematics');
     expect(program.tuitions.first.amount, 500000);
@@ -101,6 +102,7 @@ void main() {
     });
     final program = page.items.single;
     expect(program.id, 'hy4tQLWU3mKjdyA8EYVQmg==');
+    expect(program.admissionId, isNull);
     expect(program.courseId, 'hy4tQLWU3mKjdyA8EYVQmg==');
     expect(program.name, 'Test');
     expect(program.academicYearId, '4asgS4/F5jtDfVYP+e2g0g==');
@@ -115,6 +117,7 @@ void main() {
       final page = ProgramsPage.fromJson(catalog());
       final program = page.items.single;
       expect(program.id, 'Qp++W4G4nYoQeiHrWmlvtw==');
+      expect(program.admissionId, isNull);
       expect(program.academicYearId, 'year');
       expect(program.educationLevel, 'bachelor');
       expect(program.tuitions.map((t) => t.amount), [500000, 350000]);

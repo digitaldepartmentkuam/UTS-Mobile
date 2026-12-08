@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../application/presentation/applicant_applications_content.dart';
 import 'package:flutter_application_1/shared/widgets/universal_app_bar.dart';
 
 import 'package:flutter_application_1/core/constants/app_colors.dart';
@@ -30,6 +31,7 @@ class AdmissionsHomeScreen extends StatefulWidget {
 
 class _AdmissionsHomeScreenState extends State<AdmissionsHomeScreen> {
   int _selectedTab = 0;
+  bool _applicationsOpened = false;
   final _navigatorKey = GlobalKey<NavigatorState>();
   final _tab = ValueNotifier<int>(0);
 
@@ -41,7 +43,10 @@ class _AdmissionsHomeScreenState extends State<AdmissionsHomeScreen> {
 
   void _selectTab(int index) {
     _navigatorKey.currentState?.popUntil((route) => route.isFirst);
-    setState(() => _selectedTab = index);
+    setState(() {
+      _selectedTab = index;
+      if (index == 1) _applicationsOpened = true;
+    });
     _tab.value = index;
   }
 
@@ -111,7 +116,11 @@ class _AdmissionsHomeScreenState extends State<AdmissionsHomeScreen> {
                       builder: (context) => Scaffold(
                         backgroundColor: AppColors.background,
                         appBar: UniversalAppBar(
-                          title: Text(l10n.applicant),
+                          title: ValueListenableBuilder<int>(
+                            valueListenable: _tab,
+                            builder: (_, index, _) => Text(index == 1
+                                ? l10n.applicantApplicationsTab : l10n.applicant),
+                          ),
                           // This State's context belongs to the outer login route.
                           onBack: () => Navigator.of(this.context).maybePop(),
                         ),
@@ -170,25 +179,10 @@ class _AdmissionsHomeScreenState extends State<AdmissionsHomeScreen> {
                                   ],
                                 ),
                               ),
-                              SafeArea(
-                                child: Padding(
-                                  padding: const EdgeInsets.fromLTRB(
-                                    24,
-                                    24,
-                                    24,
-                                    24 + FloatingGlassDock.barHeight + 10,
-                                  ),
-                                  child: Center(
-                                    child: Text(
-                                      l10n.applicantApplicationsDevelopment,
-                                      textAlign: TextAlign.center,
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .titleMedium,
-                                    ),
-                                  ),
-                                ),
-                              ),
+                              if (_applicationsOpened)
+                                const SafeArea(child: ApplicantApplicationsContent())
+                              else
+                                const SizedBox.shrink(),
                             ],
                           ),
                         ),
@@ -239,7 +233,7 @@ class _AdmissionsHomeScreenState extends State<AdmissionsHomeScreen> {
     );
   }
 
-  void _openSection(BuildContext context, _Section section) {
+  Future<void> _openSection(BuildContext context, _Section section) async {
     final Widget? screen = switch (section.section) {
       AdmissionsSection.programs => const ProgramsScreen(),
       AdmissionsSection.contacts => const ContactsScreen(),
@@ -249,9 +243,10 @@ class _AdmissionsHomeScreenState extends State<AdmissionsHomeScreen> {
       AdmissionsSection.dormitory => null,
     };
     if (screen != null) {
-      _navigatorKey.currentState!.push(
-        MaterialPageRoute<void>(builder: (_) => screen),
+      final applied = await _navigatorKey.currentState!.push<bool>(
+        MaterialPageRoute<bool>(builder: (_) => screen),
       );
+      if (mounted && applied == true && section.section == AdmissionsSection.programs) _selectTab(1);
       return;
     }
     final language = Localizations.localeOf(context).languageCode;

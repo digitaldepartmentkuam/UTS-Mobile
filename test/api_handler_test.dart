@@ -409,6 +409,7 @@ void main() {
 
       // Проверяем идентификаторы.
       expect(program.id, 'encoded-program-1');
+      expect(program.admissionId, isNull);
       expect(program.courseId, 'encoded-course-1');
       expect(program.academicYearId, 'encoded-year-1');
 

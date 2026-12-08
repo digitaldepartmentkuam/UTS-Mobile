@@ -46,6 +46,9 @@ void main() {
     final repository = ApiProgramRepository(dio);
     final page = await repository.getPrograms(page: 2, pageSize: 1, academicYearId: 'year+/=');
     expect(page.items.length, 2);
+    expect(page.items.first.admissionId, 'program');
+    expect(page.items.last.admissionId, isNull);
+    expect(page.items.last.id, 'other');
     expect(page.hasMore, true);
     expect(page.academicYearId, 'year+/=');
     expect(adapter.requests.first.queryParameters, {
@@ -53,6 +56,7 @@ void main() {
     final detail = await repository.getCatalogProgram(courseId: 'a+/=', academicYearId: page.academicYearId);
     expect(detail.courseId, 'a+/=');
     expect(detail.id, 'program');
+    expect(detail.admissionId, 'program');
     expect(detail.tuitions, isEmpty);
     expect(detail.profileSubjects, '{"codes":["math"]}');
     expect(adapter.requests.last.path, '/api/admissions/public/catalog/get');
@@ -108,7 +112,7 @@ void main() {
     dio.interceptors.add(InterceptorsWrapper(onError: (error, handler) {
       final code = ApiErrorDetails(error.response?.data).code;
       // Deliberately exclude request bodies, headers and token responses.
-      print('Gateway refusal: ${error.requestOptions.path} HTTP ${error.response?.statusCode} code=$code');
+      printOnFailure('Gateway refusal: ${error.requestOptions.path} HTTP ${error.response?.statusCode} code=$code');
       handler.next(error);
     }));
     final login = await dio.post<Map<String, dynamic>>('/api/auth/mobile/login', data: {

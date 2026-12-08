@@ -5,6 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_application_1/core/constants/app_colors.dart';
 import 'package:flutter_application_1/l10n/app_localizations.dart';
 import 'package:flutter_application_1/shared/widgets/student_glass_card.dart';
+import '../../application/application/admissions_draft_providers.dart';
+import '../../application/domain/admissions_draft.dart';
 import '../application/program_providers.dart';
 import '../domain/education_program.dart';
 import 'program_widgets.dart';
@@ -46,9 +48,35 @@ class ProgramDetailsScreen extends ConsumerWidget {
   }
 }
 
-class _ProgramContent extends StatelessWidget {
+class _ProgramContent extends ConsumerStatefulWidget {
   const _ProgramContent({required this.program});
   final EducationProgram program;
+  @override
+  ConsumerState<_ProgramContent> createState() => _ProgramContentState();
+}
+
+class _ProgramContentState extends ConsumerState<_ProgramContent> {
+  bool _saving = false;
+  EducationProgram get program => widget.program;
+
+  Future<void> _apply() async {
+    if (_saving) return;
+    setState(() => _saving = true);
+    try {
+      await ref.read(admissionsDraftProvider.future);
+      if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
+      await ref.read(admissionsDraftProvider.notifier).selectProgram(DraftProgram.fromProgram(program));
+      if (mounted && ModalRoute.of(context)?.isCurrent == true) Navigator.pop(context, true);
+    } catch (_) {
+      if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(AppLocalizations.of(context)!.admissionDraftSaveError)),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -87,6 +115,16 @@ class _ProgramContent extends StatelessWidget {
               ]),
             ]),
           )),
+          const SizedBox(height: 16),
+          FilledButton.icon(
+            onPressed: _saving || (program.admissionId?.isEmpty ?? true) ? null : _apply,
+            icon: const Icon(Icons.description_outlined),
+            label: Text(switch (Localizations.localeOf(context).languageCode) {
+              'kk' => 'Өтінім беру',
+              'en' => 'Apply',
+              _ => 'Подать заявку',
+            }),
+          ),
           const SizedBox(height: 16),
           ProgramTuitionView(program: program),
           if (_present(program.description)) ...[

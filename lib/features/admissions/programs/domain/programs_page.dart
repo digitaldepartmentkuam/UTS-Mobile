@@ -59,6 +59,7 @@ class ProgramsPage {
             ...group,
             ...Map<String, dynamic>.from(variant),
             if (admission is Map) ...Map<String, dynamic>.from(admission),
+            'admissionProgramID_Enc': admission is Map ? admission['programID_Enc'] : null,
           });
         });
       }).toList(growable: false),
