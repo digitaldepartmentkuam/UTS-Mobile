@@ -1,4 +1,4 @@
-import 'dart:ui';
+import 'package:flutter_application_1/shared/widgets/student_glass_card.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_application_1/core/constants/app_colors.dart';
@@ -15,11 +15,6 @@ import 'package:flutter_application_1/l10n/localization_extensions.dart';
 import 'package:flutter_application_1/l10n/localized_formatters.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-
-const _lessonSheetHandleColor = Color(0x38111111);
-const _lessonSheetShadow = Color(0x25000000);
-const _lessonSheetSecondaryText = Color(0xDDF7FBFC);
-const _headerSecondaryText = Color(0xE6F7FBFC);
 
 class LessonDetailsSheet extends ConsumerWidget {
   const LessonDetailsSheet({super.key, required this.session});
@@ -80,7 +75,7 @@ class LessonDetailsSheet extends ConsumerWidget {
                         width: 40,
                         height: 4,
                         decoration: BoxDecoration(
-                          color: _lessonSheetHandleColor,
+                          color: AppColors.dragHandle,
                           borderRadius: BorderRadius.circular(4),
                         ),
                       ),
@@ -114,7 +109,7 @@ class LessonDetailsSheet extends ConsumerWidget {
                     16,
                     4,
                     16,
-                    120 + MediaQuery.viewInsetsOf(context).bottom,
+                    24 + MediaQuery.viewInsetsOf(context).bottom,
                   ),
                   sliver: SliverList.list(
                     children: [
@@ -126,7 +121,7 @@ class LessonDetailsSheet extends ConsumerWidget {
                           borderRadius: BorderRadius.circular(24),
                           boxShadow: const [
                             BoxShadow(
-                              color: _lessonSheetShadow,
+                              color: AppColors.shadowStrong,
                               blurRadius: 20,
                               offset: Offset(0, 8),
                             ),
@@ -141,7 +136,7 @@ class LessonDetailsSheet extends ConsumerWidget {
                                 session.lessonType.serverValue,
                               ).toUpperCase(),
                               style: const TextStyle(
-                                color: _lessonSheetSecondaryText,
+                                color: AppColors.onPrimarySecondary,
                                 fontSize: 11,
                                 letterSpacing: 1,
                                 fontWeight: FontWeight.w800,
@@ -162,7 +157,7 @@ class LessonDetailsSheet extends ConsumerWidget {
                               Text(
                                 session.topic!,
                                 style: const TextStyle(
-                                  color: _headerSecondaryText,
+                                  color: AppColors.onPrimarySecondary,
                                   fontSize: 13,
                                   height: 1.4,
                                 ),
@@ -302,62 +297,40 @@ class _DetailCard extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => Container(
+  Widget build(BuildContext context) => StudentGlassCard(
     margin: const EdgeInsets.only(bottom: 10),
-    decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(20),
-      boxShadow: const [
-        BoxShadow(
-          color: AppColors.shadowSoft,
-          blurRadius: 18,
-          offset: Offset(0, 5),
-        ),
-      ],
-    ),
-    child: ClipRRect(
-      borderRadius: BorderRadius.circular(20),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
-        child: Container(
-          width: double.infinity,
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: .62),
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: Colors.white.withValues(alpha: .88)),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+    child: Padding(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
             children: [
-              Row(
-                children: [
-                  Container(
-                    width: 34,
-                    height: 34,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: AppColors.primary.withValues(alpha: .10),
-                      borderRadius: BorderRadius.circular(11),
-                    ),
-                    child: Icon(icon, size: 19, color: AppColors.primary),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      title,
-                      style: const TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                  ),
-                ],
+              Container(
+                width: 34,
+                height: 34,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: AppColors.primary.withValues(alpha: .10),
+                  borderRadius: BorderRadius.circular(11),
+                ),
+                child: Icon(icon, size: 19, color: AppColors.primary),
               ),
-              const SizedBox(height: 13),
-              child,
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
             ],
           ),
-        ),
+          const SizedBox(height: 13),
+          child,
+        ],
       ),
     ),
   );

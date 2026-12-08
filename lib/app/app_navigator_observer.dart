@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 const studentShellRouteName = '/student';
+const admissionsHomeRouteName = '/admissions';
 
 class AppNavigatorObserver extends NavigatorObserver {
   final ValueNotifier<bool> showGlobalSettings = ValueNotifier<bool>(true);
@@ -8,13 +9,6 @@ class AppNavigatorObserver extends NavigatorObserver {
   Route<dynamic>? _topRoute;
   bool _updateScheduled = false;
   bool _disposed = false;
-  bool _academicCalendarVisible = false;
-
-  void setAcademicCalendarVisible(bool visible) {
-    if (_disposed || _academicCalendarVisible == visible) return;
-    _academicCalendarVisible = visible;
-    _setTopRoute(_topRoute);
-  }
 
   @override
   void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
@@ -49,10 +43,7 @@ class AppNavigatorObserver extends NavigatorObserver {
       _updateScheduled = false;
       if (_disposed) return;
       final routeName = _topRoute?.settings.name;
-      final shouldShow =
-          !_academicCalendarVisible &&
-          routeName != studentShellRouteName &&
-          !(routeName?.startsWith('$studentShellRouteName/') ?? false);
+      final shouldShow = routeName == '/' || routeName == '/student-login';
       if (showGlobalSettings.value != shouldShow) {
         showGlobalSettings.value = shouldShow;
       }

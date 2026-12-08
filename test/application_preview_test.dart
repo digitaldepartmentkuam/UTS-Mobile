@@ -24,8 +24,13 @@ ApplicationPreviewData _previewData({String suffix = ''}) =>
       address: 'Демонстрационный адрес$suffix',
     );
 
-Widget _previewApp(ApplicationPreviewData data) =>
-    MaterialApp(home: ApplicationPreviewScreen(data: data));
+Widget _previewApp(ApplicationPreviewData data) => ProviderScope(
+  child: MaterialApp(
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
+    home: ApplicationPreviewScreen(data: data),
+  ),
+);
 
 Widget _formApp() => const ProviderScope(
   child: MaterialApp(

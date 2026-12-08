@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/shared/widgets/universal_app_bar.dart';
 import 'package:flutter_application_1/core/constants/app_colors.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -44,7 +45,7 @@ class _TuitionScreenState extends ConsumerState<TuitionScreen> {
     final source = ref.watch(tuitionSourceProvider);
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.tuitionTitle)),
+      appBar: UniversalAppBar(title: Text(l10n.tuitionTitle)),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(

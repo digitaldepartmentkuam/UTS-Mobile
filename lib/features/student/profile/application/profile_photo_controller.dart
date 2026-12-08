@@ -48,20 +48,30 @@ final profilePhotoControllerProvider =
 /// После успешной мутации синхронизирует AuthUser, не сохраняя содержимое
 /// изображения в Riverpod state.
 class ProfilePhotoController extends Notifier<ProfilePhotoActionState> {
+  int _epoch = 0;
   @override
-  ProfilePhotoActionState build() => const ProfilePhotoActionState();
+  ProfilePhotoActionState build() {
+    ++_epoch;
+    ref.onDispose(() => ++_epoch);
+    return const ProfilePhotoActionState();
+  }
+
+  bool _current(int epoch) => ref.mounted && epoch == _epoch;
 
   Future<bool> upload(ProfilePhotoFile file) async {
     if (state.isBusy) return false;
+    final epoch = _epoch;
     final oldName = profilePhotoFileName(
       ref.read(authStateProvider).user?.photoUrl,
     );
     state = const ProfilePhotoActionState(action: ProfilePhotoAction.uploading);
     try {
       await ref.read(profilePhotoRepositoryProvider).upload(file);
+      if (!_current(epoch)) return false;
       final user = await ref
           .read(authStateProvider.notifier)
           .refreshCurrentUser();
+      if (!_current(epoch)) return false;
       if (user == null) {
         throw const ProfilePhotoFailure(ProfilePhotoFailureType.unknown);
       }
@@ -72,9 +82,11 @@ class ProfilePhotoController extends Notifier<ProfilePhotoActionState> {
       state = const ProfilePhotoActionState();
       return true;
     } on ProfilePhotoFailure catch (failure) {
+      if (!_current(epoch)) return false;
       state = ProfilePhotoActionState(failure: failure);
       return false;
     } catch (_) {
+      if (!_current(epoch)) return false;
       state = const ProfilePhotoActionState(
         failure: ProfilePhotoFailure(ProfilePhotoFailureType.unknown),
       );
@@ -84,15 +96,18 @@ class ProfilePhotoController extends Notifier<ProfilePhotoActionState> {
 
   Future<bool> delete() async {
     if (state.isBusy) return false;
+    final epoch = _epoch;
     final oldName = profilePhotoFileName(
       ref.read(authStateProvider).user?.photoUrl,
     );
     state = const ProfilePhotoActionState(action: ProfilePhotoAction.deleting);
     try {
       await ref.read(profilePhotoRepositoryProvider).delete();
+      if (!_current(epoch)) return false;
       final user = await ref
           .read(authStateProvider.notifier)
           .refreshCurrentUser();
+      if (!_current(epoch)) return false;
       if (user == null) {
         throw const ProfilePhotoFailure(ProfilePhotoFailureType.unknown);
       }
@@ -101,9 +116,11 @@ class ProfilePhotoController extends Notifier<ProfilePhotoActionState> {
       state = const ProfilePhotoActionState();
       return true;
     } on ProfilePhotoFailure catch (failure) {
+      if (!_current(epoch)) return false;
       state = ProfilePhotoActionState(failure: failure);
       return false;
     } catch (_) {
+      if (!_current(epoch)) return false;
       state = const ProfilePhotoActionState(
         failure: ProfilePhotoFailure(ProfilePhotoFailureType.unknown),
       );

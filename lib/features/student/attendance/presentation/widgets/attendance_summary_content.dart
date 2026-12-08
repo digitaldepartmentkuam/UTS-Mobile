@@ -16,7 +16,12 @@ class _SummaryContent extends StatelessWidget {
     return ListView(
       key: const PageStorageKey('attendance-summary'),
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 110),
+      padding: EdgeInsets.fromLTRB(
+        16,
+        12,
+        16,
+        FloatingGlassDock.clearance(context),
+      ),
       children: [
         _AttendanceScoreCard(summary: summary),
         const SizedBox(height: 10),

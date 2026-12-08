@@ -107,12 +107,15 @@ class ApiEnvelopeException implements Exception {
     this.message,
     this.errors,
     this.requestId,
+    this.responseData,
   });
 
   final int? statusCode;
   final String? message;
   final Object? errors;
   final String? requestId;
+  final Object? responseData;
+  ApiErrorDetails get details => ApiErrorDetails(responseData);
 }
 
 /// Проверенный результат стандартного UTS JSON envelope.
@@ -289,6 +292,7 @@ class ApiHandler {
         statusCode: status,
         message: _string(envelope['message']),
         errors: envelope['errors'],
+        responseData: envelope,
         requestId: _string(envelope['requestId']),
       );
     }

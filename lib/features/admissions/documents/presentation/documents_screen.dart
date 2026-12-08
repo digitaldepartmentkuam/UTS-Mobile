@@ -1,151 +1,319 @@
+import 'dart:async';
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:flutter_application_1/l10n/app_localizations.dart';
-import 'package:flutter_application_1/features/admissions/documents/application/document_checklist_provider.dart';
-import 'package:flutter_application_1/features/admissions/documents/data/admission_document_catalog.dart';
-import 'package:flutter_application_1/features/admissions/documents/domain/admission_document.dart';
+import 'document_viewer_screen.dart';
+import '../data/document_template_store.dart';
 
-import 'official_pdf_screen.dart';
+import 'package:share_plus/share_plus.dart';
 
-class DocumentsScreen extends ConsumerWidget {
+import '../../../../core/providers/api_providers.dart';
+import '../../../../core/constants/app_colors.dart';
+import '../../../../l10n/app_localizations.dart';
+import '../../../../shared/widgets/student_glass_card.dart';
+import '../../../../shared/widgets/universal_app_bar.dart';
+import '../../programs/presentation/admissions_error.dart';
+import '../data/public_documents_repository.dart';
+
+final publicDocumentsRepositoryProvider = Provider(
+  (ref) => PublicDocumentsRepository(ref.watch(apiHandlerProvider)),
+);
+final publicDocumentsProvider =
+    FutureProvider.family<List<PublicDocument>, String>(
+      (ref, level) => ref.watch(publicDocumentsRepositoryProvider).list(level),
+      retry: (_, _) => null,
+    );
+
+class DocumentsScreen extends ConsumerStatefulWidget {
   const DocumentsScreen({super.key});
+  @override
+  ConsumerState<DocumentsScreen> createState() => _DocumentsScreenState();
+}
+
+class _DocumentsScreenState extends ConsumerState<DocumentsScreen> {
+  String _level = 'bachelor';
+  final Set<String> _downloading = {};
+  final Map<String, String> _files = {};
+  final Map<String, DocumentsFailure> _failures = {};
+  Timer? _timer;
+  DateTime? _wakeAt;
+  String label(String ru, String kk, String en) =>
+      switch (Localizations.localeOf(context).languageCode) {
+        'kk' => kk,
+        'en' => en,
+        _ => ru,
+      };
+
+  void track(DocumentsFailure failure) {
+    final until = failure.retryAt;
+    if (until == null ||
+        !until.isAfter(DateTime.now().toUtc()) ||
+        until == _wakeAt) {
+      return;
+    }
+    _timer?.cancel();
+    _wakeAt = until;
+    _timer = Timer(until.difference(DateTime.now().toUtc()), () {
+      _wakeAt = null;
+      if (mounted) setState(() {});
+    });
+  }
+
+  bool waiting(DocumentsFailure? failure) =>
+      failure?.retryAt?.isAfter(DateTime.now().toUtc()) == true;
+
+  String errorText(Object error) => applicantServerError(context);
+
+  Future<void> download(PublicDocument document) async {
+    if (_downloading.contains(document.id) || waiting(_failures[document.id])) {
+      return;
+    }
+    setState(() {
+      _downloading.add(document.id);
+      _failures.remove(document.id);
+    });
+    try {
+      final existing = _files[document.id];
+      if (existing != null && await File(existing).exists()) {
+        await openFile(existing);
+        return;
+      }
+      final template = await ref
+          .read(publicDocumentsRepositoryProvider)
+          .template(document);
+      final file = await const DocumentTemplateStore().save(
+        document.id,
+        template,
+      );
+      if (!mounted) return;
+      setState(() => _files[document.id] = file.path);
+      await openFile(file.path);
+    } catch (error) {
+      if (mounted) {
+        final failure = error is DocumentsFailure
+            ? error
+            : const DocumentsFailure('error');
+        track(failure);
+        setState(() => _failures[document.id] = failure);
+      }
+    } finally {
+      if (mounted) setState(() => _downloading.remove(document.id));
+    }
+  }
+
+  Future<void> openFile(String path) async {
+    if (!mounted) return;
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(builder: (_) => DocumentViewerScreen(path: path)),
+    );
+  }
+
+  Future<void> exportFile(String id) async {
+    final path = _files[id];
+    if (path == null) return;
+    try {
+      final box = context.findRenderObject() as RenderBox?;
+      await SharePlus.instance.share(
+        ShareParams(
+          files: [XFile(path)],
+          sharePositionOrigin: box == null
+              ? null
+              : box.localToGlobal(Offset.zero) & box.size,
+        ),
+      );
+    } catch (_) {
+      if (mounted) {
+        setState(() => _failures[id] = const DocumentsFailure('export'));
+      }
+    }
+  }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context)!;
-    final level = ref.watch(documentChecklistLevelProvider);
-    final checked = ref.watch(documentChecklistProvider).value ?? <String>{};
-    final documents = const AdmissionDocumentCatalog().documents(
-      level,
-      Localizations.localeOf(context).languageCode,
-    );
-    final prepared = documents.where((d) => checked.contains(d.id)).length;
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
+    final documents = ref.watch(publicDocumentsProvider(_level));
+    final failure = documents.error;
+    if (failure is DocumentsFailure) track(failure);
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.documentsTitle)),
+      backgroundColor: AppColors.background,
+      appBar: UniversalAppBar(title: Text(l.applicationDocumentsTitle)),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 120),
         children: [
-          Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 820),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  SegmentedButton<EducationLevel>(
-                    segments: [
-                      ButtonSegment(
-                        value: EducationLevel.bachelor,
-                        label: Text(l10n.levelBachelor),
+          DropdownButtonFormField<String>(
+            initialValue: _level,
+            decoration: InputDecoration(labelText: l.catalogLevel),
+            items: [
+              DropdownMenuItem(value: 'bachelor', child: Text(l.levelBachelor)),
+              DropdownMenuItem(value: 'master', child: Text(l.levelMaster)),
+              DropdownMenuItem(
+                value: 'doctoral',
+                child: Text(l.levelDoctorate),
+              ),
+            ],
+            onChanged: (value) {
+              if (value != null) setState(() => _level = value);
+            },
+          ),
+          const SizedBox(height: 16),
+          documents.when(
+            loading: () => const Center(child: CircularProgressIndicator()),
+            error: (error, _) => Column(
+              children: [
+                Text(errorText(error)),
+                TextButton(
+                  onPressed: waiting(error is DocumentsFailure ? error : null)
+                      ? null
+                      : () => ref.invalidate(publicDocumentsProvider(_level)),
+                  child: Text(label('Повторить', 'Қайталау', 'Retry')),
+                ),
+              ],
+            ),
+            data: (items) => Column(
+              children: [
+                if (items.isEmpty)
+                  Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Text(
+                      label(
+                        'Требования пока не опубликованы',
+                        'Талаптар әлі жарияланбаған',
+                        'Requirements have not been published yet',
                       ),
-                      ButtonSegment(
-                        value: EducationLevel.master,
-                        label: Text(l10n.levelMaster),
-                      ),
-                      ButtonSegment(
-                        value: EducationLevel.doctorate,
-                        label: Text(l10n.levelDoctorate),
-                      ),
-                    ],
-                    selected: {level},
-                    onSelectionChanged: (value) => ref
-                        .read(documentChecklistLevelProvider.notifier)
-                        .change(value.first),
+                    ),
                   ),
-                  const SizedBox(height: 16),
-                  _Notice(text: l10n.documentsActualityWarning),
-                  const SizedBox(height: 16),
-                  Text(
-                    l10n.documentsProgress(prepared, documents.length),
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                  const SizedBox(height: 8),
-                  LinearProgressIndicator(value: prepared / documents.length),
-                  const SizedBox(height: 12),
-                  FilledButton.icon(
-                    onPressed: () => Navigator.push(
-                      context,
-                      MaterialPageRoute<void>(
-                        builder: (_) => OfficialPdfScreen(
-                          url: AdmissionDocumentCatalog.sources[level]!,
+                for (final document in items) ...[
+                  StudentGlassCard(
+                    margin: const EdgeInsets.only(bottom: 10),
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(22),
+                      onTap:
+                          document.hasTemplate &&
+                              !_downloading.contains(document.id) &&
+                              !waiting(_failures[document.id])
+                          ? () => download(document)
+                          : () => showDialog<void>(
+                              context: context,
+                              builder: (context) => AlertDialog(
+                                title: Text(document.name),
+                                content: Text(
+                                  '${document.required ? l.requirementRequired : label("Необязательно", "Міндетті емес", "Optional")}\n${label("Количество", "Саны", "Quantity")}: ${document.quantity}\n${document.form == "original"
+                                      ? label("Оригинал", "Түпнұсқа", "Original")
+                                      : document.form == "copy"
+                                      ? label("Копия", "Көшірме", "Copy")
+                                      : document.form}',
+                                ),
+                                actions: [
+                                  TextButton(
+                                    onPressed: () => Navigator.pop(context),
+                                    child: Text(l.calendarClose),
+                                  ),
+                                ],
+                              ),
+                            ),
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(minHeight: 96),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 18,
+                            vertical: 14,
+                          ),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Text(
+                                      document.name,
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        fontSize: 15,
+                                        height: 1.25,
+                                        fontWeight: FontWeight.w600,
+                                        color: Color(0xFF111111),
+                                      ),
+                                    ),
+                                    const SizedBox(height: 8),
+                                    Text(
+                                      '${document.required ? l.requirementRequired : label("Необязательно", "Міндетті емес", "Optional")} · ${document.quantity} · ${document.form == "original"
+                                          ? label("Оригинал", "Түпнұсқа", "Original")
+                                          : document.form == "copy"
+                                          ? label("Копия", "Көшірме", "Copy")
+                                          : document.form}',
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        color: AppColors.textMuted,
+                                        fontSize: 12,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(width: 16),
+                              Tooltip(
+                                message: document.hasTemplate
+                                    ? label(
+                                        'Предпросмотр документа',
+                                        'Құжатты алдын ала қарау',
+                                        'Preview document',
+                                      )
+                                    : label(
+                                        'Требования к документу',
+                                        'Құжатқа қойылатын талаптар',
+                                        'Document requirements',
+                                      ),
+                                child: SizedBox(
+                                  width: 40,
+                                  child: _downloading.contains(document.id)
+                                      ? const Center(
+                                          child: SizedBox.square(
+                                            dimension: 20,
+                                            child: CircularProgressIndicator(
+                                              strokeWidth: 2,
+                                            ),
+                                          ),
+                                        )
+                                      : Icon(
+                                          document.hasTemplate
+                                              ? Icons.description_outlined
+                                              : Icons.info_outline_rounded,
+                                          color: document.hasTemplate
+                                              ? AppColors.primary
+                                              : AppColors.textMuted,
+                                          size: document.hasTemplate ? 27 : 24,
+                                        ),
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ),
-                    icon: const Icon(Icons.picture_as_pdf_outlined),
-                    label: Text(l10n.documentsOpenOriginal),
                   ),
-                  const SizedBox(height: 16),
-                  for (final document in documents)
-                    Card(
-                      child: CheckboxListTile(
-                        value: checked.contains(document.id),
-                        onChanged: (value) => ref
-                            .read(documentChecklistProvider.notifier)
-                            .toggle(document.id, value ?? false),
-                        title: Text(document.title),
-                        subtitle: Text(_details(document, l10n)),
-                        secondary: IconButton(
-                          tooltip: l10n.documentsDetails,
-                          onPressed: () => showDialog<void>(
-                            context: context,
-                            builder: (_) => AlertDialog(
-                              title: Text(document.title),
-                              content: Text(
-                                '${document.description}\n\n${_details(document, l10n)}',
-                              ),
-                              actions: [
-                                TextButton(
-                                  onPressed: () => Navigator.pop(context),
-                                  child: Text(l10n.calendarClose),
-                                ),
-                              ],
-                            ),
-                          ),
-                          icon: const Icon(Icons.info_outline),
-                        ),
-                        controlAffinity: ListTileControlAffinity.leading,
-                      ),
+                  if (_failures[document.id] case final error?)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 12),
+                      child: Text(errorText(error)),
                     ),
                 ],
-              ),
+              ],
             ),
           ),
         ],
       ),
     );
   }
-
-  String _details(AdmissionDocument document, AppLocalizations l10n) {
-    final requirement = switch (document.requirementType) {
-      DocumentRequirementType.required => l10n.requirementRequired,
-      DocumentRequirementType.conditional => l10n.requirementConditional,
-      DocumentRequirementType.unspecified => l10n.requirementUnspecified,
-    };
-    final format = document.originalRequired
-        ? l10n.documentsOriginalRequired
-        : document.copiesCount > 0
-        ? l10n.documentsCopies(document.copiesCount)
-        : l10n.documentsSeeOriginal;
-    return '$requirement · $format';
-  }
-}
-
-class _Notice extends StatelessWidget {
-  const _Notice({required this.text});
-  final String text;
-  @override
-  Widget build(BuildContext context) => Card(
-    color: Theme.of(context).colorScheme.primaryContainer,
-    child: Padding(
-      padding: const EdgeInsets.all(16),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Icon(Icons.info_outline),
-          const SizedBox(width: 12),
-          Expanded(child: Text(text)),
-        ],
-      ),
-    ),
-  );
 }

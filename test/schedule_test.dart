@@ -22,6 +22,7 @@ import 'package:flutter_application_1/features/student/attendance/domain/attenda
 import 'package:flutter_application_1/features/student/schedule/domain/schedule_repository.dart';
 import 'package:flutter_application_1/features/student/schedule/domain/schedule_references.dart';
 import 'package:flutter_application_1/features/student/schedule/presentation/schedule_screen.dart';
+import 'package:flutter_application_1/features/student/schedule/presentation/widgets/schedule_header.dart';
 import 'package:flutter_application_1/features/student/schedule/presentation/schedule_view_mode.dart';
 import 'package:flutter_application_1/features/student/schedule/presentation/widgets/schedule_week_list.dart';
 import 'package:flutter_application_1/features/student/shell/presentation/student_shell_navigation.dart';
@@ -270,6 +271,74 @@ TimetableGrid _gridFor(int week) => TimetableGridDto.fromJson({
 });
 
 void main() {
+  for (final locale in ['ru', 'kk', 'en']) {
+    testWidgets('compact schedule settings fit narrow large text ($locale)', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(320, 640);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final repository = _ReferencesRepository();
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [scheduleRepositoryProvider.overrideWithValue(repository)],
+          child: MaterialApp(
+            locale: Locale(locale),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            builder: (context, child) => MediaQuery(
+              data: MediaQuery.of(context)
+                  .copyWith(textScaler: TextScaler.linear(2)),
+              child: child!,
+            ),
+            home: Scaffold(
+              body: Consumer(
+                builder: (context, ref, _) {
+                  return ref
+                      .watch(scheduleProvider)
+                      .when(
+                        data: (data) => ScheduleHeader(data: data),
+                        loading: () => const SizedBox.shrink(),
+                        error: (error, stack) => Text(error.toString()),
+                      );
+                },
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('schedule-term-selector')), findsNothing);
+      final previous = find.byKey(const Key('schedule-previous-week'));
+      final next = find.byKey(const Key('schedule-next-week'));
+      final settings = find.byKey(const Key('schedule-settings-button'));
+      expect(
+        tester.getCenter(previous).dx,
+        lessThan(tester.getCenter(next).dx),
+      );
+      expect(
+        tester.getCenter(next).dx,
+        lessThan(tester.getCenter(settings).dx),
+      );
+      final calls = repository.gridCalls;
+      await tester.tap(find.byKey(const Key('schedule-settings-button')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('schedule-term-selector')), findsOneWidget);
+      await tester.ensureVisible(
+        find.byKey(const Key('schedule-current-week')),
+      );
+      await tester.pumpAndSettle();
+      expect(repository.gridCalls, calls);
+      expect(tester.takeException(), isNull);
+      expect(find.byType(BottomSheet), findsNothing);
+      await tester.tap(find.byKey(const Key('schedule-settings-button')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('schedule-term-selector')), findsNothing);
+      expect(find.byKey(const Key('schedule-settings-button')), findsOneWidget);
+    });
+  }
+
   test(
     'dashboard snapshot stays on current week and term while browsing',
     () async {
@@ -660,10 +729,43 @@ void main() {
     );
     await tester.pumpAndSettle();
     final before = repository.gridCalls;
+    expect(find.byKey(const Key('schedule-term-selector')), findsNothing);
+    expect(find.byKey(const Key('schedule-next-week')), findsOneWidget);
+    expect(repository.gridCalls, before);
     await tester.tap(find.byKey(const Key('schedule-next-week')));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
     expect(repository.gridCalls, before + 1);
+    await tester.pumpAndSettle();
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(ScheduleScreen)),
+    );
+    final selectedWeek = container.read(scheduleProvider).value!.week;
+    final l10n = AppLocalizations.of(
+      tester.element(find.byType(ScheduleScreen)),
+    )!;
+    // Week controls work while settings stay collapsed.
+    expect(find.byKey(const Key('schedule-term-selector')), findsNothing);
+    await tester.tap(find.byKey(const Key('schedule-settings-button')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('schedule-term-selector')), findsOneWidget);
+    expect(find.text(l10n.scheduleAcademicWeek(selectedWeek)), findsWidgets);
+    await tester.tap(find.byKey(const Key('schedule-previous-week')));
+    await tester.pumpAndSettle();
+    expect(repository.gridCalls, before + 2);
+    await tester.ensureVisible(
+      find.byKey(const Key('schedule-settings-button')),
+    );
+    await tester.tap(find.byKey(const Key('schedule-settings-button')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('schedule-term-selector')), findsNothing);
+    expect(find.byKey(const Key('schedule-settings-button')), findsOneWidget);
+    final callsAfterSelection = repository.gridCalls;
+    await tester.tap(find.byKey(const Key('schedule-settings-button')));
+    await tester.pumpAndSettle();
+    expect(repository.gridCalls, callsAfterSelection);
+    expect(find.byKey(const Key('schedule-term-selector')), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('lesson card opens the scrollable details bottom sheet', (
@@ -1117,6 +1219,57 @@ void main() {
     expect(result.sessions, isEmpty);
     expect(result.undeterminedCount, 1);
   });
+
+  test(
+    'loads the signed-in student week when the group grid is blocked',
+    () async {
+      final adapter = JsonQueueAdapter([
+        const JsonReply(403, {
+          'details': {'code': 'not_for_app'},
+        }),
+        const JsonReply(200, {
+          'success': true,
+          'data': {
+            'weekNo': 9,
+            'dates': ['2026-10-26'],
+            'classes': [
+              {
+                'sessionID_Enc': 'lesson',
+                'date': '2026-10-26',
+                'day': 1,
+                'slotNo': 2,
+                'timeStart': '10:00',
+                'timeEnd': '10:50',
+                'subject': 'Math',
+                'activityType': 0,
+                'room': '204',
+                'teachers': ['Teacher'],
+                'cancelled': false,
+              },
+            ],
+          },
+        }),
+      ]);
+      final grid = await ApiScheduleRepository(_dio(adapter))
+          .getGrid(termIdEnc: 'term', groupIdEnc: 'group', week: 9);
+
+      expect(adapter.requests.map((request) => request.path), [
+        '/api/timetable/grid/byGroup',
+        '/api/timetable/student/week',
+      ]);
+      expect(adapter.requests.last.queryParameters, {
+        'termIdEnc': 'term',
+        'week': 9,
+      });
+      expect(grid.isStudentWeek, isTrue);
+      final lesson = grid.sessions.single;
+      expect(lesson.idEnc, 'lesson');
+      expect(lesson.subjectName, 'Math');
+      expect(lesson.roomName, '204');
+      expect(lesson.primaryTeacher?.name, 'Teacher');
+      expect(lesson.state, TimetableSessionState.scheduled);
+    },
+  );
 
   for (final status in [400, 403]) {
     test('surfaces HTTP $status without converting it to empty data', () async {

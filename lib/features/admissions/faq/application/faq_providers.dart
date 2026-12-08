@@ -1,12 +1,15 @@
+import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:flutter_application_1/features/admissions/faq/data/mock_faq_repository.dart';
-import 'package:flutter_application_1/features/admissions/faq/domain/faq_item.dart';
+import '../../../../core/providers/api_providers.dart';
+import '../data/api_faq_repository.dart';
+import '../domain/faq_item.dart';
 
-final faqRepositoryProvider = Provider<MockFaqRepository>((ref) {
-  return MockFaqRepository();
-});
-
-final faqProvider = FutureProvider<List<FaqItem>>((ref) {
-  return ref.watch(faqRepositoryProvider).getQuestions();
-});
+final faqRepositoryProvider = Provider(
+  (ref) => ApiFaqRepository(ref.watch(apiHandlerProvider)),
+);
+final faqProvider = FutureProvider.autoDispose<List<FaqItem>>((ref) {
+  final cancel = CancelToken();
+  ref.onDispose(() => cancel.cancel('FAQ request superseded'));
+  return ref.watch(faqRepositoryProvider).getQuestions(cancelToken: cancel);
+}, retry: (_, _) => null);

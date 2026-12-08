@@ -1,6 +1,7 @@
 import 'package:flutter_application_1/features/student/syllabus/presentation/syllabus_formatters.dart';
 
-import 'dart:ui';
+import 'package:flutter_application_1/shared/widgets/student_glass_card.dart';
+import 'package:flutter_application_1/shared/widgets/universal_app_bar.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_application_1/core/constants/app_colors.dart';
@@ -9,8 +10,6 @@ import 'package:flutter_application_1/features/student/syllabus/domain/syllabus_
 import 'package:flutter_application_1/l10n/localization_extensions.dart';
 import 'package:flutter_application_1/l10n/localized_formatters.dart';
 
-const _documentHeaderShadow = Color(0x241F6E77);
-const _materialBodyText = Color(0xD9111111);
 
 class SyllabusMaterialScreen extends StatelessWidget {
   const SyllabusMaterialScreen({
@@ -33,11 +32,7 @@ class SyllabusMaterialScreen extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        title: Text(l10n.studentUiLessonMaterial),
-        backgroundColor: AppColors.background,
-        surfaceTintColor: Colors.transparent,
-      ),
+      appBar: UniversalAppBar(title: Text(l10n.studentUiLessonMaterial)),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 120),
         children: [
@@ -48,7 +43,7 @@ class SyllabusMaterialScreen extends StatelessWidget {
               borderRadius: BorderRadius.circular(24),
               boxShadow: const [
                 BoxShadow(
-                  color: _documentHeaderShadow,
+                  color: AppColors.shadow,
                   blurRadius: 24,
                   offset: Offset(0, 10),
                 ),
@@ -163,7 +158,7 @@ class SyllabusMaterialScreen extends StatelessWidget {
 const _bodyStyle = TextStyle(
   fontSize: 13,
   height: 1.55,
-  color: _materialBodyText,
+  color: AppColors.text,
 );
 const _headingStyle = TextStyle(
   fontSize: 13,
@@ -172,8 +167,6 @@ const _headingStyle = TextStyle(
 );
 
 class _GlassSection extends StatelessWidget {
-  static const _borderRadius = BorderRadius.all(Radius.circular(20));
-
   const _GlassSection({
     required this.icon,
     required this.title,
@@ -184,62 +177,40 @@ class _GlassSection extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => Container(
+  Widget build(BuildContext context) => StudentGlassCard(
     margin: const EdgeInsets.only(bottom: 10),
-    decoration: BoxDecoration(
-      borderRadius: _borderRadius,
-      boxShadow: const [
-        BoxShadow(
-          color: AppColors.shadowSoft,
-          blurRadius: 18,
-          offset: Offset(0, 5),
-        ),
-      ],
-    ),
-    child: ClipRRect(
-      borderRadius: _borderRadius,
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
-        child: Container(
-          width: double.infinity,
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: .62),
-            borderRadius: _borderRadius,
-            border: Border.all(color: Colors.white.withValues(alpha: .86)),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+    child: Padding(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
             children: [
-              Row(
-                children: [
-                  Container(
-                    width: 32,
-                    height: 32,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: AppColors.primary.withValues(alpha: .10),
-                      borderRadius: BorderRadius.circular(11),
-                    ),
-                    child: Icon(icon, color: AppColors.primary, size: 18),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      title,
-                      style: const TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                  ),
-                ],
+              Container(
+                width: 32,
+                height: 32,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: AppColors.primary.withValues(alpha: .10),
+                  borderRadius: BorderRadius.circular(11),
+                ),
+                child: Icon(icon, color: AppColors.primary, size: 18),
               ),
-              const SizedBox(height: 14),
-              child,
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
             ],
           ),
-        ),
+          const SizedBox(height: 14),
+          child,
+        ],
       ),
     ),
   );
@@ -307,9 +278,9 @@ class _QuestionRow extends StatelessWidget {
     margin: const EdgeInsets.only(bottom: 8),
     padding: const EdgeInsets.all(12),
     decoration: BoxDecoration(
-      color: Colors.white.withValues(alpha: .55),
+      color: AppColors.glassSurface,
       borderRadius: BorderRadius.circular(14),
-      border: Border.all(color: Colors.white.withValues(alpha: .8)),
+      border: Border.all(color: AppColors.glassBorder),
     ),
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,

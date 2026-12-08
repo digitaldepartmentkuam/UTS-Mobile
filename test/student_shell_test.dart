@@ -5,6 +5,8 @@ import 'package:flutter_application_1/features/student/schedule/domain/schedule_
 
 import 'dart:typed_data';
 
+import 'package:shared_preferences/shared_preferences.dart';
+
 import 'package:flutter_application_1/features/student/academic_calendar/application/academic_calendar_controller.dart';
 import 'package:flutter_application_1/features/student/academic_calendar/domain/academic_calendar.dart';
 import 'package:flutter_application_1/features/student/academic_calendar/presentation/academic_calendar_screen.dart';
@@ -42,9 +44,68 @@ import 'package:flutter_application_1/l10n/app_localizations.dart';
 import 'package:flutter_application_1/shared/widgets/global_settings_button.dart';
 import 'package:flutter_application_1/shared/widgets/global_settings_overlay.dart';
 
-/// Прокрутка вниз прячет нижнюю панель. Она возвращается сама через две секунды.
+/// The dock stays on screen. This only settles animations before a tap.
 Future<void> _revealDock(WidgetTester tester) async {
   await tester.pump(const Duration(seconds: 2));
+  await tester.pumpAndSettle();
+}
+
+Future<void> _scrollVisibleContent(WidgetTester tester) async {
+  final scrollables = find.byType(Scrollable);
+  final count = tester.widgetList(scrollables).length;
+  for (var i = 0; i < count; i++) {
+    final finder = scrollables.at(i);
+    if (finder.hitTestable().evaluate().isEmpty) continue;
+    final state = tester.state<ScrollableState>(finder);
+    if (state.position.axis != Axis.vertical ||
+        state.position.maxScrollExtent <= 0) {
+      continue;
+    }
+    await tester.drag(finder, const Offset(0, -480));
+    await tester.pump();
+  }
+  await tester.pumpAndSettle();
+}
+
+void _expectDockReachable() {
+  expect(
+    find.byKey(const Key('student-tab-home')).hitTestable(),
+    findsOneWidget,
+  );
+  expect(
+    find.byKey(const Key('student-tab-profile')).hitTestable(),
+    findsOneWidget,
+  );
+  expect(
+    find.byKey(const Key('student-tab-more')).hitTestable(),
+    findsOneWidget,
+  );
+}
+
+Future<void> _openProfileSection(WidgetTester tester, String key) async {
+  final section = find.byKey(Key(key));
+  await tester.scrollUntilVisible(
+    section,
+    220,
+    scrollable: find
+        .descendant(
+          of: find.byType(StudentProfileScreen),
+          matching: find.byType(Scrollable),
+        )
+        .first,
+  );
+  await tester.pumpAndSettle();
+  await tester.tap(
+    find.descendant(of: section, matching: find.byType(InkWell)).first,
+  );
+  await tester.pumpAndSettle();
+}
+
+Future<void> _openScheduleFromMore(WidgetTester tester) async {
+  await _revealDock(tester);
+  await tester.tap(find.byKey(const Key('student-tab-more')));
+  await tester.pumpAndSettle();
+  await tester.tap(find.byIcon(Icons.calendar_month_outlined).last);
   await tester.pumpAndSettle();
 }
 
@@ -225,8 +286,8 @@ Future<(ProviderContainer, _AuthRepo, _ScheduleRepo, _SummaryRepo)> _pumpShell(
   WidgetTester tester, {
   bool calendar = false,
   bool globalSettings = false,
-  bool namedStudentRoute = true,
 }) async {
+  SharedPreferences.setMockInitialValues({});
   final auth = _AuthRepo();
   final schedule = _ScheduleRepo();
   final summary = _SummaryRepo();
@@ -263,9 +324,7 @@ Future<(ProviderContainer, _AuthRepo, _ScheduleRepo, _SummaryRepo)> _pumpShell(
         builder: (context, ref, _) => MaterialApp(
           navigatorKey: globalSettings ? navigatorKey : null,
           navigatorObservers: globalSettings ? [observer] : [],
-          initialRoute: globalSettings && namedStudentRoute
-              ? studentShellRouteName
-              : null,
+          initialRoute: globalSettings ? studentShellRouteName : null,
           locale: ref.watch(localeProvider),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
@@ -294,46 +353,6 @@ Future<(ProviderContainer, _AuthRepo, _ScheduleRepo, _SummaryRepo)> _pumpShell(
 }
 
 void main() {
-  testWidgets(
-    'calendar hides global settings after restored session on unnamed home route',
-    (tester) async {
-      final (container, _, _, _) = await _pumpShell(
-        tester,
-        calendar: true,
-        globalSettings: true,
-        namedStudentRoute: false,
-      );
-      addTearDown(container.dispose);
-      expect(find.byType(GlobalSettingsButton), findsOneWidget);
-      final entry = find.byKey(
-        const Key('dashboard-academic-calendar-service'),
-      );
-      await tester.ensureVisible(entry);
-      await tester.tap(entry);
-      await tester.pumpAndSettle();
-      expect(find.byType(GlobalSettingsButton), findsNothing);
-      expect(find.byType(FloatingGlassDock), findsNothing);
-      await tester.tap(find.byKey(const Key('calendar-info')));
-      await tester.pumpAndSettle();
-      expect(find.byType(AlertDialog), findsOneWidget);
-      expect(find.byType(GlobalSettingsButton), findsNothing);
-      await tester.binding.handlePopRoute();
-      await tester.pumpAndSettle();
-      expect(find.byType(AcademicCalendarScreen), findsOneWidget);
-      expect(find.byType(GlobalSettingsButton), findsNothing);
-      await tester.tap(find.byTooltip('Academic year'));
-      await tester.pumpAndSettle();
-      expect(find.byType(GlobalSettingsButton), findsNothing);
-      await tester.binding.handlePopRoute();
-      await tester.pumpAndSettle();
-      await tester.binding.handlePopRoute();
-      await tester.pumpAndSettle();
-      expect(find.byType(AcademicCalendarScreen), findsNothing);
-      expect(find.byType(GlobalSettingsButton), findsOneWidget);
-      expect(find.byType(FloatingGlassDock), findsOneWidget);
-      expect(tester.takeException(), isNull);
-    },
-  );
   for (final action in ['current', 'all', 'others']) {
     for (final dismissal in [
       'button',
@@ -356,6 +375,12 @@ void main() {
           });
           await tester.tap(find.byKey(const Key('student-tab-profile')));
           await tester.pumpAndSettle();
+          await _openProfileSection(
+            tester,
+            action == 'current'
+                ? 'profile-section-settings'
+                : 'profile-section-security',
+          );
           await tester.drag(find.byType(ListView).last, const Offset(0, -650));
           await tester.pumpAndSettle();
           if (action != 'current') {
@@ -452,12 +477,11 @@ void main() {
   }
 
   testWidgets(
-    'academic calendar hides dock and settings, and both back actions work',
+    'academic calendar opens inside Shell, preserves dock and handles back',
     (tester) async {
       final (container, _, schedule, _) = await _pumpShell(
         tester,
         calendar: true,
-        globalSettings: true,
       );
       addTearDown(container.dispose);
       final calls = schedule.gridCalls;
@@ -468,23 +492,7 @@ void main() {
       await tester.tap(entry);
       await tester.pumpAndSettle();
       expect(find.byType(AcademicCalendarScreen), findsOneWidget);
-      expect(find.byType(FloatingGlassDock), findsNothing);
-      expect(find.byType(GlobalSettingsButton), findsNothing);
-      await tester.tap(find.byKey(const Key('calendar-info')));
-      await tester.pumpAndSettle();
-      expect(find.byType(AlertDialog), findsOneWidget);
-      expect(find.byType(GlobalSettingsButton), findsNothing);
-      await tester.binding.handlePopRoute();
-      await tester.pumpAndSettle();
-      expect(find.byType(AlertDialog), findsNothing);
-      expect(find.byType(AcademicCalendarScreen), findsOneWidget);
-      await tester.drag(
-        find.byType(SingleChildScrollView).last,
-        const Offset(0, -300),
-      );
-      await tester.pump(const Duration(seconds: 3));
-      await tester.pumpAndSettle();
-      expect(find.byType(FloatingGlassDock), findsNothing);
+      expect(find.byKey(const Key('student-navigation-bar')), findsOneWidget);
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       expect(find.byType(AcademicCalendarScreen), findsNothing);
@@ -493,13 +501,44 @@ void main() {
       await tester.ensureVisible(entry);
       await tester.tap(entry);
       await tester.pumpAndSettle();
-      await tester.tap(find.byType(BackButton));
+      await _openScheduleFromMore(tester);
       await tester.pumpAndSettle();
       expect(find.byType(AcademicCalendarScreen), findsNothing);
-      expect(find.byType(FloatingGlassDock), findsOneWidget);
-      expect(find.byType(GlobalSettingsButton), findsNothing);
+      expect(
+        find.byKey(const Key('schedule-view-mode-switch')),
+        findsOneWidget,
+      );
     },
   );
+  testWidgets('dock stays reachable on every tab while the content scrolls', (
+    tester,
+  ) async {
+    final (container, _, _, _) = await _pumpShell(tester);
+    addTearDown(container.dispose);
+
+    await _scrollVisibleContent(tester);
+    _expectDockReachable();
+
+    await tester.tap(find.byKey(const Key('student-tab-profile')));
+    await tester.pumpAndSettle();
+    await _scrollVisibleContent(tester);
+    _expectDockReachable();
+
+    await tester.tap(find.byKey(const Key('student-tab-more')));
+    await tester.pumpAndSettle();
+    await _scrollVisibleContent(tester);
+    _expectDockReachable();
+
+    await tester.tap(find.byIcon(Icons.calendar_month_outlined).last);
+    await tester.pumpAndSettle();
+    await _scrollVisibleContent(tester);
+    _expectDockReachable();
+
+    await tester.tap(find.byKey(const Key('student-tab-home')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('dashboard-schedule-service')), findsOneWidget);
+  });
+
   testWidgets('existing Dock stays usable on wide screens and after resizing', (
     tester,
   ) async {
@@ -510,7 +549,7 @@ void main() {
     final (container, _, repo, _) = await _pumpShell(tester);
     addTearDown(container.dispose);
     expect(find.byKey(const Key('student-navigation-bar')), findsOneWidget);
-    await tester.tap(find.byKey(const Key('student-tab-schedule')));
+    await _openScheduleFromMore(tester);
     await tester.pumpAndSettle();
     final calls = repo.gridCalls;
     await tester.tap(find.byKey(const Key('student-tab-profile')));
@@ -519,7 +558,7 @@ void main() {
     tester.view.physicalSize = const Size(390, 844);
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('student-navigation-bar')), findsOneWidget);
-    await tester.tap(find.byKey(const Key('student-tab-schedule')));
+    await _openScheduleFromMore(tester);
     await tester.pumpAndSettle();
     expect(repo.gridCalls, calls);
     expect(tester.takeException(), isNull);
@@ -555,7 +594,7 @@ void main() {
     expect(attendanceTile.top, closeTo(scheduleTile.top, .1));
     expect(addTile.top, closeTo(scheduleTile.top, .1));
     expect(addTile.left, greaterThan(attendanceTile.right));
-    await tester.tap(find.byKey(const Key('student-tab-schedule')));
+    await _openScheduleFromMore(tester);
     await tester.pumpAndSettle();
     final initialCalls = repository.gridCalls;
     await tester.tap(find.byKey(const Key('schedule-view-day')));
@@ -572,7 +611,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Test Student'), findsWidgets);
     expect(find.text('БЖр-32'), findsWidgets);
-    await tester.tap(find.byKey(const Key('student-tab-schedule')));
+    await _openScheduleFromMore(tester);
     await tester.pump();
     expect(repository.gridCalls, initialCalls);
     expect(
@@ -591,6 +630,39 @@ void main() {
     );
   });
 
+  testWidgets('student header shows notifications and returns home', (
+    tester,
+  ) async {
+    final (container, _, _, _) = await _pumpShell(tester);
+    addTearDown(container.dispose);
+    await tester.tap(find.byKey(const Key('universal-header-notifications')));
+    await tester.pump();
+    expect(find.text('In development'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('student-tab-profile')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('universal-header-back')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('dashboard-schedule-service')), findsOneWidget);
+  });
+
+  testWidgets('personal section starts open; settings reveal their actions', (
+    tester,
+  ) async {
+    final (container, _, _, _) = await _pumpShell(tester);
+    addTearDown(container.dispose);
+    await tester.tap(find.byKey(const Key('student-tab-profile')));
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const Key('profile-language')).hitTestable(),
+      findsNothing,
+    );
+    await _openProfileSection(tester, 'profile-section-settings');
+    expect(
+      find.byKey(const Key('profile-language')).hitTestable(),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('changes language in profile and hides global settings button', (
     tester,
   ) async {
@@ -599,6 +671,7 @@ void main() {
     expect(find.byType(GlobalSettingsButton), findsNothing);
     await tester.tap(find.byKey(const Key('student-tab-profile')));
     await tester.pumpAndSettle();
+    await _openProfileSection(tester, 'profile-section-settings');
     await tester.scrollUntilVisible(
       find.byKey(const Key('profile-language')),
       300,
@@ -625,7 +698,7 @@ void main() {
   ) async {
     final (container, _, _, summary) = await _pumpShell(tester);
     addTearDown(container.dispose);
-    await tester.tap(find.byKey(const Key('student-tab-schedule')));
+    await _openScheduleFromMore(tester);
     await tester.pumpAndSettle();
     expect(summary.calls, 0);
     await tester.tap(find.byKey(const Key('schedule-mode-attendance')));
@@ -672,8 +745,16 @@ void main() {
         {0},
       );
 
+      expect(find.byKey(const Key('schedule-term-selector')), findsNothing);
       await tester.tap(find.byKey(const Key('schedule-next-week')));
       await tester.pumpAndSettle();
+      expect(find.byKey(const Key('schedule-term-selector')), findsNothing);
+      await tester.drag(
+        find.byKey(const ValueKey('schedule-content')),
+        const Offset(0, -180),
+      );
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.byKey(const Key('schedule-view-day')));
       await tester.tap(find.byKey(const Key('schedule-view-day')));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('schedule-day-0')));
@@ -766,12 +847,13 @@ void main() {
   ) async {
     final (container, auth, _, _) = await _pumpShell(tester);
     addTearDown(container.dispose);
-    await tester.tap(find.byKey(const Key('student-tab-schedule')));
+    await _openScheduleFromMore(tester);
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('schedule-view-day')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('student-tab-profile')));
     await tester.pumpAndSettle();
+    await _openProfileSection(tester, 'profile-section-settings');
     await tester.scrollUntilVisible(
       find.byKey(const Key('profile-logout-button')),
       250,
@@ -782,6 +864,9 @@ void main() {
           )
           .first,
     );
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const Key('profile-logout-button')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('profile-logout-button')));
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(FilledButton, 'Sign out'));
@@ -796,7 +881,7 @@ void main() {
           MaterialPageRoute<void>(builder: (_) => const StudentShell()),
         );
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('student-tab-schedule')));
+    await _openScheduleFromMore(tester);
     await tester.pumpAndSettle();
     expect(
       tester

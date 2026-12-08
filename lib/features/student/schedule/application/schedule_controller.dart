@@ -154,7 +154,9 @@ Future<ScheduleState> _loadGrid(
     groupIdEnc: student.groupIdEnc,
     week: week,
   );
-  final filtered = filterForStudent(grid.sessions, student);
+  final filtered = grid.isStudentWeek
+      ? ScheduleFilterResult(sessions: grid.sessions, undeterminedCount: 0)
+      : filterForStudent(grid.sessions, student);
   if (kDebugMode) {
     final byDay = <int, int>{};
     for (final session in filtered.sessions) {

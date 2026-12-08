@@ -30,8 +30,9 @@ String authFailureText(BuildContext context, AuthFailure failure) {
 
 /// Displays waiting time only; never performs or retries an operation.
 class AuthRetryNotice extends StatefulWidget {
-  const AuthRetryNotice({super.key, required this.until});
+  const AuthRetryNotice({super.key, required this.until, this.onExpired});
   final DateTime until;
+  final VoidCallback? onExpired;
   @override
   State<AuthRetryNotice> createState() => _AuthRetryNoticeState();
 }
@@ -43,7 +44,10 @@ class _AuthRetryNoticeState extends State<AuthRetryNotice> {
     super.initState();
     _timer = Timer.periodic(const Duration(seconds: 1), (_) {
       if (mounted) setState(() {});
-      if (!widget.until.isAfter(DateTime.now().toUtc())) _timer?.cancel();
+      if (!widget.until.isAfter(DateTime.now().toUtc())) {
+        _timer?.cancel();
+        if (mounted) widget.onExpired?.call();
+      }
     });
   }
 

@@ -1,6 +1,8 @@
 import 'schedule_error_localization.dart';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/shared/widgets/floating_glass_dock.dart';
+import 'package:flutter_application_1/shared/widgets/universal_app_bar.dart';
 import 'package:flutter_application_1/core/constants/app_colors.dart';
 import 'package:flutter_application_1/features/student/attendance/presentation/attendance_summary_screen.dart';
 import 'package:flutter_application_1/features/student/schedule/application/schedule_controller.dart';
@@ -25,10 +27,12 @@ class ScheduleScreen extends ConsumerStatefulWidget {
     super.key,
     required this.section,
     required this.onSectionChanged,
+    this.onBack,
   });
 
   final ScheduleSection section;
   final ValueChanged<ScheduleSection> onSectionChanged;
+  final VoidCallback? onBack;
   @override
   ConsumerState<ScheduleScreen> createState() => _ScheduleScreenState();
 }
@@ -56,90 +60,98 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen> {
   Widget build(BuildContext context) {
     final schedule = ref.watch(scheduleProvider);
     final references = ref.watch(scheduleReferencesProvider);
-    return AnimatedSwitcher(
-      duration: const Duration(milliseconds: 220),
-      child: schedule.when(
-        loading: () => const _LoadingView(key: ValueKey('loading')),
-        error: (error, _) => _ErrorView(
-          key: const ValueKey('error'),
-          statusCode: error is ScheduleFailure ? error.statusCode : null,
-          onRetry: () {
-            ref.invalidate(currentScheduleProvider);
-            final refs = ref.read(scheduleReferencesProvider);
-            if (refs.hasError || refs.value?.failed.isNotEmpty == true) {
-              ref.read(scheduleReferencesProvider.notifier).reload();
-            }
-          },
-        ),
-        data: (data) {
-          final l10n = context.l10n;
-          return Column(
-            children: [
-              SafeArea(
-                bottom: false,
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
-                  child: SegmentedButton<int>(
-                    key: const Key('schedule-mode-switch'),
-                    style: SegmentedButton.styleFrom(
-                      backgroundColor: Colors.white.withValues(alpha: .55),
-                      selectedBackgroundColor: AppColors.primary.withValues(
-                        alpha: .12,
-                      ),
-                      selectedForegroundColor: AppColors.primary,
-                      foregroundColor: AppColors.text,
-                      side: BorderSide(
-                        color: Colors.white.withValues(alpha: .75),
-                      ),
-                    ),
-                    segments: [
-                      ButtonSegment(
-                        value: 0,
-                        icon: const Icon(Icons.calendar_view_week_outlined),
-                        label: Text(
-                          key: const Key('schedule-mode-lessons'),
-                          l10n.scheduleLessonsTab,
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      appBar: UniversalAppBar(
+        title: Text(context.l10n.scheduleTitle),
+        onBack: widget.onBack,
+      ),
+      body: AnimatedSwitcher(
+        duration: const Duration(milliseconds: 220),
+        child: schedule.when(
+          loading: () => const _LoadingView(key: ValueKey('loading')),
+          error: (error, _) => _ErrorView(
+            key: const ValueKey('error'),
+            statusCode: error is ScheduleFailure ? error.statusCode : null,
+            onRetry: () {
+              ref.invalidate(currentScheduleProvider);
+              final refs = ref.read(scheduleReferencesProvider);
+              if (refs.hasError || refs.value?.failed.isNotEmpty == true) {
+                ref.read(scheduleReferencesProvider.notifier).reload();
+              }
+            },
+          ),
+          data: (data) {
+            final l10n = context.l10n;
+            return Column(
+              children: [
+                SafeArea(
+                  bottom: false,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+                    child: SegmentedButton<int>(
+                      key: const Key('schedule-mode-switch'),
+                      style: SegmentedButton.styleFrom(
+                        backgroundColor: Colors.white.withValues(alpha: .55),
+                        selectedBackgroundColor: AppColors.primary.withValues(
+                          alpha: .12,
+                        ),
+                        selectedForegroundColor: AppColors.primary,
+                        foregroundColor: AppColors.text,
+                        side: BorderSide(
+                          color: Colors.white.withValues(alpha: .75),
                         ),
                       ),
-                      ButtonSegment(
-                        value: 1,
-                        icon: const Icon(Icons.insights_outlined),
-                        label: Text(
-                          key: const Key('schedule-mode-attendance'),
-                          l10n.attendanceTitle,
+                      segments: [
+                        ButtonSegment(
+                          value: 0,
+                          icon: const Icon(Icons.calendar_view_week_outlined),
+                          label: Text(
+                            key: const Key('schedule-mode-lessons'),
+                            l10n.scheduleLessonsTab,
+                          ),
                         ),
-                      ),
-                    ],
-                    selected: {widget.section.index},
-                    onSelectionChanged: (selection) => widget.onSectionChanged(
-                      ScheduleSection.values[selection.first],
+                        ButtonSegment(
+                          value: 1,
+                          icon: const Icon(Icons.insights_outlined),
+                          label: Text(
+                            key: const Key('schedule-mode-attendance'),
+                            l10n.attendanceTitle,
+                          ),
+                        ),
+                      ],
+                      selected: {widget.section.index},
+                      onSelectionChanged: (selection) =>
+                          widget.onSectionChanged(
+                            ScheduleSection.values[selection.first],
+                          ),
                     ),
                   ),
                 ),
-              ),
-              Expanded(
-                child: IndexedStack(
-                  index: widget.section.index,
-                  children: [
-                    _content(data, references),
-                    if (_attendanceOpened)
-                      AttendanceSummaryScreen(
-                        termIdEnc: data.term.idEnc,
-                        terms: data.terms,
-                        isChangingTerm: data.isChangingWeek,
-                        changeError: data.changeError,
-                        onTermSelected: (term) => ref
-                            .read(scheduleProvider.notifier)
-                            .selectAcademicTerm(term),
-                      )
-                    else
-                      const SizedBox.shrink(),
-                  ],
+                Expanded(
+                  child: IndexedStack(
+                    index: widget.section.index,
+                    children: [
+                      _content(data, references),
+                      if (_attendanceOpened)
+                        AttendanceSummaryScreen(
+                          termIdEnc: data.term.idEnc,
+                          terms: data.terms,
+                          isChangingTerm: data.isChangingWeek,
+                          changeError: data.changeError,
+                          onTermSelected: (term) => ref
+                              .read(scheduleProvider.notifier)
+                              .selectAcademicTerm(term),
+                        )
+                      else
+                        const SizedBox.shrink(),
+                    ],
+                  ),
                 ),
-              ),
-            ],
-          );
-        },
+              ],
+            );
+          },
+        ),
       ),
     );
   }
@@ -279,12 +291,11 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen> {
                 ),
               )
             else
-              SliverList.builder(
-                itemCount: lessons.length,
-                itemBuilder: (_, index) => LessonCard(
-                  session: lessons[index],
+              SliverToBoxAdapter(
+                child: LessonListCard(
+                  sessions: lessons,
                   references: references,
-                  onTap: () => _showDetails(lessons[index]),
+                  onLessonTap: _showDetails,
                 ),
               ),
           ] else if (weekGroups.isEmpty && hasInvalidData)
@@ -311,7 +322,11 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen> {
               references: references,
               onLessonTap: _showDetails,
             ),
-          const SliverPadding(padding: EdgeInsets.only(bottom: 96)),
+          SliverPadding(
+            padding: EdgeInsets.only(
+              bottom: FloatingGlassDock.clearance(context),
+            ),
+          ),
         ],
       ),
     );
@@ -325,6 +340,7 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen> {
   void _showDetails(TimetableSession session) {
     showModalBottomSheet<void>(
       context: context,
+      useRootNavigator: true,
       isScrollControlled: true,
       useSafeArea: false,
       backgroundColor: Colors.transparent,

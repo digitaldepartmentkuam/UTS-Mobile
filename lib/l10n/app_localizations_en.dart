@@ -238,10 +238,198 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authUnknownDevice => 'Unknown device';
 
   @override
+  String get applicantApplicationsTab => 'Applications';
+
+  @override
+  String get applicantApplicationsDevelopment => 'In development';
+
+  @override
+  String get universityAbout => 'About the university';
+
+  @override
+  String get universityStudyTitle => 'Meet your future university';
+
+  @override
+  String get universityStudyBody =>
+      'Your next chapter starts here: inspiring classes, first projects and people you’ll want to grow with. Come join us!';
+
+  @override
+  String get universityCampusTitle => 'Somewhere you’ll want to stay';
+
+  @override
+  String get universityCampusBody =>
+      'Meet friends before class, share an idea between lectures and stay a little longer to work on your own project. That’s our kind of campus life.';
+
+  @override
+  String get universityLifeTitle => 'Your people. Your best moments.';
+
+  @override
+  String get universityLifeBody =>
+      'Classes are just part of the story. New friendships, events, creativity and shared wins — you’ll have plenty to look back on!';
+
+  @override
+  String get catalogAllTests => 'All tests';
+
+  @override
+  String get catalogLevel => 'Education level';
+
+  @override
+  String get examEnt => 'Unified National Testing (UNT)';
+
+  @override
+  String get examComplex => 'Comprehensive testing';
+
+  @override
+  String get examCreative => 'Creative examination';
+
+  @override
+  String get examInterview => 'Interview';
+
+  @override
+  String get examInternal => 'Entrance exam';
+
+  @override
+  String get subjectMathematics => 'Mathematics';
+
+  @override
+  String get subjectInformatics => 'Informatics';
+
+  @override
+  String get subjectPhysics => 'Physics';
+
+  @override
+  String get subjectChemistry => 'Chemistry';
+
+  @override
+  String get subjectBiology => 'Biology';
+
+  @override
+  String get subjectGeography => 'Geography';
+
+  @override
+  String get subjectWorldHistory => 'World history';
+
+  @override
+  String get subjectKazakhstanHistory => 'History of Kazakhstan';
+
+  @override
+  String get subjectLaw => 'Fundamentals of law';
+
+  @override
+  String get subjectForeignLanguage => 'Foreign language';
+
+  @override
+  String get subjectEnglish => 'English';
+
+  @override
+  String get subjectKazakh => 'Kazakh language';
+
+  @override
+  String get subjectRussian => 'Russian language';
+
+  @override
+  String get subjectKazakhLiterature => 'Kazakh literature';
+
+  @override
+  String get subjectRussianLiterature => 'Russian literature';
+
+  @override
+  String get catalogSearch => 'Program name or code';
+
+  @override
+  String get catalogAll => 'All levels';
+
+  @override
+  String get catalogBachelor => 'Bachelor’s';
+
+  @override
+  String get catalogMaster => 'Master’s';
+
+  @override
+  String get catalogDoctorate => 'Doctoral';
+
+  @override
+  String get catalogEmpty => 'No programs found';
+
+  @override
+  String get catalogError => 'Could not load programs';
+
+  @override
+  String get carouselError => 'Could not load posts';
+
+  @override
+  String get applicantServerError => 'Server error';
+
+  @override
+  String get catalogPageHint => 'Search and filters apply to the current page.';
+
+  @override
+  String get catalogAbout => 'About the program';
+
+  @override
+  String get catalogDescription => 'Program description';
+
+  @override
+  String get catalogLanguage => 'Language of instruction';
+
+  @override
+  String get catalogSubjects => 'Profile subjects';
+
+  @override
+  String get catalogExam => 'Entrance exam';
+
+  @override
+  String get catalogPaid => 'Paid tuition';
+
+  @override
+  String get catalogGrant => 'Grant';
+
+  @override
+  String get catalogScore => 'Minimum score';
+
+  @override
+  String get catalogPrevious => 'Previous';
+
+  @override
+  String get catalogNext => 'Next';
+
+  @override
+  String get catalogRefresh => 'Refresh';
+
+  @override
+  String get catalogClear => 'Clear search';
+
+  @override
+  String catalogCount(Object count, Object total) {
+    return 'Shown: $count · Total fields: $total';
+  }
+
+  @override
+  String catalogPage(Object page) {
+    return 'Page $page';
+  }
+
+  @override
+  String get catalogConditions => 'Admission requirements';
+
+  @override
+  String get catalogNote =>
+      'Confirm minimum scores and admission requirements with the admissions office.';
+
+  @override
+  String get catalogTuitionNote => 'Tuition for the selected program variant.';
+
+  @override
+  String get catalogReset => 'Reset filters';
+
+  @override
   String get appTitle => 'UTS Mobile';
 
   @override
   String get applicant => 'Applicant';
+
+  @override
+  String get applicantEntry => 'I\'m an applicant';
 
   @override
   String get student => 'Student';
@@ -2597,15 +2785,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get acTitle => 'Academic calendar';
 
   @override
-  String get acInfo => 'About the calendar';
-
-  @override
-  String acPublished(String date) {
-    return 'Published: $date';
-  }
-
-  @override
   String get acSubtitle => 'Periods and important dates';
+
+  @override
+  String get acToday => 'Today';
+
+  @override
+  String get acMonth => 'Month';
+
+  @override
+  String get acYear => 'Year';
+
+  @override
+  String get acList => 'List';
+
+  @override
+  String get acCalendar => 'Calendar';
 
   @override
   String get acNoYears => 'No academic years available';
@@ -2617,6 +2812,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get acEmpty => 'The published calendar has no periods yet';
+
+  @override
+  String get acNoEvents => 'No periods or exceptions on this date';
+
+  @override
+  String get acNoCurrent => 'No current or upcoming periods';
 
   @override
   String get acCurrent => 'Current';
@@ -2737,14 +2938,388 @@ class AppLocalizationsEn extends AppLocalizations {
       'Academic weeks do not cover the entire semester';
 
   @override
+  String get acPreviousMonth => 'Previous month';
+
+  @override
+  String get acNextMonth => 'Next month';
+
+  @override
   String get acNoMatches => 'No periods match the selected filters';
 
   @override
   String get acLoading => 'Loading calendar';
 
   @override
-  String get acResetFilters => 'Reset filters';
+  String get acLegend => 'Period types';
 
   @override
-  String get acWeeksAndExceptions => 'Academic weeks and exceptions';
+  String get acTypeFilter => 'Period type';
+
+  @override
+  String get acTermFilter => 'Semester';
+
+  @override
+  String get contactsPlacesTitle => 'Our campuses';
+
+  @override
+  String get contactsPhonesTitle => 'University phone numbers';
+
+  @override
+  String get contactsCall => 'Call';
+
+  @override
+  String get contactsOpenMap => 'Open map';
+
+  @override
+  String get contactsOpenFailed => 'Could not open the application';
+
+  @override
+  String get catalogShowFilters => 'Show filters';
+
+  @override
+  String get catalogHideFilters => 'Hide filters';
+
+  @override
+  String get scheduleSettingsTitle => 'Schedule settings';
+
+  @override
+  String get schedulePreviousWeek => 'Previous week';
+
+  @override
+  String get scheduleNextWeek => 'Next week';
+
+  @override
+  String get admissionDraftHeading => 'Online application';
+
+  @override
+  String get admissionLocalStatus => 'Application status';
+
+  @override
+  String get admissionAccepted => 'Accepted';
+
+  @override
+  String get admissionAwaitFeedback =>
+      'Your application was accepted. Please wait for the call centre to contact you.';
+
+  @override
+  String get admissionDraftIntro =>
+      'Choose an educational program and complete your personal card.';
+
+  @override
+  String get admissionPersonalCard => 'Personal card';
+
+  @override
+  String get admissionPaidContract => 'Paid services contract form';
+
+  @override
+  String get admissionSendApplication => 'Send application';
+
+  @override
+  String get admissionDraftLocalNotice =>
+      'The draft is stored only on this device. Your information has not been sent to the university.';
+
+  @override
+  String admissionDraftProgress(int completed) {
+    return 'Completed: $completed of 16';
+  }
+
+  @override
+  String admissionDraftStep(int step, int total) {
+    return 'Step $step of $total';
+  }
+
+  @override
+  String get admissionDraftSelectProgram => 'Choose an educational program';
+
+  @override
+  String get admissionDraftProgramsError =>
+      'Programs are unavailable right now. You can still complete your personal card.';
+
+  @override
+  String get admissionDraftProgramsEmpty =>
+      'No programs have been published yet';
+
+  @override
+  String get admissionDraftMorePrograms => 'Load more programs';
+
+  @override
+  String get admissionDraftLoadError => 'Could not open application data.';
+
+  @override
+  String get admissionDraftSaveError =>
+      'Could not save changes. Please try again.';
+
+  @override
+  String get admissionDraftSaved => 'Form saved';
+
+  @override
+  String get admissionApplicationsHistory => 'My application';
+
+  @override
+  String get admissionSaveToHistory => 'Save to history';
+
+  @override
+  String get admissionApplicationsHistoryEmpty => 'No saved applications yet.';
+
+  @override
+  String get admissionDraftSave => 'Save form';
+
+  @override
+  String get admissionDraftFinish => 'Finish';
+
+  @override
+  String get admissionDraftEdit => 'Fill in or continue';
+
+  @override
+  String get admissionDraftReady => 'Personal card complete';
+
+  @override
+  String get admissionDraftContractHint =>
+      'Information for preparing the contract';
+
+  @override
+  String get admissionDraftSubmitHint => 'Check your documents';
+
+  @override
+  String get admissionDraftContractPending =>
+      'The official contract form will be added later. For now, complete your personal card and choose a program.';
+
+  @override
+  String get admissionDraftSendingPending =>
+      'Review your details before sending the application to the university.';
+
+  @override
+  String get admissionLegacy =>
+      'This application is saved on this device only. Review the form, select a programme and confirm submission.';
+
+  @override
+  String get admissionSubmitted => 'Submitted';
+
+  @override
+  String get admissionRejected => 'Rejected';
+
+  @override
+  String get admissionRejectedBody =>
+      'Your application was rejected. Complete the form again and submit a new application.';
+
+  @override
+  String get admissionRestart => 'Fill in again';
+
+  @override
+  String get admissionBadFields =>
+      'Check the form, programme and agreement acknowledgement.';
+
+  @override
+  String get admissionMissing =>
+      'No application was found for these credentials.';
+
+  @override
+  String get admissionConflict =>
+      'An active application already exists for this IIN this year.';
+
+  @override
+  String get admissionRate => 'Too many requests. Try again later.';
+
+  @override
+  String get admissionUnavailable =>
+      'Secure storage is temporarily unavailable.';
+
+  @override
+  String get admissionNetwork =>
+      'Could not get confirmation from the server. Try again.';
+
+  @override
+  String get admissionPending =>
+      'Submission is unconfirmed. Retry the same request.';
+
+  @override
+  String get admissionUpdated => 'Updated';
+
+  @override
+  String get admissionDraftChecklistProgram => 'Educational program selected';
+
+  @override
+  String get admissionDraftChecklistCard => 'Personal card completed';
+
+  @override
+  String get admissionDraftChecklistContract => 'Official contract form';
+
+  @override
+  String get admissionDraftNotReady => 'Not ready yet';
+
+  @override
+  String get admissionDraftClear => 'Clear data';
+
+  @override
+  String get admissionDraftClearQuestion => 'Clear application data?';
+
+  @override
+  String get admissionDraftClearBody =>
+      'The selected program and completed personal card will be deleted.';
+
+  @override
+  String get admissionDraftCancel => 'Cancel';
+
+  @override
+  String get admissionDraftDelete => 'Delete';
+
+  @override
+  String get admissionDraftClose => 'Close';
+
+  @override
+  String get admissionDraftDiscardTitle => 'Unsaved changes';
+
+  @override
+  String get admissionDraftDiscardBody =>
+      'Continue editing or close the card without saving your latest changes.';
+
+  @override
+  String get admissionDraftContinueEditing => 'Continue editing';
+
+  @override
+  String get admissionDraftDiscard => 'Discard';
+
+  @override
+  String get admissionDraftPersonalStep => 'Personal details';
+
+  @override
+  String get admissionDraftIdentityStep => 'Identity document';
+
+  @override
+  String get admissionDraftEducationStep => 'Education and contacts';
+
+  @override
+  String get admissionDraftParentsStep => 'Parents\' details';
+
+  @override
+  String get admissionDraftSocialStep => 'Social status';
+
+  @override
+  String get admissionDraftLastName => 'Last name';
+
+  @override
+  String get admissionDraftFirstName => 'First name';
+
+  @override
+  String get admissionDraftMiddleName => 'Patronymic';
+
+  @override
+  String get admissionDraftNoMiddleName => 'No patronymic';
+
+  @override
+  String get admissionDraftGender => 'Sex';
+
+  @override
+  String get admissionDraftMale => 'Male';
+
+  @override
+  String get admissionDraftFemale => 'Female';
+
+  @override
+  String get admissionDraftBirthDate => 'Date of birth';
+
+  @override
+  String get admissionDraftNationality => 'Ethnicity';
+
+  @override
+  String get admissionDraftCitizenship => 'Citizenship';
+
+  @override
+  String get admissionDraftIdentityNumber => 'Identity document number';
+
+  @override
+  String get admissionDraftIdentityIssuer => 'Issuing authority';
+
+  @override
+  String get admissionDraftIdentityDate => 'Date of issue';
+
+  @override
+  String get admissionDraftIin => 'IIN';
+
+  @override
+  String get admissionDraftInstitution =>
+      'School or institution graduated from';
+
+  @override
+  String get admissionDraftGraduationYear => 'Graduation year';
+
+  @override
+  String get admissionDraftStudyLanguage => 'Language of instruction';
+
+  @override
+  String get admissionDraftKazakh => 'Kazakh';
+
+  @override
+  String get admissionDraftRussian => 'Russian';
+
+  @override
+  String get admissionDraftEnglish => 'English';
+
+  @override
+  String get admissionDraftAddress => 'Registered address';
+
+  @override
+  String get admissionDraftPhones => 'Contact phone numbers';
+
+  @override
+  String get admissionDraftPhonesHint =>
+      'Separate multiple numbers with commas';
+
+  @override
+  String get admissionDraftFather => 'Father';
+
+  @override
+  String get admissionDraftMother => 'Mother';
+
+  @override
+  String get admissionDraftParentName => 'Parent\'s full name';
+
+  @override
+  String get admissionDraftParentWork => 'Place of work';
+
+  @override
+  String get admissionDraftParentAddress => 'Place of residence';
+
+  @override
+  String get admissionDraftParentUnknown => 'Information unavailable';
+
+  @override
+  String get admissionDraftSocialHint => 'Select all categories that apply.';
+
+  @override
+  String get admissionDraftSocialNone => 'None of the listed categories';
+
+  @override
+  String get admissionDraftSocialOrphan => 'Orphan';
+
+  @override
+  String get admissionDraftSocialChildDisability =>
+      'Disability since childhood';
+
+  @override
+  String get admissionDraftSocialGroup1 => 'Disability, group I';
+
+  @override
+  String get admissionDraftSocialGroup2 => 'Disability, group II';
+
+  @override
+  String get admissionDraftSocialLargeFamily => 'From a large family';
+
+  @override
+  String get admissionDraftRequired => 'Complete this field';
+
+  @override
+  String get admissionDraftInvalidIin => 'Enter the 12-digit IIN';
+
+  @override
+  String get admissionDraftInvalidDate => 'Check the date';
+
+  @override
+  String get admissionDraftInvalidYear => 'Enter a valid graduation year';
+
+  @override
+  String get admissionDraftInvalidPhone => 'Check the phone numbers';
+
+  @override
+  String get admissionDraftChooseDate => 'Choose a date';
 }

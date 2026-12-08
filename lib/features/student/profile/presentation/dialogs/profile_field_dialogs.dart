@@ -114,13 +114,12 @@ class _CenteredProfileDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final keyboard = MediaQuery.viewInsetsOf(context).bottom;
     final l10n = context.l10n;
     return Dialog(
       backgroundColor: _profileDialogSurface,
       surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-      insetPadding: EdgeInsets.fromLTRB(24, 24, 24, 24 + keyboard),
+      insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
         child: Column(

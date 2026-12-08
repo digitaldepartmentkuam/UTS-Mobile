@@ -1,11 +1,17 @@
-import 'package:flutter/foundation.dart';
+import 'dart:async';
+import '../../../../core/constants/app_colors.dart';
+import '../../../../shared/widgets/student_glass_card.dart';
+import '../application/public_calendar_providers.dart';
+import '../data/api_admission_calendar_repository.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/shared/widgets/universal_app_bar.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import 'package:flutter_application_1/l10n/app_localizations.dart';
-import 'package:flutter_application_1/features/admissions/calendar/application/admission_calendar_providers.dart';
+
 import 'package:flutter_application_1/features/admissions/calendar/domain/admission_event.dart';
+import 'package:flutter_application_1/features/admissions/programs/presentation/admissions_error.dart';
 
 class AdmissionCalendarScreen extends ConsumerStatefulWidget {
   const AdmissionCalendarScreen({super.key});
@@ -17,6 +23,9 @@ class AdmissionCalendarScreen extends ConsumerStatefulWidget {
 
 class _AdmissionCalendarScreenState
     extends ConsumerState<AdmissionCalendarScreen> {
+  String? _year;
+  Timer? _retryTimer;
+  Object? _positionedEvents;
   late DateTime _visibleMonth;
   late DateTime _selectedDate;
 
@@ -28,107 +37,89 @@ class _AdmissionCalendarScreenState
     _selectedDate = DateTime(now.year, now.month, now.day);
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final source = ref.watch(admissionCalendarSourceProvider);
+  String label(String ru, String kk, String en) =>
+      switch (Localizations.localeOf(context).languageCode) {
+        'kk' => kk, 'en' => en, _ => ru,
+      };
 
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.calendarTitle)),
-      body: SafeArea(
-        child: Column(
-          children: [
-            if (!kReleaseMode)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
-                child: SegmentedButton<AdmissionCalendarSource>(
-                  segments: const [
-                    ButtonSegment(
-                      value: AdmissionCalendarSource.mock,
-                      label: Text('Mock'),
-                      icon: Icon(Icons.science_outlined),
-                    ),
-                    ButtonSegment(
-                      value: AdmissionCalendarSource.api,
-                      label: Text('API'),
-                      icon: Icon(Icons.cloud_outlined),
-                    ),
-                  ],
-                  selected: {source},
-                  onSelectionChanged: (value) => ref
-                      .read(admissionCalendarSourceProvider.notifier)
-                      .change(value.first),
-                ),
-              ),
-            Expanded(
-              child: source == AdmissionCalendarSource.api
-                  ? _StateMessage(
-                      icon: Icons.cloud_off_outlined,
-                      text: l10n.calendarApiUnavailable,
-                    )
-                  : _buildMockContent(l10n),
-            ),
-          ],
-        ),
-      ),
-    );
+  @override
+  void dispose() { _retryTimer?.cancel(); super.dispose(); }
+
+  Future<void> _refresh() async {
+    final provider = publicCalendarProvider(_year);
+    ref.invalidate(provider);
+    try { await ref.read(provider.future); } catch (_) {}
   }
 
-  Widget _buildMockContent(AppLocalizations l10n) {
-    final eventsAsync = ref.watch(admissionEventsProvider);
-    return eventsAsync.when(
-      loading: () => const Center(child: CircularProgressIndicator()),
-      error: (error, stack) => _StateMessage(
-        icon: Icons.error_outline,
-        text: l10n.calendarLoadError,
-        action: FilledButton.icon(
-          onPressed: () => ref.invalidate(admissionEventsProvider),
-          icon: const Icon(Icons.refresh),
-          label: Text(l10n.retry),
-        ),
-      ),
-      data: (events) => RefreshIndicator(
-        onRefresh: () => ref.refresh(admissionEventsProvider.future),
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final wide = constraints.maxWidth >= 760;
-            final calendar = _calendarCard(events, l10n);
-            final details = _eventsPanel(events, l10n);
-            return ListView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.all(16),
-              children: [
-                Card(
-                  color: Theme.of(context).colorScheme.primaryContainer,
-                  child: Padding(
-                    padding: const EdgeInsets.all(12),
-                    child: Row(
-                      children: [
-                        const Icon(Icons.info_outline),
-                        const SizedBox(width: 10),
-                        Expanded(child: Text(l10n.calendarDemoWarning)),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                if (wide)
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(flex: 3, child: calendar),
-                      const SizedBox(width: 16),
-                      Expanded(flex: 2, child: details),
-                    ],
-                  )
-                else ...[
-                  calendar,
-                  const SizedBox(height: 16),
-                  details,
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
+    final events = ref.watch(publicCalendarProvider(_year));
+    final years = ref.watch(admissionYearsProvider).value ?? const [];
+    final error = events.error;
+    final until = error is AdmissionCalendarFailure ? error.retryAt : null;
+    final waiting = until?.isAfter(DateTime.now().toUtc()) == true;
+    if (waiting && !(_retryTimer?.isActive ?? false)) {
+      _retryTimer = Timer(until!.difference(DateTime.now().toUtc()), () {
+        if (mounted) setState(() {});
+      });
+    }
+    final loaded = events.value;
+    if (loaded != null && !identical(_positionedEvents, loaded)) {
+      _positionedEvents = loaded;
+      if (loaded.isNotEmpty) {
+        final first = loaded.reduce((a, b) => a.startDate.isBefore(b.startDate) ? a : b);
+        _visibleMonth = DateTime(first.startDate.year, first.startDate.month);
+        _selectedDate = first.startDate;
+      }
+    }
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      appBar: UniversalAppBar(title: Text(l.calendarTitle), actions: [
+        IconButton(tooltip: l.retry, onPressed: waiting ? null : _refresh,
+          icon: const Icon(Icons.refresh, color: AppColors.primary)),
+      ]),
+      body: RefreshIndicator(
+        onRefresh: waiting ? () async {} : _refresh,
+        child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 120),
+          children: [
+            if (years.isNotEmpty) ...[
+              DropdownButtonFormField<String>(
+                key: ValueKey(_year),
+                initialValue: _year ?? '',
+                isExpanded: true,
+                decoration: InputDecoration(labelText: l.academicYear),
+                items: [
+                  DropdownMenuItem(value: '', child: Text(label('Выбранный администрацией', 'Әкімшілік таңдаған', 'Selected by administration'))),
+                  for (final year in years)
+                    if (year.name?.trim().isNotEmpty == true)
+                      DropdownMenuItem(value: year.id, child: Text(year.name!)),
                 ],
-              ],
-            );
-          },
+                onChanged: (value) => setState(() {
+                  _year = value == null || value.isEmpty ? null : value;
+                  _positionedEvents = null;
+                }),
+              ),
+              const SizedBox(height: 16),
+            ],
+            events.when(
+              skipLoadingOnRefresh: false,
+              loading: () => const Padding(padding: EdgeInsets.all(40),
+                child: Center(child: CircularProgressIndicator())),
+              error: (_, _) => _StateMessage(
+                icon: Icons.event_busy_outlined, text: applicantServerError(context),
+                action: FilledButton(onPressed: waiting ? null : _refresh, child: Text(l.retry))),
+              data: (items) => items.isEmpty
+                  ? _SmallEmpty(text: l.calendarNoEvents)
+                  : Column(children: [
+                      _calendarCard(items, l),
+                      const SizedBox(height: 20),
+                      _eventsPanel(items, l),
+                    ]),
+            ),
+          ],
         ),
       ),
     );
@@ -150,8 +141,7 @@ class _AdmissionCalendarScreenState
               .toUpperCase(),
     );
 
-    return Card(
-      margin: EdgeInsets.zero,
+    return StudentGlassCard(
       child: Padding(
         padding: const EdgeInsets.all(12),
         child: Column(
@@ -217,7 +207,7 @@ class _AdmissionCalendarScreenState
     final theme = Theme.of(context);
     final selected = _sameDay(date, _selectedDate);
     final today = _sameDay(date, DateTime.now());
-    final hasEvents = events.any((event) => event.occursOn(date));
+    final dayEvents = events.where((event) => event.occursOn(date)).toList();
 
     return Semantics(
       button: true,
@@ -251,17 +241,17 @@ class _AdmissionCalendarScreenState
                   ),
                 ),
               ),
-              if (hasEvents)
-                Container(
+              if (dayEvents.isNotEmpty)
+                Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                for (final event in dayEvents.take(3)) Container(
                   width: 6,
                   height: 6,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: selected
-                        ? theme.colorScheme.onPrimary
-                        : theme.colorScheme.tertiary,
+                    color: Color(event.color),
                   ),
                 ),
+                ]),
             ],
           ),
         ),
@@ -309,10 +299,10 @@ class _AdmissionCalendarScreenState
 
   Widget _eventCard(AdmissionEvent event, AppLocalizations l10n) {
     final locale = Localizations.localeOf(context).toLanguageTag();
-    return Card(
+    return StudentGlassCard(
       margin: const EdgeInsets.only(bottom: 8),
       child: ListTile(
-        leading: Icon(_eventIcon(event.type)),
+        leading: Icon(Icons.event_outlined, color: Color(event.color)),
         title: Text(event.title),
         subtitle: Text(_dateRange(event, locale)),
         trailing: const Icon(Icons.chevron_right),
@@ -325,8 +315,7 @@ class _AdmissionCalendarScreenState
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(_eventTypeName(event.type, l10n)),
-                  const SizedBox(height: 8),
+
                   Text(_dateRange(event, locale)),
                   if (event.location != null) ...[
                     const SizedBox(height: 8),
@@ -381,23 +370,6 @@ class _AdmissionCalendarScreenState
         ? start
         : '$start – ${format.format(event.endDate)}';
   }
-
-  String _eventTypeName(AdmissionEventType type, AppLocalizations l10n) =>
-      switch (type) {
-        AdmissionEventType.documentSubmission => l10n.calendarTypeDocuments,
-        AdmissionEventType.entranceExam => l10n.calendarTypeExam,
-        AdmissionEventType.consultation => l10n.calendarTypeConsultation,
-        AdmissionEventType.resultsPublication => l10n.calendarTypeResults,
-        AdmissionEventType.other => l10n.calendarTypeOther,
-      };
-
-  IconData _eventIcon(AdmissionEventType type) => switch (type) {
-    AdmissionEventType.documentSubmission => Icons.description_outlined,
-    AdmissionEventType.entranceExam => Icons.edit_note,
-    AdmissionEventType.consultation => Icons.forum_outlined,
-    AdmissionEventType.resultsPublication => Icons.fact_check_outlined,
-    AdmissionEventType.other => Icons.event_outlined,
-  };
 
   bool _sameDay(DateTime a, DateTime b) =>
       a.year == b.year && a.month == b.month && a.day == b.day;

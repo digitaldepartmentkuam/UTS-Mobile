@@ -1,16 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:flutter/services.dart';
 
-import 'package:flutter_application_1/core/constants/app_colors.dart';
 import 'package:flutter_application_1/core/providers/locale_provider.dart';
-import 'package:flutter_application_1/features/welcome/welcome_screen.dart';
 import 'package:flutter_application_1/features/auth/presentation/login_screen.dart';
 import 'package:flutter_application_1/l10n/app_localizations.dart';
-import 'package:flutter_application_1/shared/widgets/global_settings_overlay.dart';
 
 import 'app_navigator_observer.dart';
+import 'app_theme.dart';
 import '../features/app_lock/presentation/app_lock_gate.dart';
 import '../features/auth/application/auth_controller.dart';
 import '../features/auth/presentation/student_home_screen.dart';
@@ -64,24 +61,14 @@ class _UtsAppState extends ConsumerState<UtsApp> {
         GlobalWidgetsLocalizations.delegate,
       ],
 
-      theme: ThemeData(
-        useMaterial3: true,
-        colorScheme: ColorScheme.fromSeed(seedColor: AppColors.primary),
-        scaffoldBackgroundColor: AppColors.background,
-        appBarTheme: const AppBarTheme(
-          systemOverlayStyle: SystemUiOverlayStyle(
-            statusBarColor: Colors.transparent,
-            statusBarIconBrightness: Brightness.dark,
-            statusBarBrightness: Brightness.light,
-          ),
-        ),
-      ),
+      theme: buildAppTheme(),
 
       navigatorKey: appNavigatorKey,
       navigatorObservers: [_navigatorObserver],
 
-      home: authenticated ? const StudentHomeScreen() :
-        protectedStartup || loginRequested ? const LoginScreen(restoreSession: false) : const WelcomeScreen(),
+      home: authenticated
+          ? const StudentHomeScreen()
+          : LoginScreen(restoreSession: !protectedStartup && !loginRequested),
       routes: {'/student-login': (_) => const LoginScreen()},
 
       builder: (context, child) {
@@ -92,10 +79,7 @@ class _UtsAppState extends ConsumerState<UtsApp> {
             children: [
               ?child,
 
-              GlobalSettingsOverlay(
-                navigatorKey: appNavigatorKey,
-                navigatorObserver: _navigatorObserver,
-              ),
+
             ],
           )),
         );

@@ -239,10 +239,200 @@ class AppLocalizationsRu extends AppLocalizations {
   String get authUnknownDevice => 'Неизвестное устройство';
 
   @override
+  String get applicantApplicationsTab => 'Заявки';
+
+  @override
+  String get applicantApplicationsDevelopment => 'В разработке';
+
+  @override
+  String get universityAbout => 'Об университете';
+
+  @override
+  String get universityStudyTitle => 'Знакомьтесь, это наш университет';
+
+  @override
+  String get universityStudyBody =>
+      'Здесь начинается новая глава: интересные занятия, первые проекты и люди, с которыми хочется идти дальше. Присоединяйся!';
+
+  @override
+  String get universityCampusTitle => 'Место, где хочется быть';
+
+  @override
+  String get universityCampusBody =>
+      'Встретиться с друзьями перед парой, обсудить идею на перемене и остаться после занятий ради своего проекта. Вот такой у нас вайб.';
+
+  @override
+  String get universityLifeTitle => 'Твои люди. Твои лучшие моменты.';
+
+  @override
+  String get universityLifeBody =>
+      'Учёба — только часть истории. Знакомства, события, творчество и общие победы — здесь будет что вспомнить!';
+
+  @override
+  String get catalogAllTests => 'Все тесты';
+
+  @override
+  String get catalogLevel => 'Уровень образования';
+
+  @override
+  String get examEnt => 'Единое национальное тестирование (ЕНТ)';
+
+  @override
+  String get examComplex => 'Комплексное тестирование (КТ)';
+
+  @override
+  String get examCreative => 'Творческий экзамен';
+
+  @override
+  String get examInterview => 'Собеседование';
+
+  @override
+  String get examInternal => 'Вступительный экзамен';
+
+  @override
+  String get subjectMathematics => 'Математика';
+
+  @override
+  String get subjectInformatics => 'Информатика';
+
+  @override
+  String get subjectPhysics => 'Физика';
+
+  @override
+  String get subjectChemistry => 'Химия';
+
+  @override
+  String get subjectBiology => 'Биология';
+
+  @override
+  String get subjectGeography => 'География';
+
+  @override
+  String get subjectWorldHistory => 'Всемирная история';
+
+  @override
+  String get subjectKazakhstanHistory => 'История Казахстана';
+
+  @override
+  String get subjectLaw => 'Основы права';
+
+  @override
+  String get subjectForeignLanguage => 'Иностранный язык';
+
+  @override
+  String get subjectEnglish => 'Английский язык';
+
+  @override
+  String get subjectKazakh => 'Казахский язык';
+
+  @override
+  String get subjectRussian => 'Русский язык';
+
+  @override
+  String get subjectKazakhLiterature => 'Казахская литература';
+
+  @override
+  String get subjectRussianLiterature => 'Русская литература';
+
+  @override
+  String get catalogSearch => 'Название или код программы';
+
+  @override
+  String get catalogAll => 'Все уровни';
+
+  @override
+  String get catalogBachelor => 'Бакалавриат';
+
+  @override
+  String get catalogMaster => 'Магистратура';
+
+  @override
+  String get catalogDoctorate => 'Докторантура';
+
+  @override
+  String get catalogEmpty => 'Программы не найдены';
+
+  @override
+  String get catalogError => 'Не удалось загрузить программы';
+
+  @override
+  String get carouselError => 'Не удалось загрузить записи';
+
+  @override
+  String get applicantServerError => 'Ошибка сервера';
+
+  @override
+  String get catalogPageHint =>
+      'Поиск и фильтр применяются к текущей странице.';
+
+  @override
+  String get catalogAbout => 'О программе';
+
+  @override
+  String get catalogDescription => 'Описание программы';
+
+  @override
+  String get catalogLanguage => 'Язык обучения';
+
+  @override
+  String get catalogSubjects => 'Профильные предметы';
+
+  @override
+  String get catalogExam => 'Вступительный экзамен';
+
+  @override
+  String get catalogPaid => 'Платное';
+
+  @override
+  String get catalogGrant => 'Грант';
+
+  @override
+  String get catalogScore => 'Минимальный балл';
+
+  @override
+  String get catalogPrevious => 'Назад';
+
+  @override
+  String get catalogNext => 'Далее';
+
+  @override
+  String get catalogRefresh => 'Обновить';
+
+  @override
+  String get catalogClear => 'Очистить поиск';
+
+  @override
+  String catalogCount(Object count, Object total) {
+    return 'Показано: $count · Всего направлений: $total';
+  }
+
+  @override
+  String catalogPage(Object page) {
+    return 'Страница $page';
+  }
+
+  @override
+  String get catalogConditions => 'Условия поступления';
+
+  @override
+  String get catalogNote =>
+      'Минимальные баллы и условия поступления уточняйте в приёмной комиссии.';
+
+  @override
+  String get catalogTuitionNote =>
+      'Стоимость для выбранного варианта программы.';
+
+  @override
+  String get catalogReset => 'Сбросить фильтры';
+
+  @override
   String get appTitle => 'UTS Mobile';
 
   @override
   String get applicant => 'Абитуриент';
+
+  @override
+  String get applicantEntry => 'Я абитуриент';
 
   @override
   String get student => 'Студент';
@@ -2592,15 +2782,22 @@ class AppLocalizationsRu extends AppLocalizations {
   String get acTitle => 'Академический календарь';
 
   @override
-  String get acInfo => 'О календаре';
-
-  @override
-  String acPublished(String date) {
-    return 'Опубликован: $date';
-  }
-
-  @override
   String get acSubtitle => 'Периоды и важные даты';
+
+  @override
+  String get acToday => 'Сегодня';
+
+  @override
+  String get acMonth => 'Месяц';
+
+  @override
+  String get acYear => 'Год';
+
+  @override
+  String get acList => 'Список';
+
+  @override
+  String get acCalendar => 'Календарь';
 
   @override
   String get acNoYears => 'Учебные годы недоступны';
@@ -2612,6 +2809,12 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get acEmpty => 'Опубликованный календарь пока не содержит периодов';
+
+  @override
+  String get acNoEvents => 'На эту дату нет периодов и исключений';
+
+  @override
+  String get acNoCurrent => 'Текущих и предстоящих периодов нет';
 
   @override
   String get acCurrent => 'Сейчас';
@@ -2735,14 +2938,389 @@ class AppLocalizationsRu extends AppLocalizations {
   String get acWarningCoverage => 'Учебные недели покрывают не весь семестр';
 
   @override
+  String get acPreviousMonth => 'Предыдущий месяц';
+
+  @override
+  String get acNextMonth => 'Следующий месяц';
+
+  @override
   String get acNoMatches => 'Нет периодов с выбранными фильтрами';
 
   @override
   String get acLoading => 'Загрузка календаря';
 
   @override
-  String get acResetFilters => 'Сбросить фильтры';
+  String get acLegend => 'Типы периодов';
 
   @override
-  String get acWeeksAndExceptions => 'Учебные недели и исключения';
+  String get acTypeFilter => 'Тип периода';
+
+  @override
+  String get acTermFilter => 'Семестр';
+
+  @override
+  String get contactsPlacesTitle => 'Наши корпуса';
+
+  @override
+  String get contactsPhonesTitle => 'Телефоны университета';
+
+  @override
+  String get contactsCall => 'Позвонить';
+
+  @override
+  String get contactsOpenMap => 'Открыть на карте';
+
+  @override
+  String get contactsOpenFailed => 'Не удалось открыть приложение';
+
+  @override
+  String get catalogShowFilters => 'Показать фильтры';
+
+  @override
+  String get catalogHideFilters => 'Скрыть фильтры';
+
+  @override
+  String get scheduleSettingsTitle => 'Настройки расписания';
+
+  @override
+  String get schedulePreviousWeek => 'Предыдущая неделя';
+
+  @override
+  String get scheduleNextWeek => 'Следующая неделя';
+
+  @override
+  String get admissionDraftHeading => 'Онлайн заявка';
+
+  @override
+  String get admissionLocalStatus => 'Статус заявки';
+
+  @override
+  String get admissionAccepted => 'Принята';
+
+  @override
+  String get admissionAwaitFeedback =>
+      'Заявка принята. Ожидайте обратной связи из call-центра.';
+
+  @override
+  String get admissionDraftIntro =>
+      'Выберите образовательную программу и заполните личную карточку.';
+
+  @override
+  String get admissionPersonalCard => 'Личная карточка';
+
+  @override
+  String get admissionPaidContract =>
+      'Форма договора на оказание платных услуг';
+
+  @override
+  String get admissionSendApplication => 'Отправить заявку';
+
+  @override
+  String get admissionDraftLocalNotice =>
+      'Черновик хранится только на этом устройстве. Данные ещё не отправлены в университет.';
+
+  @override
+  String admissionDraftProgress(int completed) {
+    return 'Заполнено: $completed из 16';
+  }
+
+  @override
+  String admissionDraftStep(int step, int total) {
+    return 'Шаг $step из $total';
+  }
+
+  @override
+  String get admissionDraftSelectProgram =>
+      'Выберите образовательную программу';
+
+  @override
+  String get admissionDraftProgramsError =>
+      'Список программ сейчас недоступен. Личную карточку можно заполнить отдельно.';
+
+  @override
+  String get admissionDraftProgramsEmpty => 'Программы пока не опубликованы';
+
+  @override
+  String get admissionDraftMorePrograms => 'Загрузить ещё программы';
+
+  @override
+  String get admissionDraftLoadError => 'Не удалось открыть данные заявки.';
+
+  @override
+  String get admissionDraftSaveError =>
+      'Не удалось сохранить данные. Попробуйте ещё раз.';
+
+  @override
+  String get admissionDraftSaved => 'Анкета сохранена';
+
+  @override
+  String get admissionApplicationsHistory => 'Моя заявка';
+
+  @override
+  String get admissionSaveToHistory => 'Сохранить в историю';
+
+  @override
+  String get admissionApplicationsHistoryEmpty =>
+      'Сохранённых заявок пока нет.';
+
+  @override
+  String get admissionDraftSave => 'Сохранить анкету';
+
+  @override
+  String get admissionDraftFinish => 'Завершить';
+
+  @override
+  String get admissionDraftEdit => 'Заполнить или продолжить';
+
+  @override
+  String get admissionDraftReady => 'Карточка заполнена';
+
+  @override
+  String get admissionDraftContractHint => 'Данные для подготовки договора';
+
+  @override
+  String get admissionDraftSubmitHint => 'Проверьте готовность документов';
+
+  @override
+  String get admissionDraftContractPending =>
+      'Официальный бланк договора будет добавлен позже. Сейчас можно подготовить личную карточку и выбрать программу.';
+
+  @override
+  String get admissionDraftSendingPending =>
+      'Проверьте данные перед отправкой заявки в университет.';
+
+  @override
+  String get admissionLegacy =>
+      'Заявка сохранена только на устройстве. Проверьте анкету, выберите программу и подтвердите отправку.';
+
+  @override
+  String get admissionSubmitted => 'Отправлена';
+
+  @override
+  String get admissionRejected => 'Отклонена';
+
+  @override
+  String get admissionRejectedBody =>
+      'Заявка отклонена. Заполните анкету заново и отправьте новую заявку.';
+
+  @override
+  String get admissionRestart => 'Заполнить заново';
+
+  @override
+  String get admissionBadFields =>
+      'Проверьте поля анкеты, программу и ознакомление с договором.';
+
+  @override
+  String get admissionMissing => 'Заявка с этими данными доступа не найдена.';
+
+  @override
+  String get admissionConflict =>
+      'В этом году уже есть активная заявка на этот ИИН.';
+
+  @override
+  String get admissionRate => 'Слишком много запросов. Повторите позже.';
+
+  @override
+  String get admissionUnavailable =>
+      'Защищённое хранилище временно недоступно.';
+
+  @override
+  String get admissionNetwork =>
+      'Не удалось получить подтверждение сервера. Повторите попытку.';
+
+  @override
+  String get admissionPending =>
+      'Отправка не подтверждена. Повторите тот же запрос.';
+
+  @override
+  String get admissionUpdated => 'Обновлено';
+
+  @override
+  String get admissionDraftChecklistProgram =>
+      'Образовательная программа выбрана';
+
+  @override
+  String get admissionDraftChecklistCard => 'Личная карточка заполнена';
+
+  @override
+  String get admissionDraftChecklistContract => 'Официальный бланк договора';
+
+  @override
+  String get admissionDraftNotReady => 'Ещё не готово';
+
+  @override
+  String get admissionDraftClear => 'Очистить данные';
+
+  @override
+  String get admissionDraftClearQuestion => 'Очистить данные заявки?';
+
+  @override
+  String get admissionDraftClearBody =>
+      'Выбранная программа и заполненная личная карточка будут удалены.';
+
+  @override
+  String get admissionDraftCancel => 'Отмена';
+
+  @override
+  String get admissionDraftDelete => 'Удалить';
+
+  @override
+  String get admissionDraftClose => 'Закрыть';
+
+  @override
+  String get admissionDraftDiscardTitle => 'Изменения не сохранены';
+
+  @override
+  String get admissionDraftDiscardBody =>
+      'Вернитесь к заполнению или закройте карточку без сохранения последних изменений.';
+
+  @override
+  String get admissionDraftContinueEditing => 'Продолжить заполнение';
+
+  @override
+  String get admissionDraftDiscard => 'Не сохранять';
+
+  @override
+  String get admissionDraftPersonalStep => 'Личные данные';
+
+  @override
+  String get admissionDraftIdentityStep => 'Удостоверение личности';
+
+  @override
+  String get admissionDraftEducationStep => 'Образование и контакты';
+
+  @override
+  String get admissionDraftParentsStep => 'Сведения о родителях';
+
+  @override
+  String get admissionDraftSocialStep => 'Социальный статус';
+
+  @override
+  String get admissionDraftLastName => 'Фамилия';
+
+  @override
+  String get admissionDraftFirstName => 'Имя';
+
+  @override
+  String get admissionDraftMiddleName => 'Отчество';
+
+  @override
+  String get admissionDraftNoMiddleName => 'Нет отчества';
+
+  @override
+  String get admissionDraftGender => 'Пол';
+
+  @override
+  String get admissionDraftMale => 'Мужской';
+
+  @override
+  String get admissionDraftFemale => 'Женский';
+
+  @override
+  String get admissionDraftBirthDate => 'Дата рождения';
+
+  @override
+  String get admissionDraftNationality => 'Национальность';
+
+  @override
+  String get admissionDraftCitizenship => 'Гражданство';
+
+  @override
+  String get admissionDraftIdentityNumber => 'Номер удостоверения личности';
+
+  @override
+  String get admissionDraftIdentityIssuer => 'Кем выдано';
+
+  @override
+  String get admissionDraftIdentityDate => 'Дата выдачи';
+
+  @override
+  String get admissionDraftIin => 'ИИН';
+
+  @override
+  String get admissionDraftInstitution => 'Какое учебное заведение окончили';
+
+  @override
+  String get admissionDraftGraduationYear => 'Год окончания';
+
+  @override
+  String get admissionDraftStudyLanguage => 'Язык обучения';
+
+  @override
+  String get admissionDraftKazakh => 'Казахский';
+
+  @override
+  String get admissionDraftRussian => 'Русский';
+
+  @override
+  String get admissionDraftEnglish => 'Английский';
+
+  @override
+  String get admissionDraftAddress => 'Адрес прописки';
+
+  @override
+  String get admissionDraftPhones => 'Контактные телефоны';
+
+  @override
+  String get admissionDraftPhonesHint =>
+      'Несколько номеров укажите через запятую';
+
+  @override
+  String get admissionDraftFather => 'Отец';
+
+  @override
+  String get admissionDraftMother => 'Мать';
+
+  @override
+  String get admissionDraftParentName => 'ФИО родителя';
+
+  @override
+  String get admissionDraftParentWork => 'Место работы';
+
+  @override
+  String get admissionDraftParentAddress => 'Место жительства';
+
+  @override
+  String get admissionDraftParentUnknown => 'Нет сведений';
+
+  @override
+  String get admissionDraftSocialHint =>
+      'Можно выбрать несколько подходящих категорий.';
+
+  @override
+  String get admissionDraftSocialNone =>
+      'Не отношусь к перечисленным категориям';
+
+  @override
+  String get admissionDraftSocialOrphan => 'Сирота';
+
+  @override
+  String get admissionDraftSocialChildDisability => 'Инвалидность с детства';
+
+  @override
+  String get admissionDraftSocialGroup1 => 'Инвалидность I группы';
+
+  @override
+  String get admissionDraftSocialGroup2 => 'Инвалидность II группы';
+
+  @override
+  String get admissionDraftSocialLargeFamily => 'Из многодетной семьи';
+
+  @override
+  String get admissionDraftRequired => 'Заполните это поле';
+
+  @override
+  String get admissionDraftInvalidIin => 'Введите 12 цифр ИИН';
+
+  @override
+  String get admissionDraftInvalidDate => 'Проверьте дату';
+
+  @override
+  String get admissionDraftInvalidYear => 'Укажите корректный год окончания';
+
+  @override
+  String get admissionDraftInvalidPhone => 'Проверьте номера телефонов';
+
+  @override
+  String get admissionDraftChooseDate => 'Выберите дату';
 }

@@ -1,4 +1,5 @@
 import 'dart:typed_data';
+
 import '../../../app_lock/presentation/app_lock_settings_section.dart';
 
 import 'package:flutter/material.dart';
@@ -12,6 +13,7 @@ import 'package:flutter_application_1/features/student/profile/presentation/prof
 import 'package:flutter_application_1/features/student/schedule/application/schedule_controller.dart';
 import 'package:flutter_application_1/l10n/localization_extensions.dart';
 import 'package:flutter_application_1/shared/widgets/student_glass_card.dart';
+import 'package:flutter_application_1/shared/widgets/universal_app_bar.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:flutter_application_1/features/student/profile/presentation/mobile_sessions_screen.dart';
@@ -19,8 +21,9 @@ import 'package:flutter_application_1/features/student/profile/presentation/mobi
 const _profileSegmentBorder = Color(0x18111111);
 
 class StudentProfileScreen extends ConsumerWidget {
-  const StudentProfileScreen({super.key, required this.onLoggedOut});
+  const StudentProfileScreen({super.key, required this.onLoggedOut, this.onBack});
   final VoidCallback onLoggedOut;
+  final VoidCallback? onBack;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -39,11 +42,7 @@ class StudentProfileScreen extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        title: Text(l10n.studentProfile),
-        backgroundColor: AppColors.background,
-        surfaceTintColor: Colors.transparent,
-      ),
+      appBar: UniversalAppBar(title: Text(l10n.studentProfile), onBack: onBack),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 110),
         children: [
@@ -51,18 +50,21 @@ class StudentProfileScreen extends ConsumerWidget {
             child: Padding(
               padding: const EdgeInsets.all(20),
               child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  _ProfileAvatar(
-                    photo: photo,
-                    initials: _initials(user?.displayName),
-                    isBusy: photoAction.isBusy,
-                    onEdit: photoAction.isBusy
-                        ? null
-                        : () => _showPhotoActions(
-                            context,
-                            ref,
-                            hasPhoto: photoFileName != null,
-                          ),
+                  Center(
+                    child: _ProfileAvatar(
+                      photo: photo,
+                      initials: _initials(user?.displayName),
+                      isBusy: photoAction.isBusy,
+                      onEdit: photoAction.isBusy
+                          ? null
+                          : () => _showPhotoActions(
+                              context,
+                              ref,
+                              hasPhoto: photoFileName != null,
+                            ),
+                    ),
                   ),
                   if (photoRequirement.hasError) ...[
                     Text(l10n.studentUiCheckConnectionRetry),
@@ -100,6 +102,7 @@ class StudentProfileScreen extends ConsumerWidget {
                       case final group? when group.isNotEmpty)
                     Text(
                       group,
+                      textAlign: TextAlign.center,
                       style: TextStyle(
                         color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
@@ -109,6 +112,9 @@ class StudentProfileScreen extends ConsumerWidget {
             ),
           ),
           _Section(
+            key: const Key('profile-section-personal'),
+            initiallyExpanded: true,
+            icon: Icons.person_outline_rounded,
             title: l10n.studentPersonalInfo,
             children: [
               ListTile(
@@ -193,6 +199,8 @@ class StudentProfileScreen extends ConsumerWidget {
             ],
           ),
           _Section(
+            key: const Key('profile-section-settings'),
+            icon: Icons.tune_rounded,
             title: l10n.studentSettings,
             children: [
               ListTile(
@@ -218,6 +226,13 @@ class StudentProfileScreen extends ConsumerWidget {
                       .changeLocale(Locale(selection.first)),
                 ),
               ),
+              ListTile(
+                key: const Key('profile-logout-button'),
+                leading: Icon(Icons.logout, color: Theme.of(context).colorScheme.error),
+                title: Text(l10n.studentLogout,
+                  style: TextStyle(color: Theme.of(context).colorScheme.error)),
+                onTap: () => _confirmLogout(context, ref),
+              ),
               const ListTile(
                 leading: Icon(Icons.info_outline),
                 title: Text('UTS Mobile'),
@@ -226,6 +241,8 @@ class StudentProfileScreen extends ConsumerWidget {
             ],
           ),
           _Section(
+            key: const Key('profile-section-security'),
+            icon: Icons.shield_outlined,
             title: l10n.studentSecurity,
             children: [
               ListTile(
@@ -251,19 +268,10 @@ class StudentProfileScreen extends ConsumerWidget {
                   builder: (_) => const ChangePasswordSheet(),
                 ),
               ),
+              const AppLockSettingsSection(embedded: true),
             ],
           ),
-          const AppLockSettingsSection(),
-          const SizedBox(height: 8),
-          OutlinedButton.icon(
-            key: const Key('profile-logout-button'),
-            style: OutlinedButton.styleFrom(
-              foregroundColor: Theme.of(context).colorScheme.error,
-            ),
-            onPressed: () => _confirmLogout(context, ref),
-            icon: const Icon(Icons.logout),
-            label: Text(l10n.studentLogout),
-          ),
+
         ],
       ),
     );
@@ -551,41 +559,136 @@ class _AvatarFallback extends StatelessWidget {
   );
 }
 
-class _Section extends StatelessWidget {
-  const _Section({required this.title, required this.children});
+class _Section extends StatefulWidget {
+  const _Section({
+    super.key,
+    required this.icon,
+    required this.title,
+    required this.children,
+    this.initiallyExpanded = false,
+  });
+
+  final bool initiallyExpanded;
+  final IconData icon;
   final String title;
   final List<Widget> children;
+
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: 18),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
-          child: Text(
-            title,
-            style: Theme.of(context).textTheme.titleMedium
-                ?.copyWith(fontWeight: FontWeight.w800),
-          ),
-        ),
-        StudentGlassCard(
-          child: Column(
-            children: [
-              for (var i = 0; i < children.length; i++) ...[
-                if (i > 0)
+  State<_Section> createState() => _SectionState();
+}
+
+class _SectionState extends State<_Section> {
+  late bool _expanded;
+
+  @override
+  void initState() {
+    super.initState();
+    _expanded = widget.initiallyExpanded;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    return Padding(
+      padding: const EdgeInsets.only(top: 14),
+      child: StudentGlassCard(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            InkWell(
+              onTap: () => setState(() => _expanded = !_expanded),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 14,
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 38,
+                      height: 38,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: AppColors.primary.withValues(alpha: .10),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Icon(
+                        widget.icon,
+                        size: 20,
+                        color: AppColors.primary,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        widget.title,
+                        style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                          color: AppColors.text,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                    AnimatedRotation(
+                      turns: _expanded ? .5 : 0,
+                      duration: reduceMotion
+                          ? Duration.zero
+                          : const Duration(milliseconds: 220),
+                      curve: Curves.easeInOut,
+                      child: const Icon(
+                        Icons.keyboard_arrow_down_rounded,
+                        color: AppColors.primary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            AnimatedCrossFade(
+              firstChild: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
                   const Divider(
                     height: 1,
-                    indent: 54,
+                    indent: 16,
                     endIndent: 16,
                     color: AppColors.divider,
                   ),
-                children[i],
-              ],
-            ],
-          ),
+                  ListTileTheme(
+                    data: const ListTileThemeData(
+                      dense: true,
+                      minVerticalPadding: 6,
+                      horizontalTitleGap: 12,
+                    ),
+                    child: Column(
+                      children: [
+                        for (var i = 0; i < widget.children.length; i++) ...[
+                          if (i > 0)
+                            const Divider(
+                              height: 1,
+                              indent: 54,
+                              endIndent: 16,
+                              color: AppColors.divider,
+                            ),
+                          widget.children[i],
+                        ],
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                ],
+              ),
+              secondChild: const SizedBox(width: double.infinity),
+              crossFadeState: _expanded
+                  ? CrossFadeState.showFirst
+                  : CrossFadeState.showSecond,
+              duration: reduceMotion
+                  ? Duration.zero
+                  : const Duration(milliseconds: 220),
+              sizeCurve: Curves.easeInOut,
+            ),
+          ],
         ),
-      ],
-    ),
-  );
+      ),
+    );
+  }
 }

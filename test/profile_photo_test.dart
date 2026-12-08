@@ -6,6 +6,7 @@ import 'package:flutter_application_1/features/student/schedule/domain/schedule_
 import 'helpers/http.dart';
 
 import 'dart:convert';
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
@@ -97,10 +98,12 @@ class _PhotoRepo implements ProfilePhotoRepository {
   int uploadCalls = 0;
   int deleteCalls = 0;
   ProfilePhotoFailure? uploadFailure;
+  Completer<void>? pending;
 
   @override
   Future<void> delete() async {
     deleteCalls++;
+    await pending?.future;
   }
 
   @override
@@ -116,6 +119,7 @@ class _PhotoRepo implements ProfilePhotoRepository {
   @override
   Future<void> upload(ProfilePhotoFile file) async {
     uploadCalls++;
+    await pending?.future;
     if (uploadFailure case final failure?) throw failure;
   }
 }
@@ -215,6 +219,35 @@ final _file = ProfilePhotoFile(
 );
 
 void main() {
+  for (final deleting in [false, true]) {
+    test(
+      'late photo mutation cannot update a replaced session (delete=$deleting)',
+      () async {
+        final auth = _AuthRepo(const AuthUser(userType: 'STUDENT'));
+        final photos = _PhotoRepo()..pending = Completer<void>();
+        final container = ProviderContainer(
+          overrides: [
+            authRepositoryProvider.overrideWithValue(auth),
+            profilePhotoRepositoryProvider.overrideWithValue(photos),
+          ],
+        );
+        addTearDown(container.dispose);
+        final controller = container.read(
+          profilePhotoControllerProvider.notifier,
+        );
+        final operation = deleting
+            ? controller.delete()
+            : controller.upload(_file);
+        expect(container.read(profilePhotoControllerProvider).isBusy, true);
+        container.invalidate(profilePhotoControllerProvider);
+        expect(container.read(profilePhotoControllerProvider).isBusy, false);
+        photos.pending!.complete();
+        expect(await operation, false);
+        expect(auth.meCalls, 0);
+        expect(container.read(profilePhotoControllerProvider).failure, isNull);
+      },
+    );
+  }
   for (final body in <Object>[
     {},
     {'data': null},

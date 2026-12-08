@@ -1,10 +1,5 @@
 part of '../syllabus_details_screen.dart';
 
-const _syllabusSubcardSurface = Color(0xFFF6F6F4);
-const _syllabusBodyText = Color(0xE6111111);
-const _syllabusSubcardText = Color(0xA6111111);
-const _assessmentTrack = Color(0x151F6E77);
-
 class _MiniHeading extends StatelessWidget {
   const _MiniHeading(this.text);
   final String text;
@@ -174,7 +169,7 @@ class _FactGrid extends StatelessWidget {
                     child: Container(
                       padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(
-                        color: _syllabusSubcardSurface,
+                        color: AppColors.background,
                         borderRadius: BorderRadius.circular(14),
                       ),
                       child: Column(
@@ -249,7 +244,7 @@ class _TextFieldBlock extends StatelessWidget {
             style: const TextStyle(
               fontSize: 13,
               height: 1.52,
-              color: _syllabusBodyText,
+              color: AppColors.text,
             ),
           ),
         ],
@@ -304,7 +299,7 @@ class _SubCard extends StatelessWidget {
                   style: const TextStyle(
                     fontSize: 12,
                     height: 1.45,
-                    color: _syllabusSubcardText,
+                    color: AppColors.textSecondary,
                   ),
                 ),
               ],
@@ -333,7 +328,7 @@ Widget _assessmentTile(BuildContext context, SyllabusAssessment assessment) {
             child: LinearProgressIndicator(
               value: (weight / 100).clamp(0.0, 1.0),
               minHeight: 6,
-              backgroundColor: _assessmentTrack,
+              backgroundColor: AppColors.primaryContainer,
               color: AppColors.primary,
             ),
           ),

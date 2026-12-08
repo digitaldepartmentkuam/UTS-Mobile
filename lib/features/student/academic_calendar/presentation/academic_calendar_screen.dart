@@ -1,63 +1,36 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/shared/widgets/universal_app_bar.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../app/app_navigator_observer.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../l10n/localization_extensions.dart';
 import '../../../../l10n/localized_formatters.dart';
+import '../../../../shared/widgets/floating_glass_dock.dart';
 import '../../../../shared/widgets/student_glass_card.dart';
 import '../application/academic_calendar_controller.dart';
 import '../domain/academic_calendar.dart';
 import 'calendar_formatters.dart';
-import 'widgets/calendar_period_list.dart';
+import 'widgets/calendar_month_view.dart';
+import 'widgets/calendar_section.dart';
+import 'widgets/current_period_card.dart';
 
 const _pagePadding = 16.0;
 const _sectionGap = 8.0;
 const _contentGap = 8.0;
 const _headingFont = 16.0;
 const _maxContentWidth = 1100.0;
-const _yearSelectorWidth = 240.0;
+const _toolbarFont = 14.0;
+const _minColumnWidth = 300.0;
 
-class AcademicCalendarScreen extends ConsumerStatefulWidget {
+class AcademicCalendarScreen extends ConsumerWidget {
   const AcademicCalendarScreen({super.key});
 
   @override
-  ConsumerState<AcademicCalendarScreen> createState() =>
-      _AcademicCalendarScreenState();
-}
-
-class _AcademicCalendarScreenState
-    extends ConsumerState<AcademicCalendarScreen> {
-  AppNavigatorObserver? _navigatorObserver;
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final observer = Navigator.maybeOf(
-      context,
-      rootNavigator: true,
-    )?.widget.observers.whereType<AppNavigatorObserver>().firstOrNull;
-    if (identical(observer, _navigatorObserver)) return;
-    _navigatorObserver?.setAcademicCalendarVisible(false);
-    _navigatorObserver = observer;
-    observer?.setAcademicCalendarVisible(true);
-  }
-
-  @override
-  void dispose() {
-    _navigatorObserver?.setAcademicCalendarVisible(false);
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final years = ref.watch(calendarYearsProvider);
-    final selectedId = ref.watch(calendarSelectionProvider);
     final available = years.asData?.value ?? const <CalendarYear>[];
-    final year =
-        available.where((y) => y.id == selectedId).firstOrNull ??
-        initialCalendarYear(available, DateTime.now());
+    final year = initialCalendarYear(available, DateTime.now());
     Future<void> refresh() async {
       try {
         if (years.hasError || available.isEmpty) {
@@ -76,14 +49,10 @@ class _AcademicCalendarScreenState
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: AppColors.background,
-        title: Text(l10n.acTitle, maxLines: 2),
-        titleSpacing: _contentGap,
-        titleTextStyle: Theme.of(context).textTheme.titleSmall
-            ?.copyWith(color: AppColors.text, fontWeight: FontWeight.w600),
+      appBar: UniversalAppBar(
+        title: Text(l10n.acTitle, maxLines: 2, textAlign: TextAlign.center),
         toolbarHeight:
-            kMinInteractiveDimension +
+            kToolbarHeight +
             (MediaQuery.textScalerOf(context).scale(_headingFont) -
                     _headingFont) *
                 2,
@@ -99,7 +68,7 @@ class _AcademicCalendarScreenState
               _pagePadding,
               _sectionGap,
               _pagePadding,
-              _pagePadding + MediaQuery.paddingOf(context).bottom,
+              FloatingGlassDock.clearance(context),
             ),
             child: Center(
               child: ConstrainedBox(
@@ -114,86 +83,7 @@ class _AcademicCalendarScreenState
                   ),
                   data: (items) => items.isEmpty
                       ? _CalendarMessage(l10n.acNoYears)
-                      : _CalendarYearBody(
-                          key: ValueKey(year!.id),
-                          year: year,
-                          yearSelector: Align(
-                            alignment: Alignment.centerLeft,
-                            child: ConstrainedBox(
-                              constraints: const BoxConstraints(
-                                maxWidth: _yearSelectorWidth,
-                              ),
-                              child: PopupMenuButton<String>(
-                                key: ValueKey('calendar-year-${year.id}'),
-                                initialValue: year.id,
-                                tooltip: l10n.academicYear,
-                                itemBuilder: (context) => [
-                                  for (
-                                    var index = 0;
-                                    index < items.length;
-                                    index++
-                                  )
-                                    CheckedPopupMenuItem(
-                                      value: items[index].id,
-                                      checked: items[index].id == year.id,
-                                      child: Text(
-                                        items[index].name?.trim().isNotEmpty ==
-                                                true
-                                            ? items[index].name!
-                                            : l10n.acUnnamedYear(
-                                                localizedNumber(
-                                                  context,
-                                                  index + 1,
-                                                ),
-                                              ),
-                                        maxLines: 2,
-                                        overflow: TextOverflow.ellipsis,
-                                      ),
-                                    ),
-                                ],
-                                onSelected: (id) {
-                                  ref
-                                      .read(calendarSelectionProvider.notifier)
-                                      .select(id);
-                                },
-                                child: ConstrainedBox(
-                                  constraints: const BoxConstraints(
-                                    minHeight: kMinInteractiveDimension,
-                                  ),
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Flexible(
-                                        child: Text(
-                                          year.name?.trim().isNotEmpty == true
-                                              ? year.name!
-                                              : l10n.acUnnamedYear(
-                                                  localizedNumber(
-                                                    context,
-                                                    items.indexOf(year) + 1,
-                                                  ),
-                                                ),
-                                          maxLines: 2,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: Theme.of(context)
-                                              .textTheme
-                                              .labelLarge
-                                              ?.copyWith(
-                                                color: AppColors.primary,
-                                              ),
-                                        ),
-                                      ),
-                                      const Icon(
-                                        Icons.expand_more,
-                                        color: AppColors.primary,
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
+                      : _CalendarYearBody(key: ValueKey(year!.id), year: year),
                 ),
               ),
             ),
@@ -205,146 +95,312 @@ class _AcademicCalendarScreenState
 }
 
 class _CalendarYearBody extends ConsumerWidget {
-  const _CalendarYearBody({
-    super.key,
-    required this.year,
-    required this.yearSelector,
-  });
+  const _CalendarYearBody({super.key, required this.year});
   final CalendarYear year;
-  final Widget yearSelector;
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final types = ref.watch(calendarTypesProvider);
     // Both requests begin together; rendering requires the real dictionary.
     final calendar = ref.watch(academicCalendarProvider(year.id));
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (types.isLoading ||
-            types.hasError ||
-            calendar.isLoading ||
-            calendar.hasError) ...[
-          yearSelector,
-          const SizedBox(height: _sectionGap),
+    return types.when(
+      skipLoadingOnRefresh: false,
+      skipLoadingOnReload: false,
+      loading: () => const _CalendarLoading(),
+      error: (error, _) => Column(
+        children: [
+          _CalendarMessage(context.l10n.acTypesError),
+          _CalendarError(
+            error: error,
+            retry: () => ref.invalidate(calendarTypesProvider),
+          ),
         ],
-        types.when(
-          skipLoadingOnRefresh: false,
-          skipLoadingOnReload: false,
-          loading: () => const _CalendarLoading(),
-          error: (error, _) => Column(
-            children: [
-              _CalendarMessage(context.l10n.acTypesError),
-              _CalendarError(
-                error: error,
-                retry: () => ref.invalidate(calendarTypesProvider),
-              ),
-            ],
-          ),
-          data: (options) => calendar.when(
-            skipLoadingOnRefresh: false,
-            skipLoadingOnReload: false,
-            loading: () => const _CalendarLoading(),
-            error: (error, _) => _CalendarError(
-              error: error,
-              retry: () => ref.invalidate(academicCalendarProvider(year.id)),
-            ),
-            data: (data) => _CalendarContent(
-              calendar: data,
-              types: options,
-              yearSelector: yearSelector,
-            ),
-          ),
+      ),
+      data: (options) => calendar.when(
+        skipLoadingOnRefresh: false,
+        skipLoadingOnReload: false,
+        loading: () => const _CalendarLoading(),
+        error: (error, _) => _CalendarError(
+          error: error,
+          retry: () => ref.invalidate(academicCalendarProvider(year.id)),
         ),
-      ],
+        data: (data) =>
+            _CalendarContent(calendar: data, types: options, year: year),
+      ),
     );
   }
 }
 
-class _CalendarContent extends StatelessWidget {
+class _CalendarContent extends StatefulWidget {
   const _CalendarContent({
     required this.calendar,
     required this.types,
-    required this.yearSelector,
+    required this.year,
   });
   final AcademicCalendar calendar;
   final List<AcademicPeriodType> types;
-  final Widget yearSelector;
+  final CalendarYear year;
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      Row(
-        key: const Key('calendar-year-toolbar'),
-        children: [
-          Expanded(child: yearSelector),
-          const SizedBox(width: _contentGap),
-          IconButton(
-            key: const Key('calendar-info'),
-            tooltip: context.l10n.acInfo,
-            onPressed: () => _showInfo(context),
-            icon: const Icon(Icons.info_outline, color: AppColors.primary),
-          ),
-        ],
-      ),
-      const SizedBox(height: _sectionGap),
-      CalendarPeriodList(calendar: calendar, types: types),
-    ],
-  );
+  State<_CalendarContent> createState() => _CalendarContentState();
+}
 
-  void _showInfo(BuildContext context) {
+class _CalendarContentState extends State<_CalendarContent> {
+  late DateTime _month;
+  late DateTime _selected;
+  @override
+  void initState() {
+    super.initState();
+    final today = calendarDay(DateTime.now());
+    final months = widget.calendar.months(widget.year);
+    _month = months.any((m) => m.year == today.year && m.month == today.month)
+        ? DateTime.utc(today.year, today.month)
+        : months.firstOrNull ?? DateTime.utc(today.year, today.month);
+    _selected = _month.year == today.year && _month.month == today.month
+        ? today
+        : _month;
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final warnings = <String>{
-      for (final code in calendar.warningCodes)
-        switch (code) {
-          'StudyTermMismatch' => l10n.acWarningMismatch,
-          'InvalidTerm' => l10n.acWarningInvalid,
-          'WeeksDoNotCoverTerm' => l10n.acWarningCoverage,
-          _ => '',
-        },
-    }..remove('');
-    showDialog<void>(
-      context: context,
-      useRootNavigator: false,
-      builder: (context) => AlertDialog(
-        scrollable: true,
-        title: Text(l10n.acInfo),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              calendar.name,
-              style: const TextStyle(fontWeight: FontWeight.w600),
-            ),
-            if (calendar.description?.isNotEmpty == true) ...[
-              const SizedBox(height: _contentGap),
-              Text(calendar.description!),
-            ],
-            const SizedBox(height: _contentGap),
-            Text(l10n.acVersion(localizedNumber(context, calendar.version))),
-            if (calendar.publishedAt != null)
-              Text(
-                l10n.acPublished(
-                  calendarDateLabel(context, calendar.publishedAt!),
+    final calendar = widget.calendar;
+    final today = calendarDay(DateTime.now());
+    final current = calendar.currentOrNext(today);
+    final currentIds = {for (final period in current) period.id};
+    final upcoming = [
+      for (final period in calendar.periods)
+        if (period.start.isAfter(today) && !currentIds.contains(period.id))
+          period,
+    ]..sort((a, b) => a.start.compareTo(b.start));
+    final selectedPeriods = calendar.on(_selected);
+    final exceptions = calendar.exceptionsOn(_selected);
+
+    final monthPanel = SizedBox(
+      key: const Key('calendar-month-panel'),
+      child: StudentGlassCard(
+        child: Padding(
+          padding: const EdgeInsets.all(_contentGap),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Align(
+                alignment: Alignment.centerRight,
+                child: IconButton(
+                  key: const Key('calendar-today'),
+                  tooltip: l10n.acToday,
+                  visualDensity: VisualDensity.compact,
+                  onPressed: () => setState(() {
+                    _selected = today;
+                    _month = DateTime.utc(today.year, today.month);
+                  }),
+                  icon: const Icon(
+                    Icons.today_outlined,
+                    color: AppColors.primary,
+                  ),
                 ),
               ),
-            for (final warning in warnings)
-              Padding(
-                padding: const EdgeInsets.only(top: _contentGap),
-                child: Text(
-                  warning,
-                  style: const TextStyle(color: AppColors.warningText),
+              CalendarMonthView(
+                month: _month,
+                calendar: calendar,
+                types: widget.types,
+                selected: _selected,
+                onSelect: (date) => setState(() => _selected = date),
+                onMonthChanged: (date) => setState(() {
+                  _month = date;
+                  _selected = date;
+                }),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    final datePanel = StudentGlassCard(
+      key: const Key('calendar-date-panel'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  calendarDateLabel(context, _selected),
+                  style: Theme.of(context).textTheme.titleSmall
+                      ?.copyWith(fontWeight: FontWeight.w800),
                 ),
+                for (final term in calendar.terms)
+                  for (final week in term.weeks.where(
+                    (w) => w.contains(_selected),
+                  ))
+                    Text(
+                      '${l10n.acSemester(localizedNumber(context, term.semester))} · ${l10n.acWeek(localizedNumber(context, week.number))}',
+                      style: const TextStyle(color: AppColors.textSecondary),
+                    ),
+                if (selectedPeriods.isEmpty && exceptions.isEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: Text(
+                      l10n.acNoEvents,
+                      style: const TextStyle(color: AppColors.textSecondary),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          for (final period in selectedPeriods)
+            CalendarPeriodCard(
+              period: period,
+              calendar: calendar,
+              types: widget.types,
+              embedded: true,
+              showStatus: false,
+            ),
+          if (exceptions.isNotEmpty) ...[
+            const Divider(
+              height: 1,
+              indent: 16,
+              endIndent: 16,
+              color: AppColors.divider,
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 10, 16, 4),
+              child: Text(
+                l10n.acExceptions,
+                style: Theme.of(context).textTheme.titleSmall
+                    ?.copyWith(fontWeight: FontWeight.w800),
+              ),
+            ),
+            for (final exception in exceptions)
+              ListTile(
+                leading: const Icon(Icons.event_note_outlined),
+                title: Text(
+                  exception.name?.isNotEmpty == true
+                      ? exception.name!
+                      : l10n.acException,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                subtitle: Text(calendarDateLabel(context, exception.date)),
+              ),
+            const SizedBox(height: 6),
+          ],
+        ],
+      ),
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        StudentGlassCard(
+          margin: const EdgeInsets.only(top: 12),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    Flexible(
+                      child: Text(
+                        l10n.acVersion(
+                          localizedNumber(context, calendar.version),
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.titleSmall
+                            ?.copyWith(fontWeight: FontWeight.w700),
+                      ),
+                    ),
+                    if (calendar.publishedAt != null) ...[
+                      const Spacer(),
+                      const SizedBox(width: 12),
+                      Flexible(
+                        child: Text(
+                          calendarDateLabel(context, calendar.publishedAt!),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          textAlign: TextAlign.end,
+                          style: const TextStyle(
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+        CalendarSection(
+          icon: Icons.today_outlined,
+          title: l10n.acCurrent,
+          initiallyExpanded: true,
+          children: [
+            if (calendar.periods.isEmpty)
+              _CalendarMessage(l10n.acEmpty)
+            else if (current.isEmpty)
+              _CalendarMessage(l10n.acNoCurrent)
+            else
+              for (final period in current)
+                CalendarPeriodCard(
+                  period: period,
+                  calendar: calendar,
+                  types: widget.types,
+                  showProgress: true,
+                  showStatus: false,
+                  embedded: true,
+                ),
+          ],
+        ),
+        CalendarSection(
+          icon: Icons.event_outlined,
+          title: l10n.acUpcoming,
+          children: [
+            for (final period in upcoming)
+              CalendarPeriodCard(
+                period: period,
+                calendar: calendar,
+                types: widget.types,
+                embedded: true,
+                showStatus: false,
               ),
           ],
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text(MaterialLocalizations.of(context).closeButtonLabel),
-          ),
-        ],
-      ),
+        CalendarSection(
+          headerKey: const Key('calendar-grid-toggle'),
+          icon: Icons.calendar_month_outlined,
+          title: l10n.acCalendar,
+          children: [
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final scale =
+                    MediaQuery.textScalerOf(context).scale(_toolbarFont) /
+                    _toolbarFont;
+                if (constraints.maxWidth >=
+                    _minColumnWidth * scale * 2 + _sectionGap) {
+                  return Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(child: monthPanel),
+                      const SizedBox(width: _sectionGap),
+                      Expanded(child: datePanel),
+                    ],
+                  );
+                }
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    monthPanel,
+                    const SizedBox(height: _sectionGap),
+                    datePanel,
+                  ],
+                );
+              },
+            ),
+          ],
+        ),
+      ],
     );
   }
 }
