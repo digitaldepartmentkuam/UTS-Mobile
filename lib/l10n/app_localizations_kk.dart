@@ -946,6 +946,24 @@ class AppLocalizationsKk extends AppLocalizations {
   String get attendanceTitle => 'Қатысу';
 
   @override
+  String get attendanceLessonStatus => 'Қатысу мәртебесі';
+
+  @override
+  String get attendanceEntryNotYet =>
+      'Код және QR арқылы белгілену әлі ашылған жоқ';
+
+  @override
+  String get attendanceEntryClosed =>
+      'Код және QR арқылы белгілену уақыты аяқталды';
+
+  @override
+  String get attendanceEntryOff => 'Код және QR арқылы белгілену өшірілген';
+
+  @override
+  String get attendanceEntryUnavailable =>
+      'Код және QR арқылы белгілену қолжетімсіз';
+
+  @override
   String get attendanceScanQr => 'QR сканерлеу';
 
   @override
@@ -2042,6 +2060,21 @@ class AppLocalizationsKk extends AppLocalizations {
   String get studentUiIndependentStudy => 'БӨЖ';
 
   @override
+  String get studentUiHourLectures => 'Дәріс';
+
+  @override
+  String get studentUiHourPractice => 'Практика';
+
+  @override
+  String get studentUiHourLabs => 'Зерт.';
+
+  @override
+  String get studentUiHourSrop => 'ОБӨЖ';
+
+  @override
+  String get studentUiHourSro => 'БӨЖ';
+
+  @override
   String get studentUiTotalHours => 'Жалпы сағат саны';
 
   @override
@@ -2765,6 +2798,11 @@ class AppLocalizationsKk extends AppLocalizations {
   String get acToday => 'Бүгін';
 
   @override
+  String acStartsIn(String days) {
+    return 'Басталуына $days қалды';
+  }
+
+  @override
   String get acMonth => 'Ай';
 
   @override
@@ -2981,7 +3019,7 @@ class AppLocalizationsKk extends AppLocalizations {
   String get admissionPersonalCard => 'Жеке карточка';
 
   @override
-  String get admissionPaidContract => 'Ақылы қызмет көрсету шартының нысаны';
+  String get admissionPaidContract => 'Ақылы қызмет көрсету шарты';
 
   @override
   String get admissionSendApplication => 'Өтінім жіберу';
@@ -3087,6 +3125,13 @@ class AppLocalizationsKk extends AppLocalizations {
   @override
   String get admissionConflict =>
       'Осы жылы бұл ЖСН бойынша белсенді өтінім бар.';
+
+  @override
+  String get admissionAlreadyCreatedTitle => 'Өтінім әлдеқашан жасалған';
+
+  @override
+  String get admissionAlreadyCreatedBody =>
+      'Сауалнама әлдеқашан жасалған. Жауабын күтіңіз.';
 
   @override
   String get admissionRate => 'Сұраулар тым көп. Кейінірек қайталаңыз.';
@@ -3292,4 +3337,26 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get admissionDraftChooseDate => 'Күнді таңдаңыз';
+
+  @override
+  String get admissionContractPrompt => 'Шартпен танысыңыз';
+
+  @override
+  String get admissionContractDone => 'Таныстым';
+
+  @override
+  String admissionFieldsLeft(int count) {
+    return '$count өріс қалды';
+  }
+
+  @override
+  String get admissionFormFilled => 'Сауалнама толтырылды';
+
+  @override
+  String admissionStepsLeft(int count) {
+    return '$count қалды';
+  }
+
+  @override
+  String get admissionApplicationSent => 'Өтінім жіберілді';
 }

@@ -28,10 +28,21 @@ class AttendanceLocationProgressController
 }
 
 final attendanceStatusProvider =
-    FutureProvider.family<MyAttendanceStatus, String>((ref, sessionId) {
-      return ref
-          .watch(attendanceCheckinRepositoryProvider)
+    FutureProvider.autoDispose.family<MyAttendanceStatus, String>((ref, sessionId) async {
+      final status = await ref.watch(attendanceCheckinRepositoryProvider)
           .getAttendanceStatus(sessionId);
+      if (!ref.mounted) return status;
+      final transition = switch (status.codeState) {
+        AttendanceCodeState.open => status.codeClosesAt,
+        AttendanceCodeState.notYet => status.codeOpensAt,
+        _ => null,
+      };
+      final delay = transition?.difference(DateTime.now());
+      if (delay != null && !delay.isNegative) {
+        final timer = Timer(delay + const Duration(seconds: 1), ref.invalidateSelf);
+        ref.onDispose(timer.cancel);
+      }
+      return status;
     }, retry: (_, _) => null);
 
 final attendanceActionProvider =

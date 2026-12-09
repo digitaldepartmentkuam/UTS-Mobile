@@ -5,11 +5,13 @@ class _AttendanceSection extends StatelessWidget {
     required this.title,
     required this.icon,
     required this.children,
+    this.childrenPadding = const EdgeInsets.fromLTRB(12, 0, 12, 12),
   });
 
   final String title;
   final IconData icon;
   final List<Widget> children;
+  final EdgeInsets childrenPadding;
 
   @override
   Widget build(BuildContext context) => StudentGlassCard(
@@ -17,7 +19,8 @@ class _AttendanceSection extends StatelessWidget {
       key: PageStorageKey('attendance-section-$title'),
       initiallyExpanded: false,
       tilePadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
-      childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+      childrenPadding: childrenPadding,
+      expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
       iconColor: AppColors.primary,
       collapsedIconColor: AppColors.primary,
       leading: Container(
@@ -66,12 +69,10 @@ class _SubjectCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return StudentGlassCard(
-      margin: const EdgeInsets.only(bottom: 6),
-      child: ListTile(
-        dense: true,
-        visualDensity: const VisualDensity(vertical: -2),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
+    return ListTile(
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+        titleTextStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.text),
+        subtitleTextStyle: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
         onTap: () => _showAttendanceDetails(context, name, [
           '${l10n.attendanceMarkedCount}: ${item.marked}',
           '${l10n.attendancePresentCount}: ${item.present}',
@@ -85,8 +86,6 @@ class _SubjectCard extends StatelessWidget {
           '${l10n.attendanceMarkedCount}: ${item.marked}  ·  '
           '${l10n.attendanceLateCount}: ${item.late}  ·  '
           '${l10n.attendanceAbsentCount}: ${item.absent}',
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
         ),
         trailing: Text(
           item.marked == 0 ? '—' : '${item.ratePct.round()}%',
@@ -96,9 +95,170 @@ class _SubjectCard extends StatelessWidget {
             fontWeight: FontWeight.w800,
           ),
         ),
-      ),
     );
   }
+}
+
+class _HistoryList extends StatefulWidget {
+  const _HistoryList({super.key, required this.records, required this.names});
+  final List<AttendanceHistoryRecord> records;
+  final Map<String, String> names;
+  @override
+  State<_HistoryList> createState() => _HistoryListState();
+}
+
+class _HistoryListState extends State<_HistoryList> {
+  AttendanceRecordStatus? status;
+  bool madeUp = false;
+  bool showFilters = false;
+  DateTimeRange? period;
+  final search = TextEditingController();
+
+  Future<void> choosePeriod() async {
+    final years = [
+      DateTime.now().year,
+      for (final record in widget.records) record.date.year,
+      if (period != null) ...[period!.start.year, period!.end.year],
+    ]..sort();
+    final selected = await showDateRangePicker(
+      context: context,
+      firstDate: DateTime(years.first, 1, 1),
+      lastDate: DateTime(years.last, 12, 31),
+      initialDateRange: period,
+    );
+    if (mounted && selected != null) setState(() => period = selected);
+  }
+
+  @override
+  void dispose() {
+    search.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final query = search.text.trim().toLowerCase();
+    final visible = widget.records.where((record) {
+      final name = widget.names[record.subjectIdEnc] ?? l10n.attendanceUnknownSubject;
+      final day = DateUtils.dateOnly(record.date);
+      final range = period;
+      return (range == null || (!day.isBefore(range.start) && !day.isAfter(range.end))) &&
+          (status == null || status == record.status) &&
+          (!madeUp || record.isMadeUp) &&
+          (name.toLowerCase().contains(query) ||
+              (record.topicTitle ?? '').toLowerCase().contains(query));
+    });
+    return _AttendanceSection(
+          title: l10n.attendanceHistory,
+          icon: Icons.history_outlined,
+          childrenPadding: EdgeInsets.zero,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 4, 12, 8),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      controller: search,
+                      textInputAction: TextInputAction.search,
+                      onChanged: (_) => setState(() {}),
+                      decoration: InputDecoration(
+                        hintText: MaterialLocalizations.of(context).searchFieldLabel,
+                        prefixIcon: const Icon(Icons.search),
+                        isDense: true,
+                        border: const OutlineInputBorder(),
+                        suffixIcon: search.text.isEmpty ? null : IconButton(
+                          tooltip: MaterialLocalizations.of(context).deleteButtonTooltip,
+                          icon: const Icon(Icons.clear),
+                          onPressed: () => setState(search.clear),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  IconButton.filledTonal(
+                    tooltip: MaterialLocalizations.of(context).dateRangePickerHelpText,
+                    icon: const Icon(Icons.date_range_outlined),
+                    onPressed: choosePeriod,
+                  ),
+                  IconButton.filledTonal(
+                    tooltip: showFilters ? l10n.catalogHideFilters : l10n.catalogShowFilters,
+                    isSelected: showFilters,
+                    icon: Badge(
+                      isLabelVisible: status != null || madeUp,
+                      child: const Icon(Icons.tune),
+                    ),
+                    onPressed: () => setState(() => showFilters = !showFilters),
+                  ),
+                ],
+              ),
+            ),
+            if (period case final range?)
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: InputChip(
+                    label: Text('${MaterialLocalizations.of(context).formatCompactDate(range.start)} – ${MaterialLocalizations.of(context).formatCompactDate(range.end)}'),
+                    onDeleted: () => setState(() => period = null),
+                  ),
+                ),
+              ),
+            if (showFilters)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+                child: Column(
+                  children: [
+                    DropdownButtonFormField<AttendanceRecordStatus>(
+                      initialValue: status,
+                      isExpanded: true,
+                      decoration: InputDecoration(labelText: l10n.studentUiStatus),
+                      items: [
+                        DropdownMenuItem(value: null, child: Text(l10n.acAllTypes)),
+                        for (final value in {...widget.records.map((r) => r.status), ?status})
+                          DropdownMenuItem(value: value, child: Text(_statusName(context, value))),
+                      ],
+                      onChanged: (value) => setState(() => status = value),
+                    ),
+                    if (madeUp || widget.records.any((r) => r.isMadeUp))
+                      DropdownButtonFormField<bool>(
+                        initialValue: madeUp,
+                        isExpanded: true,
+                        decoration: InputDecoration(labelText: l10n.attendanceMadeUp),
+                        items: [
+                          DropdownMenuItem(value: false, child: Text(l10n.acAllTypes)),
+                          DropdownMenuItem(value: true, child: Text(l10n.attendanceMadeUp)),
+                        ],
+                        onChanged: (value) => setState(() => madeUp = value == true),
+                      ),
+                  ],
+                ),
+              ),
+            if (visible.isEmpty)
+              Text(l10n.attendanceNoHistory)
+            else
+              ...ListTile.divideTiles(color: AppColors.outline, tiles: visible.map(
+                (item) => _HistoryCard(
+                  item: item,
+                  subjectName:
+                      widget.names[item.subjectIdEnc] ?? l10n.attendanceUnknownSubject,
+                ),
+              )),
+          ],
+        );
+  }
+}
+
+String _statusName(BuildContext context, AttendanceRecordStatus status) {
+  final l10n = context.l10n;
+  return switch (status) {
+      AttendanceRecordStatus.absent => l10n.attendanceStatusAbsent,
+      AttendanceRecordStatus.late => l10n.attendanceStatusLate,
+      AttendanceRecordStatus.excused => l10n.attendanceStatusExcused,
+      AttendanceRecordStatus.present => l10n.attendanceStatusPresent,
+      AttendanceRecordStatus.unknown => l10n.attendanceStatusUnknown,
+    };
 }
 
 class _HistoryCard extends StatelessWidget {
@@ -108,17 +268,8 @@ class _HistoryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final status = switch (item.status) {
-      AttendanceRecordStatus.absent => l10n.attendanceStatusAbsent,
-      AttendanceRecordStatus.late => l10n.attendanceStatusLate,
-      AttendanceRecordStatus.excused => l10n.attendanceStatusExcused,
-      AttendanceRecordStatus.present => l10n.attendanceStatusPresent,
-      AttendanceRecordStatus.unknown => l10n.attendanceStatusUnknown,
-    };
-    return StudentGlassCard(
-      margin: const EdgeInsets.only(bottom: 6),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(22),
+    final status = _statusName(context, item.status);
+    return InkWell(
         onTap: () => _showAttendanceDetails(context, subjectName, [
           DateFormat.yMMMd(Localizations.localeOf(context).toString())
               .format(item.date),
@@ -128,7 +279,7 @@ class _HistoryCard extends StatelessWidget {
           if (item.topicTitle != null) item.topicTitle!,
         ]),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
@@ -141,7 +292,7 @@ class _HistoryCard extends StatelessWidget {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                        fontSize: 13,
+                        fontSize: 14,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -203,7 +354,6 @@ class _HistoryCard extends StatelessWidget {
             ],
           ),
         ),
-      ),
     );
   }
 }

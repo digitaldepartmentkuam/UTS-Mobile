@@ -1,6 +1,8 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../application/admissions_draft_providers.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 
@@ -9,7 +11,7 @@ import '../../../../l10n/localization_extensions.dart';
 import '../domain/admissions_draft.dart';
 import 'personal_card_labels.dart';
 
-class ApplicantPersonalCardEditor extends StatefulWidget {
+class ApplicantPersonalCardEditor extends ConsumerStatefulWidget {
   const ApplicantPersonalCardEditor({
     super.key, required this.initialCard, required this.onSave,
   });
@@ -17,10 +19,10 @@ class ApplicantPersonalCardEditor extends StatefulWidget {
   final Future<void> Function(ApplicantPersonalCard card) onSave;
 
   @override
-  State<ApplicantPersonalCardEditor> createState() => _ApplicantPersonalCardEditorState();
+  ConsumerState<ApplicantPersonalCardEditor> createState() => _ApplicantPersonalCardEditorState();
 }
 
-class _ApplicantPersonalCardEditorState extends State<ApplicantPersonalCardEditor> {
+class _ApplicantPersonalCardEditorState extends ConsumerState<ApplicantPersonalCardEditor> {
   final _form = GlobalKey<FormState>();
   final _scroll = ScrollController();
   late final Map<PersonalCardField, TextEditingController> _fields;
@@ -110,7 +112,27 @@ class _ApplicantPersonalCardEditorState extends State<ApplicantPersonalCardEdito
     );
   }
 
-  Widget _choice(PersonalCardField field, int number, Map<String, String> choices) {
+  Widget _reference(PersonalCardField field, int? number, String kind) {
+    final refs = ref.watch(applicantReferencesProvider);
+    final locale = Localizations.localeOf(context).languageCode;
+    return refs.when(
+      data: (rows) => _choice(field, number, {
+        for (final row in rows.where((r) => r.kind == kind && r.isActive))
+          row.code: switch (locale) {
+            'kk' => row.nameKz ?? row.nameRu,
+            'en' => row.nameEn ?? row.nameRu,
+            _ => row.nameRu,
+          },
+      }),
+      loading: () => const LinearProgressIndicator(),
+      error: (_, _) => TextButton(
+        onPressed: () => ref.invalidate(applicantReferencesProvider),
+        child: Text(context.l10n.retry),
+      ),
+    );
+  }
+
+  Widget _choice(PersonalCardField field, int? number, Map<String, String> choices) {
     final current = _fields[field]!.text;
     return Padding(
       padding: const EdgeInsets.only(bottom: 14),
@@ -118,11 +140,11 @@ class _ApplicantPersonalCardEditorState extends State<ApplicantPersonalCardEdito
         key: Key('personal-card-${field.name}'),
         initialValue: choices.containsKey(current) ? current : null,
         isExpanded: true, itemHeight: null,
-        decoration: _decoration('$number. ${personalCardFieldLabel(context.l10n, field)}'),
+        decoration: _decoration(number == null ? personalCardFieldLabel(context.l10n, field) : '$number. ${personalCardFieldLabel(context.l10n, field)}'),
         items: [for (final entry in choices.entries)
           DropdownMenuItem(value: entry.key, child: Text(entry.value))],
         onChanged: _saving ? null : (value) => setState(() => _fields[field]!.text = value ?? ''),
-        validator: (_) => _validation(field),
+        validator: (value) => choices.containsKey(value) ? null : context.l10n.admissionDraftRequired,
       ),
     );
   }
@@ -191,13 +213,13 @@ class _ApplicantPersonalCardEditorState extends State<ApplicantPersonalCardEdito
         const SizedBox(height: 12),
         _choice(PersonalCardField.gender, 4, {'male': l.admissionDraftMale, 'female': l.admissionDraftFemale}),
         _date(PersonalCardField.birthDate, number: 5),
-        _text(PersonalCardField.nationality, number: 6),
-        _text(PersonalCardField.citizenship, number: 7),
+        _reference(PersonalCardField.nationality, 6, 'nationality'),
+        _reference(PersonalCardField.citizenship, 7, 'country'),
       ],
       1 => [
         _heading('8. ${l.admissionDraftIdentityStep}'),
         _text(PersonalCardField.identityNumber),
-        _text(PersonalCardField.identityIssuer),
+        _reference(PersonalCardField.identityIssuer, null, 'doc_issuer'),
         _date(PersonalCardField.identityIssuedOn),
         _text(PersonalCardField.iin, number: 9),
       ],
@@ -297,7 +319,12 @@ class _ApplicantPersonalCardEditorState extends State<ApplicantPersonalCardEdito
 
   Future<void> _continue() async {
     if (_saving || _allowClose) return;
-    if (!(_form.currentState?.validate() ?? false)) return;
+    final invalid = _form.currentState!.validateGranularly();
+    if (invalid.isNotEmpty) {
+      await Scrollable.ensureVisible(invalid.first.context,
+          alignment: .15, duration: const Duration(milliseconds: 220));
+      return;
+    }
     if (_step < 4) { _move(_step + 1); return; }
     if (!_card.isComplete) {
       final groups = _card.completedGroups;
@@ -390,7 +417,26 @@ class _ApplicantPersonalCardEditorState extends State<ApplicantPersonalCardEdito
                 ]),
               ),
               Expanded(
-                child: Form(
+                child: LayoutBuilder(builder: (context, constraints) {
+                  final pinActions = constraints.maxHeight >
+                      300 * MediaQuery.textScalerOf(context).scale(14) / 14;
+                  final actions = Wrap(alignment: WrapAlignment.end, spacing: 8, runSpacing: 8, children: [
+                        if (_step > 0) TextButton(
+                          onPressed: _saving ? null : () => _move(_step - 1),
+                          child: Text(l.applicationBack)),
+                        TextButton(
+                          key: const Key('personal-card-save-draft'),
+                          onPressed: _saving ? null : _save,
+                          child: Text(l.admissionDraftSave)),
+                        FilledButton(
+                          key: const Key('personal-card-next'),
+                          onPressed: _saving ? null : _continue,
+                          child: _saving
+                              ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                              : Text(_step == 4 ? l.admissionDraftFinish : l.applicationNext),
+                        ),
+                      ]);
+                  final form = Form(
                   key: _form,
                   child: SingleChildScrollView(
                     key: const Key('personal-card-scroll'),
@@ -409,25 +455,20 @@ class _ApplicantPersonalCardEditorState extends State<ApplicantPersonalCardEdito
                           style: TextStyle(color: Theme.of(context).colorScheme.error)),
                       ],
                       const SizedBox(height: 20),
-                      Wrap(alignment: WrapAlignment.end, spacing: 8, runSpacing: 8, children: [
-                        if (_step > 0) TextButton(
-                          onPressed: _saving ? null : () => _move(_step - 1),
-                          child: Text(l.applicationBack)),
-                        TextButton(
-                          key: const Key('personal-card-save-draft'),
-                          onPressed: _saving ? null : _save,
-                          child: Text(l.admissionDraftSave)),
-                        FilledButton(
-                          key: const Key('personal-card-next'),
-                          onPressed: _saving ? null : _continue,
-                          child: _saving
-                              ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                              : Text(_step == 4 ? l.admissionDraftFinish : l.applicationNext),
-                        ),
-                      ]),
+                      if (!pinActions) actions,
                     ]),
                   ),
-                ),
+                );
+                  if (!pinActions) return form;
+                  return Column(children: [
+                    Expanded(child: form),
+                    const Divider(height: 1),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                      child: Align(alignment: Alignment.centerRight, child: actions),
+                    ),
+                  ]);
+                }),
               ),
             ],
       ),

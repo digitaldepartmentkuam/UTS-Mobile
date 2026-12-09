@@ -7,7 +7,7 @@ import 'package:flutter_application_1/features/student/attendance/domain/attenda
 import 'package:flutter_application_1/features/student/attendance/presentation/attendance_summary_screen.dart';
 import 'package:flutter_application_1/features/student/schedule/application/schedule_references_controller.dart';
 import 'package:flutter_application_1/features/student/schedule/domain/schedule_references.dart';
-import 'package:flutter_application_1/features/student/schedule/domain/schedule_models.dart';
+
 import 'package:flutter_application_1/l10n/app_localizations.dart';
 
 class _SummaryRepository implements AttendanceSummaryRepository {
@@ -168,26 +168,41 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('attendance term filter selects a schedule term', (tester) async {
-    final terms = [
-      AcademicTerm(
-        idEnc: 'term-1',
-        name: 'Первый семестр',
-        startDate: DateTime(2026, 9),
-        endDate: DateTime(2026, 12),
-        weeksCount: 15,
-        isActive: false,
-      ),
-      AcademicTerm(
-        idEnc: 'term-2',
-        name: 'Второй семестр',
-        startDate: DateTime(2027, 1),
-        endDate: DateTime(2027, 5),
-        weeksCount: 15,
-        isActive: true,
-      ),
-    ];
-    AcademicTerm? selected;
+  for (final size in const [Size(320, 640), Size(740, 360), Size(800, 1024), Size(1280, 800)]) {
+    testWidgets('attendance history fits $size with enlarged text', (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = size;
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetPhysicalSize);
+      await tester.pumpWidget(ProviderScope(
+        overrides: [
+          attendanceSummaryRepositoryProvider.overrideWithValue(_SummaryRepository()),
+          scheduleReferencesProvider.overrideWith(_LongReferencesController.new),
+        ],
+        child: MaterialApp(
+          locale: const Locale('ru'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context).copyWith(textScaler: const TextScaler.linear(2)),
+            child: child!,
+          ),
+          home: const Scaffold(body: AttendanceSummaryScreen(termIdEnc: 'term')),
+        ),
+      ));
+      await tester.pumpAndSettle();
+      final history = find.text('История');
+      await tester.scrollUntilVisible(history, 150, scrollable: find.byType(Scrollable).first);
+      await tester.ensureVisible(history);
+      await tester.pumpAndSettle();
+      await tester.tap(history);
+      await tester.pumpAndSettle();
+      expect(find.byIcon(Icons.date_range_outlined), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('shows the semester beside the attendance ring', (tester) async {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
@@ -202,20 +217,17 @@ void main() {
           supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
             body: AttendanceSummaryScreen(
-              termIdEnc: terms.first.idEnc,
-              terms: terms,
-              onTermSelected: (term) => selected = term,
+              termIdEnc: 'term-2',
+              termName: 'Второй семестр',
             ),
           ),
         ),
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.byType(DropdownButtonFormField<String>));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Второй семестр').last);
-    await tester.pumpAndSettle();
-    expect(selected?.idEnc, 'term-2');
+    expect(find.byType(DropdownButtonFormField<String>), findsNothing);
+    expect(find.text('Второй семестр'), findsOneWidget);
+    expect(find.byKey(const Key('attendance-ring')), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

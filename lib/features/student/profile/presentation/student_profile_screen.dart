@@ -261,10 +261,9 @@ class StudentProfileScreen extends ConsumerWidget {
                 leading: const Icon(Icons.password_outlined),
                 title: Text(l10n.profileChangePassword),
                 trailing: const Icon(Icons.chevron_right),
-                onTap: () => showModalBottomSheet<void>(
+                onTap: () => showDialog<void>(
                   context: context,
-                  isScrollControlled: true,
-                  showDragHandle: true,
+                  barrierDismissible: false,
                   builder: (_) => const ChangePasswordSheet(),
                 ),
               ),

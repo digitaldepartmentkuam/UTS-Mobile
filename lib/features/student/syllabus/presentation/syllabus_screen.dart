@@ -62,9 +62,11 @@ class SyllabusScreen extends ConsumerWidget {
             itemCount: visible.length,
             itemBuilder: (context, index) {
               final item = visible[index];
-              final subject =
-                  references.value?.subjects[item.subjectIdEnc] ??
-                  context.l10n.studentUiSubject;
+              final named = references.value?.subjects[item.subjectIdEnc]
+                  ?.trim();
+              final subject = named != null && named.isNotEmpty
+                  ? named
+                  : (item.subjectName ?? context.l10n.studentUiSubject);
               return _SyllabusListCard(item: item, subject: subject);
             },
           );
@@ -83,71 +85,74 @@ class _SyllabusListCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final author = item.authorNames.isEmpty ? '' : item.authorNames.first;
-    final semester = item.lineSemester ?? '—';
-    final credits = item.credits ?? '—';
+    final semester = item.lineSemester?.trim();
+    final credits = item.credits?.trim();
+    final meta = [
+      if (semester != null && semester.isNotEmpty)
+        studentTermName(context, semester),
+      if (credits != null && credits.isNotEmpty)
+        studentCredits(context, credits),
+    ].join(' · ');
     return StudentGlassCard(
       margin: const EdgeInsets.only(bottom: 12),
       child: InkWell(
         onTap: () => _openSyllabus(context, item, subject),
-        child: Container(
-          constraints: const BoxConstraints(minHeight: 146),
-          padding: const EdgeInsets.all(18),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
           child: Column(
-            mainAxisSize: MainAxisSize.min,
-            mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              SizedBox(
-                height: 42,
-                child: Row(
-                  children: [
-                    Container(
-                      width: 42,
-                      height: 42,
-                      decoration: BoxDecoration(
-                        color: AppColors.primary.withValues(alpha: .11),
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                      child: const Icon(
-                        Icons.menu_book_outlined,
-                        color: AppColors.primary,
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Text(
-                        subject,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).textTheme.titleMedium
-                            ?.copyWith(fontWeight: FontWeight.w700),
+              Row(
+                children: [
+                  const Icon(
+                    Icons.menu_book_outlined,
+                    size: 20,
+                    color: AppColors.primary,
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      subject,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 15,
+                        height: 1.25,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.text,
                       ),
                     ),
-                    const Icon(
-                      Icons.chevron_right_rounded,
-                      color: AppColors.textMuted,
-                    ),
-                  ],
-                ),
+                  ),
+                  const Icon(
+                    Icons.chevron_right_rounded,
+                    color: AppColors.textMuted,
+                  ),
+                ],
               ),
-              const SizedBox(height: 12),
-              Text(
-                context.l10n.studentUiSemesterCredits(
-                  studentSemesterName(context, semester),
-                  studentCredits(context, credits),
+              if (meta.isNotEmpty) ...[
+                const SizedBox(height: 4),
+                Text(
+                  meta,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    height: 1.3,
+                    color: AppColors.textSecondary,
+                  ),
                 ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.bodyMedium,
-              ),
+              ],
               if (author.isNotEmpty) ...[
-                const SizedBox(height: 6),
+                const SizedBox(height: 2),
                 Text(
                   author,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.bodySmall
-                      ?.copyWith(color: AppColors.textSecondary),
+                  style: const TextStyle(
+                    fontSize: 12,
+                    height: 1.3,
+                    color: AppColors.textMuted,
+                  ),
                 ),
               ],
             ],

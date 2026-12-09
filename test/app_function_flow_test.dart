@@ -1,0 +1,232 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:flutter_application_1/app/app.dart';
+import 'package:flutter_application_1/core/constants/app_colors.dart';
+import 'package:flutter_application_1/core/providers/locale_provider.dart';
+import 'package:flutter_application_1/features/admissions/application/application/admissions_draft_providers.dart';
+import 'package:flutter_application_1/features/admissions/application/domain/admissions_draft.dart';
+import 'package:flutter_application_1/features/admissions/application/presentation/admission_notice_dialog.dart';
+import 'package:flutter_application_1/features/admissions/application/presentation/application_status_screen.dart';
+import 'package:flutter_application_1/features/admissions/calendar/application/public_calendar_providers.dart';
+import 'package:flutter_application_1/features/admissions/calendar/presentation/admission_calendar_screen.dart';
+import 'package:flutter_application_1/features/admissions/contacts/application/campus_contacts_provider.dart';
+import 'package:flutter_application_1/features/admissions/contacts/data/campus_contacts.dart';
+import 'package:flutter_application_1/features/admissions/contacts/presentation/contacts_screen.dart';
+import 'package:flutter_application_1/features/admissions/documents/presentation/documents_screen.dart';
+import 'package:flutter_application_1/features/admissions/faq/application/faq_providers.dart';
+import 'package:flutter_application_1/features/admissions/faq/presentation/faq_screen.dart';
+import 'package:flutter_application_1/features/admissions/presentation/admissions_home_screen.dart';
+import 'package:flutter_application_1/features/admissions/presentation/applicant_card_metrics.dart';
+import 'package:flutter_application_1/features/admissions/programs/application/program_providers.dart';
+import 'package:flutter_application_1/features/admissions/programs/presentation/programs_screen.dart';
+import 'package:flutter_application_1/features/admissions/account/application/applicant_account_controller.dart';
+import 'package:flutter_application_1/features/admissions/account/domain/applicant_account.dart';
+import 'package:flutter_application_1/features/admissions/content/application/public_content_providers.dart';
+import 'package:flutter_application_1/features/admissions/content/domain/public_content.dart';
+import 'package:flutter_application_1/features/app_lock/application/app_lock_providers.dart';
+import 'package:flutter_application_1/features/auth/application/auth_controller.dart';
+import 'package:flutter_application_1/features/auth/presentation/login_screen.dart';
+import 'package:flutter_application_1/l10n/app_localizations.dart';
+import 'package:flutter_application_1/shared/widgets/student_glass_card.dart';
+
+import 'admissions/draft_fixture.dart';
+import 'app_lock/lock_fixture.dart';
+
+class _NoApplicantAccount extends ApplicantAccountController {
+  @override
+  Future<ApplicantAccount?> build() async => null;
+}
+
+class _UnauthenticatedAuth extends AuthController {
+  @override
+  AuthState build() => const AuthState.unauthenticated();
+
+  @override
+  Future<void> checkSession() async {}
+}
+
+class _HomeCarousel implements PublicContentRepository {
+  @override
+  Future<List<PublicContentItem>> carousel({required String language}) async => const [];
+}
+
+class _RussianLocaleNotifier extends LocaleNotifier {
+  @override
+  Locale? build() => const Locale('ru');
+}
+
+ServerApplication _stored(String status) => ServerApplication('secret', <String, dynamic>{
+  'application': <String, dynamic>{
+    'number': 'APP-1',
+    'programmeName': 'Педагогика',
+    'status': status,
+    'submittedAt': '2026-12-08T10:00:00Z',
+  },
+  'card': ApplicantPersonalCard().toJson(),
+  'contractReviewed': true,
+});
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  group('unit: application rules', () {
+    test('an empty card still has sixteen unfinished groups', () {
+      final card = ApplicantPersonalCard();
+      expect(card.completedGroups, hasLength(16));
+      expect(card.remainingCount, 16);
+      expect(card.isComplete, isFalse);
+      expect(completePersonalCard().remainingCount, 0);
+    });
+
+    test('only a non-rejected history blocks a new application', () {
+      expect(AdmissionsDraft().hasSubmittedApplication, isFalse);
+      for (final status in ['submitted', 'accepted', 'awaiting_contact']) {
+        expect(AdmissionsDraft(history: [_stored(status)]).hasSubmittedApplication, isTrue, reason: status);
+      }
+      final rejected = AdmissionsDraft(history: [_stored('rejected')]);
+      expect(rejected.hasSubmittedApplication, isFalse);
+      expect(rejected.editable, isFalse);
+      expect(rejected.copy(reapplying: true).editable, isTrue);
+    });
+
+    test('status tone, icon and badge stay distinct from the card surface', () {
+      expect(admissionVisualTone('rejected'), AdmissionVisualTone.rejected);
+      expect(admissionVisualTone('submitted'), AdmissionVisualTone.waiting);
+      expect(admissionVisualTone('accepted'), AdmissionVisualTone.success);
+      expect(admissionVisualTone('awaiting_contact'), AdmissionVisualTone.success);
+      expect(admissionStatusIcon('rejected'), Icons.close_rounded);
+      expect(admissionStatusIcon('submitted'), Icons.schedule_outlined);
+      expect(admissionStatusIcon('accepted'), Icons.check_circle_outline_rounded);
+      expect(admissionStatusAccent(AdmissionVisualTone.rejected), AppColors.error);
+      expect(admissionStatusContainer(AdmissionVisualTone.waiting), AppColors.warningContainer);
+      expect(admissionStatusContainer(AdmissionVisualTone.success), AppColors.successContainer);
+    });
+
+    test('a locked draft explains the real reason', () async {
+      final l = await AppLocalizations.delegate.load(const Locale('ru'));
+      expect(admissionApplyBlock(l, AdmissionsDraft()), isNull);
+      expect(admissionApplyBlock(l, AdmissionsDraft(history: [_stored('rejected')], reapplying: true)), isNull);
+
+      final submitted = admissionApplyBlock(l, AdmissionsDraft(history: [_stored('submitted')]))!;
+      expect(submitted.title, l.admissionAlreadyCreatedTitle);
+      expect(submitted.message, l.admissionAlreadyCreatedBody);
+
+      final pending = admissionApplyBlock(l, AdmissionsDraft(pending: const {'requestId': 'same'}))!;
+      expect(pending.message, l.admissionPending);
+
+      final rejected = admissionApplyBlock(l, AdmissionsDraft(history: [_stored('rejected')]))!;
+      expect(rejected.title, l.admissionRejected);
+      expect(rejected.message, l.admissionRejectedBody);
+    });
+  });
+
+  testWidgets('end to end: login, every applicant section, and an empty application', (tester) async {
+    await tester.pumpWidget(ProviderScope(
+      overrides: [
+        localeProvider.overrideWith(_RussianLocaleNotifier.new),
+        faqProvider.overrideWith((ref) async => []),
+        admissionsDraftRepositoryProvider.overrideWithValue(MemoryAdmissionsDraftRepository()),
+        admissionsDraftProgramsProvider(1).overrideWith((ref) async => draftCatalogPage()),
+        programsProvider(1).overrideWith((ref) async => draftCatalogPage()),
+        publicDocumentsProvider('bachelor').overrideWith((ref) async => []),
+        admissionYearsProvider.overrideWith((ref) async => []),
+        publicCalendarProvider(null).overrideWith((ref) async => []),
+        campusContactsProvider.overrideWith((ref) async => const CampusContacts(
+          callCenter: null, phones: ['+7 700 000 00 00'], places: [],
+        )),
+        authStateProvider.overrideWith(_UnauthenticatedAuth.new),
+        applicantAccountProvider.overrideWith(_NoApplicantAccount.new),
+        publicContentRepositoryProvider.overrideWithValue(_HomeCarousel()),
+        appLockRepositoryProvider.overrideWithValue(FakeLockRepository()),
+      ],
+      child: const UtsApp(),
+    ));
+    await tester.pumpAndSettle();
+    expect(find.byType(LoginScreen), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('auth-applicant-button')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('admissions-navigation-bar')).hitTestable(), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('admissions-tab-applications')));
+    await tester.pumpAndSettle();
+    expect(find.text('Ознакомьтесь с договором'), findsOneWidget);
+    expect(find.text('Осталось 16 полей'), findsOneWidget);
+    expect(find.text('Осталось 3'), findsOneWidget);
+    for (final key in const [
+      'admission-contract-card',
+      'admission-program-card',
+      'admission-personal-card',
+      'admission-send-card',
+    ]) {
+      expect(tester.getSize(find.byKey(Key(key))).height, kApplicantCardHeight);
+    }
+    final contract = find.byKey(const Key('admission-contract-card'));
+    final surface = tester.widget<StudentGlassCard>(
+      find.descendant(of: contract, matching: find.byType(StudentGlassCard)),
+    );
+    expect(surface.color, isNull);
+    expect(surface.borderColor, isNull);
+    expect(find.descendant(of: contract, matching: find.byIcon(Icons.check_circle_outline_rounded)), findsNothing);
+    expect(
+      tester.widget<Icon>(find.descendant(
+        of: find.byKey(const Key('admission-send-card')),
+        matching: find.byIcon(Icons.chevron_right_rounded),
+      )).color,
+      AppColors.primary,
+    );
+
+    await tester.tap(find.byKey(const Key('admissions-tab-home')));
+    await tester.pumpAndSettle();
+    final homeCards = find.descendant(
+      of: find.byKey(const PageStorageKey<String>('admissions-home-scroll')),
+      matching: find.byType(StudentGlassCard),
+    );
+    expect(homeCards, findsNWidgets(6));
+    for (var i = 0; i < 6; i++) {
+      expect(tester.getSize(homeCards.at(i)).height, kApplicantCardHeight);
+    }
+
+    Future<void> open(String title, Type screen) async {
+      await tester.scrollUntilVisible(
+        find.text(title),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.tap(find.text(title).hitTestable());
+      await tester.pumpAndSettle();
+      expect(find.byType(screen), findsOneWidget);
+      expect(
+        find.byKey(const Key('admissions-navigation-bar')).hitTestable(),
+        findsOneWidget,
+      );
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byType(screen), findsNothing);
+    }
+
+    await open('Образовательные программы', ProgramsScreen);
+    await open('Календарь поступления', AdmissionCalendarScreen);
+    await open('Необходимые документы', DocumentsScreen);
+
+    await tester.scrollUntilVisible(
+      find.text('Общежитие'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.text('Общежитие').hitTestable());
+    await tester.pump();
+    expect(find.textContaining('Раздел пока в разработке'), findsOneWidget);
+    ScaffoldMessenger.of(tester.element(find.byType(AdmissionsHomeScreen))).hideCurrentSnackBar();
+    await tester.pumpAndSettle();
+
+    await open('Контакты', ContactsScreen);
+    await open('Частые вопросы', FaqScreen);
+
+    await tester.tap(find.byKey(const Key('universal-header-back')));
+    await tester.pumpAndSettle();
+    expect(find.byType(LoginScreen), findsOneWidget);
+  });
+}

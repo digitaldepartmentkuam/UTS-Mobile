@@ -110,6 +110,7 @@ class ApplicantPersonalCard {
     ];
   }
   int get completedCount => completedGroups.where((done) => done).length;
+  int get remainingCount => completedGroups.length - completedCount;
   double get completionProgress {
     final groups = completedGroups;
     return groups.where((done) => done).length / groups.length;
@@ -152,6 +153,7 @@ class ApplicantPersonalCard {
     }
     return {
       'values': payload,
+      'referenceCodes': {for (final key in ['nationality', 'citizenship', 'identityIssuer']) key: payload[key]!},
       'socialStatuses': socialStatuses.map((status) => status.name).toList(),
       'noMiddleName': noMiddleName,
       'fatherUnknown': fatherUnknown,
@@ -259,6 +261,7 @@ class AdmissionsDraft {
   final List<ServerApplication> history;
   final Map<String, dynamic>? pending;
   bool get editable => pending == null && (history.isEmpty || (history.first.status == 'rejected' && reapplying));
+  bool get hasSubmittedApplication => history.isNotEmpty && history.first.status != 'rejected';
   bool get canSubmit => pending != null || (editable && program?.admissionId != null && card.isComplete && contractReviewed);
 
   AdmissionsDraft copy({ApplicantPersonalCard? card, DraftProgram? program, bool? contractReviewed,

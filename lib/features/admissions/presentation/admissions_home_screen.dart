@@ -12,6 +12,7 @@ import 'package:flutter_application_1/features/admissions/programs/presentation/
 import 'package:flutter_application_1/l10n/app_localizations.dart';
 import 'package:flutter_application_1/shared/widgets/floating_glass_dock.dart';
 import 'package:flutter_application_1/shared/widgets/student_glass_card.dart';
+import 'applicant_card_metrics.dart';
 
 enum AdmissionsSection {
   programs,
@@ -153,15 +154,39 @@ class _AdmissionsHomeScreenState extends State<AdmissionsHomeScreen> {
                                     const SizedBox(height: 12),
                                     for (final section in sections) ...[
                                       StudentGlassCard(
-                                        child: ListTile(
-                                          leading: Icon(section.icon),
-                                          title: Text(section.title),
-                                          subtitle: Text(section.subtitle),
-                                          trailing: const Icon(
-                                            Icons.chevron_right,
+                                        child: SizedBox(
+                                          height: applicantCardBodyHeight(
+                                            context,
                                           ),
-                                          onTap: () =>
-                                              _openSection(context, section),
+                                          child: ListTile(
+                                            minTileHeight:
+                                                applicantCardBodyHeight(
+                                                  context,
+                                                ),
+                                            contentPadding:
+                                                const EdgeInsets.symmetric(
+                                                  horizontal: 16,
+                                                ),
+                                            leading: Icon(section.icon),
+                                            title: Text(
+                                              section.title,
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                            ),
+                                            subtitle: Text(
+                                              section.subtitle,
+                                              maxLines: 1,
+                                              overflow:
+                                                  TextOverflow.ellipsis,
+                                            ),
+                                            trailing: const Icon(
+                                              Icons.chevron_right,
+                                            ),
+                                            onTap: () => _openSection(
+                                              context,
+                                              section,
+                                            ),
+                                          ),
                                         ),
                                       ),
                                       const SizedBox(height: 10),

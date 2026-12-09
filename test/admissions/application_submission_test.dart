@@ -17,6 +17,8 @@ import 'package:flutter_application_1/features/admissions/application/applicatio
 import 'package:flutter_application_1/features/admissions/application/domain/admissions_draft.dart';
 import 'package:flutter_application_1/features/admissions/application/presentation/applicant_applications_content.dart';
 import 'package:flutter_application_1/features/admissions/application/presentation/personal_card_editor.dart';
+import 'package:flutter_application_1/features/admissions/programs/application/program_providers.dart';
+import 'package:flutter_application_1/features/admissions/programs/presentation/program_details_screen.dart';
 import 'package:flutter_application_1/l10n/app_localizations.dart';
 
 import 'draft_fixture.dart';
@@ -203,8 +205,15 @@ void main() {
     expect(body['requestId'], matches(RegExp(r'^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$')));
     expect(secret, matches(RegExp(r'^[A-Za-z0-9_-]{43}$')));
     final card = body['card'] as Map;
-    expect(card.keys.toSet(), {'values', 'socialStatuses', 'noMiddleName', 'fatherUnknown', 'motherUnknown'});
     final values = (card['values'] as Map).cast<String, Object?>();
+    expect(card.keys.toSet(), {
+      'values', 'referenceCodes', 'socialStatuses', 'noMiddleName', 'fatherUnknown', 'motherUnknown',
+    });
+    expect(card['referenceCodes'], {
+      'nationality': values['nationality'],
+      'citizenship': values['citizenship'],
+      'identityIssuer': values['identityIssuer'],
+    });
     expect(values.keys, isNot(contains('middleName')));
     expect(values.keys, isNot(contains('fatherName')));
     expect(values.keys, isNot(contains('fatherWork')));
@@ -443,13 +452,12 @@ void main() {
       final repo = MemoryAdmissionsDraftRepository(initial: readyDraft(
         history: [storedApplication('APP-1', 'dialog-secret')],
       ));
-      final adapter = ScriptedAdapter([
-        (options, _) async => envelope(200, confirmation(
-          options.data,
-          status: status,
-          number: (options.data as Map)['number'] as String,
-        )),
-      ]);
+      Future<ResponseBody> read(RequestOptions options, Future<void>? _) async => envelope(200, confirmation(
+        options.data,
+        status: status,
+        number: (options.data as Map)['number'] as String,
+      ));
+      final adapter = ScriptedAdapter([read, read]);
       await pumpApplicant(tester, repo, adapter);
       await tester.ensureVisible(find.byKey(const ValueKey('application-APP-1')));
       await tester.tap(find.byKey(const ValueKey('application-APP-1')));
@@ -470,15 +478,16 @@ void main() {
     final repo = MemoryAdmissionsDraftRepository(initial: readyDraft(
       history: [storedApplication('APP-OLD', 'dialog-secret', status: 'rejected')],
     ));
-    await pumpApplicant(tester, repo, ScriptedAdapter([
-      (options, _) async => envelope(200, confirmation(
-        options.data,
-        status: 'rejected',
-        number: (options.data as Map)['number'] as String,
-      )),
-    ]));
-    await tester.ensureVisible(find.byKey(const ValueKey('application-APP-OLD')));
-    await tester.tap(find.byKey(const ValueKey('application-APP-OLD')));
+    Future<ResponseBody> read(RequestOptions options, Future<void>? _) async => envelope(200, confirmation(
+      options.data,
+      status: 'rejected',
+      number: (options.data as Map)['number'] as String,
+    ));
+    await pumpApplicant(tester, repo, ScriptedAdapter([read, read]));
+    final rejected = find.byKey(const ValueKey('application-APP-OLD'));
+    await tester.ensureVisible(rejected);
+    expect(find.descendant(of: rejected, matching: find.byIcon(Icons.close_rounded)), findsOneWidget);
+    await tester.tap(rejected);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     await tester.pumpAndSettle();
@@ -494,22 +503,26 @@ void main() {
     final repo = MemoryAdmissionsDraftRepository(initial: readyDraft(
       history: [storedApplication('APP-1', 'dialog-secret')],
     ));
-    final adapter = ScriptedAdapter([
-      (options, _) async => envelope(200, confirmation(
-        options.data,
-        status: 'accepted',
-        number: (options.data as Map)['number'] as String,
-      )),
-    ]);
+    Future<ResponseBody> read(RequestOptions options, Future<void>? _) async => envelope(200, confirmation(
+      options.data,
+      status: 'accepted',
+      number: (options.data as Map)['number'] as String,
+    ));
+    final adapter = ScriptedAdapter([read, read]);
     await pumpApplicant(tester, repo, adapter);
-    expect(find.textContaining('Отправлена'), findsOneWidget);
+    expect(adapter.requests.single.path, '/api/admissions/public/applications/read');
+    expect(find.textContaining('Принята'), findsOneWidget);
+    expect(find.descendant(
+      of: find.byKey(const ValueKey('application-APP-1')),
+      matching: find.byIcon(Icons.check_circle_outline_rounded),
+    ), findsOneWidget);
+    expect(repo.draft.history.single.status, 'accepted');
     await tester.fling(find.byType(ListView), const Offset(0, 400), 1200);
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
     await tester.pumpAndSettle();
-    expect(adapter.requests.single.path, '/api/admissions/public/applications/read');
-    expect(find.textContaining('Принята'), findsOneWidget);
-    expect(repo.draft.history.single.status, 'accepted');
+    expect(adapter.requests, hasLength(2));
+    expect(adapter.requests.last.path, '/api/admissions/public/applications/read');
 
     repo.draft = readyDraft(pending: {
       'requestId': '11111111-1111-4111-8111-111111111111',
@@ -524,5 +537,44 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Отправка не подтверждена. Повторите тот же запрос.'), findsOneWidget);
     expect(tester.widget<FilledButton>(find.byKey(const Key('admission-draft-send-disabled'))).onPressed, isNotNull);
+  });
+
+  testWidgets('submitted application marks send and blocks another programme with a dialog', (tester) async {
+    final repo = MemoryAdmissionsDraftRepository(initial: readyDraft(
+      history: [storedApplication('APP-1', 'dialog-secret')],
+    ));
+    await pumpApplicant(tester, repo, ScriptedAdapter([]));
+    expect(find.text('Договор на оказание платных услуг'), findsOneWidget);
+    final send = find.byKey(const Key('admission-send-card'));
+    expect(find.descendant(of: send, matching: find.byIcon(Icons.check_circle_outline_rounded)), findsOneWidget);
+    await tester.ensureVisible(send);
+    await tester.tap(send);
+    await tester.pumpAndSettle();
+    expect(find.text('Заявка уже создана'), findsOneWidget);
+    expect(find.text('Анкета уже создана. Дождитесь ответа по ней.'), findsOneWidget);
+    expect(find.byType(FilledButton), findsNothing);
+
+    final program = draftCatalogProgram('one');
+    await tester.pumpWidget(ProviderScope(
+      overrides: [
+        admissionsDraftRepositoryProvider.overrideWithValue(repo),
+        catalogVariantProvider((course: program.courseId, year: program.academicYearId))
+            .overrideWith((ref) async => program),
+      ],
+      child: MaterialApp(
+        locale: const Locale('ru'),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        home: ProgramDetailsScreen(programId: program.id, program: program),
+      ),
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Подать заявку'));
+    await tester.pumpAndSettle();
+    expect(find.text('Заявка уже создана'), findsOneWidget);
+    expect(find.text('Анкета уже создана. Дождитесь ответа по ней.'), findsOneWidget);
+    expect(find.text('Подать заявку'), findsOneWidget);
+    expect(repo.writes, 0);
+    expect(tester.takeException(), isNull);
   });
 }

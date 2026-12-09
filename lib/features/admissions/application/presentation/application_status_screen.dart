@@ -19,6 +19,32 @@ String admissionStatusLabel(AppLocalizations l, String status) => switch (status
   _ => l.admissionAccepted,
 };
 
+enum AdmissionVisualTone { success, waiting, rejected }
+
+AdmissionVisualTone admissionVisualTone(String status) => switch (status) {
+  'rejected' => AdmissionVisualTone.rejected,
+  'submitted' => AdmissionVisualTone.waiting,
+  _ => AdmissionVisualTone.success,
+};
+
+IconData admissionStatusIcon(String status) => switch (admissionVisualTone(status)) {
+  AdmissionVisualTone.rejected => Icons.close_rounded,
+  AdmissionVisualTone.waiting => Icons.schedule_outlined,
+  AdmissionVisualTone.success => Icons.check_circle_outline_rounded,
+};
+
+Color admissionStatusAccent(AdmissionVisualTone tone) => switch (tone) {
+  AdmissionVisualTone.rejected => AppColors.error,
+  AdmissionVisualTone.waiting => AppColors.warning,
+  AdmissionVisualTone.success => AppColors.success,
+};
+
+Color admissionStatusContainer(AdmissionVisualTone tone) => switch (tone) {
+  AdmissionVisualTone.rejected => AppColors.errorContainer,
+  AdmissionVisualTone.waiting => AppColors.warningContainer,
+  AdmissionVisualTone.success => AppColors.successContainer,
+};
+
 String admissionFailureText(AppLocalizations l, Object? failure) {
   if (failure is! SubmissionFailure) return l.admissionNetwork;
   return switch (failure.status) {
@@ -170,6 +196,7 @@ class _StatusCard extends StatelessWidget {
     final updated = entry.updatedAt;
     final showUpdated = updated != null &&
         updated.toUtc().difference(entry.submittedAt.toUtc()).inSeconds.abs() > 1;
+    final accent = admissionStatusAccent(admissionVisualTone(entry.status));
     return StudentGlassCard(
       margin: const EdgeInsets.only(bottom: 10),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -178,10 +205,17 @@ class _StatusCard extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
             child: Row(children: [
-              Icon(_statusIcon(entry.status), color: AppColors.primary, size: 26),
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: admissionStatusContainer(admissionVisualTone(entry.status)),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(admissionStatusIcon(entry.status), color: accent, size: 22),
+              ),
               const SizedBox(width: 10),
-              Expanded(child: Text(admissionStatusLabel(l, entry.status), textAlign: TextAlign.left, style: const TextStyle(
-                fontSize: 22, height: 1.15, fontWeight: FontWeight.w800, color: AppColors.primary,
+              Expanded(child: Text(admissionStatusLabel(l, entry.status), textAlign: TextAlign.left, style: TextStyle(
+                fontSize: 22, height: 1.15, fontWeight: FontWeight.w800, color: accent,
               ))),
             ]),
           ),
@@ -528,12 +562,6 @@ class _GlassIconButton extends StatelessWidget {
     ),
   );
 }
-
-IconData _statusIcon(String status) => switch (status) {
-  'rejected' => Icons.highlight_off_outlined,
-  'accepted' || 'awaiting_contact' => Icons.support_agent_outlined,
-  _ => Icons.schedule_outlined,
-};
 
 String _dateTime(BuildContext context, DateTime value) => DateFormat.yMMMd(
   Localizations.localeOf(context).toLanguageTag(),

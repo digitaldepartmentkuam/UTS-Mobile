@@ -944,6 +944,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get attendanceTitle => 'Attendance';
 
   @override
+  String get attendanceLessonStatus => 'Attendance status';
+
+  @override
+  String get attendanceEntryNotYet => 'Code and QR check-in is not open yet';
+
+  @override
+  String get attendanceEntryClosed =>
+      'The code and QR check-in window has ended';
+
+  @override
+  String get attendanceEntryOff => 'Code and QR check-in is disabled';
+
+  @override
+  String get attendanceEntryUnavailable =>
+      'Code and QR check-in is unavailable';
+
+  @override
   String get attendanceScanQr => 'Scan QR';
 
   @override
@@ -2051,6 +2068,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get studentUiIndependentStudy => 'Independent study';
 
   @override
+  String get studentUiHourLectures => 'Lectures';
+
+  @override
+  String get studentUiHourPractice => 'Practice';
+
+  @override
+  String get studentUiHourLabs => 'Lab';
+
+  @override
+  String get studentUiHourSrop => 'SROP';
+
+  @override
+  String get studentUiHourSro => 'SRO';
+
+  @override
   String get studentUiTotalHours => 'Total hours';
 
   @override
@@ -2791,6 +2823,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get acToday => 'Today';
 
   @override
+  String acStartsIn(String days) {
+    return 'Starts in $days';
+  }
+
+  @override
   String get acMonth => 'Month';
 
   @override
@@ -3009,7 +3046,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get admissionPersonalCard => 'Personal card';
 
   @override
-  String get admissionPaidContract => 'Paid services contract form';
+  String get admissionPaidContract => 'Paid services contract';
 
   @override
   String get admissionSendApplication => 'Send application';
@@ -3116,6 +3153,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get admissionConflict =>
       'An active application already exists for this IIN this year.';
+
+  @override
+  String get admissionAlreadyCreatedTitle => 'Application already created';
+
+  @override
+  String get admissionAlreadyCreatedBody =>
+      'An application has already been created. Please wait for a response.';
 
   @override
   String get admissionRate => 'Too many requests. Try again later.';
@@ -3322,4 +3366,32 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get admissionDraftChooseDate => 'Choose a date';
+
+  @override
+  String get admissionContractPrompt => 'Read the contract';
+
+  @override
+  String get admissionContractDone => 'Acknowledged';
+
+  @override
+  String admissionFieldsLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count fields left',
+      one: '$count field left',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get admissionFormFilled => 'Form completed';
+
+  @override
+  String admissionStepsLeft(int count) {
+    return '$count left';
+  }
+
+  @override
+  String get admissionApplicationSent => 'Application sent';
 }

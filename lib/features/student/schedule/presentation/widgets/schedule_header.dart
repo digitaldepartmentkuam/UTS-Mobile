@@ -177,38 +177,16 @@ class _ScheduleSettingsContent extends ConsumerWidget {
             fontWeight: FontWeight.w600,
           ),
         ),
-        const SizedBox(height: 8),
-        DropdownButtonHideUnderline(
-          child: DropdownButton<String>(
-            key: const Key('schedule-term-selector'),
-            value: data.term.idEnc,
-            isExpanded: true,
-            borderRadius: BorderRadius.circular(16),
-            dropdownColor: AppColors.background,
-            iconEnabledColor: AppColors.primary,
-            style: Theme.of(context).textTheme.bodyMedium
-                ?.copyWith(color: AppColors.text, fontWeight: FontWeight.w600),
-            items: [
-              for (final term in data.terms)
-                DropdownMenuItem(
-                  value: term.idEnc,
-                  child: Text(
-                    studentTermName(context, term.name),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-            ],
-            onChanged: data.isChangingWeek
-                ? null
-                : (id) {
-                    final term = data.terms
-                        .where((item) => item.idEnc == id)
-                        .firstOrNull;
-                    if (term != null) {
-                      controller.selectAcademicTerm(term);
-                    }
-                  },
+        const SizedBox(height: 4),
+        Text(
+          studentTermName(context, data.term.name),
+          key: const Key('schedule-current-term'),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(
+            color: AppColors.text,
+            fontSize: 14,
+            fontWeight: FontWeight.w700,
           ),
         ),
         const Padding(

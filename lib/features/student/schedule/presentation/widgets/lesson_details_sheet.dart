@@ -271,7 +271,7 @@ class LessonDetailsSheet extends ConsumerWidget {
                       ),
                       _DetailCard(
                         icon: Icons.how_to_reg_outlined,
-                        title: l10n.attendanceTitle,
+                        title: l10n.attendanceLessonStatus,
                         child: AttendancePanel(sessionId: session.idEnc),
                       ),
                     ],

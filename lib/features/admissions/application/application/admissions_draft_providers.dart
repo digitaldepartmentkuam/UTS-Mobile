@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 import 'package:dio/dio.dart';
@@ -13,6 +14,21 @@ import '../../programs/application/program_providers.dart';
 import '../../programs/domain/programs_page.dart';
 import '../data/secure_admissions_draft_repository.dart';
 import '../domain/admissions_draft.dart';
+import '../../../student/profile/domain/person_card.dart' show RefItem;
+import '../../../student/profile/data/person_card_dto.dart' show RefItemDto;
+
+final applicantReferencesProvider = FutureProvider.autoDispose<List<RefItem>>((ref) async {
+  final token = CancelToken();
+  ref.onDispose(token.cancel);
+  final result = await ref.watch(apiHandlerProvider).getData<List<RefItem>>(
+    '/api/admissions/public/applications/references',
+    cancelToken: token,
+    options: Options(extra: {sessionPolicyExtraKey: SessionRequestPolicy.public}),
+    decode: (data) => (data as List).map((item) =>
+        RefItemDto.fromJson(Map<String, dynamic>.from(item as Map))).toList(),
+  ).timeout(NetworkLimits.publicOperationTimeout);
+  return result.data;
+});
 
 class SubmissionFailure implements Exception {
   const SubmissionFailure(this.status, [this.retryAfter]);
@@ -37,12 +53,18 @@ class AdmissionsDraftController extends AsyncNotifier<AdmissionsDraft> {
   @override
   Future<AdmissionsDraft> build() => ref.read(admissionsDraftRepositoryProvider).read().timeout(_draftOperationTimeout);
 
-  bool _busy = false;
   DateTime? _retryAt;
-  Future<T> _exclusive<T>(Future<T> Function(AdmissionsDraft) operation) async {
-    if (_busy) throw StateError('Operation in progress');
-    _busy = true;
-    try { return await operation(state.requireValue); } finally { _busy = false; }
+  Future<void> _queue = Future<void>.value();
+  Future<T> _exclusive<T>(Future<T> Function(AdmissionsDraft) operation) {
+    final result = Completer<T>();
+    _queue = _queue.then((_) async {
+      try {
+        result.complete(await operation(state.requireValue));
+      } catch (error, stack) {
+        result.completeError(error, stack);
+      }
+    });
+    return result.future;
   }
 
   Future<void> _edit(AdmissionsDraft Function(AdmissionsDraft) update) => _exclusive((current) async {

@@ -9,9 +9,19 @@ import '../../programs/domain/education_program.dart';
 import '../../programs/domain/programs_page.dart';
 import '../application/admissions_draft_providers.dart';
 import '../domain/admissions_draft.dart';
+import 'admission_notice_dialog.dart';
 import 'application_status_screen.dart';
 import 'personal_card_editor.dart';
 import '../../contacts/presentation/contacts_screen.dart';
+import '../../presentation/applicant_card_metrics.dart';
+
+int _stepsLeft(AdmissionsDraft draft) {
+  var left = 0;
+  if (!draft.contractReviewed) left++;
+  if (draft.program?.admissionId == null) left++;
+  if (!draft.card.isComplete) left++;
+  return left;
+}
 
 /// The live Applications tab prepares a local draft; it never uses the legacy mock submit API.
 class ApplicantApplicationsContent extends ConsumerStatefulWidget {
@@ -22,14 +32,22 @@ class ApplicantApplicationsContent extends ConsumerStatefulWidget {
 
 class _ApplicantApplicationsContentState extends ConsumerState<ApplicantApplicationsContent> {
   bool _saving = false;
+  bool _refreshing = false;
+  bool _statusArmed = false;
+  bool _listVisible = false;
 
   Future<void> _editCard(AdmissionsDraft draft) async {
     if (_saving) return;
     final saved = await showDialog<bool>(
       context: context, barrierDismissible: false,
-      builder: (_) => Dialog(
+      builder: (context) => Dialog(
         backgroundColor: AppColors.background,
-        insetPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        insetPadding: MediaQuery.sizeOf(context).width < 600
+            ? EdgeInsets.zero
+            : const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(MediaQuery.sizeOf(context).width < 600 ? 0 : 24),
+        ),
         constraints: const BoxConstraints(maxWidth: 680, maxHeight: 760),
         child: ApplicantPersonalCardEditor(
         initialCard: draft.card,
@@ -233,7 +251,7 @@ class _ApplicantApplicationsContentState extends ConsumerState<ApplicantApplicat
               ListTile(
                 title: Text(item.label),
                 trailing: item.key == draft.program?.key
-                    ? const Icon(Icons.check_rounded, color: AppColors.primary) : null,
+                    ? const Icon(Icons.check_rounded, color: AppColors.success) : null,
                 onTap: () => Navigator.pop(context, item),
               ),
             if (latest?.isLoading == true) const LinearProgressIndicator()
@@ -253,10 +271,10 @@ class _ApplicantApplicationsContentState extends ConsumerState<ApplicantApplicat
     if (mounted && selected != null) await _selectProgram(selected);
   }
 
-  Future<void> _refreshStoredApplications() async {
+  Future<void> _refreshStoredApplications({bool reportError = true}) async {
     final current = ref.read(admissionsDraftProvider).asData?.value;
-    if (current == null || current.history.isEmpty || _saving) return;
-    setState(() => _saving = true);
+    if (current == null || current.history.isEmpty || _saving || _refreshing) return;
+    setState(() => _refreshing = true);
     Object? failure;
     try {
       for (final number in [for (final entry in current.history) entry.number]) {
@@ -265,9 +283,9 @@ class _ApplicantApplicationsContentState extends ConsumerState<ApplicantApplicat
     } catch (error) {
       failure = error;
     } finally {
-      if (mounted) setState(() => _saving = false);
+      if (mounted) setState(() => _refreshing = false);
     }
-    if (!mounted || failure == null) return;
+    if (!mounted || failure == null || !reportError) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
       content: Text(_error(failure)),
       action: SnackBarAction(label: context.l10n.retry, onPressed: _refreshStoredApplications),
@@ -277,7 +295,23 @@ class _ApplicantApplicationsContentState extends ConsumerState<ApplicantApplicat
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    return ref.watch(admissionsDraftProvider).when(
+    final visible = Visibility.of(context);
+    _listVisible = visible;
+    final draftState = ref.watch(admissionsDraftProvider);
+    final hasHistory = draftState.asData?.value.history.isNotEmpty ?? false;
+    if (!visible) {
+      _statusArmed = false;
+    } else if (hasHistory && !_statusArmed) {
+      _statusArmed = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted || !_listVisible) {
+          _statusArmed = false;
+          return;
+        }
+        _refreshStoredApplications(reportError: false);
+      });
+    }
+    return draftState.when(
       loading: () => const Center(child: CircularProgressIndicator()),
       error: (_, _) => Center(child: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
@@ -305,18 +339,21 @@ class _ApplicantApplicationsContentState extends ConsumerState<ApplicantApplicat
                 style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: AppColors.text)),
               const SizedBox(height: 12),
               if (draft.legacy) Text(l.admissionLegacy),
-              if (_saving) const LinearProgressIndicator(),
+              if (_saving || _refreshing) const LinearProgressIndicator(),
               _DraftActionCard(
                 key: const Key('admission-contract-card'),
                 icon: draft.contractReviewed ? Icons.check_circle_outline_rounded : Icons.article_outlined,
+                done: draft.contractReviewed,
                 title: l.admissionPaidContract,
-                uniform: false,
+                subtitle: draft.contractReviewed ? l.admissionContractDone : l.admissionContractPrompt,
+                highlightSubtitle: draft.contractReviewed,
                 onTap: _saving || !draft.editable ? null : () => _previewContract(draft),
               ),
               const SizedBox(height: 8),
               _DraftActionCard(
                 key: const Key('admission-program-card'),
                 icon: draft.program?.admissionId == null ? Icons.school_outlined : Icons.check_circle_outline_rounded,
+                done: draft.program?.admissionId != null,
                 title: l.applicationProgram,
                 subtitle: draft.program?.label,
                 onTap: _saving || !draft.editable ? null : () => _chooseProgram(draft),
@@ -325,17 +362,38 @@ class _ApplicantApplicationsContentState extends ConsumerState<ApplicantApplicat
               _DraftActionCard(
                 key: const Key('admission-personal-card'),
                 icon: draft.card.isComplete ? Icons.check_circle_outline_rounded : Icons.badge_outlined,
+                done: draft.card.isComplete,
                 title: l.admissionPersonalCard,
-                subtitle: draft.card.isComplete ? null : l.admissionDraftProgress(draft.card.completedCount),
+                subtitle: draft.card.isComplete
+                    ? l.admissionFormFilled
+                    : l.admissionFieldsLeft(draft.card.remainingCount),
+                highlightSubtitle: draft.card.isComplete,
                 onTap: _saving || !draft.editable ? null : () => _editCard(draft),
                 progress: draft.card.completionProgress,
               ),
               const SizedBox(height: 8),
               _DraftActionCard(
                 key: const Key('admission-send-card'),
-                icon: Icons.send_outlined,
+                icon: draft.hasSubmittedApplication
+                    ? Icons.check_circle_outline_rounded
+                    : Icons.send_outlined,
+                done: draft.hasSubmittedApplication,
                 title: l.admissionSendApplication,
-                onTap: _saving ? null : () => _summary(draft),
+                subtitle: draft.hasSubmittedApplication
+                    ? l.admissionApplicationSent
+                    : l.admissionStepsLeft(_stepsLeft(draft)),
+                highlightSubtitle: draft.hasSubmittedApplication,
+                onTap: _saving ? null : () {
+                  if (draft.hasSubmittedApplication) {
+                    showAdmissionNoticeDialog(
+                      context,
+                      title: l.admissionAlreadyCreatedTitle,
+                      message: l.admissionAlreadyCreatedBody,
+                    );
+                    return;
+                  }
+                  _summary(draft);
+                },
               ),
               const SizedBox(height: 20),
               Text(l.admissionApplicationsHistory, style: const TextStyle(
@@ -348,8 +406,10 @@ class _ApplicantApplicationsContentState extends ConsumerState<ApplicantApplicat
                 _DraftActionCard(
                   key: ValueKey('application-${entry.number}'),
                   uniform: false,
-                  icon: Icons.assignment_outlined, title: entry.program,
-                  subtitle: '№ ${entry.number} · ${_status(entry)}',
+                  icon: admissionStatusIcon(entry.status),
+                  tone: admissionVisualTone(entry.status),
+                  title: entry.program,
+                  subtitle: _status(entry),
                   onTap: () => _showApplication(entry),
                 ),
               ],
@@ -365,9 +425,13 @@ class _ApplicantApplicationsContentState extends ConsumerState<ApplicantApplicat
 class _DraftActionCard extends StatelessWidget {
   const _DraftActionCard({
     super.key, required this.icon, required this.title, this.subtitle,
-    required this.onTap, this.progress, this.uniform = true,
+    required this.onTap, this.progress, this.done = false, this.highlightSubtitle = false,
+    this.tone, this.uniform = true,
   });
   final IconData icon;
+  final bool done;
+  final bool highlightSubtitle;
+  final AdmissionVisualTone? tone;
   final String title;
   final String? subtitle;
   final VoidCallback? onTap;
@@ -377,25 +441,40 @@ class _DraftActionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scaler = MediaQuery.textScalerOf(context);
-    final subtitleStyle = const TextStyle(fontSize: 12, color: AppColors.textSecondary, height: 1.3);
+    final accent = tone == null
+        ? (done ? AppColors.success : AppColors.primary)
+        : admissionStatusAccent(tone!);
+    final badge = tone != null
+        ? admissionStatusContainer(tone!)
+        : done
+        ? AppColors.successContainer
+        : accent.withValues(alpha: .08);
+    final subtitleStyle = TextStyle(
+      fontSize: 12, height: 1.3,
+      color: tone != null
+          ? accent
+          : highlightSubtitle ? AppColors.success : AppColors.textSecondary,
+    );
     return StudentGlassCard(
       child: InkWell(
         borderRadius: BorderRadius.circular(22), onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-          child: Row(children: [
+        child: SizedBox(
+          height: applicantCardBodyHeight(context),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: Row(children: [
             Container(
               padding: const EdgeInsets.all(7),
               decoration: BoxDecoration(
-                color: AppColors.primary.withValues(alpha: .08),
+                color: badge,
                 borderRadius: BorderRadius.circular(11),
               ),
-              child: Icon(icon, size: 18, color: AppColors.primary),
+              child: Icon(icon, size: 18, color: accent),
             ),
             const SizedBox(width: 10),
             Expanded(child: Column(mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              Text(title, maxLines: uniform ? 1 : null, overflow: uniform ? TextOverflow.ellipsis : TextOverflow.clip,
+              Text(title, maxLines: 1, overflow: TextOverflow.ellipsis,
                 style: const TextStyle(fontSize: 14, height: 1.25, fontWeight: FontWeight.w700, color: AppColors.text)),
               if (uniform) ...[
                 const SizedBox(height: 2),
@@ -408,6 +487,7 @@ class _DraftActionCard extends StatelessWidget {
                   height: 2,
                   child: progress == null ? null : LinearProgressIndicator(
                     value: progress, minHeight: 2, borderRadius: BorderRadius.circular(4),
+                    color: accent, backgroundColor: accent.withValues(alpha: .16),
                   ),
                 ),
               ] else ...[
@@ -417,13 +497,17 @@ class _DraftActionCard extends StatelessWidget {
                 ],
                 if (progress != null) ...[
                   const SizedBox(height: 4),
-                  LinearProgressIndicator(value: progress, minHeight: 2, borderRadius: BorderRadius.circular(4)),
+                  LinearProgressIndicator(
+                    value: progress, minHeight: 2, borderRadius: BorderRadius.circular(4),
+                    color: accent, backgroundColor: accent.withValues(alpha: .16),
+                  ),
                 ],
               ],
             ])),
             const SizedBox(width: 10),
             const Icon(Icons.chevron_right_rounded, color: AppColors.primary, size: 20),
-          ]),
+            ]),
+          ),
         ),
       ),
     );
@@ -439,7 +523,7 @@ class _ReadinessRow extends StatelessWidget {
     padding: const EdgeInsets.symmetric(vertical: 6),
     child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Icon(ready ? Icons.check_circle_outline_rounded : Icons.radio_button_unchecked,
-        color: ready ? AppColors.primary : AppColors.textSecondary, size: 22),
+        color: ready ? AppColors.success : AppColors.textSecondary, size: 22),
       const SizedBox(width: 10),
       Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(label, style: const TextStyle(fontWeight: FontWeight.w600)),

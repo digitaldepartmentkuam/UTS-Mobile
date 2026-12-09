@@ -214,11 +214,13 @@ class SyllabusListItem {
     required this.credits,
     required this.authorNames,
     required this.syllabi,
+    this.subjectName,
   });
 
   /// Разбирает элементы списка. Элементы без `subjectID_Enc` пропускаются.
 
   final String subjectIdEnc;
+  final String? subjectName;
   final String? lineSemester;
   final String? credits;
   final List<String> authorNames;
