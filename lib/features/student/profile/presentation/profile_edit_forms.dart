@@ -131,14 +131,13 @@ class _ProfileDetailsSheetState extends ConsumerState<ProfileDetailsSheet> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return SafeArea(
+    final colors = Theme.of(context).colorScheme;
+    return Dialog(
+      insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+      constraints: const BoxConstraints(maxWidth: 440),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
       child: SingleChildScrollView(
-        padding: EdgeInsets.fromLTRB(
-          24,
-          8,
-          24,
-          MediaQuery.viewInsetsOf(context).bottom + 24,
-        ),
+        padding: const EdgeInsets.all(20),
         child: Form(
           key: _formKey,
           child: Column(
@@ -282,8 +281,8 @@ class _ChangePasswordSheetState extends ConsumerState<ChangePasswordSheet> {
             newPassword: _newController.text,
           ),
         );
-    _clearPasswords();
     if (!mounted) return;
+    _clearPasswords();
     setState(() {
       _submitting = false;
       _syncPending = result.syncPending;
@@ -322,23 +321,35 @@ class _ChangePasswordSheetState extends ConsumerState<ChangePasswordSheet> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return SafeArea(
+    final colors = Theme.of(context).colorScheme;
+    return Dialog(
+      insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+      constraints: const BoxConstraints(maxWidth: 440),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
       child: SingleChildScrollView(
-        padding: EdgeInsets.fromLTRB(
-          24,
-          8,
-          24,
-          MediaQuery.viewInsetsOf(context).bottom + 24,
-        ),
+        padding: const EdgeInsets.all(20),
         child: Form(
           key: _formKey,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(
-                l10n.profileChangePassword,
-                style: Theme.of(context).textTheme.titleLarge,
+              Row(
+                children: [
+                  CircleAvatar(
+                    backgroundColor: colors.primaryContainer,
+                    foregroundColor: colors.onPrimaryContainer,
+                    child: const Icon(Icons.lock_outline),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(child: Text(l10n.profileChangePassword,
+                      style: Theme.of(context).textTheme.titleLarge)),
+                  IconButton(
+                    tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+                    onPressed: _submitting ? null : () => Navigator.pop(context),
+                    icon: const Icon(Icons.close),
+                  ),
+                ],
               ),
               const SizedBox(height: 20),
               _PasswordField(
@@ -446,8 +457,10 @@ class _PasswordField extends StatelessWidget {
     validator: validator,
     decoration: InputDecoration(
       labelText: label,
-      border: const OutlineInputBorder(),
+      filled: true,
+      border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
       suffixIcon: IconButton(
+        tooltip: visible ? context.l10n.studentUiHide : context.l10n.studentUiShow,
         onPressed: enabled ? onToggle : null,
         icon: Icon(visible ? Icons.visibility_off : Icons.visibility),
       ),

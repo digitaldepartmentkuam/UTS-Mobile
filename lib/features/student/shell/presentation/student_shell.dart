@@ -2,6 +2,7 @@ import 'package:flutter_application_1/core/constants/app_colors.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_application_1/features/auth/application/auth_controller.dart';
+import 'package:flutter_application_1/features/student/attendance/presentation/attendance_summary_screen.dart';
 import 'package:flutter_application_1/features/student/home/presentation/student_dashboard_screen.dart';
 import 'package:flutter_application_1/features/student/profile/presentation/student_profile_screen.dart';
 import 'package:flutter_application_1/features/student/schedule/presentation/schedule_screen.dart';
@@ -37,16 +38,15 @@ class _StudentShellState extends ConsumerState<StudentShell> {
 
   int _index = 0;
   final Set<int> _visitedTabs = <int>{0};
-  ScheduleSection _scheduleSection = ScheduleSection.lessons;
   bool _redirecting = false;
   bool _calendarOpen = false;
 
   void _openSchedule(ScheduleSection section) {
     _moduleNavigatorKey.currentState?.popUntil((route) => route.isFirst);
+    final index = section == ScheduleSection.attendance ? 6 : 1;
     setState(() {
-      _scheduleSection = section;
-      _index = 1;
-      _visitedTabs.add(1);
+      _index = index;
+      _visitedTabs.add(index);
     });
     _refreshModule();
   }
@@ -85,10 +85,7 @@ class _StudentShellState extends ConsumerState<StudentShell> {
       navigator.pop();
       return;
     }
-    if (_index == 1 && _scheduleSection == ScheduleSection.attendance) {
-      setState(() => _scheduleSection = ScheduleSection.lessons);
-      _refreshModule();
-    } else if (_index != 0) {
+    if (_index != 0) {
       setState(() => _index = 0);
       _refreshModule();
     }
@@ -188,10 +185,7 @@ class _StudentShellState extends ConsumerState<StudentShell> {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
     final l10n = context.l10n;
-    final handlesBack =
-        _calendarOpen ||
-        _index != 0 ||
-        _scheduleSection == ScheduleSection.attendance;
+    final handlesBack = _calendarOpen || _index != 0;
     return PopScope<Object?>(
       canPop: !handlesBack,
       onPopInvokedWithResult: _handleBack,
@@ -219,12 +213,7 @@ class _StudentShellState extends ConsumerState<StudentShell> {
                             ),
                             if (_visitedTabs.contains(1))
                               ScheduleScreen(
-                                section: _scheduleSection,
                                 onBack: () => _handleBack(false, null),
-                                onSectionChanged: (section) {
-                                  setState(() => _scheduleSection = section);
-                                  _refreshModule();
-                                },
                               )
                             else
                               const SizedBox.shrink(),
@@ -242,6 +231,12 @@ class _StudentShellState extends ConsumerState<StudentShell> {
                             _moreModules(context),
                             if (_visitedTabs.contains(5))
                               CurriculumScreen(onBack: () => _selectTab(0))
+                            else
+                              const SizedBox.shrink(),
+                            if (_visitedTabs.contains(6))
+                              AttendanceModuleScreen(
+                                onBack: () => _selectTab(0),
+                              )
                             else
                               const SizedBox.shrink(),
                           ],

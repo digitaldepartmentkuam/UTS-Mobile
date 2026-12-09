@@ -1,5 +1,7 @@
 part of '../syllabus_details_screen.dart';
 
+const _noTileBorder = Border();
+
 class _GlassTile extends StatelessWidget {
   const _GlassTile({
     required this.child,
@@ -47,28 +49,29 @@ class _SectionCard extends StatelessWidget {
   Widget build(BuildContext context) => StudentGlassCard(
     margin: const EdgeInsets.only(bottom: 9),
     child: ExpansionTile(
-      tilePadding: const EdgeInsets.symmetric(
-        horizontal: 14,
-        vertical: 2,
-      ),
-      childrenPadding: const EdgeInsets.fromLTRB(14, 0, 14, 12),
+      visualDensity: VisualDensity.compact,
+      shape: _noTileBorder,
+      collapsedShape: _noTileBorder,
+      tilePadding: const EdgeInsets.symmetric(horizontal: 12),
+      childrenPadding: EdgeInsets.zero,
       iconColor: AppColors.primary,
       collapsedIconColor: AppColors.primary,
       leading: Container(
-        width: 32,
-        height: 32,
+        width: 28,
+        height: 28,
         alignment: Alignment.center,
         decoration: BoxDecoration(
           color: AppColors.primary.withValues(alpha: .10),
-          borderRadius: BorderRadius.circular(11),
+          borderRadius: BorderRadius.circular(9),
         ),
-        child: Icon(icon, size: 18, color: AppColors.primary),
+        child: Icon(icon, size: 16, color: AppColors.primary),
       ),
       title: Text(
         '$number. $title',
         style: const TextStyle(
           fontSize: 14,
-          fontWeight: FontWeight.w800,
+          height: 1.25,
+          fontWeight: FontWeight.w700,
           color: AppColors.text,
         ),
       ),
@@ -81,7 +84,7 @@ class _SectionCard extends StatelessWidget {
             child: SingleChildScrollView(
               primary: false,
               physics: const ClampingScrollPhysics(),
-              child: child,
+              child: ColoredBox(color: AppColors.background, child: child),
             ),
           ),
         ),

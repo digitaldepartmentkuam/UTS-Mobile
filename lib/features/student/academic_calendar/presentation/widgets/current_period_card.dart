@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../../core/constants/app_colors.dart';
 import '../../../../../l10n/localization_extensions.dart';
-import '../../../../../l10n/localized_formatters.dart';
+
 import '../../../../../shared/widgets/student_glass_card.dart';
 import '../../domain/academic_calendar.dart';
 import '../calendar_formatters.dart';
@@ -28,7 +28,7 @@ class CalendarPeriodCard extends StatelessWidget {
   static const _indicatorSize = 10.0;
   static const _indicatorTop = 4.0;
   static const _lineGap = 4.0;
-  static const _metadataGap = 12.0;
+
   static const _gap = 8.0;
 
   void _details(BuildContext context, String name) {
@@ -63,12 +63,7 @@ class CalendarPeriodCard extends StatelessWidget {
     final current = period.contains(today);
     final color = periodColor(period.type, types);
     final name = periodName(context, period.type, types);
-    final term = calendar.terms.where((t) => t.id == period.termId).firstOrNull;
-    final status = current
-        ? l10n.acCurrent
-        : period.end.isBefore(today)
-        ? l10n.acPast
-        : l10n.acUpcoming;
+
     final body = InkWell(
       onTap: () => _details(context, name),
       child: Padding(
@@ -102,37 +97,14 @@ class CalendarPeriodCard extends StatelessWidget {
                 const Icon(Icons.chevron_right, color: AppColors.primary),
               ],
             ),
-            const SizedBox(height: _lineGap),
-            Text(
-              showStatus
-                  ? '$status · ${calendarRangeLabel(context, period)}'
-                  : calendarRangeLabel(context, period),
-              style: const TextStyle(color: AppColors.textSecondary),
-            ),
-            Wrap(
-              spacing: _metadataGap,
-              runSpacing: _lineGap,
-              children: [
-                Text(l10n.acDays(period.days)),
-                if (period.termId == null) Text(l10n.acNoTerm),
-                if (term != null)
-                  Text(
-                    l10n.acSemester(localizedNumber(context, term.semester)),
-                  ),
-              ],
-            ),
-            if (current && term != null)
-              for (final week in term.weeks.where((w) => w.contains(today)))
-                Text(l10n.acWeek(localizedNumber(context, week.number))),
             if (showProgress && current) ...[
               const SizedBox(height: _gap),
-              Text(l10n.acRemaining(period.remaining(today))),
-              const SizedBox(height: _gap),
-              LinearProgressIndicator(
-                value: period.progress(today),
-                color: color,
-                backgroundColor: AppColors.outline,
-                semanticsLabel: name,
+              _PeriodTimeline(period: period, today: today, color: color),
+            ] else if (period.start.isAfter(today)) ...[
+              const SizedBox(height: _lineGap),
+              Text(
+                l10n.acStartsIn(l10n.acDays(period.start.difference(today).inDays)),
+                style: const TextStyle(color: AppColors.textSecondary),
               ),
             ],
           ],
@@ -144,6 +116,68 @@ class CalendarPeriodCard extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: _cardGap),
       color: current ? AppColors.primaryContainer.withValues(alpha: .65) : null,
       child: body,
+    );
+  }
+}
+
+class _PeriodTimeline extends StatelessWidget {
+  const _PeriodTimeline({required this.period, required this.today, required this.color});
+
+  final CalendarPeriod period;
+  final DateTime today;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final span = period.end.difference(period.start).inDays;
+    final fraction = span == 0 ? 0.5 : today.difference(period.start).inDays / span;
+    final position = Alignment(fraction.clamp(0.0, 1.0) * 2 - 1, 0);
+    final style = Theme.of(context).textTheme.labelMedium;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Align(
+          alignment: position,
+          child: Text(
+            '${context.l10n.acToday} · ${calendarDateLabel(context, today)}',
+            style: style?.copyWith(fontWeight: FontWeight.w700),
+          ),
+        ),
+        const SizedBox(height: 4),
+        Stack(
+          alignment: Alignment.center,
+          children: [
+            Container(
+              height: 6,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(6),
+                gradient: LinearGradient(colors: [
+                  Color.lerp(color, Colors.white, .55)!,
+                  color,
+                ]),
+              ),
+            ),
+            Align(
+              alignment: position,
+              child: Container(
+                key: const Key('period-today-marker'),
+                width: 14,
+                height: 14,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: color,
+                  border: Border.all(color: Colors.white, width: 2),
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 4),
+        Row(children: [
+          Expanded(child: Text(calendarDateLabel(context, period.start), style: style)),
+          Expanded(child: Text(calendarDateLabel(context, period.end), textAlign: TextAlign.end, style: style)),
+        ]),
+      ],
     );
   }
 }

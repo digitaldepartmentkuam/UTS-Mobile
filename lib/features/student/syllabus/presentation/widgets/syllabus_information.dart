@@ -69,6 +69,19 @@ class _ExtraInfo extends StatelessWidget {
   }
 }
 
+String? _planNotes(BuildContext context, SyllabusPlanEntry entry) {
+  final l10n = context.l10n;
+  final notes = <String>[
+    if (entry.credits case final value?) l10n.studentUiCreditCount(value),
+    if (entry.maxHours case final value?)
+      '${l10n.studentUiTotalHours} ${_hours(context, value)}',
+    if (entry.maxTotalPoints case final value?)
+      '${l10n.studentUiMaxPoints} ${localizedNumber(context, value)}',
+  ];
+  if (notes.isEmpty) return null;
+  return notes.join(' · ');
+}
+
 class _PlanEntryTile extends StatelessWidget {
   const _PlanEntryTile({required this.entry});
   final SyllabusPlanEntry entry;
@@ -79,55 +92,91 @@ class _PlanEntryTile extends StatelessWidget {
     final yearAndSemester = [
       if (entry.courseYear case final year?)
         l10n.studentUiYearNumber(localizedNumericText(context, year)),
-      if (entry.semester case final semester?)
-        studentSemesterName(context, semester),
+      if (entry.semester?.trim() case final semester?
+          when semester.isNotEmpty)
+        studentTermName(context, semester),
     ].join(' · ');
     final control = entry.controlFormLabel;
     return _GlassTile(
-      margin: const EdgeInsets.only(bottom: 8),
-      color: Colors.white.withValues(alpha: .58),
-      borderRadius: BorderRadius.circular(16),
-      borderColor: Colors.white.withValues(alpha: .85),
+      color: Colors.transparent,
+      borderRadius: BorderRadius.zero,
       child: ExpansionTile(
+        visualDensity: VisualDensity.compact,
+        shape: _noTileBorder,
+        collapsedShape: _noTileBorder,
         initiallyExpanded: false,
-        tilePadding: const EdgeInsets.symmetric(horizontal: 12),
-        childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 4),
+        tilePadding: const EdgeInsets.symmetric(horizontal: 16),
+        childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
         leading: const Icon(
           Icons.calendar_month_outlined,
-          size: 18,
+          size: 16,
           color: AppColors.primary,
         ),
         title: Text(
           yearAndSemester.isEmpty ? l10n.studentUiExtract : yearAndSemester,
-          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(
+            fontSize: 13,
+            height: 1.25,
+            fontWeight: FontWeight.w700,
+          ),
         ),
         subtitle: control == null
             ? null
             : Text(
                 l10n.studentUiAssessmentForm(control),
-                style: const TextStyle(fontSize: 11),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontSize: 12, height: 1.25),
               ),
         children: [
-          _FactGrid(
-            items: [
+          StudyHoursStrip(
+            entries: [
               if (entry.lectureHours case final value?)
-                (l10n.studentUiLectures, _hours(context, value)),
+                StudyHourEntry(
+                  label: l10n.studentUiHourLectures,
+                  spoken: l10n.studentUiLectures,
+                  hours: value,
+                ),
               if (entry.practiceHours case final value?)
-                (l10n.studentUiPractice, _hours(context, value)),
+                StudyHourEntry(
+                  label: l10n.studentUiHourPractice,
+                  spoken: l10n.studentUiPracticalClasses,
+                  hours: value,
+                ),
               if (entry.labHours case final value?)
-                (l10n.studentUiLabs, _hours(context, value)),
+                StudyHourEntry(
+                  label: l10n.studentUiHourLabs,
+                  spoken: l10n.studentUiLaboratoryClasses,
+                  hours: value,
+                ),
               if (entry.sropHours case final value?)
-                (l10n.studentUiIndependentWithTeacher, _hours(context, value)),
+                StudyHourEntry(
+                  label: l10n.studentUiHourSrop,
+                  spoken: l10n.studentUiTeacherGuidedWork,
+                  hours: value,
+                ),
               if (entry.sroHours case final value?)
-                (l10n.studentUiIndependentStudy, _hours(context, value)),
-              if (entry.maxHours case final value?)
-                (l10n.studentUiTotalHours, _hours(context, value)),
-              if (entry.maxTotalPoints case final value?)
-                (l10n.studentUiMaxPoints, localizedNumber(context, value)),
-              if (entry.credits case final value?)
-                (l10n.studentUiCredits, localizedNumber(context, value)),
+                StudyHourEntry(
+                  label: l10n.studentUiHourSro,
+                  spoken: l10n.studentUiIndependentWork,
+                  hours: value,
+                ),
             ],
           ),
+          if (_planNotes(context, entry) case final notes?)
+            Padding(
+              padding: const EdgeInsets.only(top: 6, bottom: 4),
+              child: Text(
+                notes,
+                style: const TextStyle(
+                  fontSize: 12,
+                  height: 1.3,
+                  color: AppColors.textSecondary,
+                ),
+              ),
+            ),
         ],
       ),
     );

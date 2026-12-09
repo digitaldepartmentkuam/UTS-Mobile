@@ -270,10 +270,26 @@ void main() {
       expect(items, hasLength(1));
       final item = items.single;
       expect(item.subjectIdEnc, 'subject-1');
+      expect(item.lineSemester, '1');
       expect(item.credits, '5');
       expect(item.authorNames, ['Иванов И.И.']);
       expect(item.syllabi.single.syllabusIdEnc, 'syl-a');
       expect(item.syllabi.single.enrollmentTypeIdEnc, 'type-a');
+    });
+
+    test('reads the plan semester when lineSemester is absent', () {
+      final items = SyllabusListItemDto.parseAll([
+        {
+          'subjectID_Enc': 'math',
+          'subjectName': 'Математика',
+          'semester': 3,
+          'credits': 5,
+        },
+      ]);
+
+      expect(items.single.lineSemester, '3');
+      expect(items.single.subjectName, 'Математика');
+      expect(items.single.credits, '5');
     });
 
     test(

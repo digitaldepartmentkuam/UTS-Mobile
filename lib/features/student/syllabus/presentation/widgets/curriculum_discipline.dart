@@ -18,15 +18,35 @@ class _DisciplineCard extends StatelessWidget {
     ].join(' · ');
     final hours = [
       if (discipline.lectures case final value?)
-        (l10n.studentUiLectures, localizedNumber(context, value)),
+        StudyHourEntry(
+          label: l10n.studentUiHourLectures,
+          spoken: l10n.studentUiLectures,
+          hours: value,
+        ),
       if (discipline.seminars case final value?)
-        (l10n.studentUiPractice, localizedNumber(context, value)),
+        StudyHourEntry(
+          label: l10n.studentUiHourPractice,
+          spoken: l10n.studentUiPracticalClasses,
+          hours: value,
+        ),
       if (discipline.labs case final value?)
-        (l10n.studentUiLabAbbreviation, localizedNumber(context, value)),
+        StudyHourEntry(
+          label: l10n.studentUiHourLabs,
+          spoken: l10n.studentUiLaboratoryClasses,
+          hours: value,
+        ),
       if (discipline.srsp case final value?)
-        (l10n.studentUiIndependentWithTeacher, localizedNumber(context, value)),
+        StudyHourEntry(
+          label: l10n.studentUiHourSrop,
+          spoken: l10n.studentUiTeacherGuidedWork,
+          hours: value,
+        ),
       if (discipline.srs case final value?)
-        (l10n.studentUiIndependentStudy, localizedNumber(context, value)),
+        StudyHourEntry(
+          label: l10n.studentUiHourSro,
+          spoken: l10n.studentUiIndependentWork,
+          hours: value,
+        ),
     ];
     return StudentGlassCard(
       margin: const EdgeInsets.only(bottom: 12),
@@ -36,7 +56,7 @@ class _DisciplineCard extends StatelessWidget {
         ),
         onTap: () => _openSyllabus(context, list, discipline),
         child: Padding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -44,16 +64,21 @@ class _DisciplineCard extends StatelessWidget {
                 children: [
                   const Icon(
                     Icons.menu_book_outlined,
+                    size: 20,
                     color: AppColors.primary,
                   ),
-                  const SizedBox(width: 12),
+                  const SizedBox(width: 10),
                   Expanded(
                     child: Text(
                       name,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.titleMedium
-                          ?.copyWith(fontWeight: FontWeight.w700),
+                      style: const TextStyle(
+                        fontSize: 15,
+                        height: 1.25,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.text,
+                      ),
                     ),
                   ),
                   const Icon(
@@ -63,23 +88,19 @@ class _DisciplineCard extends StatelessWidget {
                 ],
               ),
               if (summary.isNotEmpty) ...[
-                const SizedBox(height: 8),
-                Text(summary, style: Theme.of(context).textTheme.bodyMedium),
+                const SizedBox(height: 4),
+                Text(
+                  summary,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    height: 1.3,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
               ],
               if (hours.isNotEmpty) ...[
                 const SizedBox(height: 8),
-                Wrap(
-                  spacing: 12,
-                  runSpacing: 4,
-                  children: [
-                    for (final (label, value) in hours)
-                      Text(
-                        '$label $value',
-                        style: Theme.of(context).textTheme.bodySmall
-                            ?.copyWith(color: AppColors.text),
-                      ),
-                  ],
-                ),
+                StudyHoursStrip(entries: hours),
               ],
             ],
           ),

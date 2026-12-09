@@ -7,6 +7,7 @@ import 'package:flutter_application_1/l10n/app_localizations.dart';
 import 'package:flutter_application_1/shared/widgets/student_glass_card.dart';
 import '../../application/application/admissions_draft_providers.dart';
 import '../../application/domain/admissions_draft.dart';
+import '../../application/presentation/admission_notice_dialog.dart';
 import '../application/program_providers.dart';
 import '../domain/education_program.dart';
 import 'program_widgets.dart';
@@ -63,13 +64,18 @@ class _ProgramContentState extends ConsumerState<_ProgramContent> {
     if (_saving) return;
     setState(() => _saving = true);
     try {
-      await ref.read(admissionsDraftProvider.future);
+      final draft = await ref.read(admissionsDraftProvider.future);
       if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
+      final block = admissionApplyBlock(AppLocalizations.of(context)!, draft);
+      if (block != null) {
+        await showAdmissionNoticeDialog(context, title: block.title, message: block.message);
+        return;
+      }
       await ref.read(admissionsDraftProvider.notifier).selectProgram(DraftProgram.fromProgram(program));
       if (mounted && ModalRoute.of(context)?.isCurrent == true) Navigator.pop(context, true);
     } catch (_) {
       if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
+        ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(AppLocalizations.of(context)!.admissionDraftSaveError)),
         );
       }

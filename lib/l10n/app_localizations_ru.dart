@@ -948,6 +948,21 @@ class AppLocalizationsRu extends AppLocalizations {
   String get attendanceTitle => 'Посещаемость';
 
   @override
+  String get attendanceLessonStatus => 'Статус посещения';
+
+  @override
+  String get attendanceEntryNotYet => 'Отметка по коду и QR ещё не открыта';
+
+  @override
+  String get attendanceEntryClosed => 'Время отметки по коду и QR истекло';
+
+  @override
+  String get attendanceEntryOff => 'Отметка по коду и QR отключена';
+
+  @override
+  String get attendanceEntryUnavailable => 'Отметка по коду и QR недоступна';
+
+  @override
   String get attendanceScanQr => 'Сканировать QR';
 
   @override
@@ -2045,6 +2060,21 @@ class AppLocalizationsRu extends AppLocalizations {
   String get studentUiIndependentStudy => 'СРО';
 
   @override
+  String get studentUiHourLectures => 'Лекции';
+
+  @override
+  String get studentUiHourPractice => 'Практика';
+
+  @override
+  String get studentUiHourLabs => 'Лаб.';
+
+  @override
+  String get studentUiHourSrop => 'СРОП';
+
+  @override
+  String get studentUiHourSro => 'СРО';
+
+  @override
   String get studentUiTotalHours => 'Всего часов';
 
   @override
@@ -2788,6 +2818,11 @@ class AppLocalizationsRu extends AppLocalizations {
   String get acToday => 'Сегодня';
 
   @override
+  String acStartsIn(String days) {
+    return 'До начала — $days';
+  }
+
+  @override
   String get acMonth => 'Месяц';
 
   @override
@@ -3009,8 +3044,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get admissionPersonalCard => 'Личная карточка';
 
   @override
-  String get admissionPaidContract =>
-      'Форма договора на оказание платных услуг';
+  String get admissionPaidContract => 'Договор на оказание платных услуг';
 
   @override
   String get admissionSendApplication => 'Отправить заявку';
@@ -3116,6 +3150,13 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get admissionConflict =>
       'В этом году уже есть активная заявка на этот ИИН.';
+
+  @override
+  String get admissionAlreadyCreatedTitle => 'Заявка уже создана';
+
+  @override
+  String get admissionAlreadyCreatedBody =>
+      'Анкета уже создана. Дождитесь ответа по ней.';
 
   @override
   String get admissionRate => 'Слишком много запросов. Повторите позже.';
@@ -3323,4 +3364,34 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get admissionDraftChooseDate => 'Выберите дату';
+
+  @override
+  String get admissionContractPrompt => 'Ознакомьтесь с договором';
+
+  @override
+  String get admissionContractDone => 'Ознакомлен';
+
+  @override
+  String admissionFieldsLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Осталось $count поля',
+      many: 'Осталось $count полей',
+      few: 'Осталось $count поля',
+      one: 'Осталось $count поле',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get admissionFormFilled => 'Анкета заполнена';
+
+  @override
+  String admissionStepsLeft(int count) {
+    return 'Осталось $count';
+  }
+
+  @override
+  String get admissionApplicationSent => 'Заявка отправлена';
 }

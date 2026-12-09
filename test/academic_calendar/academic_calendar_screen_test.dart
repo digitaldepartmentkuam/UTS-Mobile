@@ -249,12 +249,12 @@ void main() {
     final repo = _Repository();
     await _show(tester, repo, width: 320, scale: 2);
     expect(find.text('Military training'), findsWidgets);
-    expect(find.text('No semester'), findsWidgets);
+    expect(find.text('No semester'), findsNothing);
     expect(repo.calendarCalls, 1);
     expect(repo.typeCalls, 1);
     expect(tester.takeException(), isNull);
   });
-  testWidgets('current overlapping periods all have progress and server week', (
+  testWidgets('current overlapping periods show timelines without extra metadata', (
     tester,
   ) async {
     final repo = _Repository();
@@ -270,9 +270,9 @@ void main() {
       j['terms'][0]['weeks'][0]['weekNo'] = 7;
     });
     await _show(tester, repo);
-    expect(find.byType(LinearProgressIndicator), findsNWidgets(2));
-    expect(find.text('2 days remaining'), findsNWidgets(2));
-    expect(find.text('Academic week: 7'), findsNWidgets(2));
+    expect(find.byKey(const Key('period-today-marker')), findsNWidgets(2));
+    expect(find.text('2 days remaining'), findsNothing);
+    expect(find.text('Academic week: 7'), findsNothing);
     final title = find.text('Study period').first;
     await tester.ensureVisible(title);
     await tester.tap(title);

@@ -13,10 +13,12 @@ class StudentGlassCard extends StatelessWidget {
     required this.child,
     this.margin = EdgeInsets.zero,
     this.color,
+    this.borderColor,
   });
   final Widget child;
   final EdgeInsetsGeometry margin;
   final Color? color;
+  final Color? borderColor;
 
   @override
   Widget build(BuildContext context) => Container(
@@ -48,7 +50,7 @@ class StudentGlassCard extends StatelessWidget {
             decoration: BoxDecoration(
               color: color ?? AppColors.glassSurface,
               borderRadius: _borderRadius,
-              border: Border.all(color: AppColors.glassBorder),
+              border: Border.all(color: borderColor ?? AppColors.glassBorder),
             ),
             child: Material(
               type: MaterialType.transparency,

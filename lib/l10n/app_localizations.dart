@@ -1822,6 +1822,36 @@ abstract class AppLocalizations {
   /// **'Посещаемость'**
   String get attendanceTitle;
 
+  /// No description provided for @attendanceLessonStatus.
+  ///
+  /// In ru, this message translates to:
+  /// **'Статус посещения'**
+  String get attendanceLessonStatus;
+
+  /// No description provided for @attendanceEntryNotYet.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отметка по коду и QR ещё не открыта'**
+  String get attendanceEntryNotYet;
+
+  /// No description provided for @attendanceEntryClosed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Время отметки по коду и QR истекло'**
+  String get attendanceEntryClosed;
+
+  /// No description provided for @attendanceEntryOff.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отметка по коду и QR отключена'**
+  String get attendanceEntryOff;
+
+  /// No description provided for @attendanceEntryUnavailable.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отметка по коду и QR недоступна'**
+  String get attendanceEntryUnavailable;
+
   /// No description provided for @attendanceScanQr.
   ///
   /// In ru, this message translates to:
@@ -3898,6 +3928,36 @@ abstract class AppLocalizations {
   /// **'СРО'**
   String get studentUiIndependentStudy;
 
+  /// No description provided for @studentUiHourLectures.
+  ///
+  /// In ru, this message translates to:
+  /// **'Лекции'**
+  String get studentUiHourLectures;
+
+  /// No description provided for @studentUiHourPractice.
+  ///
+  /// In ru, this message translates to:
+  /// **'Практика'**
+  String get studentUiHourPractice;
+
+  /// No description provided for @studentUiHourLabs.
+  ///
+  /// In ru, this message translates to:
+  /// **'Лаб.'**
+  String get studentUiHourLabs;
+
+  /// No description provided for @studentUiHourSrop.
+  ///
+  /// In ru, this message translates to:
+  /// **'СРОП'**
+  String get studentUiHourSrop;
+
+  /// No description provided for @studentUiHourSro.
+  ///
+  /// In ru, this message translates to:
+  /// **'СРО'**
+  String get studentUiHourSro;
+
   /// No description provided for @studentUiTotalHours.
   ///
   /// In ru, this message translates to:
@@ -5140,6 +5200,12 @@ abstract class AppLocalizations {
   /// **'Сегодня'**
   String get acToday;
 
+  /// No description provided for @acStartsIn.
+  ///
+  /// In ru, this message translates to:
+  /// **'До начала — {days}'**
+  String acStartsIn(String days);
+
   /// No description provided for @acMonth.
   ///
   /// In ru, this message translates to:
@@ -5515,7 +5581,7 @@ abstract class AppLocalizations {
   /// No description provided for @admissionPaidContract.
   ///
   /// In ru, this message translates to:
-  /// **'Форма договора на оказание платных услуг'**
+  /// **'Договор на оказание платных услуг'**
   String get admissionPaidContract;
 
   /// No description provided for @admissionSendApplication.
@@ -5697,6 +5763,18 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'В этом году уже есть активная заявка на этот ИИН.'**
   String get admissionConflict;
+
+  /// No description provided for @admissionAlreadyCreatedTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заявка уже создана'**
+  String get admissionAlreadyCreatedTitle;
+
+  /// No description provided for @admissionAlreadyCreatedBody.
+  ///
+  /// In ru, this message translates to:
+  /// **'Анкета уже создана. Дождитесь ответа по ней.'**
+  String get admissionAlreadyCreatedBody;
 
   /// No description provided for @admissionRate.
   ///
@@ -6093,6 +6171,42 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Выберите дату'**
   String get admissionDraftChooseDate;
+
+  /// No description provided for @admissionContractPrompt.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ознакомьтесь с договором'**
+  String get admissionContractPrompt;
+
+  /// No description provided for @admissionContractDone.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ознакомлен'**
+  String get admissionContractDone;
+
+  /// No description provided for @admissionFieldsLeft.
+  ///
+  /// In ru, this message translates to:
+  /// **'{count, plural, one{Осталось {count} поле} few{Осталось {count} поля} many{Осталось {count} полей} other{Осталось {count} поля}}'**
+  String admissionFieldsLeft(int count);
+
+  /// No description provided for @admissionFormFilled.
+  ///
+  /// In ru, this message translates to:
+  /// **'Анкета заполнена'**
+  String get admissionFormFilled;
+
+  /// No description provided for @admissionStepsLeft.
+  ///
+  /// In ru, this message translates to:
+  /// **'Осталось {count}'**
+  String admissionStepsLeft(int count);
+
+  /// No description provided for @admissionApplicationSent.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заявка отправлена'**
+  String get admissionApplicationSent;
 }
 
 class _AppLocalizationsDelegate

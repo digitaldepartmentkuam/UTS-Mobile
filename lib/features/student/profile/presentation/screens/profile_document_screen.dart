@@ -60,10 +60,12 @@ class ProfileDocumentScreen extends StatelessWidget {
             ),
             if (d.hasNumber)
               _RevealRow(
+                key: ObjectKey(d),
+                icon: Icons.pin_outlined,
                 label: l10n.studentUiDocumentNumber,
                 masked: d.numberMasked,
                 editKey: const Key('document-field-number'),
-                onReveal: card.can.revealIds
+                onReveal: card.personalDataAvailable && card.can.revealIds
                     ? _revealer(ref, 'documentNumber')
                     : null,
                 onEdit: editable

@@ -19,12 +19,15 @@ class _DocumentHeader extends StatelessWidget {
         .join(', ');
     final semesters =
         view.planEntries
-            .map((entry) => entry.semester)
+            .map((entry) => entry.semester?.trim())
             .whereType<String>()
+            .where((value) => value.isNotEmpty)
             .toSet()
             .toList()
           ..sort(_compareSemesters);
-    final semesterLabel = semesters.isEmpty ? null : semesters.join(', ');
+    final semesterLabel = semesters.isEmpty
+        ? null
+        : semesters.map((value) => studentTermName(context, value)).join(', ');
     final credits = syllabus.credits;
     final version = syllabus.version;
     final l10n = context.l10n;

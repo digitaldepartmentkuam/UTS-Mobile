@@ -2,6 +2,7 @@ import 'syllabus_labels.dart';
 
 import 'package:flutter_application_1/features/student/syllabus/presentation/syllabus_formatters.dart';
 
+import 'package:flutter_application_1/features/student/syllabus/presentation/widgets/study_hours_strip.dart';
 import 'package:flutter_application_1/shared/widgets/student_glass_card.dart';
 import 'package:flutter_application_1/shared/widgets/universal_app_bar.dart';
 

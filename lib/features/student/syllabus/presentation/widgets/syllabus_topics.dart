@@ -43,17 +43,19 @@ class _TopicGroup extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => _GlassTile(
-    margin: const EdgeInsets.only(bottom: 10),
-    color: AppColors.background,
-    borderRadius: BorderRadius.circular(18),
+    color: Colors.transparent,
+    borderRadius: BorderRadius.zero,
     child: ExpansionTile(
-      tilePadding: const EdgeInsets.symmetric(horizontal: 12),
-      childrenPadding: const EdgeInsets.fromLTRB(10, 0, 10, 6),
+      visualDensity: VisualDensity.compact,
+      shape: _noTileBorder,
+      collapsedShape: _noTileBorder,
+      tilePadding: const EdgeInsets.symmetric(horizontal: 16),
+      childrenPadding: EdgeInsets.zero,
       iconColor: AppColors.primary,
       collapsedIconColor: AppColors.textMuted,
       title: Text(
         title,
-        style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800),
+        style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
       ),
       subtitle: Text(
         context.l10n.studentUiSectionCount(plans.length),
@@ -72,75 +74,145 @@ class _TopicTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final topic = plan.topic;
     final week = _weekLabel(context, topic.weekFrom, topic.weekTo);
-    final deadline = localizedDate(context, topic.deadline);
     final l10n = context.l10n;
-    final facts = <(String, String)>[
-      if (topic.methodName case final value?)
-        (l10n.studentUiTeachingMethod, value),
-      if (deadline != null) (l10n.studentUiDeadline, deadline),
-      if (topic.deliverableForm case final value?)
-        (l10n.studentUiSubmissionFormat, value),
-      for (final allocation in plan.allocations) ...[
-        if (allocation.hours case final value?)
-          (l10n.studentUiHours, _hours(context, value)),
-        if (allocation.maxPoints case final value?)
-          (l10n.studentUiMaxPoints, localizedNumber(context, value)),
-      ],
-    ];
+    final title = topic.title?.trim();
+    final description = _readable(topic.description);
+    final titleText = _readable(topic.title);
     return _GlassTile(
-      margin: const EdgeInsets.only(bottom: 6),
-      color: Colors.white.withValues(alpha: .64),
-      borderRadius: BorderRadius.circular(14),
+      color: Colors.transparent,
+      borderRadius: BorderRadius.zero,
       child: ExpansionTile(
-        tilePadding: const EdgeInsets.symmetric(horizontal: 10),
-        childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+        shape: _noTileBorder,
+        collapsedShape: _noTileBorder,
+        tilePadding: const EdgeInsets.fromLTRB(16, 4, 8, 4),
+        childrenPadding: const EdgeInsets.fromLTRB(16, 2, 16, 12),
         title: Text(
-          topic.title ?? l10n.studentUiUntitledTopic,
-          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+          title == null || title.isEmpty ? l10n.studentUiUntitledTopic : title,
+          style: const TextStyle(
+            fontSize: 14,
+            height: 1.4,
+            fontWeight: FontWeight.w700,
+            color: AppColors.text,
+          ),
         ),
         subtitle: week == null
             ? null
             : Text(
                 week,
-                style: const TextStyle(fontSize: 11, color: AppColors.primary),
-              ),
-        children: [
-          if (topic.description case final text?)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: SelectableText(
-                text,
-                style: const TextStyle(fontSize: 12, height: 1.45),
-              ),
-            ),
-          _FactGrid(items: facts),
-          if (topic.resourceUrl case final url?) ...[
-            _MiniHeading(l10n.studentUiResource),
-            _LinkRow(title: l10n.studentUiTopicMaterial, url: url),
-          ],
-          if (topic.literatureLinks.isNotEmpty) ...[
-            _MiniHeading(l10n.studentUiLiterature),
-            for (final link in topic.literatureLinks)
-              _LinkRow(title: link.label, url: link.url),
-          ],
-          const SizedBox(height: 6),
-          SizedBox(
-            width: double.infinity,
-            child: FilledButton.tonalIcon(
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => SyllabusMaterialScreen(
-                    topic: topic,
-                    activityType: topic.activityType ?? -1,
-                  ),
+                style: const TextStyle(
+                  fontSize: 12,
+                  height: 1.3,
+                  color: AppColors.primary,
                 ),
               ),
-              icon: const Icon(Icons.open_in_new_rounded, size: 17),
-              label: Text(l10n.studentUiOpenMaterial),
+        children: [
+          SizedBox(
+            width: double.infinity,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (description != null && description != titleText)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 6),
+                    child: Text(
+                      description,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        height: 1.4,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  ),
+                for (final line in _topicLines(context, topic, plan))
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 4),
+                    child: Text(
+                      line,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        height: 1.35,
+                        color: AppColors.text,
+                      ),
+                    ),
+                  ),
+                if (topic.resourceUrl case final url?)
+                  _LinkRow(title: l10n.studentUiTopicMaterial, url: url),
+                for (final link in topic.literatureLinks)
+                  if (link.label.isNotEmpty)
+                    _LinkRow(title: link.label, url: link.url),
+                const SizedBox(height: 6),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: FilledButton.tonalIcon(
+                  style: FilledButton.styleFrom(
+                    visualDensity: VisualDensity.compact,
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                    minimumSize: const Size(0, 32),
+                  ),
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => SyllabusMaterialScreen(
+                        topic: topic,
+                        activityType: topic.activityType ?? -1,
+                      ),
+                    ),
+                  ),
+                  icon: const Icon(Icons.open_in_new_rounded, size: 16),
+                  label: Text(
+                    l10n.studentUiOpenMaterial,
+                    style: const TextStyle(fontSize: 13),
+                  ),
+                ),
+                ),
+              ],
             ),
           ),
         ],
       ),
     );
   }
+}
+
+String? _readable(String? raw) {
+  final text = raw
+      ?.replaceAll(RegExp(r'https?://\S+'), ' ')
+      .replaceAll(RegExp(r'\s+'), ' ')
+      .trim();
+  if (text == null || text.isEmpty) return null;
+  return text;
+}
+
+List<String> _topicLines(
+  BuildContext context,
+  SyllabusTopic topic,
+  SyllabusTopicPlan plan,
+) {
+  final l10n = context.l10n;
+  final deadline = localizedDate(context, topic.deadline);
+  final lines = <String>[
+    if (_readable(topic.methodName) case final value?)
+      '${l10n.studentUiTeachingMethod} · $value',
+    if (deadline != null) '${l10n.studentUiDeadline} · $deadline',
+    if (_readable(topic.deliverableForm) case final value?)
+      '${l10n.studentUiSubmissionFormat} · $value',
+  ];
+  final seen = <String>{};
+  for (final allocation in plan.allocations) {
+    final value = _allocationValue(context, allocation);
+    if (value == null || !seen.add(value)) continue;
+    final name = allocation.enrollmentTypeName?.trim();
+    lines.add(name != null && name.isNotEmpty ? '$name · $value' : value);
+  }
+  return lines;
+}
+
+String? _allocationValue(BuildContext context, SyllabusAllocation allocation) {
+  final parts = <String>[
+    if (allocation.hours case final value?) _hours(context, value),
+    if (allocation.maxPoints case final value?)
+      '${context.l10n.studentUiMaxPoints} ${localizedNumber(context, value)}',
+  ];
+  if (parts.isEmpty) return null;
+  return parts.join(' · ');
 }

@@ -57,12 +57,20 @@ class _AttendancePanelState extends ConsumerState<AttendancePanel> {
       children: [
         status.when(
           loading: () => const LinearProgressIndicator(),
-          error: (_, _) => Text(l10n.attendanceUnavailable),
+          error: (_, _) => Text(l10n.attendanceEntryUnavailable),
           data: (value) => Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                value.marked ? l10n.attendanceMarked : l10n.attendanceNotMarked,
+                value.marked
+                    ? switch (AttendanceCheckinStatus.fromServer(value.status)) {
+                        AttendanceCheckinStatus.present => l10n.attendanceStatusPresent,
+                        AttendanceCheckinStatus.absent => l10n.attendanceStatusAbsent,
+                        AttendanceCheckinStatus.late => l10n.attendanceStatusLate,
+                        AttendanceCheckinStatus.excused => l10n.attendanceStatusExcused,
+                        AttendanceCheckinStatus.unknown => l10n.attendanceStatusUnknown,
+                      }
+                    : l10n.attendanceNotMarked,
                 style: const TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w800,
@@ -86,44 +94,45 @@ class _AttendancePanelState extends ConsumerState<AttendancePanel> {
             ],
           ),
         ),
-        const SizedBox(height: 12),
-        TextField(
-          key: const Key('attendance-pin-field'),
-          controller: _pin,
-          enabled: !sending && current?.codeState == AttendanceCodeState.open,
-          keyboardType: TextInputType.number,
-          inputFormatters: [
-            FilteringTextInputFormatter.digitsOnly,
-            LengthLimitingTextInputFormatter(attendancePinLength),
-          ],
-          decoration: InputDecoration(
-            labelText: l10n.attendancePinLabel,
-            prefixIcon: const Icon(
-              Icons.pin_outlined,
-              color: AppColors.primary,
+        if (!status.isLoading && !status.hasError &&
+            current?.codeState == AttendanceCodeState.open) ...[
+          const SizedBox(height: 12),
+          TextField(
+            key: const Key('attendance-pin-field'),
+            controller: _pin,
+            enabled: !sending,
+            keyboardType: TextInputType.number,
+            inputFormatters: [
+              FilteringTextInputFormatter.digitsOnly,
+              LengthLimitingTextInputFormatter(attendancePinLength),
+            ],
+            decoration: InputDecoration(
+              labelText: l10n.attendancePinLabel,
+              prefixIcon: const Icon(
+                Icons.pin_outlined,
+                color: AppColors.primary,
+              ),
+              filled: true,
+              fillColor: Colors.white.withValues(alpha: .7),
+              border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
             ),
-            filled: true,
-            fillColor: Colors.white.withValues(alpha: .7),
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
+            onChanged: (_) => setState(() {}),
           ),
-          onChanged: (_) => setState(() {}),
-        ),
-        const SizedBox(height: 8),
-        FilledButton(
-          key: const Key('attendance-pin-submit'),
-          onPressed:
-              !sending &&
-                  current?.codeState == AttendanceCodeState.open &&
-                  isValidAttendancePin(_pin.text)
-              ? _submitPin
-              : null,
-          child: sending
-              ? const SizedBox.square(
-                  dimension: 18,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                )
-              : Text(l10n.attendanceCheckin),
-        ),
+          const SizedBox(height: 8),
+          FilledButton(
+            key: const Key('attendance-pin-submit'),
+            onPressed:
+                !sending && isValidAttendancePin(_pin.text)
+                ? _submitPin
+                : null,
+            child: sending
+                ? const SizedBox.square(
+                    dimension: 18,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : Text(l10n.attendanceCheckin),
+          ),
+        ],
         if (action case AsyncData(value: final result?))
           Text(attendanceVerdictText(result.verdict, l10n)),
         if (action case AsyncError(error: final error))
@@ -148,11 +157,11 @@ class _AttendancePanelState extends ConsumerState<AttendancePanel> {
     AttendanceCodeState.open => l10n.attendanceCheckin,
     AttendanceCodeState.notYet =>
       status.codeOpensAt == null
-          ? l10n.attendanceCodeNotYet
-          : '${l10n.attendanceCodeNotYet}: ${DateFormat.jm(Localizations.localeOf(context).toLanguageTag()).format(status.codeOpensAt!.toLocal())}',
-    AttendanceCodeState.closed => l10n.attendanceCodeClosed,
-    AttendanceCodeState.off => l10n.attendanceCodeOff,
-    AttendanceCodeState.unavailable => l10n.attendanceUnavailable,
+          ? l10n.attendanceEntryNotYet
+          : '${l10n.attendanceEntryNotYet}: ${DateFormat.jm(Localizations.localeOf(context).toLanguageTag()).format(status.codeOpensAt!.toLocal())}',
+    AttendanceCodeState.closed => l10n.attendanceEntryClosed,
+    AttendanceCodeState.off => l10n.attendanceEntryOff,
+    AttendanceCodeState.unavailable => l10n.attendanceEntryUnavailable,
   };
 
 }

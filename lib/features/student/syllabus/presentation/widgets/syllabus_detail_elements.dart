@@ -1,23 +1,5 @@
 part of '../syllabus_details_screen.dart';
 
-class _MiniHeading extends StatelessWidget {
-  const _MiniHeading(this.text);
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: 4),
-    child: Text(
-      text,
-      style: const TextStyle(
-        fontSize: 11,
-        fontWeight: FontWeight.w800,
-        color: AppColors.textMuted,
-      ),
-    ),
-  );
-}
-
 /// Ссылка с безопасной обработкой: открывается только http/https, иначе показана как текст.
 class _LinkRow extends StatelessWidget {
   const _LinkRow({required this.title, required this.url});
@@ -30,13 +12,13 @@ class _LinkRow extends StatelessWidget {
     final uri = safeWebUri(url);
     final color = uri == null ? AppColors.textMedium : AppColors.primary;
     final content = Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
+      padding: const EdgeInsets.symmetric(vertical: 4),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Icon(
             uri == null ? Icons.link_off_rounded : Icons.open_in_new_rounded,
-            size: 16,
+            size: 15,
             color: color,
           ),
           const SizedBox(width: 8),
@@ -47,8 +29,8 @@ class _LinkRow extends StatelessWidget {
                 Text(
                   title,
                   style: TextStyle(
-                    fontSize: 12,
-                    height: 1.4,
+                    fontSize: 13,
+                    height: 1.3,
                     fontWeight: FontWeight.w600,
                     color: color,
                   ),
@@ -58,7 +40,7 @@ class _LinkRow extends StatelessWidget {
                     url!,
                     style: const TextStyle(
                       fontSize: 11,
-                      height: 1.4,
+                      height: 1.3,
                       color: AppColors.textMuted,
                     ),
                   ),
@@ -68,16 +50,12 @@ class _LinkRow extends StatelessWidget {
         ],
       ),
     );
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 4),
-      child: uri == null
-          ? content
-          : InkWell(
-              borderRadius: BorderRadius.circular(10),
-              onTap: () => _openLink(context, uri),
-              child: content,
-            ),
-    );
+    return uri == null
+        ? content
+        : InkWell(
+            onTap: () => _openLink(context, uri),
+            child: content,
+          );
   }
 }
 
@@ -154,53 +132,43 @@ class _FactGrid extends StatelessWidget {
   Widget build(BuildContext context) {
     if (items.isEmpty) return const SizedBox.shrink();
     return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final columns = constraints.maxWidth >= 420 ? 3 : 2;
-          final width = (constraints.maxWidth - (columns - 1) * 8) / columns;
-          return Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: items
-                .map(
-                  (item) => SizedBox(
-                    width: width,
-                    child: Container(
-                      padding: const EdgeInsets.all(10),
-                      decoration: BoxDecoration(
-                        color: AppColors.background,
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            item.$1,
-                            style: const TextStyle(
-                              fontSize: 10,
-                              fontWeight: FontWeight.w700,
-                              color: AppColors.textMuted,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            item.$2,
-                            style: const TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w700,
-                              height: 1.3,
-                              color: AppColors.text,
-                            ),
-                          ),
-                        ],
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+      child: Column(
+        children: [
+          for (final (label, value) in items)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 5),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    flex: 2,
+                    child: Text(
+                      label,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        height: 1.3,
+                        color: AppColors.textSecondary,
                       ),
                     ),
                   ),
-                )
-                .toList(),
-          );
-        },
+                  const SizedBox(width: 12),
+                  Expanded(
+                    flex: 3,
+                    child: Text(
+                      value,
+                      style: const TextStyle(
+                        fontSize: 14,
+                        height: 1.3,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.text,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+        ],
       ),
     );
   }
@@ -217,18 +185,19 @@ class _TextFieldBlock extends StatelessWidget {
     if (value == null) return const SizedBox.shrink();
     final preview = value.replaceAll(RegExp(r'\s+'), ' ');
     return _GlassTile(
-      margin: const EdgeInsets.only(bottom: 8),
-      color: Colors.white.withValues(alpha: .50),
-      borderRadius: BorderRadius.circular(14),
-      borderColor: AppColors.subtleSurface,
+      color: Colors.transparent,
+      borderRadius: BorderRadius.zero,
       child: ExpansionTile(
-        tilePadding: const EdgeInsets.symmetric(horizontal: 12),
-        childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+        visualDensity: VisualDensity.compact,
+        shape: _noTileBorder,
+        collapsedShape: _noTileBorder,
+        tilePadding: const EdgeInsets.symmetric(horizontal: 16),
+        childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
         title: Text(
           title,
           style: const TextStyle(
-            fontSize: 12,
-            fontWeight: FontWeight.w800,
+            fontSize: 13,
+            fontWeight: FontWeight.w700,
             color: AppColors.primary,
           ),
         ),
@@ -236,14 +205,14 @@ class _TextFieldBlock extends StatelessWidget {
           preview,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: const TextStyle(fontSize: 11, color: AppColors.textMuted),
+          style: const TextStyle(fontSize: 12, color: AppColors.textMuted),
         ),
         children: [
           SelectableText(
             value,
             style: const TextStyle(
               fontSize: 13,
-              height: 1.52,
+              height: 1.4,
               color: AppColors.text,
             ),
           ),
@@ -268,18 +237,12 @@ class _SubCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     width: double.infinity,
-    margin: const EdgeInsets.only(bottom: 8),
-    padding: const EdgeInsets.all(12),
-    decoration: BoxDecoration(
-      color: Colors.white.withValues(alpha: .58),
-      borderRadius: BorderRadius.circular(16),
-      border: Border.all(color: Colors.white.withValues(alpha: .85)),
-    ),
+    padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(icon, size: 18, color: AppColors.primary),
-        const SizedBox(width: 10),
+        Icon(icon, size: 16, color: AppColors.primary),
+        const SizedBox(width: 8),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -288,22 +251,23 @@ class _SubCard extends StatelessWidget {
                 title,
                 style: const TextStyle(
                   fontSize: 13,
-                  height: 1.35,
+                  height: 1.3,
                   fontWeight: FontWeight.w700,
+                  color: AppColors.text,
                 ),
               ),
               if (subtitle.trim().isNotEmpty) ...[
-                const SizedBox(height: 4),
+                const SizedBox(height: 2),
                 Text(
                   subtitle,
                   style: const TextStyle(
                     fontSize: 12,
-                    height: 1.45,
+                    height: 1.35,
                     color: AppColors.textSecondary,
                   ),
                 ),
               ],
-              if (child != null) ...[const SizedBox(height: 8), child!],
+              if (child != null) ...[const SizedBox(height: 6), child!],
             ],
           ),
         ),
@@ -324,10 +288,10 @@ Widget _assessmentTile(BuildContext context, SyllabusAssessment assessment) {
     child: weight == null
         ? null
         : ClipRRect(
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(6),
             child: LinearProgressIndicator(
               value: (weight / 100).clamp(0.0, 1.0),
-              minHeight: 6,
+              minHeight: 4,
               backgroundColor: AppColors.primaryContainer,
               color: AppColors.primary,
             ),
