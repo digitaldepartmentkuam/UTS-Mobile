@@ -1,4 +1,4 @@
-package com.example.flutter_application_1
+package kz.kuam.uts.mobile
 
 import android.os.Build
 import io.flutter.embedding.android.FlutterFragmentActivity

@@ -72,7 +72,7 @@ class _EditableDashboardServicesState extends State<EditableDashboardServices>
             .setStringList(_storageKey, snapshot);
         if (!stored) throw StateError('Storage rejected update');
       } catch (_) {
-        if (mounted)
+        if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(
@@ -84,6 +84,7 @@ class _EditableDashboardServicesState extends State<EditableDashboardServices>
               ),
             ),
           );
+        }
       }
     });
   }

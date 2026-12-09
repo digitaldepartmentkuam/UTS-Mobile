@@ -1,0 +1,491 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_application_1/app/app.dart';
+import 'package:flutter_application_1/core/config/app_config.dart';
+import 'package:flutter_application_1/core/network/session_coordinator.dart';
+import 'package:flutter_application_1/core/providers/api_providers.dart';
+import 'package:flutter_application_1/features/app_lock/application/app_lock_controller.dart';
+import 'package:flutter_application_1/features/app_lock/application/app_lock_providers.dart';
+import 'package:flutter_application_1/features/app_lock/domain/app_lock_settings.dart';
+import 'package:flutter_application_1/features/auth/application/auth_controller.dart';
+import 'package:flutter_application_1/features/auth/domain/auth_user.dart';
+import 'package:flutter_application_1/features/auth/presentation/login_screen.dart';
+import 'package:flutter_application_1/features/student/attendance/application/attendance_location_provider.dart';
+import 'package:flutter_application_1/features/student/attendance/domain/attendance_checkin_repository.dart';
+import 'package:flutter_application_1/features/student/attendance/domain/attendance_location.dart';
+import 'package:flutter_application_1/features/student/attendance/domain/attendance_models.dart';
+import 'package:flutter_application_1/features/student/schedule/application/schedule_repository_providers.dart';
+import 'package:flutter_application_1/l10n/app_localizations_en.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'app_lock/lock_fixture.dart';
+
+const _token = 'ABCDEFGH_1234567';
+final _productionLink = Uri.parse(
+  'https://uts.kuam.kz/checkin?s=class&t=$_token',
+);
+final _secondLink = _productionLink.replace(
+  queryParameters: {'s': 'second', 't': _token},
+);
+final _english = AppLocalizationsEn();
+
+void main() {
+  testWidgets('cold link reaches the existing attendance repository', (
+    tester,
+  ) async {
+    final app = _TestApp();
+    await app.mount(tester, initial: _productionLink);
+    expect(app.checkin.calls, [('class', _token)]);
+  });
+
+  testWidgets('signed-out link opens login and survives one student login', (
+    tester,
+  ) async {
+    final app = _TestApp()..auth.session = false;
+    await app.mount(tester, initial: _productionLink);
+    expect(find.byType(LoginScreen), findsOneWidget);
+    expect(app.checkin.calls, isEmpty);
+    await tester.enterText(
+      find.byKey(const Key('auth-username-field')),
+      'student',
+    );
+    await tester.enterText(
+      find.byKey(const Key('auth-password-field')),
+      'password',
+    );
+    final button = find.byKey(const Key('auth-login-button'));
+    await tester.ensureVisible(button);
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+    await app.lockController.skipSetup();
+    await tester.pumpAndSettle();
+    expect(app.checkin.calls, [('class', _token)]);
+  });
+
+  testWidgets('link received in the public flow brings login to the front', (
+    tester,
+  ) async {
+    final app = _TestApp()..auth.session = false;
+    await app.mount(tester);
+    unawaited(
+      appNavigatorKey.currentState!.push<void>(
+        MaterialPageRoute(
+          builder: (_) => const Scaffold(body: Text('Public page')),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await app.deliver(tester, _productionLink);
+    expect(find.text('Public page'), findsNothing);
+    expect(find.byType(LoginScreen), findsOneWidget);
+    expect(app.checkin.calls, isEmpty);
+  });
+
+  testWidgets('Back cancels a signed-out check-in before login', (
+    tester,
+  ) async {
+    final app = _TestApp()..auth.session = false;
+    await app.mount(tester, initial: _productionLink);
+    await tester.binding.handlePopRoute();
+    await app.login(tester);
+    expect(app.checkin.calls, isEmpty);
+  });
+
+  testWidgets(
+    'Navigator Back can cancel a pending check-in at the root login',
+    (tester) async {
+      final app = _TestApp()..auth.session = false;
+      await app.mount(tester, initial: _productionLink);
+      expect(await appNavigatorKey.currentState!.maybePop(), isTrue);
+      await app.login(tester);
+      expect(app.checkin.calls, isEmpty);
+    },
+  );
+
+  testWidgets('native subscription respects the compile-time API environment', (
+    tester,
+  ) async {
+    final app = _TestApp();
+    await app.mount(tester, initial: _productionLink);
+    const staging =
+        String.fromEnvironment('API_BASE_URL') == 'https://staging.test';
+    expect(app.checkin.calls, staging ? isEmpty : [('class', _token)]);
+    await tester.pumpWidget(const SizedBox.shrink());
+    expect(app.links.hasListener, isFalse);
+  });
+
+  testWidgets('non-student login rejects the pending link', (tester) async {
+    final app = _TestApp()
+      ..auth.session = false
+      ..auth.user = const AuthUser(userType: 'TEACHER');
+    await app.mount(tester, initial: _productionLink);
+    await app.authController.login('teacher', 'password');
+    await tester.pumpAndSettle();
+    expect(
+      app.container.read(authStateProvider).message,
+      AuthMessage.notStudent,
+    );
+    expect(app.checkin.calls, isEmpty);
+    app.auth.user = const AuthUser(userType: 'STUDENT');
+    await app.login(tester);
+    expect(app.checkin.calls, isEmpty);
+  });
+
+  testWidgets('locked startup waits until App Lock accepts the PIN', (
+    tester,
+  ) async {
+    final app = _TestApp()
+      ..lock.settings = const AppLockSettings(
+        setupHandled: true,
+        pinEnabled: true,
+      );
+    await app.mount(tester, initial: _productionLink);
+    expect(app.lockController.checkPin('0000'), completion(isFalse));
+    await tester.pumpAndSettle();
+    expect(app.checkin.calls, isEmpty);
+    expect(await app.lockController.checkPin('1234'), isTrue);
+    await tester.pumpAndSettle();
+    expect(app.checkin.calls, [('class', _token)]);
+  });
+
+  testWidgets(
+    'background links wait for resume and are processed once in order',
+    (tester) async {
+      final app = _TestApp();
+      await app.mount(tester);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      await app.deliver(tester, _productionLink);
+      await app.deliver(tester, _secondLink);
+      final duplicate = _productionLink.replace(
+        queryParameters: {'t': _token, 's': 'class'},
+      );
+      await app.deliver(tester, duplicate);
+      expect(app.checkin.calls, isEmpty);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pumpAndSettle();
+      expect(app.checkin.calls, [('class', _token), ('second', _token)]);
+      await app.deliver(tester, duplicate);
+      expect(app.checkin.calls, hasLength(2));
+    },
+  );
+
+  testWidgets('logout discards queued links and suppresses a late result', (
+    tester,
+  ) async {
+    final app = _TestApp();
+    final lateReply = app.checkin.pending = Completer<CheckinResult>();
+    await app.mount(tester, initial: _productionLink);
+    await app.deliver(tester, _secondLink);
+    expect(app.checkin.calls, [('class', _token)]);
+    await app.authController.logout();
+    await tester.pumpAndSettle();
+    await app.login(tester);
+    lateReply.complete(_acceptedWithLocation);
+    await tester.pumpAndSettle();
+    expect(app.checkin.calls, [('class', _token)]);
+    expect(find.text(_english.attendanceLocationTitle), findsNothing);
+    expect(app.location.calls, isEmpty);
+  });
+
+  testWidgets('session change discards a link held behind App Lock', (
+    tester,
+  ) async {
+    final app = _TestApp()
+      ..lock.settings = const AppLockSettings(
+        setupHandled: true,
+        pinEnabled: true,
+      );
+    await app.mount(tester, initial: _productionLink);
+    app.session.advance(app.session.generation);
+    await app.deliver(tester, _secondLink);
+    expect(await app.lockController.checkPin('1234'), isTrue);
+    await tester.pumpAndSettle();
+    expect(app.checkin.calls, isEmpty);
+  });
+
+  for (final (failure, message) in [
+    (
+      const AttendanceFailure(
+        statusCode: 400,
+        code: AttendanceFailureCode.stale,
+      ),
+      _english.attendanceStaleQr,
+    ),
+    (const AttendanceFailure(statusCode: 503), _english.attendanceServerError),
+  ]) {
+    testWidgets(
+      'attendance failure is shown via the existing message: $message',
+      (tester) async {
+        final app = _TestApp()..checkin.failure = failure;
+        await app.mount(tester, initial: _productionLink);
+        expect(app.checkin.calls, [('class', _token)]);
+        expect(find.text(message), findsOneWidget);
+        expect(app.location.calls, isEmpty);
+      },
+    );
+  }
+
+  testWidgets(
+    'accepted QR keeps consent and sends the existing denied-location outcome',
+    (tester) async {
+      final app = _TestApp()..checkin.result = _acceptedWithLocation;
+      await app.mount(tester, initial: _productionLink);
+      expect(find.text(_english.attendanceLocationTitle), findsOneWidget);
+      expect(app.location.lookups, 0);
+      await tester.tap(find.text(_english.attendanceLocationAllow));
+      await tester.pumpAndSettle();
+      expect(app.location.lookups, 1);
+      expect(app.location.calls, [('class', AttendanceLocationStatus.denied)]);
+      expect(app.checkin.calls, [('class', _token)]);
+    },
+  );
+
+  test(
+    'App Link validation accepts only the issued HTTPS attendance format',
+    () {
+      final origin = Uri.parse('https://uts.kuam.kz');
+      AttendanceQrPayload? parse(String url) {
+        final uri = Uri.tryParse(url);
+        return uri == null
+            ? null
+            : AttendanceQrPayload.parseAppLink(uri, trustedOrigin: origin);
+      }
+
+      final qr = parse(
+        'https://uts.kuam.kz/checkin?s=encoded%2B%2F%3D&t=$_token',
+      );
+      expect(qr?.sessionIdEnc, 'encoded+/=');
+      expect(qr?.token, _token);
+      for (final rejected in [
+        'not a URL',
+        '/checkin?s=class&t=$_token',
+        'http://uts.kuam.kz/checkin?s=class&t=$_token',
+        'https://unknown.test/checkin?s=class&t=$_token',
+        'https://staging.test/checkin?s=class&t=$_token',
+        'https://uts.kuam.kz:447/checkin?s=class&t=$_token',
+        'https://someone@uts.kuam.kz/checkin?s=class&t=$_token',
+        'https://uts.kuam.kz/event-checkin?s=class&t=$_token',
+        'https://uts.kuam.kz/checkin/extra?s=class&t=$_token',
+        'https://uts.kuam.kz/checkin?s=class&t=$_token#fragment',
+        'https://uts.kuam.kz/checkin?t=$_token',
+        'https://uts.kuam.kz/checkin?s=%20&t=$_token',
+        'https://uts.kuam.kz/checkin?s=class',
+        'https://uts.kuam.kz/checkin?s=class&t=',
+        'https://uts.kuam.kz/checkin?s=class&t=short',
+        'https://uts.kuam.kz/checkin?s=class&t=ABCDEFGH%2B1234567',
+        'https://uts.kuam.kz/checkin?s=class&t=$_token%0A',
+        'https://uts.kuam.kz/checkin?s=%FF&t=$_token',
+        'https://uts.kuam.kz/checkin?s=class&t=$_token&t=$_token',
+      ]) {
+        expect(parse(rejected), isNull, reason: rejected);
+      }
+    },
+  );
+
+  test('both configured origins must belong to production', () {
+    const prod = 'https://uts.kuam.kz';
+    const stage = 'https://staging.test';
+    expect(
+      AppConfig.attendanceAppLinkOrigin(apiUrl: '$prod/', qrUrl: prod),
+      Uri.parse(prod),
+    );
+    expect(
+      AppConfig.attendanceAppLinkOrigin(apiUrl: prod, qrUrl: stage),
+      isNull,
+    );
+    expect(
+      AppConfig.attendanceAppLinkOrigin(apiUrl: stage, qrUrl: prod),
+      isNull,
+    );
+    expect(
+      AppConfig.attendanceAppLinkOrigin(apiUrl: stage, qrUrl: stage),
+      isNull,
+    );
+    expect(
+      AppConfig.attendanceAppLinkOrigin(apiUrl: '$prod/staging', qrUrl: prod),
+      isNull,
+    );
+  });
+
+  test(
+    'in-app scanner still binds to the selected lesson and a local QR origin',
+    () {
+      const raw = 'http://localhost:5173/checkin?s=class&t=scanner-fixture';
+      final localOrigin = Uri.parse('http://localhost:5173');
+      expect(
+        AttendanceQrPayload.parse(
+          raw: raw,
+          trustedOrigin: localOrigin,
+          expectedSessionId: 'class',
+        )?.token,
+        'scanner-fixture',
+      );
+      expect(
+        AttendanceQrPayload.parse(
+          raw: raw,
+          trustedOrigin: localOrigin,
+          expectedSessionId: 'other',
+        ),
+        isNull,
+      );
+    },
+  );
+}
+
+const _accepted = CheckinResult(
+  status: 0,
+  verdict: CheckinVerdict.present,
+  previousStatus: null,
+);
+const _acceptedWithLocation = CheckinResult(
+  status: 0,
+  verdict: CheckinVerdict.present,
+  previousStatus: null,
+  askLocation: true,
+);
+
+class _TestApp {
+  _TestApp() {
+    container = ProviderContainer(
+      overrides: [
+        sessionCoordinatorProvider.overrideWithValue(session),
+        authRepositoryProvider.overrideWithValue(auth),
+        appLockRepositoryProvider.overrideWithValue(lock),
+        biometricServiceProvider.overrideWithValue(FakeBiometrics()),
+        attendanceCheckinRepositoryProvider.overrideWithValue(checkin),
+        attendanceLocationRepositoryProvider.overrideWithValue(location),
+        attendanceLocationServiceProvider.overrideWithValue(location),
+        scheduleRepositoryProvider.overrideWithValue(LockScheduleRepository()),
+      ],
+    );
+  }
+
+  final session = SessionCoordinator();
+  late final auth = _AuthRepository(session);
+  final lock = FakeLockRepository(
+    settings: const AppLockSettings(setupHandled: true),
+  );
+  final checkin = _CheckinRepository();
+  final location = _DeniedLocation();
+  final links = StreamController<Uri>();
+  late final ProviderContainer container;
+  AuthController get authController =>
+      container.read(authStateProvider.notifier);
+  AppLockController get lockController =>
+      container.read(appLockControllerProvider.notifier);
+
+  Future<void> mount(WidgetTester tester, {Uri? initial}) async {
+    SharedPreferences.setMockInitialValues({});
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    tester.binding.platformDispatcher.localeTestValue = const Locale('en');
+    if (initial != null) links.add(initial);
+    addTearDown(() async {
+      await tester.pumpWidget(const SizedBox.shrink());
+      tester.binding.platformDispatcher.clearLocaleTestValue();
+      unawaited(links.close());
+      container.dispose();
+      await session.dispose();
+    });
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: UtsApp(attendanceLinks: links.stream),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> login(WidgetTester tester) async {
+    await authController.login('student', 'password');
+    await tester.pumpAndSettle();
+    if (container.read(appLockControllerProvider).stage == AppLockStage.setup) {
+      await lockController.skipSetup();
+    }
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> deliver(WidgetTester tester, Uri uri) async {
+    links.add(uri);
+    await tester.pumpAndSettle();
+  }
+}
+
+class _AuthRepository extends LockAuthRepository {
+  _AuthRepository(this.coordinator);
+  final SessionCoordinator coordinator;
+
+  @override
+  Future<void> clearLocalSession() {
+    coordinator.advance(coordinator.generation);
+    return super.clearLocalSession();
+  }
+}
+
+class _CheckinRepository implements AttendanceCheckinRepository {
+  final calls = <(String, String)>[];
+  CheckinResult result = _accepted;
+  AttendanceFailure? failure;
+  Completer<CheckinResult>? pending;
+
+  @override
+  Future<CheckinResult> checkinWithQr({
+    required String sessionIdEnc,
+    required String token,
+  }) async {
+    calls.add((sessionIdEnc, token));
+    final rejection = failure;
+    if (rejection != null) throw rejection;
+    return pending?.future ?? result;
+  }
+
+  @override
+  Future<MyAttendanceStatus> getAttendanceStatus(String sessionIdEnc) async =>
+      const MyAttendanceStatus(
+        marked: true,
+        status: 0,
+        source: null,
+        isMadeUp: false,
+        markedAt: null,
+        codeState: AttendanceCodeState.open,
+        codeWindowMin: 0,
+        codeOpensAt: null,
+        codeClosesAt: null,
+        codeSecondsToChange: null,
+      );
+
+  @override
+  Future<CheckinResult> checkinWithPin({
+    required String sessionIdEnc,
+    required String code,
+  }) => throw UnsupportedError('PIN is outside the App Link flow');
+}
+
+class _DeniedLocation
+    implements AttendanceLocationService, AttendanceLocationRepository {
+  int lookups = 0;
+  final calls = <(String, AttendanceLocationStatus)>[];
+
+  @override
+  bool get isForeground => true;
+
+  @override
+  Future<AttendanceLocation> locate() async {
+    lookups++;
+    return const AttendanceLocation(AttendanceLocationStatus.denied);
+  }
+
+  @override
+  void cancel() {}
+
+  @override
+  Future<AttendanceLocationReceipt> sendLocation({
+    required String sessionIdEnc,
+    required AttendanceLocation location,
+  }) async {
+    calls.add((sessionIdEnc, location.status));
+    return const AttendanceLocationReceipt(saved: false);
+  }
+}

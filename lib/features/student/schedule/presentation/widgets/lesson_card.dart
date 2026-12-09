@@ -13,6 +13,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../attendance/domain/attendance_models.dart';
 import '../../../attendance/presentation/attendance_labels.dart';
+import '../../../attendance/presentation/attendance_qr_feedback.dart';
 
 class LessonCard extends StatelessWidget {
   const LessonCard({
@@ -143,11 +144,7 @@ class LessonTile extends ConsumerWidget {
                 final error = ref
                     .read(attendanceActionProvider)[session.idEnc]
                     ?.error;
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(attendanceErrorText(error, context.l10n)),
-                  ),
-                );
+                showAttendanceQrError(context, error);
               }
               return accepted != null;
             },
@@ -155,19 +152,12 @@ class LessonTile extends ConsumerWidget {
         ),
       );
       if (!context.mounted || accepted == null) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(attendanceVerdictText(accepted!.verdict, context.l10n)),
-        ),
+      await showAttendanceQrSuccess(
+        context,
+        controller,
+        session.idEnc,
+        accepted!,
       );
-      if (accepted!.askLocation) {
-        await controller.sendRequestedLocation(
-          session.idEnc,
-          explain: () => context.mounted
-              ? explainAttendanceLocation(context)
-              : Future.value(false),
-        );
-      }
     }
 
     return ListTile(

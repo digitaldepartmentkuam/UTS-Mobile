@@ -254,13 +254,14 @@ FAQ/network tests и widget_test для внешнего/вложенного Ba
 LIVE_* тесты требуют отдельного включения и локального backend; в полном
 обычном прогоне они пропущены намеренно.
 
-Android: MainActivity — FlutterFragmentActivity; единственная собственная
-exported activity нужна launcher. Runtime camera и foreground coarse/fine location,
+Android: MainActivity — FlutterFragmentActivity. Она принимает запуск из launcher
+и production App Links посещаемости. Runtime camera и foreground coarse/fine location,
 без background location. Cleartext разрешён только debug manifest. Плагины
 добавляют providers и permissions в merged manifest; их проверяют после build.
 Device-info versionCode имеет ветку для API <28.
-Release signing пока debug, applicationId com.example.*: это не готовность к
-публикации в магазине. APK debug build не подтверждает iOS/release signing.
+Android Application ID и iOS Bundle Identifier — `kz.kuam.uts.mobile`.
+Android release пока использует debug-подпись. Для выпуска нужны утверждённая
+подпись Android и профиль подписи iOS. [Размещение файлов ассоциации](attendance-app-links.md).
 
 PIN/биометрия — локальная защита, не дополнительный серверный фактор и не защита
 от root/подмены кода. Физические permissions, биометрия, просмотр/экспорт Office

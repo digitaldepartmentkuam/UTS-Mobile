@@ -13,8 +13,13 @@ import 'package:flutter_application_1/l10n/localization_extensions.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
-  const LoginScreen({super.key, this.restoreSession = true});
+  const LoginScreen({
+    super.key,
+    this.restoreSession = true,
+    this.onOpenApplicant,
+  });
   final bool restoreSession;
+  final VoidCallback? onOpenApplicant;
 
   @override
   ConsumerState<LoginScreen> createState() => _LoginScreenState();
@@ -89,6 +94,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   }
 
   void _openApplicant() {
+    widget.onOpenApplicant?.call();
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         settings: const RouteSettings(name: admissionsHomeRouteName),

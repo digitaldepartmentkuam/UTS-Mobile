@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../../../core/constants/app_assets.dart';
 import '../../../../../core/constants/app_colors.dart';
@@ -37,8 +38,7 @@ class PinLayout extends StatelessWidget {
           child: Center(child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 420),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
-              Image.asset(AppAssets.utsLogoPng, width: 88, height: 88,
-                excludeFromSemantics: true),
+              SvgPicture.asset(AppAssets.utsTransparentLogo, width: 55, height: 55, fit: BoxFit.contain, excludeFromSemantics: true),
               const SizedBox(height: 24),
               Text(title, textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.headlineSmall?.copyWith(
