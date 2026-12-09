@@ -24,28 +24,43 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'app_lock/lock_fixture.dart';
 
 const _token = 'ABCDEFGH_1234567';
-final _productionLink = Uri.parse(
-  'https://uts.kuam.kz/checkin?s=class&t=$_token',
+const _productionOrigin = 'https://uts.kuam.kz';
+const _stagingOrigin = 'https://staging-mobile.uts.kuam.kz';
+const _configuredApi = String.fromEnvironment(
+  'API_BASE_URL',
+  defaultValue: _productionOrigin,
 );
-final _secondLink = _productionLink.replace(
+const _configuredQr = String.fromEnvironment(
+  'QR_ORIGIN',
+  defaultValue: _configuredApi,
+);
+const _usingStaging = _configuredApi == _stagingOrigin;
+const _environment = _usingStaging ? _stagingOrigin : _productionOrigin;
+const _otherEnvironment = _usingStaging ? _productionOrigin : _stagingOrigin;
+final _environmentLink = Uri.parse('$_environment/checkin?s=class&t=$_token');
+final _foreignLink = Uri.parse(
+  '$_otherEnvironment/checkin?s=foreign&t=$_token',
+);
+final _secondLink = _environmentLink.replace(
   queryParameters: {'s': 'second', 't': _token},
 );
 final _english = AppLocalizationsEn();
 
 void main() {
-  testWidgets('cold link reaches the existing attendance repository', (
-    tester,
-  ) async {
-    final app = _TestApp();
-    await app.mount(tester, initial: _productionLink);
-    expect(app.checkin.calls, [('class', _token)]);
-  });
+  testWidgets(
+    'cold link for $_environment reaches the existing attendance repository',
+    (tester) async {
+      final app = _TestApp();
+      await app.mount(tester, initial: _environmentLink);
+      expect(app.checkin.calls, [('class', _token)]);
+    },
+  );
 
   testWidgets('signed-out link opens login and survives one student login', (
     tester,
   ) async {
     final app = _TestApp()..auth.session = false;
-    await app.mount(tester, initial: _productionLink);
+    await app.mount(tester, initial: _environmentLink);
     expect(find.byType(LoginScreen), findsOneWidget);
     expect(app.checkin.calls, isEmpty);
     await tester.enterText(
@@ -78,7 +93,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await app.deliver(tester, _productionLink);
+    await app.deliver(tester, _environmentLink);
     expect(find.text('Public page'), findsNothing);
     expect(find.byType(LoginScreen), findsOneWidget);
     expect(app.checkin.calls, isEmpty);
@@ -88,7 +103,7 @@ void main() {
     tester,
   ) async {
     final app = _TestApp()..auth.session = false;
-    await app.mount(tester, initial: _productionLink);
+    await app.mount(tester, initial: _environmentLink);
     await tester.binding.handlePopRoute();
     await app.login(tester);
     expect(app.checkin.calls, isEmpty);
@@ -98,7 +113,7 @@ void main() {
     'Navigator Back can cancel a pending check-in at the root login',
     (tester) async {
       final app = _TestApp()..auth.session = false;
-      await app.mount(tester, initial: _productionLink);
+      await app.mount(tester, initial: _environmentLink);
       expect(await appNavigatorKey.currentState!.maybePop(), isTrue);
       await app.login(tester);
       expect(app.checkin.calls, isEmpty);
@@ -109,19 +124,33 @@ void main() {
     tester,
   ) async {
     final app = _TestApp();
-    await app.mount(tester, initial: _productionLink);
-    const staging =
-        String.fromEnvironment('API_BASE_URL') == 'https://staging.test';
-    expect(app.checkin.calls, staging ? isEmpty : [('class', _token)]);
+    await app.mount(tester, initial: _environmentLink);
+    expect(AppConfig.qrOrigin, _configuredQr);
+    final matching =
+        _configuredApi == _configuredQr &&
+        const [_productionOrigin, _stagingOrigin].contains(_configuredApi);
+    expect(app.links.hasListener, matching);
+    expect(app.checkin.calls, matching ? [('class', _token)] : isEmpty);
     await tester.pumpWidget(const SizedBox.shrink());
     expect(app.links.hasListener, isFalse);
+  });
+
+  testWidgets('running app accepts only links for $_environment', (
+    tester,
+  ) async {
+    final app = _TestApp();
+    await app.mount(tester);
+    await app.deliver(tester, _foreignLink);
+    expect(app.checkin.calls, isEmpty);
+    await app.deliver(tester, _environmentLink);
+    expect(app.checkin.calls, [('class', _token)]);
   });
 
   testWidgets('non-student login rejects the pending link', (tester) async {
     final app = _TestApp()
       ..auth.session = false
       ..auth.user = const AuthUser(userType: 'TEACHER');
-    await app.mount(tester, initial: _productionLink);
+    await app.mount(tester, initial: _environmentLink);
     await app.authController.login('teacher', 'password');
     await tester.pumpAndSettle();
     expect(
@@ -142,7 +171,7 @@ void main() {
         setupHandled: true,
         pinEnabled: true,
       );
-    await app.mount(tester, initial: _productionLink);
+    await app.mount(tester, initial: _environmentLink);
     expect(app.lockController.checkPin('0000'), completion(isFalse));
     await tester.pumpAndSettle();
     expect(app.checkin.calls, isEmpty);
@@ -157,9 +186,9 @@ void main() {
       final app = _TestApp();
       await app.mount(tester);
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
-      await app.deliver(tester, _productionLink);
+      await app.deliver(tester, _environmentLink);
       await app.deliver(tester, _secondLink);
-      final duplicate = _productionLink.replace(
+      final duplicate = _environmentLink.replace(
         queryParameters: {'t': _token, 's': 'class'},
       );
       await app.deliver(tester, duplicate);
@@ -177,7 +206,7 @@ void main() {
   ) async {
     final app = _TestApp();
     final lateReply = app.checkin.pending = Completer<CheckinResult>();
-    await app.mount(tester, initial: _productionLink);
+    await app.mount(tester, initial: _environmentLink);
     await app.deliver(tester, _secondLink);
     expect(app.checkin.calls, [('class', _token)]);
     await app.authController.logout();
@@ -198,7 +227,7 @@ void main() {
         setupHandled: true,
         pinEnabled: true,
       );
-    await app.mount(tester, initial: _productionLink);
+    await app.mount(tester, initial: _environmentLink);
     app.session.advance(app.session.generation);
     await app.deliver(tester, _secondLink);
     expect(await app.lockController.checkPin('1234'), isTrue);
@@ -220,7 +249,7 @@ void main() {
       'attendance failure is shown via the existing message: $message',
       (tester) async {
         final app = _TestApp()..checkin.failure = failure;
-        await app.mount(tester, initial: _productionLink);
+        await app.mount(tester, initial: _environmentLink);
         expect(app.checkin.calls, [('class', _token)]);
         expect(find.text(message), findsOneWidget);
         expect(app.location.calls, isEmpty);
@@ -232,7 +261,7 @@ void main() {
     'accepted QR keeps consent and sends the existing denied-location outcome',
     (tester) async {
       final app = _TestApp()..checkin.result = _acceptedWithLocation;
-      await app.mount(tester, initial: _productionLink);
+      await app.mount(tester, initial: _environmentLink);
       expect(find.text(_english.attendanceLocationTitle), findsOneWidget);
       expect(app.location.lookups, 0);
       await tester.tap(find.text(_english.attendanceLocationAllow));
@@ -243,69 +272,123 @@ void main() {
     },
   );
 
-  test(
-    'App Link validation accepts only the issued HTTPS attendance format',
-    () {
-      final origin = Uri.parse('https://uts.kuam.kz');
-      AttendanceQrPayload? parse(String url) {
-        final uri = Uri.tryParse(url);
-        return uri == null
-            ? null
-            : AttendanceQrPayload.parseAppLink(uri, trustedOrigin: origin);
-      }
+  test('App Link validation accepts only the issued HTTPS attendance format', () {
+    final origin = Uri.parse(_environment);
+    AttendanceQrPayload? parse(String url) {
+      final uri = Uri.tryParse(url);
+      return uri == null
+          ? null
+          : AttendanceQrPayload.parseAppLink(uri, trustedOrigin: origin);
+    }
 
-      final qr = parse(
-        'https://uts.kuam.kz/checkin?s=encoded%2B%2F%3D&t=$_token',
-      );
-      expect(qr?.sessionIdEnc, 'encoded+/=');
-      expect(qr?.token, _token);
-      for (final rejected in [
-        'not a URL',
-        '/checkin?s=class&t=$_token',
-        'http://uts.kuam.kz/checkin?s=class&t=$_token',
-        'https://unknown.test/checkin?s=class&t=$_token',
-        'https://staging.test/checkin?s=class&t=$_token',
-        'https://uts.kuam.kz:447/checkin?s=class&t=$_token',
-        'https://someone@uts.kuam.kz/checkin?s=class&t=$_token',
-        'https://uts.kuam.kz/event-checkin?s=class&t=$_token',
-        'https://uts.kuam.kz/checkin/extra?s=class&t=$_token',
-        'https://uts.kuam.kz/checkin?s=class&t=$_token#fragment',
-        'https://uts.kuam.kz/checkin?t=$_token',
-        'https://uts.kuam.kz/checkin?s=%20&t=$_token',
-        'https://uts.kuam.kz/checkin?s=class',
-        'https://uts.kuam.kz/checkin?s=class&t=',
-        'https://uts.kuam.kz/checkin?s=class&t=short',
-        'https://uts.kuam.kz/checkin?s=class&t=ABCDEFGH%2B1234567',
-        'https://uts.kuam.kz/checkin?s=class&t=$_token%0A',
-        'https://uts.kuam.kz/checkin?s=%FF&t=$_token',
-        'https://uts.kuam.kz/checkin?s=class&t=$_token&t=$_token',
+    final qr = parse('$_environment/checkin?s=encoded%2B%2F%3D&t=$_token');
+    expect(qr?.sessionIdEnc, 'encoded+/=');
+    expect(qr?.token, _token);
+    for (final rejected in [
+      'not a URL',
+      '/checkin?s=class&t=$_token',
+      '${_environment.replaceFirst('https:', 'http:')}/checkin?s=class&t=$_token',
+      'https://unknown.test/checkin?s=class&t=$_token',
+      'https://staging.test/checkin?s=class&t=$_token',
+      _foreignLink.toString(),
+      '$_environment:447/checkin?s=class&t=$_token',
+      '${_environment.replaceFirst('://', '://someone@')}/checkin?s=class&t=$_token',
+      '$_environment/event-checkin?s=class&t=$_token',
+      '$_environment/checkin/extra?s=class&t=$_token',
+      '$_environment/checkin?s=class&t=$_token#fragment',
+      '$_environment/checkin?t=$_token',
+      '$_environment/checkin?s=%20&t=$_token',
+      '$_environment/checkin?s=class',
+      '$_environment/checkin?s=class&t=',
+      '$_environment/checkin?s=class&t=short',
+      '$_environment/checkin?s=class&t=ABCDEFGH%2B1234567',
+      '$_environment/checkin?s=class&t=$_token%0A',
+      '$_environment/checkin?s=%FF&t=$_token',
+      '$_environment/checkin?s=class&t=$_token&t=$_token',
+    ]) {
+      expect(parse(rejected), isNull, reason: rejected);
+    }
+  });
+
+  for (final origin in [_productionOrigin, _stagingOrigin]) {
+    test('matching origins allow $origin with or without a final slash', () {
+      for (final (apiUrl, qrUrl) in [
+        (origin, origin),
+        ('$origin/', origin),
+        (origin, '$origin/'),
+        ('$origin:443/', '$origin/'),
+        (origin.toUpperCase(), origin),
       ]) {
-        expect(parse(rejected), isNull, reason: rejected);
+        expect(
+          AppConfig.attendanceAppLinkOrigin(apiUrl: apiUrl, qrUrl: qrUrl),
+          Uri.parse(origin),
+        );
       }
-    },
-  );
+    });
 
-  test('both configured origins must belong to production', () {
-    const prod = 'https://uts.kuam.kz';
-    const stage = 'https://staging.test';
+    test('invalid origin on either side disables App Links for $origin', () {
+      for (final invalid in [
+        origin.replaceFirst('https:', 'http:'),
+        '$origin:444',
+        '$origin:',
+        '$origin/checkin',
+        '$origin/subpath/..',
+        '$origin//',
+        '$origin/?value=1',
+        '$origin?',
+        '$origin/#fragment',
+        '$origin#',
+        origin.replaceFirst('://', '://user@'),
+        origin.replaceFirst('://', '://@'),
+        origin.replaceFirst('.kuam.kz', '.\u212Auam.kz'),
+        '$origin ',
+      ]) {
+        expect(
+          AppConfig.attendanceAppLinkOrigin(apiUrl: invalid, qrUrl: origin),
+          isNull,
+          reason: invalid,
+        );
+        expect(
+          AppConfig.attendanceAppLinkOrigin(apiUrl: origin, qrUrl: invalid),
+          isNull,
+          reason: invalid,
+        );
+      }
+    });
+  }
+
+  test('mixed and unknown environments disable App Links', () {
+    for (final (apiUrl, qrUrl) in const [
+      (_productionOrigin, _stagingOrigin),
+      (_stagingOrigin, _productionOrigin),
+      (_productionOrigin, 'https://staging.test'),
+      ('https://staging.test', _productionOrigin),
+      ('https://staging.test', 'https://staging.test'),
+    ]) {
+      expect(
+        AppConfig.attendanceAppLinkOrigin(apiUrl: apiUrl, qrUrl: qrUrl),
+        isNull,
+      );
+    }
+  });
+
+  test('in-app scanner follows QR_ORIGIN and keeps checking the lesson', () {
+    final trustedOrigin = Uri.parse(AppConfig.qrOrigin);
+    expect(trustedOrigin, Uri.parse(_environment));
     expect(
-      AppConfig.attendanceAppLinkOrigin(apiUrl: '$prod/', qrUrl: prod),
-      Uri.parse(prod),
+      AttendanceQrPayload.parse(
+        raw: _environmentLink.toString(),
+        trustedOrigin: trustedOrigin,
+        expectedSessionId: 'class',
+      )?.token,
+      _token,
     );
     expect(
-      AppConfig.attendanceAppLinkOrigin(apiUrl: prod, qrUrl: stage),
-      isNull,
-    );
-    expect(
-      AppConfig.attendanceAppLinkOrigin(apiUrl: stage, qrUrl: prod),
-      isNull,
-    );
-    expect(
-      AppConfig.attendanceAppLinkOrigin(apiUrl: stage, qrUrl: stage),
-      isNull,
-    );
-    expect(
-      AppConfig.attendanceAppLinkOrigin(apiUrl: '$prod/staging', qrUrl: prod),
+      AttendanceQrPayload.parse(
+        raw: _foreignLink.toString(),
+        trustedOrigin: trustedOrigin,
+        expectedSessionId: 'foreign',
+      ),
       isNull,
     );
   });

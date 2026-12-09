@@ -127,7 +127,12 @@ feature не создаётся. AppConfig.apiBaseUrl берётся из --dart
 по умолчанию https://uts.kuam.kz. Все API-пути относительны к gateway.
 Локально: Windows http://127.0.0.1:5000, Android emulator http://10.0.2.2:5000.
 Для физического устройства нужен достижимый адрес компьютера/проброс порта.
-QR_ORIGIN — отдельная проверка источника QR, не baseUrl запросов.
+`QR_ORIGIN` задаёт доверенный источник QR и по умолчанию наследует
+`API_BASE_URL`. App Links и Universal Links ограничены `/checkin` и разрешены,
+когда обе настройки указывают на один из двух HTTPS-origin. Production использует
+`https://uts.kuam.kz`, staging использует `https://staging-mobile.uts.kuam.kz`.
+ОС может передать ссылку любого из этих доменов, а Dart принимает только
+origin выбранного окружения. Встроенный сканер использует `QR_ORIGIN`.
 
 ApiClient задаёт connect/send/receive timeout по 15 s, привязывает запросы к
 поколению SessionCoordinator и отклоняет поздние результаты старого поколения.
@@ -255,7 +260,7 @@ LIVE_* тесты требуют отдельного включения и ло
 обычном прогоне они пропущены намеренно.
 
 Android: MainActivity — FlutterFragmentActivity. Она принимает запуск из launcher
-и production App Links посещаемости. Runtime camera и foreground coarse/fine location,
+и App Links посещаемости. Runtime camera и foreground coarse/fine location,
 без background location. Cleartext разрешён только debug manifest. Плагины
 добавляют providers и permissions в merged manifest; их проверяют после build.
 Device-info versionCode имеет ветку для API <28.

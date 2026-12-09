@@ -1,5 +1,6 @@
 class AppConfig {
   static const productionOrigin = 'https://uts.kuam.kz';
+  static const stagingOrigin = 'https://staging-mobile.uts.kuam.kz';
 
   /// Verified deployment repeat window; zero disables ambiguous-token replay.
   static const refreshRepeatSeconds = int.fromEnvironment(
@@ -13,20 +14,27 @@ class AppConfig {
 
   static const qrOrigin = String.fromEnvironment(
     'QR_ORIGIN',
-    defaultValue: productionOrigin,
+    defaultValue: apiBaseUrl,
   );
 
   static Uri? attendanceAppLinkOrigin({
     String apiUrl = apiBaseUrl,
     String qrUrl = qrOrigin,
   }) {
-    final production = Uri.parse(productionOrigin);
-    bool matches(String url) {
-      final uri = Uri.tryParse(url);
-      return uri != null && (uri.path.isEmpty || uri.path == '/') && uri.replace(path: '') == production;
+    if (apiUrl.codeUnits.any((unit) => unit > 0x7f) ||
+        qrUrl.codeUnits.any((unit) => unit > 0x7f)) {
+      return null;
     }
-
-    return matches(apiUrl) && matches(qrUrl) ? production : null;
+    final api = apiUrl.toLowerCase();
+    final qr = qrUrl.toLowerCase();
+    for (final origin in const [productionOrigin, stagingOrigin]) {
+      // Match the raw origin so URI normalization cannot hide an extra path.
+      final spellings = [origin, '$origin/', '$origin:443', '$origin:443/'];
+      if (spellings.contains(api) && spellings.contains(qr)) {
+        return Uri.parse(origin);
+      }
+    }
+    return null;
   }
 
   static const admissionsUniversityName = String.fromEnvironment(

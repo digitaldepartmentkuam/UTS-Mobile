@@ -5,6 +5,7 @@
 	<key>com.apple.developer.associated-domains</key>
 	<array>
 		<string>applinks:uts.kuam.kz</string>
+		<string>applinks:staging-mobile.uts.kuam.kz</string>
 	</array>
 </dict>
 </plist>
