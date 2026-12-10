@@ -1200,5 +1200,12 @@
   "notificationCategoryBanners": "Баннеры",
   "notificationCategoryStudents": "Студенты",
   "notificationCategoryActivity": "Активность",
-  "notificationSettingsOpenSettings": "Открыть настройки"
+  "notificationSettingsOpenSettings": "Открыть настройки",
+  "updateRequiredTitle": "Требуется обновление",
+  "updateRequiredMessage": "Эта версия UTS Mobile больше не поддерживается. Обновите приложение, чтобы продолжить.",
+  "updateAvailableTitle": "Доступно обновление",
+  "updateAvailableMessage": "Доступна новая версия UTS Mobile. Обновите приложение, чтобы получить последние улучшения.",
+  "updateAction": "Обновить",
+  "updateLater": "Позже",
+  "updateOpenStoreFailed": "Не удалось открыть магазин. Откройте магазин приложений и обновите UTS Mobile там."
 }

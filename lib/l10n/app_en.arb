@@ -1178,5 +1178,12 @@
   "notificationCategoryBanners": "Banners",
   "notificationCategoryStudents": "Students",
   "notificationCategoryActivity": "Activity",
-  "notificationSettingsOpenSettings": "Open settings"
+  "notificationSettingsOpenSettings": "Open settings",
+  "updateRequiredTitle": "Update required",
+  "updateRequiredMessage": "This version of UTS Mobile is no longer supported. Update the app to continue.",
+  "updateAvailableTitle": "Update available",
+  "updateAvailableMessage": "A new version of UTS Mobile is available. Update to get the latest improvements.",
+  "updateAction": "Update",
+  "updateLater": "Later",
+  "updateOpenStoreFailed": "Could not open the store. Open the app store and update UTS Mobile there."
 }

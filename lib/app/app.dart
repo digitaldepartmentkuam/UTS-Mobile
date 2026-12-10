@@ -23,6 +23,8 @@ import '../features/app_lock/presentation/app_lock_gate.dart';
 import '../features/auth/application/auth_controller.dart';
 import '../features/auth/presentation/student_home_screen.dart';
 import '../features/app_lock/application/app_lock_binding.dart';
+import '../features/app_update/application/app_update_controller.dart';
+import '../features/app_update/presentation/app_update_gate.dart';
 import '../features/maintenance/application/maintenance_controller.dart';
 import '../features/maintenance/presentation/maintenance_gate.dart';
 import '../features/student/attendance/application/attendance_action_controller.dart';
@@ -205,8 +207,12 @@ class _UtsAppState extends ConsumerState<UtsApp> with WidgetsBindingObserver {
     }
   }
 
+  /// The app is closed behind a full-screen notice: maintenance, or an update
+  /// that is required. Back gestures and incoming links must do nothing then.
   bool get _maintenanceBlocksNavigation =>
-      _recoveringAfterMaintenance || ref.read(maintenanceProvider).isActive;
+      _recoveringAfterMaintenance ||
+      ref.read(maintenanceProvider).isActive ||
+      ref.read(appUpdateProvider).isRequired;
 
   @override
   Future<bool> didPopRoute() async => _maintenanceBlocksNavigation;
@@ -378,7 +384,7 @@ class _UtsAppState extends ConsumerState<UtsApp> with WidgetsBindingObserver {
           child: MaintenanceGate(
             recovering: _recoveringAfterMaintenance,
             child: _navigationStarted && child != null
-                ? AppLockGate(child: child)
+                ? AppUpdateGate(child: AppLockGate(child: child))
                 : null,
           ),
         );

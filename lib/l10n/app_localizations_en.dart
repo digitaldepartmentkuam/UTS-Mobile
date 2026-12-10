@@ -3636,4 +3636,28 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notificationSettingsOpenSettings => 'Open settings';
+
+  @override
+  String get updateRequiredTitle => 'Update required';
+
+  @override
+  String get updateRequiredMessage =>
+      'This version of UTS Mobile is no longer supported. Update the app to continue.';
+
+  @override
+  String get updateAvailableTitle => 'Update available';
+
+  @override
+  String get updateAvailableMessage =>
+      'A new version of UTS Mobile is available. Update to get the latest improvements.';
+
+  @override
+  String get updateAction => 'Update';
+
+  @override
+  String get updateLater => 'Later';
+
+  @override
+  String get updateOpenStoreFailed =>
+      'Could not open the store. Open the app store and update UTS Mobile there.';
 }

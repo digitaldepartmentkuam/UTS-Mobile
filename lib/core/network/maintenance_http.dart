@@ -5,6 +5,7 @@ import 'package:dio/dio.dart';
 import 'api_handler.dart';
 
 const appConfigPath = '/api/app/config';
+const clientHeaderName = 'X-UTS-Client';
 const _refreshPath = '/api/auth/mobile/refresh';
 
 DateTime? parseApiUtcTime(Object? value) {

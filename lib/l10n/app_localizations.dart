@@ -6639,6 +6639,48 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Открыть настройки'**
   String get notificationSettingsOpenSettings;
+
+  /// No description provided for @updateRequiredTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Требуется обновление'**
+  String get updateRequiredTitle;
+
+  /// No description provided for @updateRequiredMessage.
+  ///
+  /// In ru, this message translates to:
+  /// **'Эта версия UTS Mobile больше не поддерживается. Обновите приложение, чтобы продолжить.'**
+  String get updateRequiredMessage;
+
+  /// No description provided for @updateAvailableTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Доступно обновление'**
+  String get updateAvailableTitle;
+
+  /// No description provided for @updateAvailableMessage.
+  ///
+  /// In ru, this message translates to:
+  /// **'Доступна новая версия UTS Mobile. Обновите приложение, чтобы получить последние улучшения.'**
+  String get updateAvailableMessage;
+
+  /// No description provided for @updateAction.
+  ///
+  /// In ru, this message translates to:
+  /// **'Обновить'**
+  String get updateAction;
+
+  /// No description provided for @updateLater.
+  ///
+  /// In ru, this message translates to:
+  /// **'Позже'**
+  String get updateLater;
+
+  /// No description provided for @updateOpenStoreFailed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось открыть магазин. Откройте магазин приложений и обновите UTS Mobile там.'**
+  String get updateOpenStoreFailed;
 }
 
 class _AppLocalizationsDelegate

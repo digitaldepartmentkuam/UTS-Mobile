@@ -3605,4 +3605,28 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get notificationSettingsOpenSettings => 'Параметрлерді ашу';
+
+  @override
+  String get updateRequiredTitle => 'Жаңарту қажет';
+
+  @override
+  String get updateRequiredMessage =>
+      'UTS Mobile-дың бұл нұсқасына енді қолдау көрсетілмейді. Жалғастыру үшін қолданбаны жаңартыңыз.';
+
+  @override
+  String get updateAvailableTitle => 'Жаңарту қолжетімді';
+
+  @override
+  String get updateAvailableMessage =>
+      'UTS Mobile-дың жаңа нұсқасы қолжетімді. Соңғы жақсартуларды алу үшін қолданбаны жаңартыңыз.';
+
+  @override
+  String get updateAction => 'Жаңарту';
+
+  @override
+  String get updateLater => 'Кейінірек';
+
+  @override
+  String get updateOpenStoreFailed =>
+      'Дүкенді ашу мүмкін болмады. Қолданбалар дүкенін ашып, UTS Mobile-ды сол жерде жаңартыңыз.';
 }

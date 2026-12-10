@@ -1179,5 +1179,12 @@
   "notificationCategoryBanners": "Баннерлер",
   "notificationCategoryStudents": "Студенттер",
   "notificationCategoryActivity": "Белсенділік",
-  "notificationSettingsOpenSettings": "Параметрлерді ашу"
+  "notificationSettingsOpenSettings": "Параметрлерді ашу",
+  "updateRequiredTitle": "Жаңарту қажет",
+  "updateRequiredMessage": "UTS Mobile-дың бұл нұсқасына енді қолдау көрсетілмейді. Жалғастыру үшін қолданбаны жаңартыңыз.",
+  "updateAvailableTitle": "Жаңарту қолжетімді",
+  "updateAvailableMessage": "UTS Mobile-дың жаңа нұсқасы қолжетімді. Соңғы жақсартуларды алу үшін қолданбаны жаңартыңыз.",
+  "updateAction": "Жаңарту",
+  "updateLater": "Кейінірек",
+  "updateOpenStoreFailed": "Дүкенді ашу мүмкін болмады. Қолданбалар дүкенін ашып, UTS Mobile-ды сол жерде жаңартыңыз."
 }

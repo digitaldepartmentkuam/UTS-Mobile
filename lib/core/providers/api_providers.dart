@@ -61,8 +61,32 @@ final apiHandlerProvider = Provider<ApiHandler>((ref) {
   return ApiHandler(ref.watch(dioProvider));
 });
 
+/// `X-UTS-Client` value for this install (`android/1.0.0+1`), read once.
+/// Null when the platform cannot say: the server then gives no update advice.
+final appClientHeaderProvider = FutureProvider<String?>((ref) async {
+  try {
+    final info = await ref.watch(mobileDeviceInfoProvider).read();
+    final platform = info.clientType.trim().toLowerCase();
+    final version = info.appVersion.trim();
+    if (platform.isEmpty || version.isEmpty) return null;
+    return '$platform/$version';
+  } catch (_) {
+    return null;
+  }
+});
+
 final appConfigRepositoryProvider = Provider<AppConfigRepository>((ref) {
   return AppConfigRepository(ref.watch(apiHandlerProvider));
+});
+
+/// The same endpoint, asked as this install (`X-UTS-Client`), so that the server
+/// can say whether this version must or may update. Kept apart from the
+/// maintenance check, which needs no version and must not wait for the platform.
+final appUpdateConfigRepositoryProvider = Provider<AppConfigRepository>((ref) {
+  return AppConfigRepository(
+    ref.watch(apiHandlerProvider),
+    clientHeader: () => ref.read(appClientHeaderProvider.future),
+  );
 });
 
 final authRepositoryProvider = Provider<AuthRepository>((ref) {

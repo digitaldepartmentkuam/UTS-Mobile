@@ -3640,4 +3640,28 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get notificationSettingsOpenSettings => 'Открыть настройки';
+
+  @override
+  String get updateRequiredTitle => 'Требуется обновление';
+
+  @override
+  String get updateRequiredMessage =>
+      'Эта версия UTS Mobile больше не поддерживается. Обновите приложение, чтобы продолжить.';
+
+  @override
+  String get updateAvailableTitle => 'Доступно обновление';
+
+  @override
+  String get updateAvailableMessage =>
+      'Доступна новая версия UTS Mobile. Обновите приложение, чтобы получить последние улучшения.';
+
+  @override
+  String get updateAction => 'Обновить';
+
+  @override
+  String get updateLater => 'Позже';
+
+  @override
+  String get updateOpenStoreFailed =>
+      'Не удалось открыть магазин. Откройте магазин приложений и обновите UTS Mobile там.';
 }
