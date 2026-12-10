@@ -1269,5 +1269,12 @@
   "supportChatInvalidText": "Хабарламаны тексеріңіз: ол бос немесе тым ұзын.",
   "supportChatSendError": "Хабарлама жіберілмеді. Байланысты тексеріп, қайталаңыз.",
   "supportChatSessionError": "Аккаунтқа қайта кіріңіз.",
-  "supportChatOlder": "Соңғы хабарламалар көрсетілген"
+  "supportChatOlder": "Соңғы хабарламалар көрсетілген",
+  "updateRequiredTitle": "Жаңарту қажет",
+  "updateRequiredMessage": "UTS Mobile-дың бұл нұсқасына енді қолдау көрсетілмейді. Жалғастыру үшін қолданбаны жаңартыңыз.",
+  "updateAvailableTitle": "Жаңарту қолжетімді",
+  "updateAvailableMessage": "UTS Mobile-дың жаңа нұсқасы қолжетімді. Соңғы жақсартуларды алу үшін қолданбаны жаңартыңыз.",
+  "updateAction": "Жаңарту",
+  "updateLater": "Кейінірек",
+  "updateOpenStoreFailed": "Дүкенді ашу мүмкін болмады. Қолданбалар дүкенін ашып, UTS Mobile-ды сол жерде жаңартыңыз."
 }

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'app/app.dart';
 import 'core/providers/locale_provider.dart';
+import 'features/app_update/application/app_update_controller.dart';
 import 'features/maintenance/application/maintenance_controller.dart';
 
 Future<void> main() async {
@@ -22,6 +23,7 @@ Future<void> main() async {
   await Future.wait([
     container.read(localeProvider.notifier).loadLocale(),
     container.read(maintenanceProvider.notifier).check(),
+    container.read(appUpdateProvider.notifier).check(force: true),
   ]);
   runApp(
     UncontrolledProviderScope(

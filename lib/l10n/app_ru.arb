@@ -1305,5 +1305,12 @@
   "supportChatInvalidText": "Проверьте сообщение: оно пустое или слишком длинное.",
   "supportChatSendError": "Сообщение не отправлено. Проверьте соединение и повторите.",
   "supportChatSessionError": "Войдите в аккаунт заново.",
-  "supportChatOlder": "Показаны последние сообщения"
+  "supportChatOlder": "Показаны последние сообщения",
+  "updateRequiredTitle": "Требуется обновление",
+  "updateRequiredMessage": "Эта версия UTS Mobile больше не поддерживается. Обновите приложение, чтобы продолжить.",
+  "updateAvailableTitle": "Доступно обновление",
+  "updateAvailableMessage": "Доступна новая версия UTS Mobile. Обновите приложение, чтобы получить последние улучшения.",
+  "updateAction": "Обновить",
+  "updateLater": "Позже",
+  "updateOpenStoreFailed": "Не удалось открыть магазин. Откройте магазин приложений и обновите UTS Mobile там."
 }
