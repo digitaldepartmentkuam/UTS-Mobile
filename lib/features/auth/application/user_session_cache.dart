@@ -1,6 +1,8 @@
 import 'package:flutter_application_1/features/student/attendance/application/attendance_action_controller.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../notifications/application/notifications_providers.dart';
+import '../../notifications/application/push_controller.dart';
 import 'mobile_sessions_controller.dart';
 import '../../student/academic_calendar/application/academic_calendar_controller.dart';
 import '../../student/academic_calendar/application/academic_calendar_repository_provider.dart';
@@ -29,6 +31,11 @@ void invalidateUserSessionCache(Ref ref) {
   ref.invalidate(profilePhotoBytesProvider);
   ref.invalidate(profilePhotoRequirementProvider);
   ref.invalidate(profilePhotoControllerProvider);
+  ref.invalidate(inboxProvider);
+  ref.invalidate(unreadCountProvider);
+  ref.invalidate(notificationPrefsProvider);
+  ref.invalidate(incomingPushProvider);
+  ref.invalidate(notificationNavigationProvider);
   ref.invalidate(personCardProvider);
   ref.invalidate(cardListsProvider);
   ref.invalidate(syllabusListProvider);

@@ -3456,4 +3456,188 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get admissionApplicationSent => 'Заявка отправлена';
+
+  @override
+  String get notificationsTitle => 'Уведомления';
+
+  @override
+  String get notificationsEmpty => 'Уведомлений пока нет';
+
+  @override
+  String get notificationsEmptyUnread => 'Непрочитанных уведомлений нет';
+
+  @override
+  String get notificationsEmptyConfirm =>
+      'Нет уведомлений, требующих ознакомления';
+
+  @override
+  String get notificationsLoadError => 'Не удалось загрузить уведомления';
+
+  @override
+  String get notificationsRetry => 'Повторить';
+
+  @override
+  String get notificationsFilterAll => 'Все';
+
+  @override
+  String get notificationsFilterUnread => 'Непрочитанные';
+
+  @override
+  String get notificationsFilterConfirm => 'Нужно ознакомиться';
+
+  @override
+  String get notificationsAllSections => 'Все разделы';
+
+  @override
+  String get notificationsMarkAllRead => 'Прочитать все';
+
+  @override
+  String get notificationsConfirm => 'Ознакомлен(а)';
+
+  @override
+  String get notificationsConfirmed => 'Вы ознакомлены';
+
+  @override
+  String get notificationsConfirmFailed =>
+      'Не удалось подтвердить. Повторите попытку.';
+
+  @override
+  String get notificationsEmergency => 'Экстренное';
+
+  @override
+  String notificationsCollapsed(int count) {
+    return 'Похожих: $count';
+  }
+
+  @override
+  String notificationsFrom(String sender) {
+    return 'От: $sender';
+  }
+
+  @override
+  String get notificationsOpen => 'Открыть';
+
+  @override
+  String get notificationsSettings => 'Настройки уведомлений';
+
+  @override
+  String get notificationsSettingsSubtitle => 'Разделы, push, тихие часы';
+
+  @override
+  String notificationsUnreadBadge(int count) {
+    return 'Непрочитанных: $count';
+  }
+
+  @override
+  String get notificationSettingsSections => 'Разделы';
+
+  @override
+  String get notificationSettingsSectionsHint =>
+      'Отключённый раздел не присылает уведомлений. Важное и то, что касается вашей учётной записи, отключить нельзя.';
+
+  @override
+  String get notificationSettingsPush => 'Push-уведомления';
+
+  @override
+  String get notificationSettingsPushHint =>
+      'Уведомления придут на этот телефон, даже когда приложение закрыто.';
+
+  @override
+  String get notificationSettingsThisDevice => 'На этом устройстве';
+
+  @override
+  String get notificationSettingsCheck => 'Проверить';
+
+  @override
+  String notificationSettingsDevices(int count) {
+    return 'Подключено устройств: $count';
+  }
+
+  @override
+  String get notificationSettingsPushInstant => 'Сразу';
+
+  @override
+  String notificationSettingsPushDigest(String hour) {
+    return 'Вечерней сводкой, в $hour';
+  }
+
+  @override
+  String get notificationSettingsPushOff => 'Не присылать push';
+
+  @override
+  String get notificationSettingsQuietHours => 'Тихие часы';
+
+  @override
+  String get notificationSettingsQuietHint =>
+      'В это время push не приходят, а утром придёт одна сводка. Экстренные уведомления приходят всегда.';
+
+  @override
+  String get notificationSettingsQuietFrom => 'С';
+
+  @override
+  String get notificationSettingsQuietTo => 'До';
+
+  @override
+  String get notificationSettingsPermissionDenied =>
+      'Уведомления запрещены в настройках телефона. Разрешите их для приложения, чтобы получать push.';
+
+  @override
+  String get notificationSettingsUnavailable =>
+      'Push-уведомления на этом устройстве недоступны. Список уведомлений работает как обычно.';
+
+  @override
+  String get notificationSettingsTestSent =>
+      'Проверочное уведомление отправлено';
+
+  @override
+  String get notificationSettingsTestFailed =>
+      'Ни одно устройство не приняло push';
+
+  @override
+  String get notificationSettingsSaveFailed => 'Не удалось сохранить настройки';
+
+  @override
+  String get notificationSettingsLoadFailed => 'Не удалось загрузить настройки';
+
+  @override
+  String get notificationCategoryAnnouncements => 'Объявления';
+
+  @override
+  String get notificationCategoryEvents => 'Мероприятия';
+
+  @override
+  String get notificationCategoryClubs => 'Кружки';
+
+  @override
+  String get notificationCategoryTesting => 'Тесты';
+
+  @override
+  String get notificationCategoryTasks => 'Отработки';
+
+  @override
+  String get notificationCategoryVlectures => 'Видеолекции';
+
+  @override
+  String get notificationCategorySyllabus => 'Силлабусы';
+
+  @override
+  String get notificationCategoryTimetable => 'Расписание';
+
+  @override
+  String get notificationCategoryKpi => 'KPI';
+
+  @override
+  String get notificationCategoryAccount => 'Учётная запись';
+
+  @override
+  String get notificationCategoryBanners => 'Баннеры';
+
+  @override
+  String get notificationCategoryStudents => 'Студенты';
+
+  @override
+  String get notificationCategoryActivity => 'Активность';
+
+  @override
+  String get notificationSettingsOpenSettings => 'Открыть настройки';
 }

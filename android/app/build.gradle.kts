@@ -16,6 +16,12 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// Firebase (phone pushes) is optional: without google-services.json the app builds and runs as before,
+// and notifications simply stay off. Drop the file into android/app/ to enable them.
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
+}
+
 android {
     namespace = "kz.kuam.uts.mobile"
     compileSdk = flutter.compileSdkVersion

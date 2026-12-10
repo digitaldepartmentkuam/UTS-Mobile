@@ -8,6 +8,7 @@ import '../../academic_calendar/presentation/academic_calendar_screen.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_application_1/core/constants/app_colors.dart';
+import 'package:flutter_application_1/features/notifications/presentation/notification_bell.dart';
 import 'package:flutter_application_1/features/student/schedule/application/schedule_controller.dart';
 import 'package:flutter_application_1/features/student/schedule/application/schedule_references_controller.dart';
 import 'package:flutter_application_1/features/student/schedule/presentation/widgets/lesson_card.dart';
@@ -61,10 +62,17 @@ class StudentDashboardScreen extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        l10n.studentUniversityServices,
-                        style: Theme.of(context).textTheme.titleLarge
-                            ?.copyWith(fontWeight: FontWeight.w800),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              l10n.studentUniversityServices,
+                              style: Theme.of(context).textTheme.titleLarge
+                                  ?.copyWith(fontWeight: FontWeight.w800),
+                            ),
+                          ),
+                          const NotificationBell(),
+                        ],
                       ),
                       const SizedBox(height: 12),
                       EditableDashboardServices(

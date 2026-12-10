@@ -1,7 +1,12 @@
 import 'package:flutter_application_1/core/constants/app_colors.dart';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/core/config/app_config.dart';
 import 'package:flutter_application_1/features/auth/application/auth_controller.dart';
+import 'package:flutter_application_1/features/notifications/application/push_controller.dart';
+import 'package:flutter_application_1/features/notifications/domain/notification_link.dart';
+import 'package:flutter_application_1/features/notifications/domain/push_gateway.dart';
+import 'package:flutter_application_1/features/notifications/presentation/notifications_screen.dart';
 import 'package:flutter_application_1/features/student/attendance/presentation/attendance_summary_screen.dart';
 import 'package:flutter_application_1/features/student/home/presentation/student_dashboard_screen.dart';
 import 'package:flutter_application_1/features/student/profile/presentation/student_profile_screen.dart';
@@ -12,6 +17,7 @@ import 'package:flutter_application_1/features/student/syllabus/presentation/cur
 import 'package:flutter_application_1/features/student/syllabus/presentation/syllabus_screen.dart';
 import 'package:flutter_application_1/l10n/localization_extensions.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../shared/widgets/student_glass_card.dart';
 import '../../../../shared/widgets/universal_app_bar.dart';
@@ -39,6 +45,7 @@ class _StudentShellState extends ConsumerState<StudentShell> {
   int _index = 0;
   final Set<int> _visitedTabs = <int>{0};
   bool _redirecting = false;
+  bool _pushStarted = false;
   bool _calendarOpen = false;
 
   void _openSchedule(ScheduleSection section) {
@@ -172,8 +179,87 @@ class _StudentShellState extends ConsumerState<StudentShell> {
         .pushNamedAndRemoveUntil('/student-login', (_) => false);
   }
 
+  /// Executes a navigation request coming from a push tap or a notification.
+  /// Only navigates: nothing from the push is trusted as data. Screens live in the
+  /// shell's module navigator, so the dock and the back handling keep working.
+  void _handleNotificationTarget(NotificationTarget target) {
+    ref.read(notificationNavigationProvider.notifier).clear();
+    if (!mounted) return;
+    final module = _moduleNavigatorKey.currentState;
+    switch (target) {
+      case ScheduleTarget():
+        module?.popUntil((route) => route.isFirst);
+        _openSchedule(ScheduleSection.lessons);
+      case InboxTarget():
+        if (module == null) return;
+        var alreadyOpen = false;
+        module.popUntil((route) {
+          if (route.settings.name == kNotificationsRouteName) {
+            alreadyOpen = true;
+            return true;
+          }
+          return route.isFirst;
+        });
+        if (!alreadyOpen) module.push(notificationsRoute());
+      case ExternalTarget(:final uri):
+        launchUrl(uri, mode: LaunchMode.externalApplication);
+    }
+  }
+
+  /// A push that arrives while the app is open: a banner with «Открыть».
+  void _showIncomingPush(PushMessage message) {
+    ref.read(incomingPushProvider.notifier).clear();
+    if (!mounted) return;
+    final l10n = context.l10n;
+    final messenger = ScaffoldMessenger.of(context);
+    messenger.hideCurrentSnackBar();
+    messenger.showSnackBar(
+      SnackBar(
+        key: const Key('incoming-push-banner'),
+        duration: Duration(seconds: message.urgent ? 10 : 6),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (message.title.isNotEmpty)
+              Text(
+                message.title,
+                style: const TextStyle(fontWeight: FontWeight.w700),
+              ),
+            if (message.body.isNotEmpty)
+              Text(message.body, maxLines: 3, overflow: TextOverflow.ellipsis),
+          ],
+        ),
+        action: SnackBarAction(
+          label: l10n.notificationsOpen,
+          onPressed: () => ref
+              .read(notificationNavigationProvider.notifier)
+              .request(
+                resolveNotificationLink(
+                  message.link,
+                  trustedHost: Uri.parse(AppConfig.apiBaseUrl).host,
+                ),
+              ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    ref.listen<NotificationTarget?>(notificationNavigationProvider, (
+      previous,
+      next,
+    ) {
+      if (next != null) {
+        WidgetsBinding.instance.addPostFrameCallback(
+          (_) => _handleNotificationTarget(next),
+        );
+      }
+    });
+    ref.listen<PushMessage?>(incomingPushProvider, (previous, next) {
+      if (next != null) _showIncomingPush(next);
+    });
     ref.listen<AuthState>(authStateProvider, (previous, next) {
       if (next.status == AuthStatus.unauthenticated ||
           next.status == AuthStatus.error) {
@@ -183,6 +269,13 @@ class _StudentShellState extends ConsumerState<StudentShell> {
     final auth = ref.watch(authStateProvider);
     if (auth.status != AuthStatus.authenticated || auth.user == null) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
+    if (!_pushStarted) {
+      // Once signed in: register this phone for push (a no-op when Firebase is not configured).
+      _pushStarted = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) ref.read(pushControllerProvider.notifier).start();
+      });
     }
     final l10n = context.l10n;
     final handlesBack = _calendarOpen || _index != 0;

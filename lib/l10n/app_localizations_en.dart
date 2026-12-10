@@ -3455,4 +3455,185 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get admissionApplicationSent => 'Application sent';
+
+  @override
+  String get notificationsTitle => 'Notifications';
+
+  @override
+  String get notificationsEmpty => 'No notifications yet';
+
+  @override
+  String get notificationsEmptyUnread => 'No unread notifications';
+
+  @override
+  String get notificationsEmptyConfirm => 'Nothing needs your acknowledgement';
+
+  @override
+  String get notificationsLoadError => 'Could not load notifications';
+
+  @override
+  String get notificationsRetry => 'Retry';
+
+  @override
+  String get notificationsFilterAll => 'All';
+
+  @override
+  String get notificationsFilterUnread => 'Unread';
+
+  @override
+  String get notificationsFilterConfirm => 'To acknowledge';
+
+  @override
+  String get notificationsAllSections => 'All sections';
+
+  @override
+  String get notificationsMarkAllRead => 'Mark all read';
+
+  @override
+  String get notificationsConfirm => 'Acknowledge';
+
+  @override
+  String get notificationsConfirmed => 'You acknowledged this';
+
+  @override
+  String get notificationsConfirmFailed =>
+      'Could not confirm. Please try again.';
+
+  @override
+  String get notificationsEmergency => 'Emergency';
+
+  @override
+  String notificationsCollapsed(int count) {
+    return 'Similar: $count';
+  }
+
+  @override
+  String notificationsFrom(String sender) {
+    return 'From: $sender';
+  }
+
+  @override
+  String get notificationsOpen => 'Open';
+
+  @override
+  String get notificationsSettings => 'Notification settings';
+
+  @override
+  String get notificationsSettingsSubtitle => 'Sections, push, quiet hours';
+
+  @override
+  String notificationsUnreadBadge(int count) {
+    return 'Unread: $count';
+  }
+
+  @override
+  String get notificationSettingsSections => 'Sections';
+
+  @override
+  String get notificationSettingsSectionsHint =>
+      'A switched-off section sends no notifications. Important notices and anything about your account cannot be switched off.';
+
+  @override
+  String get notificationSettingsPush => 'Push notifications';
+
+  @override
+  String get notificationSettingsPushHint =>
+      'Notifications arrive on this phone even when the app is closed.';
+
+  @override
+  String get notificationSettingsThisDevice => 'On this device';
+
+  @override
+  String get notificationSettingsCheck => 'Check';
+
+  @override
+  String notificationSettingsDevices(int count) {
+    return 'Connected devices: $count';
+  }
+
+  @override
+  String get notificationSettingsPushInstant => 'Right away';
+
+  @override
+  String notificationSettingsPushDigest(String hour) {
+    return 'Evening digest, at $hour';
+  }
+
+  @override
+  String get notificationSettingsPushOff => 'Do not send push';
+
+  @override
+  String get notificationSettingsQuietHours => 'Quiet hours';
+
+  @override
+  String get notificationSettingsQuietHint =>
+      'No pushes arrive during this time; one summary comes in the morning. Emergency alerts always arrive.';
+
+  @override
+  String get notificationSettingsQuietFrom => 'From';
+
+  @override
+  String get notificationSettingsQuietTo => 'To';
+
+  @override
+  String get notificationSettingsPermissionDenied =>
+      'Notifications are blocked in the phone settings. Allow them for the app to receive push.';
+
+  @override
+  String get notificationSettingsUnavailable =>
+      'Push notifications are unavailable on this device. The notification list works as usual.';
+
+  @override
+  String get notificationSettingsTestSent => 'Test notification sent';
+
+  @override
+  String get notificationSettingsTestFailed => 'No device accepted the push';
+
+  @override
+  String get notificationSettingsSaveFailed => 'Could not save the settings';
+
+  @override
+  String get notificationSettingsLoadFailed => 'Could not load the settings';
+
+  @override
+  String get notificationCategoryAnnouncements => 'Announcements';
+
+  @override
+  String get notificationCategoryEvents => 'Events';
+
+  @override
+  String get notificationCategoryClubs => 'Clubs';
+
+  @override
+  String get notificationCategoryTesting => 'Tests';
+
+  @override
+  String get notificationCategoryTasks => 'Make-up work';
+
+  @override
+  String get notificationCategoryVlectures => 'Video lectures';
+
+  @override
+  String get notificationCategorySyllabus => 'Syllabi';
+
+  @override
+  String get notificationCategoryTimetable => 'Timetable';
+
+  @override
+  String get notificationCategoryKpi => 'KPI';
+
+  @override
+  String get notificationCategoryAccount => 'Account';
+
+  @override
+  String get notificationCategoryBanners => 'Banners';
+
+  @override
+  String get notificationCategoryStudents => 'Students';
+
+  @override
+  String get notificationCategoryActivity => 'Activity';
+
+  @override
+  String get notificationSettingsOpenSettings => 'Open settings';
 }

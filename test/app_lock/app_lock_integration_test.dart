@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_application_1/core/providers/api_providers.dart';
 import 'package:flutter_application_1/features/auth/application/auth_controller.dart';
 import 'package:flutter_application_1/features/auth/domain/auth_repository.dart';
@@ -11,9 +12,12 @@ import 'package:flutter_application_1/features/app_lock/application/app_lock_con
 import 'package:flutter_application_1/features/app_lock/application/app_lock_providers.dart';
 import 'package:flutter_application_1/features/app_lock/domain/app_lock_settings.dart';
 import 'package:flutter_application_1/features/app_lock/presentation/app_lock_gate.dart';
+import 'package:flutter_application_1/features/notifications/application/notifications_providers.dart';
+import 'package:flutter_application_1/features/notifications/application/push_controller.dart';
 import 'package:flutter_application_1/features/student/schedule/application/schedule_repository_providers.dart';
 import 'package:flutter_application_1/l10n/app_localizations.dart';
 
+import '../support/notifications_fakes.dart';
 import 'app_lock_screen_test.dart' show enterPin;
 import 'lock_fixture.dart';
 
@@ -27,6 +31,8 @@ void main() {
   late ValueNotifier<Locale> locale;
   int protectedBuilds = 0;
   setUp(() {
+    // Logout clears the stored push flag in SharedPreferences; without mocks that call never completes.
+    SharedPreferences.setMockInitialValues({});
     lock = FakeLockRepository(settings: const AppLockSettings(setupHandled: true, pinEnabled: true));
     biometrics = FakeBiometrics();
     auth = LockAuthRepository();
@@ -39,6 +45,9 @@ void main() {
       appLockRepositoryProvider.overrideWithValue(lock),
       biometricServiceProvider.overrideWithValue(biometrics),
       scheduleRepositoryProvider.overrideWithValue(schedule),
+      // Logout unregisters this phone from push first; keep that off the network and off Firebase.
+      notificationsRepositoryProvider.overrideWithValue(FakeNotificationsRepository()),
+      pushGatewayProvider.overrideWithValue(FakePushGateway(available: false)),
     ]);
     addTearDown(container.dispose);
     addTearDown(locale.dispose);

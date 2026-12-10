@@ -6,6 +6,7 @@ import 'package:flutter_application_1/core/providers/api_providers.dart';
 import 'package:flutter_application_1/features/auth/domain/auth_failure.dart';
 import 'package:flutter_application_1/features/auth/domain/auth_repository.dart';
 import 'package:flutter_application_1/features/auth/domain/auth_user.dart';
+import 'package:flutter_application_1/features/notifications/application/push_controller.dart';
 
 import 'user_session_cache.dart';
 import '../../app_lock/application/app_lock_controller.dart';
@@ -595,6 +596,8 @@ class AuthController extends Notifier<AuthState> {
         );
     try {
       if (notifyServer) {
+        // Stop pushes to this phone while the session is still valid (best effort, never blocks logout).
+        await ref.read(pushControllerProvider.notifier).prepareForLogout();
         await repository.logout();
       } else {
         await repository.clearLocalSession();

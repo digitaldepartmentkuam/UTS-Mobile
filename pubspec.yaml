@@ -47,6 +47,14 @@ dependencies:
   cryptography: ^2.9.0
   mobile_scanner: ^7.4.2
   image_picker: ^1.2.4
+  # Phone pushes (Android + iOS) through Firebase Cloud Messaging. Optional at runtime: without the
+  # platform config files (google-services.json / GoogleService-Info.plist) the app starts normally
+  # and notifications simply stay off.
+  firebase_core: ^5.2.0
+  firebase_messaging: ^17.1.0
+  # Only used to open the system settings page when notifications are blocked for the app.
+  # Keep ^12: 13.x requires every app that uses it to compile against Android API 37.
+  permission_handler: ^12.0.1
   geolocator: ^14.0.2
   path_provider: ^2.1.6
   share_plus: ^12.0.2
