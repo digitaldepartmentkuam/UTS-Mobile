@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/constants/app_colors.dart';
+import '../../../../core/platform/web_support.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../l10n/localization_extensions.dart';
 import '../application/attendance_action_controller.dart';
@@ -94,7 +95,13 @@ class _AttendancePanelState extends ConsumerState<AttendancePanel> {
             ],
           ),
         ),
-        if (!status.isLoading && !status.hasError &&
+        if (isWebApp) ...[
+          const SizedBox(height: 12),
+          Text(
+            l10n.webFeatureUnavailable,
+            key: const Key('attendance-web-unavailable'),
+          ),
+        ] else if (!status.isLoading && !status.hasError &&
             current?.codeState == AttendanceCodeState.open) ...[
           const SizedBox(height: 12),
           TextField(

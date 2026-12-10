@@ -1200,5 +1200,6 @@
   "notificationCategoryBanners": "Баннеры",
   "notificationCategoryStudents": "Студенты",
   "notificationCategoryActivity": "Активность",
-  "notificationSettingsOpenSettings": "Открыть настройки"
+  "notificationSettingsOpenSettings": "Открыть настройки",
+  "webFeatureUnavailable": "Эта функция доступна только в мобильном приложении."
 }

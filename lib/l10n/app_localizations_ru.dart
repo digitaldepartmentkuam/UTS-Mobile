@@ -3640,4 +3640,8 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get notificationSettingsOpenSettings => 'Открыть настройки';
+
+  @override
+  String get webFeatureUnavailable =>
+      'Эта функция доступна только в мобильном приложении.';
 }

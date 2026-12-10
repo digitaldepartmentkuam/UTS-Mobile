@@ -3605,4 +3605,8 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get notificationSettingsOpenSettings => 'Параметрлерді ашу';
+
+  @override
+  String get webFeatureUnavailable =>
+      'Бұл функция тек мобильді қосымшада қолжетімді.';
 }

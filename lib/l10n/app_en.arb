@@ -1178,5 +1178,6 @@
   "notificationCategoryBanners": "Banners",
   "notificationCategoryStudents": "Students",
   "notificationCategoryActivity": "Activity",
-  "notificationSettingsOpenSettings": "Open settings"
+  "notificationSettingsOpenSettings": "Open settings",
+  "webFeatureUnavailable": "This feature is available only in the mobile app."
 }

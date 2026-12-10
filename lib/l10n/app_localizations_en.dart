@@ -3636,4 +3636,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notificationSettingsOpenSettings => 'Open settings';
+
+  @override
+  String get webFeatureUnavailable =>
+      'This feature is available only in the mobile app.';
 }
