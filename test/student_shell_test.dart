@@ -23,6 +23,8 @@ import 'package:flutter_application_1/features/auth/application/auth_controller.
 import 'package:flutter_application_1/features/auth/domain/auth_repository.dart';
 import 'package:flutter_application_1/features/auth/domain/auth_user.dart';
 import 'package:flutter_application_1/features/auth/domain/mobile_session.dart';
+import 'package:flutter_application_1/features/notifications/application/notifications_providers.dart';
+import 'package:flutter_application_1/features/notifications/presentation/notifications_screen.dart';
 import 'package:flutter_application_1/features/student/attendance/application/attendance_summary_provider.dart';
 import 'package:flutter_application_1/features/student/attendance/domain/attendance_summary.dart';
 import 'package:flutter_application_1/features/student/attendance/domain/attendance_summary_repository.dart';
@@ -43,6 +45,8 @@ import 'package:flutter_application_1/features/student/shell/presentation/studen
 import 'package:flutter_application_1/l10n/app_localizations.dart';
 import 'package:flutter_application_1/shared/widgets/global_settings_button.dart';
 import 'package:flutter_application_1/shared/widgets/global_settings_overlay.dart';
+
+import 'support/notifications_fakes.dart';
 
 /// The dock stays on screen. This only settles animations before a tap.
 Future<void> _revealDock(WidgetTester tester) async {
@@ -303,6 +307,9 @@ Future<(ProviderContainer, _AuthRepo, _ScheduleRepo, _SummaryRepo)> _pumpShell(
         ),
       ],
       authRepositoryProvider.overrideWithValue(auth),
+      notificationsRepositoryProvider.overrideWithValue(
+        FakeNotificationsRepository(),
+      ),
       scheduleRepositoryProvider.overrideWithValue(schedule),
       attendanceSummaryRepositoryProvider.overrideWithValue(summary),
       profilePhotoRepositoryProvider.overrideWithValue(_PhotoRepo()),
@@ -613,10 +620,25 @@ void main() {
   ) async {
     final (container, _, _, _) = await _pumpShell(tester);
     addTearDown(container.dispose);
-    await tester.tap(find.byKey(const Key('universal-header-notifications')));
-    await tester.pump();
-    expect(find.text('In development'), findsOneWidget);
+    final appBar = find.byType(AppBar);
+    final bell = find.byKey(const Key('notification-bell'));
+    expect(find.descendant(of: appBar, matching: bell), findsOneWidget);
+    expect(bell, findsOneWidget);
+    expect(tester.getSize(bell), const Size.square(48));
+    final title = find.descendant(of: appBar, matching: find.text('Home'));
+    expect(tester.getCenter(title).dx, tester.getCenter(appBar).dx);
+    await tester.tap(bell);
+    await tester.pumpAndSettle();
+    expect(find.byType(NotificationsScreen), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('student-tab-profile')));
+    await tester.pumpAndSettle();
+    expect(bell.hitTestable(), findsOneWidget);
+    await tester.tap(bell.hitTestable());
+    await tester.pumpAndSettle();
+    expect(find.byType(NotificationsScreen), findsOneWidget);
+    await tester.pageBack();
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('universal-header-back')));
     await tester.pumpAndSettle();

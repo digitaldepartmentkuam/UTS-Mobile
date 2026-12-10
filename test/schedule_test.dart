@@ -931,6 +931,14 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('lesson-card-session')), findsOneWidget);
+    final qr = find.byKey(const Key('lesson-qr-session'));
+    final button = tester.widget<IconButton>(qr);
+    expect(qr.hitTestable(), findsOneWidget);
+    expect(tester.getSize(qr), const Size.square(48));
+    expect(button.iconSize, 25);
+    expect(button.icon, isA<Icon>());
+    expect(button.style?.backgroundColor?.resolve({}), Colors.transparent);
+    expect(button.onPressed, isNotNull);
     await tester.tap(find.byKey(const Key('lesson-card-session')));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));

@@ -1,10 +1,12 @@
 import 'package:flutter_application_1/features/student/attendance/data/attendance_dto.dart';
 import 'package:flutter_application_1/features/student/schedule/application/schedule_repository_providers.dart';
+import 'package:flutter_application_1/features/student/schedule/application/schedule_controller.dart';
 import 'package:flutter_application_1/features/student/attendance/domain/attendance_checkin_repository.dart';
 import 'package:flutter_application_1/features/student/schedule/domain/schedule_reference_repository.dart';
 import 'package:flutter_application_1/features/student/attendance/application/attendance_action_controller.dart';
 
 import 'dart:async';
+
 import 'helpers/attendance_device.dart';
 
 import 'package:flutter/material.dart';
@@ -135,6 +137,58 @@ class _PendingAttendanceRepo extends _AttendanceRepo {
 }
 
 void main() {
+  testWidgets('lesson start changes the UI while preserving server marks', (
+    tester,
+  ) async {
+    final startsAt = DateTime(2026, 12, 11, 9);
+    var now = startsAt.subtract(const Duration(minutes: 1));
+    var marked = true;
+    final l10n = lookupAppLocalizations(const Locale('en'));
+    final container = ProviderContainer(
+      overrides: [
+        scheduleNowProvider.overrideWithValue(() => now),
+        attendanceStatusProvider.overrideWith(
+          (_, _) async => MyAttendanceStatusDto.fromJson({
+            'marked': marked,
+            'status': 3,
+            'codeState': 'notyet',
+            'codeOpensAt': '2026-12-11 09:00',
+          }),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          locale: const Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: AttendancePanel(sessionId: 'session', startsAt: startsAt),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.attendanceLessonNotStarted), findsOneWidget);
+    expect(find.text(l10n.attendanceStatusExcused), findsOneWidget);
+    expect(find.textContaining('9:00'), findsOneWidget);
+
+    now = startsAt;
+    await tester.pump(const Duration(minutes: 1));
+    expect(find.text(l10n.attendanceLessonNotStarted), findsNothing);
+    expect(find.text(l10n.attendanceStatusExcused), findsOneWidget);
+
+    marked = false;
+    container.invalidate(attendanceStatusProvider('session'));
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.attendanceNotMarked), findsOneWidget);
+    expect(find.text(l10n.attendanceStatusExcused), findsNothing);
+    expect(find.text(l10n.attendanceStatusAbsent), findsNothing);
+  });
+
   testWidgets('PIN completion does not touch a disposed text controller', (
     tester,
   ) async {
@@ -188,8 +242,10 @@ void main() {
           ? action.submitQr('session', 'token')
           : action.submitPin('session', '0123'));
       expect(result?.verdict, CheckinVerdict.present);
-      await expectLater(container.read(attendanceStatusProvider('session').future),
-        throwsA(isA<ScheduleFailure>()));
+      await expectLater(
+        container.read(attendanceStatusProvider('session').future),
+        throwsA(isA<ScheduleFailure>()),
+      );
       expect(
         container.read(attendanceActionProvider)['session']?.hasError,
         isFalse,
@@ -317,7 +373,12 @@ void main() {
     final adapter = _Adapter([
       const _Spec(200, {
         'success': true,
-        'data': {'status': 0, 'verdict': 'present', 'previousStatus': null, 'askLocation': false},
+        'data': {
+          'status': 0,
+          'verdict': 'present',
+          'previousStatus': null,
+          'askLocation': false,
+        },
       }),
     ]);
     final dio = Dio(BaseOptions(baseUrl: 'https://example.test'))

@@ -10,6 +10,40 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String studentLessonDetailsDate(String date, String weekday) {
+    return '$weekday, $date';
+  }
+
+  @override
+  String get attendanceLessonNotStarted => 'The lesson has not started yet';
+
+  @override
+  String get studentAllLessons => 'All lessons';
+
+  @override
+  String get studentUiLessonTimeAndPlace => 'Time and place';
+
+  @override
+  String studentUpcomingDate(String day, String date) {
+    return '$day, $date';
+  }
+
+  @override
+  String studentUpcomingRoom(String number) {
+    return 'Room $number';
+  }
+
+  @override
+  String studentUpcomingBuilding(String number) {
+    return 'Building $number';
+  }
+
+  @override
+  String studentUpcomingLocation(String building, String room) {
+    return '$building · $room';
+  }
+
+  @override
   String get maintenanceTitle => 'Maintenance in progress';
 
   @override

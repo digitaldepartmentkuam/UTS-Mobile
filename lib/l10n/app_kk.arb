@@ -1,5 +1,13 @@
 
 {
+  "studentLessonDetailsDate": "{date}, {weekday}",
+  "attendanceLessonNotStarted": "Сабақ әлі басталған жоқ",
+  "studentAllLessons": "Барлық сабақтар",
+  "studentUiLessonTimeAndPlace": "Уақыты мен орны",
+  "studentUpcomingDate": "{day}, {date}",
+  "studentUpcomingRoom": "{number}-ауд.",
+  "studentUpcomingBuilding": "{number}-корпус",
+  "studentUpcomingLocation": "{building} · {room}",
   "maintenanceTitle": "Техникалық жұмыстар жүріп жатыр",
   "maintenanceDefaultMessage": "Платформаны жаңарту кезінде UTS Mobile уақытша қолжетімсіз.",
   "maintenanceEstimatedEnd": "Болжалды аяқталу уақыты: {time}",

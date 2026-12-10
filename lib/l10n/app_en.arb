@@ -1,4 +1,12 @@
 {
+  "studentLessonDetailsDate": "{weekday}, {date}",
+  "attendanceLessonNotStarted": "The lesson has not started yet",
+  "studentAllLessons": "All lessons",
+  "studentUiLessonTimeAndPlace": "Time and place",
+  "studentUpcomingDate": "{day}, {date}",
+  "studentUpcomingRoom": "Room {number}",
+  "studentUpcomingBuilding": "Building {number}",
+  "studentUpcomingLocation": "{building} · {room}",
   "maintenanceTitle": "Maintenance in progress",
   "maintenanceDefaultMessage": "UTS Mobile is temporarily unavailable while we update the platform.",
   "maintenanceEstimatedEnd": "Estimated end: {time}",

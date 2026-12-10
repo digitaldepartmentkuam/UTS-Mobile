@@ -10,6 +10,40 @@ class AppLocalizationsRu extends AppLocalizations {
   AppLocalizationsRu([String locale = 'ru']) : super(locale);
 
   @override
+  String studentLessonDetailsDate(String date, String weekday) {
+    return '$date, $weekday';
+  }
+
+  @override
+  String get attendanceLessonNotStarted => 'Занятие ещё не началось';
+
+  @override
+  String get studentAllLessons => 'Все занятия';
+
+  @override
+  String get studentUiLessonTimeAndPlace => 'Время и место';
+
+  @override
+  String studentUpcomingDate(String day, String date) {
+    return '$day, $date';
+  }
+
+  @override
+  String studentUpcomingRoom(String number) {
+    return 'ауд. $number';
+  }
+
+  @override
+  String studentUpcomingBuilding(String number) {
+    return 'Корпус $number';
+  }
+
+  @override
+  String studentUpcomingLocation(String building, String room) {
+    return '$building · $room';
+  }
+
+  @override
   String get maintenanceTitle => 'Идут технические работы';
 
   @override

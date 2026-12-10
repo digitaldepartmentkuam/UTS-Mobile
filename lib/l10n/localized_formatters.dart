@@ -5,7 +5,7 @@ String localizedNumber(BuildContext context, num value) =>
     NumberFormat.decimalPattern(Localizations.localeOf(context).toLanguageTag())
         .format(value);
 
-String localizedTime(BuildContext context, String value) {
+TimeOfDay? parseClockTime(String value) {
   final parts = value.split(':');
   final hour = parts.isEmpty ? null : int.tryParse(parts[0]);
   final minute = parts.length < 2 ? null : int.tryParse(parts[1]);
@@ -15,10 +15,24 @@ String localizedTime(BuildContext context, String value) {
       hour > 23 ||
       minute < 0 ||
       minute > 59) {
-    return value;
+    return null;
   }
+  return TimeOfDay(hour: hour, minute: minute);
+}
+
+String formatClockTime(String value) {
+  final time = parseClockTime(value);
+  if (time == null) return value;
+  final hour = time.hour.toString().padLeft(2, '0');
+  final minute = time.minute.toString().padLeft(2, '0');
+  return '$hour:$minute';
+}
+
+String localizedTime(BuildContext context, String value) {
+  final time = parseClockTime(value);
+  if (time == null) return value;
   return MaterialLocalizations.of(context).formatTimeOfDay(
-    TimeOfDay(hour: hour, minute: minute),
+    time,
     alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context),
   );
 }

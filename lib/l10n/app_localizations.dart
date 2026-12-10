@@ -79,8 +79,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -88,9 +87,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -99,6 +96,54 @@ abstract class AppLocalizations {
     Locale('kk'),
     Locale('ru'),
   ];
+
+  /// No description provided for @studentLessonDetailsDate.
+  ///
+  /// In ru, this message translates to:
+  /// **'{date}, {weekday}'**
+  String studentLessonDetailsDate(String date, String weekday);
+
+  /// No description provided for @attendanceLessonNotStarted.
+  ///
+  /// In ru, this message translates to:
+  /// **'Занятие ещё не началось'**
+  String get attendanceLessonNotStarted;
+
+  /// No description provided for @studentAllLessons.
+  ///
+  /// In ru, this message translates to:
+  /// **'Все занятия'**
+  String get studentAllLessons;
+
+  /// No description provided for @studentUiLessonTimeAndPlace.
+  ///
+  /// In ru, this message translates to:
+  /// **'Время и место'**
+  String get studentUiLessonTimeAndPlace;
+
+  /// No description provided for @studentUpcomingDate.
+  ///
+  /// In ru, this message translates to:
+  /// **'{day}, {date}'**
+  String studentUpcomingDate(String day, String date);
+
+  /// No description provided for @studentUpcomingRoom.
+  ///
+  /// In ru, this message translates to:
+  /// **'ауд. {number}'**
+  String studentUpcomingRoom(String number);
+
+  /// No description provided for @studentUpcomingBuilding.
+  ///
+  /// In ru, this message translates to:
+  /// **'Корпус {number}'**
+  String studentUpcomingBuilding(String number);
+
+  /// No description provided for @studentUpcomingLocation.
+  ///
+  /// In ru, this message translates to:
+  /// **'{building} · {room}'**
+  String studentUpcomingLocation(String building, String room);
 
   /// No description provided for @maintenanceTitle.
   ///

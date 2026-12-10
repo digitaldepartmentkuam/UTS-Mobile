@@ -29,10 +29,16 @@ class LessonCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final dark = theme.brightness == Brightness.dark;
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 5, 16, 5),
       child: StudentGlassCard(
-        child: LessonTile(
+        color: dark
+            ? theme.colorScheme.surfaceContainerHigh.withValues(alpha: .94)
+            : null,
+        borderColor: dark ? theme.colorScheme.outlineVariant : null,
+        child: LessonTile._upcoming(
           session: session,
           references: references,
           onTap: onTap,
@@ -115,11 +121,18 @@ class LessonTile extends ConsumerWidget {
     required this.session,
     required this.references,
     required this.onTap,
-  });
+  }) : _upcomingLayout = false;
+
+  const LessonTile._upcoming({
+    required this.session,
+    required this.references,
+    required this.onTap,
+  }) : _upcomingLayout = true;
 
   final TimetableSession session;
   final AsyncValue<ScheduleReferences> references;
   final VoidCallback onTap;
+  final bool _upcomingLayout;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -127,9 +140,17 @@ class LessonTile extends ConsumerWidget {
     final moved = session.state == TimetableSessionState.moved;
     final l10n = context.l10n;
     final checkin = ref.watch(attendanceActionProvider)[session.idEnc]?.value;
-    final room = ScheduleReferenceLabels.room(context, session, references);
-    final time =
-        '${localizedTime(context, session.slot.startTime)}–${localizedTime(context, session.slot.endTime)}';
+    final subject = ScheduleReferenceLabels.subject(
+      context,
+      session,
+      references,
+    );
+    final start = _upcomingLayout
+        ? formatClockTime(session.slot.startTime)
+        : localizedTime(context, session.slot.startTime);
+    final end = _upcomingLayout
+        ? formatClockTime(session.slot.endTime)
+        : localizedTime(context, session.slot.endTime);
 
     Future<void> scanQr() async {
       final controller = ref.read(attendanceActionProvider.notifier);
@@ -160,11 +181,50 @@ class LessonTile extends ConsumerWidget {
       );
     }
 
+    final theme = Theme.of(context);
+    final accent = theme.brightness == Brightness.dark
+        ? Color.lerp(AppColors.primary, theme.colorScheme.onSurface, .60)!
+        : AppColors.primary;
+    final statuses = [
+      if (cancelled || moved) ...[
+        const SizedBox(height: 4),
+        _StatusBadge(cancelled: cancelled),
+      ],
+      if (checkin != null)
+        Text(
+          attendanceVerdictText(checkin.verdict, l10n),
+          style: TextStyle(
+            color: _upcomingLayout ? accent : AppColors.primary,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+    ];
+
+    if (_upcomingLayout) {
+      return _UpcomingLessonRow(
+        sessionId: session.idEnc,
+        subject: subject,
+        cancelled: cancelled,
+        start: start,
+        end: end,
+        location: ScheduleReferenceLabels.location(
+          context,
+          session,
+          references,
+        ),
+        accent: accent,
+        statuses: statuses,
+        onTap: onTap,
+        onScan: scanQr,
+      );
+    }
+
+    final room = ScheduleReferenceLabels.room(context, session, references);
     return ListTile(
       key: Key('lesson-card-${session.idEnc}'),
       leading: const Icon(Icons.schedule_outlined),
       title: Text(
-        ScheduleReferenceLabels.subject(context, session, references),
+        subject,
         maxLines: 2,
         overflow: TextOverflow.ellipsis,
         style: TextStyle(
@@ -174,33 +234,185 @@ class LessonTile extends ConsumerWidget {
       subtitle: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('$room · $time', maxLines: 1, overflow: TextOverflow.ellipsis),
-          if (cancelled || moved) ...[
-            const SizedBox(height: 4),
-            _StatusBadge(cancelled: cancelled),
-          ],
-          if (checkin != null)
-            Text(
-              attendanceVerdictText(checkin.verdict, l10n),
-              style: const TextStyle(
-                color: AppColors.primary,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
+          Text(
+            '$room · $start–$end',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+          ...statuses,
         ],
       ),
-      trailing: IconButton(
-        key: Key('lesson-qr-${session.idEnc}'),
+      trailing: _LessonQrButton(
+        sessionId: session.idEnc,
+        accent: accent,
         onPressed: scanQr,
-        tooltip: l10n.attendanceScanQr,
-        visualDensity: VisualDensity.compact,
-        constraints: const BoxConstraints.tightFor(width: 36, height: 36),
-        padding: EdgeInsets.zero,
-        icon: const Icon(Icons.qr_code_2, color: AppColors.primary, size: 22),
       ),
       onTap: onTap,
     );
   }
+}
+
+class _UpcomingLessonRow extends StatelessWidget {
+  const _UpcomingLessonRow({
+    required this.sessionId,
+    required this.subject,
+    required this.cancelled,
+    required this.start,
+    required this.end,
+    required this.location,
+    required this.accent,
+    required this.statuses,
+    required this.onTap,
+    required this.onScan,
+  });
+
+  final String sessionId;
+  final String subject;
+  final bool cancelled;
+  final String start;
+  final String end;
+  final String location;
+  final Color accent;
+  final List<Widget> statuses;
+  final VoidCallback onTap;
+  final VoidCallback onScan;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final dark = theme.brightness == Brightness.dark;
+    final secondary = dark
+        ? theme.colorScheme.onSurfaceVariant
+        : AppColors.textSecondary;
+
+    return InkWell(
+      key: Key('lesson-card-$sessionId'),
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        child: IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 92),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      start,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        color: accent,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    Text(
+                      end,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: secondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              VerticalDivider(
+                width: 20,
+                thickness: 1,
+                indent: 2,
+                endIndent: 2,
+                color: dark
+                    ? theme.colorScheme.outlineVariant
+                    : AppColors.outline,
+              ),
+              Expanded(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      subject,
+                      maxLines: 3,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        color: dark
+                            ? theme.colorScheme.onSurface
+                            : AppColors.text,
+                        fontWeight: FontWeight.w700,
+                        decoration: cancelled
+                            ? TextDecoration.lineThrough
+                            : null,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Icon(
+                          Icons.location_on_outlined,
+                          color: accent,
+                          size: 16,
+                        ),
+                        const SizedBox(width: 4),
+                        Expanded(
+                          child: Text(
+                            location,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: secondary,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    ...statuses,
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              Align(
+                child: _LessonQrButton(
+                  sessionId: sessionId,
+                  accent: accent,
+                  onPressed: onScan,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _LessonQrButton extends StatelessWidget {
+  const _LessonQrButton({
+    required this.sessionId,
+    required this.accent,
+    required this.onPressed,
+  });
+
+  final String sessionId;
+  final Color accent;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => IconButton(
+    key: Key('lesson-qr-$sessionId'),
+    onPressed: onPressed,
+    tooltip: context.l10n.attendanceScanQr,
+    visualDensity: VisualDensity.standard,
+    constraints: const BoxConstraints.tightFor(width: 48, height: 48),
+    padding: EdgeInsets.zero,
+    iconSize: 25,
+    color: accent,
+    style: IconButton.styleFrom(
+      backgroundColor: Colors.transparent,
+      elevation: 0,
+      side: BorderSide.none,
+      overlayColor: accent,
+    ),
+    icon: const Icon(Icons.qr_code_2),
+  );
 }
 
 class _StatusBadge extends StatelessWidget {
@@ -273,6 +485,41 @@ class ScheduleReferenceLabels {
       missing: l10n.studentUiRoomMissing,
       map: (refs) => refs.rooms,
     );
+  }
+
+  static final _numberedRoom = RegExp(r'^([0-9]+)(?:/([0-9]+))?$');
+  static final _roomWithBuilding = RegExp(
+    r'^([0-9]+(?:/[0-9]+)?)? \(([^()\r\n]+)\)$',
+  );
+  static final _buildingNumber = RegExp(r'^[0-9]+$');
+
+  static String location(
+    BuildContext context,
+    TimetableSession session,
+    AsyncValue<ScheduleReferences> references,
+  ) {
+    final l10n = context.l10n;
+    final label = room(context, session, references);
+    // The timetable resolves room labels as "roomNumber (buildingName)".
+    // Only numeric room codes use the additional "room/building" convention.
+    final withBuilding = _roomWithBuilding.firstMatch(label.trimRight());
+    final numberedRoom = _numberedRoom.firstMatch(
+      withBuilding?.group(1) ?? label.trim(),
+    );
+    final building = withBuilding?.group(2)?.trim() ?? numberedRoom?.group(2);
+    final roomNumber = numberedRoom?.group(1);
+    if (building == null || building.isEmpty) {
+      return roomNumber == null ? label : l10n.studentUpcomingRoom(roomNumber);
+    }
+    final buildingLabel = _buildingNumber.hasMatch(building)
+        ? l10n.studentUpcomingBuilding(building)
+        : building;
+    return roomNumber == null
+        ? buildingLabel
+        : l10n.studentUpcomingLocation(
+            buildingLabel,
+            l10n.studentUpcomingRoom(roomNumber),
+          );
   }
 
   static String teacher(

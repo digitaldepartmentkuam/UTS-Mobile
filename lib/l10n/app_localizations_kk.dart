@@ -10,6 +10,40 @@ class AppLocalizationsKk extends AppLocalizations {
   AppLocalizationsKk([String locale = 'kk']) : super(locale);
 
   @override
+  String studentLessonDetailsDate(String date, String weekday) {
+    return '$date, $weekday';
+  }
+
+  @override
+  String get attendanceLessonNotStarted => 'Сабақ әлі басталған жоқ';
+
+  @override
+  String get studentAllLessons => 'Барлық сабақтар';
+
+  @override
+  String get studentUiLessonTimeAndPlace => 'Уақыты мен орны';
+
+  @override
+  String studentUpcomingDate(String day, String date) {
+    return '$day, $date';
+  }
+
+  @override
+  String studentUpcomingRoom(String number) {
+    return '$number-ауд.';
+  }
+
+  @override
+  String studentUpcomingBuilding(String number) {
+    return '$number-корпус';
+  }
+
+  @override
+  String studentUpcomingLocation(String building, String room) {
+    return '$building · $room';
+  }
+
+  @override
   String get maintenanceTitle => 'Техникалық жұмыстар жүріп жатыр';
 
   @override

@@ -8,14 +8,15 @@ import '../../academic_calendar/presentation/academic_calendar_screen.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_application_1/core/constants/app_colors.dart';
-import 'package:flutter_application_1/features/notifications/presentation/notification_bell.dart';
 import 'package:flutter_application_1/features/student/schedule/application/schedule_controller.dart';
 import 'package:flutter_application_1/features/student/schedule/application/schedule_references_controller.dart';
 import 'package:flutter_application_1/features/student/schedule/presentation/widgets/lesson_card.dart';
 import 'package:flutter_application_1/features/student/schedule/presentation/widgets/lesson_details_sheet.dart';
+import 'package:flutter_application_1/features/student/schedule/presentation/widgets/schedule_week_list.dart';
 import 'package:flutter_application_1/features/student/shell/presentation/student_shell_navigation.dart';
 import 'package:flutter_application_1/l10n/localization_extensions.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 
 class StudentDashboardScreen extends ConsumerWidget {
   const StudentDashboardScreen({
@@ -62,17 +63,17 @@ class StudentDashboardScreen extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              l10n.studentUniversityServices,
-                              style: Theme.of(context).textTheme.titleLarge
-                                  ?.copyWith(fontWeight: FontWeight.w800),
-                            ),
+                      ConstrainedBox(
+                        constraints: const BoxConstraints(minHeight: 48),
+                        child: Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          heightFactor: 1,
+                          child: Text(
+                            l10n.studentUniversityServices,
+                            style: Theme.of(context).textTheme.titleLarge
+                                ?.copyWith(fontWeight: FontWeight.w800),
                           ),
-                          const NotificationBell(),
-                        ],
+                        ),
                       ),
                       const SizedBox(height: 12),
                       EditableDashboardServices(
@@ -115,20 +116,29 @@ class StudentDashboardScreen extends ConsumerWidget {
                 ),
               ),
               SliverPadding(
-                padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
+                padding: const EdgeInsets.symmetric(horizontal: 16),
                 sliver: SliverToBoxAdapter(
-                  child: Row(
+                  child: OverflowBar(
+                    alignment: MainAxisAlignment.spaceBetween,
+                    overflowAlignment: OverflowBarAlignment.end,
+                    spacing: 8,
                     children: [
-                      Expanded(
-                        child: Text(
-                          l10n.studentUpcomingLessons,
-                          style: Theme.of(context).textTheme.titleLarge
-                              ?.copyWith(fontWeight: FontWeight.w800),
+                      Text(
+                        l10n.studentUpcomingLessons,
+                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                          color: AppColors.text,
+                          fontWeight: FontWeight.w800,
                         ),
                       ),
-                      TextButton(
+                      TextButton.icon(
                         onPressed: () => openSchedule(ScheduleSection.lessons),
-                        child: Text(l10n.studentOpenSchedule),
+                        style: TextButton.styleFrom(
+                          foregroundColor: AppColors.primary,
+                          padding: const EdgeInsets.symmetric(horizontal: 6),
+                        ),
+                        iconAlignment: IconAlignment.end,
+                        icon: const Icon(Icons.arrow_forward_rounded, size: 16),
+                        label: Text(l10n.studentAllLessons),
                       ),
                     ],
                   ),
@@ -155,31 +165,39 @@ class StudentDashboardScreen extends ConsumerWidget {
                   ),
                 ),
                 data: (data) {
-                  final upcoming = upcomingSessions(
-                    data.sessions,
-                    DateTime.now(),
-                  );
+                  final now = ref.watch(scheduleNowProvider)();
+                  final upcoming = upcomingSessions(data.sessions, now);
                   if (upcoming.isEmpty) {
                     return SliverToBoxAdapter(
                       child: _Message(text: l10n.studentNoUpcomingLessons),
                     );
                   }
-                  return SliverList.builder(
-                    itemCount: upcoming.length,
-                    itemBuilder: (_, index) {
-                      final session = upcoming[index];
-                      return LessonCard(
-                        session: session,
-                        references: references,
-                        onTap: () => showModalBottomSheet<void>(
-                          context: context,
-                          useRootNavigator: true,
-                          isScrollControlled: true,
-                          backgroundColor: Colors.transparent,
-                          builder: (_) => LessonDetailsSheet(session: session),
-                        ),
-                      );
-                    },
+                  final groups = groupSessionsByServerDates(
+                    upcoming
+                        .map((session) => DateUtils.dateOnly(session.date))
+                        .toSet()
+                        .toList(),
+                    upcoming,
+                  );
+                  return SliverList.list(
+                    children: [
+                      for (final group in groups) ...[
+                        _UpcomingDate(date: group.date, now: now),
+                        for (final session in group.sessions)
+                          LessonCard(
+                            session: session,
+                            references: references,
+                            onTap: () => showModalBottomSheet<void>(
+                              context: context,
+                              useRootNavigator: true,
+                              isScrollControlled: true,
+                              backgroundColor: Colors.transparent,
+                              builder: (_) =>
+                                  LessonDetailsSheet(session: session),
+                            ),
+                          ),
+                      ],
+                    ],
                   );
                 },
               ),
@@ -196,6 +214,53 @@ class StudentDashboardScreen extends ConsumerWidget {
   }
 }
 
+class _UpcomingDate extends StatelessWidget {
+  const _UpcomingDate({required this.date, required this.now});
+
+  final DateTime date;
+  final DateTime now;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    final tomorrow = DateTime(now.year, now.month, now.day + 1);
+    final weekday = DateFormat.EEEE(locale).format(date);
+    final dayLabel = DateUtils.isSameDay(date, now)
+        ? l10n.studentUiToday
+        : DateUtils.isSameDay(date, tomorrow)
+        ? l10n.studentUiTomorrow
+        : weekday[0].toUpperCase() + weekday.substring(1);
+    final dateLabel = DateFormat.MMMMd(locale).format(date);
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 1),
+      child: Row(
+        children: [
+          const Icon(
+            Icons.calendar_today_outlined,
+            size: 15,
+            color: AppColors.primary,
+          ),
+          const SizedBox(width: 6),
+          Expanded(
+            child: Semantics(
+              header: true,
+              child: Text(
+                l10n.studentUpcomingDate(dayLabel, dateLabel),
+                style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                  color: AppColors.primaryText,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _Message extends StatelessWidget {
   const _Message({required this.text, this.onRetry});
   final String text;
@@ -205,13 +270,17 @@ class _Message extends StatelessWidget {
     padding: const EdgeInsets.all(32),
     child: Column(
       children: [
-        Icon(
+        const Icon(
           Icons.event_available_outlined,
           size: 44,
-          color: Theme.of(context).colorScheme.primary,
+          color: AppColors.primary,
         ),
         const SizedBox(height: 12),
-        Text(text, textAlign: TextAlign.center),
+        Text(
+          text,
+          textAlign: TextAlign.center,
+          style: const TextStyle(color: AppColors.text),
+        ),
         if (onRetry != null) ...[
           const SizedBox(height: 8),
           TextButton(
