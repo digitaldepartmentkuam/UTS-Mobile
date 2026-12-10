@@ -1,5 +1,17 @@
 
 {
+  "maintenanceTitle": "Техникалық жұмыстар жүріп жатыр",
+  "maintenanceDefaultMessage": "Платформаны жаңарту кезінде UTS Mobile уақытша қолжетімсіз.",
+  "maintenanceEstimatedEnd": "Болжалды аяқталу уақыты: {time}",
+  "maintenanceContinues": "Техникалық жұмыстар әлі жалғасып жатыр.",
+  "maintenanceChecking": "Қолжетімділікті тексеріп жатырмыз…",
+  "maintenanceCheck": "Қолжетімділікті тексеру",
+  "maintenanceCheckFailed": "Қолжетімділікті тексеру мүмкін болмады. Қайталап көріңіз.",
+  "maintenanceAutoCheck": "Қолданба ашық кезде қолжетімділік автоматты түрде тексеріледі.",
+  "maintenanceSessionSaved": "Сеансыңыз осы құрылғыда сақталған.",
+  "maintenanceScheduled": "Техникалық жұмыстар жоспарланған",
+  "maintenanceStarts": "Басталуы: {time}",
+  "maintenanceDismiss": "Техникалық жұмыстар туралы хабарландыруды жабу",
   "attendanceOpensAt": "Ашылуы: {time} (кампус уақыты).",
   "@attendanceOpensAt": {"placeholders": {"time": {"type": "String"}}},
   "attendanceClosesAt": "Жабылуы: {time} (кампус уақыты).",

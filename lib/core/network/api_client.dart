@@ -9,6 +9,7 @@ import 'package:flutter_application_1/core/config/app_config.dart';
 import 'session_coordinator.dart';
 import 'token_store.dart';
 import 'api_handler.dart';
+import 'maintenance_http.dart';
 
 enum RefreshStatus {
   success,
@@ -40,6 +41,7 @@ class ApiClient {
     Dio? refreshDio,
     Duration? repeatWindow,
     DateTime Function()? now,
+    this._maintenanceHttp,
   }) : tokenStore = tokenStore ?? SecureTokenStore(),
        coordinator = coordinator ?? SessionCoordinator.process,
        _refreshDio = refreshDio ?? Dio(_baseOptions()),
@@ -66,6 +68,7 @@ class ApiClient {
   final SessionCoordinator coordinator;
   final Duration repeatWindow;
   final DateTime Function() _now;
+  final MaintenanceHttp? _maintenanceHttp;
   static DateTime _utcNow() => DateTime.now().toUtc();
   late final int generation;
   String? _accessToken;
@@ -172,6 +175,17 @@ class ApiClient {
       }
       options.extra[sessionGenerationExtraKey] = generation;
       final policy = options.extra[sessionPolicyExtraKey];
+      if (policy == SessionRequestPolicy.public) {
+        options.headers.removeWhere((key, _) {
+          final name = key.toLowerCase();
+          return name == 'authorization' || name == 'cookie';
+        });
+      }
+      final maintenanceBlock = _maintenanceHttp?.prepare(options);
+      if (maintenanceBlock != null) {
+        handler.reject(maintenanceBlock);
+        return;
+      }
       if (policy == SessionRequestPolicy.protected ||
           policy == SessionRequestPolicy.logout) {
         final active = _activeTokens[_context];
@@ -189,11 +203,13 @@ class ApiClient {
         handler.reject(_staleRequest(response.requestOptions));
         return;
       }
+      _maintenanceHttp?.observe(response);
       handler.next(response);
     },
     onError: (error, handler) async {
       final request = error.requestOptions;
       final policy = request.extra[sessionPolicyExtraKey];
+      if (_isCurrent) _maintenanceHttp?.observe(error.response);
       if (!_isCurrent ||
           error.response?.statusCode != 401 ||
           (policy != SessionRequestPolicy.protected &&
@@ -513,6 +529,7 @@ class ApiClient {
               cancelToken: cancel,
             )
             ..connectTimeout = timeout;
+      _maintenanceHttp?.prepare(request);
       final response = await _refreshDio
           .fetch<Map<String, dynamic>>(request)
           .timeout(
@@ -550,6 +567,7 @@ class ApiClient {
       );
       final code = details.code;
       final status = error.response?.statusCode;
+      _maintenanceHttp?.observe(error.response, details: details);
       if (status == 401) {
         if (code == 'refresh_invalid' || code == 'session_ended') {
           return _expireIfCurrent(old, error);
@@ -581,7 +599,8 @@ class ApiClient {
       }
       final throttled = status == 429;
       final unavailable = status == 503 && code == 'mobile_signin_unavailable';
-      if (!throttled && !unavailable) {
+      final maintenance = status == 503 && code == 'maintenance';
+      if (!throttled && !unavailable && !maintenance) {
         if (error.type != DioExceptionType.connectionError &&
             error.type != DioExceptionType.cancel &&
             _canRecover(journal)) {
@@ -594,7 +613,8 @@ class ApiClient {
         return RefreshResult(RefreshStatus.recoveryRequired, error: error);
       }
       // A definitive refusal of this request says nothing about an older one.
-      if (!recovering && (unavailable || code == 'too_many_attempts')) {
+      if (!recovering &&
+          (unavailable || maintenance || code == 'too_many_attempts')) {
         await _restoreJournal(journal, old);
       }
       if (!_isCurrent) {

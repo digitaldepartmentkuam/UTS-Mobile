@@ -10,6 +10,50 @@ class AppLocalizationsRu extends AppLocalizations {
   AppLocalizationsRu([String locale = 'ru']) : super(locale);
 
   @override
+  String get maintenanceTitle => 'Идут технические работы';
+
+  @override
+  String get maintenanceDefaultMessage =>
+      'UTS Mobile временно недоступен, пока мы обновляем платформу.';
+
+  @override
+  String maintenanceEstimatedEnd(String time) {
+    return 'Ориентировочное завершение: $time';
+  }
+
+  @override
+  String get maintenanceContinues => 'Технические работы продолжаются.';
+
+  @override
+  String get maintenanceChecking => 'Проверяем доступность…';
+
+  @override
+  String get maintenanceCheck => 'Проверить доступность';
+
+  @override
+  String get maintenanceCheckFailed =>
+      'Не удалось проверить доступность. Попробуйте ещё раз.';
+
+  @override
+  String get maintenanceAutoCheck =>
+      'Пока приложение открыто, доступность проверяется автоматически.';
+
+  @override
+  String get maintenanceSessionSaved =>
+      'Ваша сессия сохранена на этом устройстве.';
+
+  @override
+  String get maintenanceScheduled => 'Запланированы технические работы';
+
+  @override
+  String maintenanceStarts(String time) {
+    return 'Начало: $time';
+  }
+
+  @override
+  String get maintenanceDismiss => 'Закрыть уведомление о технических работах';
+
+  @override
   String attendanceOpensAt(String time) {
     return 'Открывается: $time (время кампуса).';
   }

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'app/app.dart';
 import 'core/providers/locale_provider.dart';
+import 'features/maintenance/application/maintenance_controller.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -18,7 +19,10 @@ Future<void> main() async {
   final attendanceLinks = mobile
       ? AppLinks().uriLinkStream
       : const Stream<Uri>.empty();
-  await container.read(localeProvider.notifier).loadLocale();
+  await Future.wait([
+    container.read(localeProvider.notifier).loadLocale(),
+    container.read(maintenanceProvider.notifier).check(),
+  ]);
   runApp(
     UncontrolledProviderScope(
       container: container,
