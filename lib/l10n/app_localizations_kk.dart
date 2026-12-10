@@ -3639,4 +3639,104 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get notificationSettingsOpenSettings => 'Параметрлерді ашу';
+
+  @override
+  String get teacherRatingTitle => 'Оқытушыларды бағалау';
+
+  @override
+  String get teacherRatingAction => 'Оқытушыны бағалау';
+
+  @override
+  String get teacherRatingEdit => 'Бағаны өзгерту';
+
+  @override
+  String get teacherRatingNoRound => 'Қазір белсенді бағалау кезеңі жоқ.';
+
+  @override
+  String teacherRatingOpensOn(String date) {
+    return 'Басталуы $date';
+  }
+
+  @override
+  String teacherRatingClosesOn(String date) {
+    return 'Аяқталуы $date';
+  }
+
+  @override
+  String teacherRatingProgress(String rated, String total) {
+    return 'Бағаланды $rated / $total';
+  }
+
+  @override
+  String teacherRatingAttendance(String attended, String held) {
+    return 'Қатысқан сабақтар $attended / $held';
+  }
+
+  @override
+  String get teacherRatingAll => 'Барлығы';
+
+  @override
+  String get teacherRatingUnrated => 'Бағаланбағандар';
+
+  @override
+  String get teacherRatingRated => 'Бағаланғандар';
+
+  @override
+  String get teacherRatingPending => 'Баға қойылмаған';
+
+  @override
+  String get teacherRatingUnavailable => 'Бағалау қолжетімсіз.';
+
+  @override
+  String get teacherRatingNoPairs => 'Бұл кезеңде бағалайтын оқытушылар жоқ.';
+
+  @override
+  String get teacherRatingNoMatches => 'Таңдалған сүзгіге сай нәтиже жоқ.';
+
+  @override
+  String get teacherRatingLoading => 'Бағалау деректері жүктелуде';
+
+  @override
+  String get teacherRatingError =>
+      'Бағалау деректерін жүктеу немесе сақтау мүмкін болмады.';
+
+  @override
+  String get teacherRatingRoundEnded =>
+      'Бағалау кезеңі аяқталды немесе енді қолжетімсіз.';
+
+  @override
+  String get teacherRatingCriteriaChanged =>
+      'Бағалау нысаны өзгерді. Критерийлер мен балдарды тексеріңіз.';
+
+  @override
+  String get teacherRatingSelectionChanged =>
+      'Бағалау деректері өзгерді. Оқытушылар тізімін тексеріңіз.';
+
+  @override
+  String get teacherRatingCommentRequired =>
+      'Төмен бағаға түсініктеме жазыңыз.';
+
+  @override
+  String get teacherRatingStudentOnly => 'Бағалау тек студенттерге қолжетімді.';
+
+  @override
+  String get teacherRatingGateway =>
+      'Мобильді қолданбаға бағалауға қол жеткізу шектелген.';
+
+  @override
+  String get teacherRatingComment => 'Түсініктеме';
+
+  @override
+  String get teacherRatingAllScores => 'Әр критерийге балл таңдаңыз.';
+
+  @override
+  String get teacherRatingSaving => 'Сақталуда…';
+
+  @override
+  String get teacherRatingSaved => 'Баға сақталды.';
+
+  @override
+  String teacherRatingScore(String criterion, int score) {
+    return '$criterion, $score балл';
+  }
 }

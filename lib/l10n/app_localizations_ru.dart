@@ -3674,4 +3674,107 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get notificationSettingsOpenSettings => 'Открыть настройки';
+
+  @override
+  String get teacherRatingTitle => 'Оценивание преподавателей';
+
+  @override
+  String get teacherRatingAction => 'Оценить преподавателя';
+
+  @override
+  String get teacherRatingEdit => 'Изменить оценку';
+
+  @override
+  String get teacherRatingNoRound => 'Сейчас нет активного периода оценивания.';
+
+  @override
+  String teacherRatingOpensOn(String date) {
+    return 'Начало $date';
+  }
+
+  @override
+  String teacherRatingClosesOn(String date) {
+    return 'Окончание $date';
+  }
+
+  @override
+  String teacherRatingProgress(String rated, String total) {
+    return 'Оценено $rated из $total';
+  }
+
+  @override
+  String teacherRatingAttendance(String attended, String held) {
+    return 'Посещено занятий $attended из $held';
+  }
+
+  @override
+  String get teacherRatingAll => 'Все';
+
+  @override
+  String get teacherRatingUnrated => 'Не оценены';
+
+  @override
+  String get teacherRatingRated => 'Оценены';
+
+  @override
+  String get teacherRatingPending => 'Оценка не выставлена';
+
+  @override
+  String get teacherRatingUnavailable => 'Оценивание недоступно.';
+
+  @override
+  String get teacherRatingNoPairs =>
+      'В этом периоде нет преподавателей для оценивания.';
+
+  @override
+  String get teacherRatingNoMatches =>
+      'Нет результатов для выбранного фильтра.';
+
+  @override
+  String get teacherRatingLoading => 'Загрузка оценивания';
+
+  @override
+  String get teacherRatingError =>
+      'Не удалось загрузить или сохранить данные оценивания.';
+
+  @override
+  String get teacherRatingRoundEnded =>
+      'Период оценивания завершён или больше недоступен.';
+
+  @override
+  String get teacherRatingCriteriaChanged =>
+      'Форма оценивания изменилась. Проверьте критерии и баллы.';
+
+  @override
+  String get teacherRatingSelectionChanged =>
+      'Данные для оценивания изменились. Проверьте список преподавателей.';
+
+  @override
+  String get teacherRatingCommentRequired =>
+      'Добавьте комментарий к низкой оценке.';
+
+  @override
+  String get teacherRatingStudentOnly =>
+      'Оценивание доступно только студентам.';
+
+  @override
+  String get teacherRatingGateway =>
+      'Мобильному приложению закрыт доступ к оцениванию.';
+
+  @override
+  String get teacherRatingComment => 'Комментарий';
+
+  @override
+  String get teacherRatingAllScores => 'Выберите балл для каждого критерия.';
+
+  @override
+  String get teacherRatingSaving => 'Сохранение…';
+
+  @override
+  String get teacherRatingSaved => 'Оценка сохранена.';
+
+  @override
+  String teacherRatingScore(String criterion, int score) {
+    return '$criterion, балл $score';
+  }
 }

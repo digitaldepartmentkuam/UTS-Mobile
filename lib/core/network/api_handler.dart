@@ -231,6 +231,23 @@ class ApiHandler {
     allowNullData: allowNullData,
   );
 
+  /// Выполняет PUT и разбирает стандартный UTS envelope без auto-retry.
+  Future<ApiEnvelope<T>> putData<T>(
+    String path, {
+    required T Function(Object? data) decode,
+    required Object? data,
+    Options? options,
+    CancelToken? cancelToken,
+  }) => _requestData(
+    path,
+    method: 'PUT',
+    decode: decode,
+    data: data,
+    options: options,
+    cancelToken: cancelToken,
+    allowNullData: false,
+  );
+
   /// Выполняет PATCH и разбирает стандартный UTS envelope без auto-retry.
   Future<ApiEnvelope<T>> patchData<T>(
     String path, {

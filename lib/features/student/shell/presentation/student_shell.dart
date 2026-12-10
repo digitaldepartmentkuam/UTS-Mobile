@@ -15,6 +15,7 @@ import 'package:flutter_application_1/features/student/shell/presentation/floati
 import 'package:flutter_application_1/features/student/shell/presentation/student_shell_navigation.dart';
 import 'package:flutter_application_1/features/student/syllabus/presentation/curriculum_screen.dart';
 import 'package:flutter_application_1/features/student/syllabus/presentation/syllabus_screen.dart';
+import 'package:flutter_application_1/features/student/teacher_rating/presentation/teacher_rating_screen.dart';
 import 'package:flutter_application_1/l10n/localization_extensions.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -110,6 +111,12 @@ class _StudentShellState extends ConsumerState<StudentShell> {
     if (mounted) setState(() => _calendarOpen = false);
   }
 
+  void _openTeacherRating() {
+    _moduleNavigatorKey.currentState?.push<void>(
+      MaterialPageRoute(builder: (_) => const TeacherRatingScreen()),
+    );
+  }
+
   String _moreLabel(BuildContext context) =>
       switch (Localizations.localeOf(context).languageCode) {
         'kk' => 'Оқу',
@@ -133,6 +140,7 @@ class _StudentShellState extends ConsumerState<StudentShell> {
       (l.studentUiSyllabusModule, Icons.menu_book_outlined, _openSyllabus),
       (l.studentUiCurriculum, Icons.account_tree_outlined, _openCurriculum),
       (l.acTitle, Icons.date_range_outlined, _openAcademicCalendar),
+      (l.teacherRatingTitle, Icons.star_border, _openTeacherRating),
     ];
     return Scaffold(
       appBar: UniversalAppBar(

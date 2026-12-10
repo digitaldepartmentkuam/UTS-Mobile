@@ -3670,4 +3670,103 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notificationSettingsOpenSettings => 'Open settings';
+
+  @override
+  String get teacherRatingTitle => 'Teacher ratings';
+
+  @override
+  String get teacherRatingAction => 'Rate teacher';
+
+  @override
+  String get teacherRatingEdit => 'Edit rating';
+
+  @override
+  String get teacherRatingNoRound => 'There is no active rating period.';
+
+  @override
+  String teacherRatingOpensOn(String date) {
+    return 'Opens $date';
+  }
+
+  @override
+  String teacherRatingClosesOn(String date) {
+    return 'Closes $date';
+  }
+
+  @override
+  String teacherRatingProgress(String rated, String total) {
+    return 'Rated $rated of $total';
+  }
+
+  @override
+  String teacherRatingAttendance(String attended, String held) {
+    return 'Classes attended $attended of $held';
+  }
+
+  @override
+  String get teacherRatingAll => 'All';
+
+  @override
+  String get teacherRatingUnrated => 'Unrated';
+
+  @override
+  String get teacherRatingRated => 'Rated';
+
+  @override
+  String get teacherRatingPending => 'Unrated';
+
+  @override
+  String get teacherRatingUnavailable => 'Rating is unavailable.';
+
+  @override
+  String get teacherRatingNoPairs =>
+      'There are no teachers to rate in this period.';
+
+  @override
+  String get teacherRatingNoMatches => 'No results match this filter.';
+
+  @override
+  String get teacherRatingLoading => 'Loading teacher ratings';
+
+  @override
+  String get teacherRatingError => 'Could not load or save teacher ratings.';
+
+  @override
+  String get teacherRatingRoundEnded =>
+      'The rating period has ended or is no longer available.';
+
+  @override
+  String get teacherRatingCriteriaChanged =>
+      'The rating form changed. Review the criteria and scores.';
+
+  @override
+  String get teacherRatingSelectionChanged =>
+      'The rating data changed. Check the teacher list.';
+
+  @override
+  String get teacherRatingCommentRequired => 'Add a comment for the low score.';
+
+  @override
+  String get teacherRatingStudentOnly => 'Only students can rate teachers.';
+
+  @override
+  String get teacherRatingGateway =>
+      'The mobile app is blocked from accessing teacher ratings.';
+
+  @override
+  String get teacherRatingComment => 'Comment';
+
+  @override
+  String get teacherRatingAllScores => 'Select a score for every criterion.';
+
+  @override
+  String get teacherRatingSaving => 'Saving…';
+
+  @override
+  String get teacherRatingSaved => 'Rating saved.';
+
+  @override
+  String teacherRatingScore(String criterion, int score) {
+    return '$criterion, score $score';
+  }
 }
