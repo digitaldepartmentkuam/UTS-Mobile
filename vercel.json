@@ -7,7 +7,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://uts.kuam.kz/api/:path*"
+      "destination": "https://staging-mobile.uts.kuam.kz/api/:path*"
     },
     {
       "source": "/((?!api/).*)",
