@@ -40,14 +40,14 @@ class _PlanBody extends StatelessWidget {
           onCurrent: onCurrent,
         ),
         if (list.items.isEmpty)
-          Padding(
-            padding: EdgeInsets.symmetric(vertical: 32),
-            child: Center(child: Text(l10n.studentUiCurriculumEmpty)),
+          AppStateView(
+            icon: Icons.inbox_outlined,
+            title: l10n.studentUiCurriculumEmpty,
           )
         else if (disciplines.isEmpty)
-          Padding(
-            padding: EdgeInsets.symmetric(vertical: 32),
-            child: Center(child: Text(l10n.studentUiSemesterEmpty)),
+          AppStateView(
+            icon: Icons.inbox_outlined,
+            title: l10n.studentUiSemesterEmpty,
           )
         else
           for (final discipline in disciplines)

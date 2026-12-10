@@ -81,6 +81,36 @@ Finder _score(int value, [String criterion = 'question']) =>
     find.byKey(ValueKey((criterion, value)));
 
 void main() {
+  testWidgets('distinguishes an empty list from unavailable pairs', (
+    tester,
+  ) async {
+    final repository = _Repository()
+      ..page = decodeTeacherRatings({...ratingJson(), 'pairs': [], 'total': 0});
+    await _show(tester, repository);
+    expect(
+      find.text('There are no teachers to rate in this period.'),
+      findsOneWidget,
+    );
+    final json = ratingJson();
+    repository.page = decodeTeacherRatings({
+      ...json,
+      'pairs': [(json['pairs'] as List).last],
+      'total': 0,
+    });
+    await tester.fling(
+      find.byType(Scrollable).first,
+      const Offset(0, 450),
+      1000,
+    );
+    await tester.pumpAndSettle();
+    expect(
+      find.text('No teacher and subject pairs are available to rate'),
+      findsOneWidget,
+    );
+    expect(find.text('Physics'), findsOneWidget);
+    expect(find.text('Rate teacher'), findsNothing);
+  });
+
   testWidgets(
     'lists distinct pairs and filters by server eligibility and mine',
     (tester) async {
@@ -128,6 +158,11 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Rating saved.'), findsOneWidget);
       expect(find.text('Rated 1 of 1'), findsOneWidget);
+      expect(
+        find.text('All available ratings have been submitted'),
+        findsOneWidget,
+      );
+      expect(find.text('Edit rating'), findsOneWidget);
       expect(repository.loads, 1);
     },
   );
@@ -216,7 +251,9 @@ void main() {
         ..loadFailure = const RatingFailure(RatingFailureKind.gateway);
       await _show(tester, repository);
       expect(
-        find.text('The mobile app is blocked from accessing teacher ratings.'),
+        find.text(
+          'Access to teacher ratings in the mobile app is currently restricted',
+        ),
         findsOneWidget,
       );
       repository.loadFailure = const RatingFailure(RatingFailureKind.network);

@@ -1057,6 +1057,12 @@ abstract class AppLocalizations {
   /// **'Повторить'**
   String get retry;
 
+  /// No description provided for @appStateLoading.
+  ///
+  /// In ru, this message translates to:
+  /// **'Загрузка'**
+  String get appStateLoading;
+
   /// No description provided for @authCheckingSession.
   ///
   /// In ru, this message translates to:
@@ -6706,8 +6712,20 @@ abstract class AppLocalizations {
   /// No description provided for @teacherRatingNoRound.
   ///
   /// In ru, this message translates to:
-  /// **'Сейчас нет активного периода оценивания.'**
+  /// **'Нет активного раунда'**
   String get teacherRatingNoRound;
+
+  /// No description provided for @teacherRatingNoAvailablePairs.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет доступных пар для оценивания'**
+  String get teacherRatingNoAvailablePairs;
+
+  /// No description provided for @teacherRatingAllSent.
+  ///
+  /// In ru, this message translates to:
+  /// **'Все доступные оценки отправлены'**
+  String get teacherRatingAllSent;
 
   /// No description provided for @teacherRatingOpensOn.
   ///
@@ -6820,7 +6838,7 @@ abstract class AppLocalizations {
   /// No description provided for @teacherRatingGateway.
   ///
   /// In ru, this message translates to:
-  /// **'Мобильному приложению закрыт доступ к оцениванию.'**
+  /// **'Доступ к оцениванию преподавателей в мобильном приложении пока ограничен'**
   String get teacherRatingGateway;
 
   /// No description provided for @teacherRatingComment.

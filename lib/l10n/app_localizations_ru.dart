@@ -555,6 +555,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get retry => 'Повторить';
 
   @override
+  String get appStateLoading => 'Загрузка';
+
+  @override
   String get authCheckingSession => 'Проверка серверной сессии…';
 
   @override
@@ -3685,7 +3688,14 @@ class AppLocalizationsRu extends AppLocalizations {
   String get teacherRatingEdit => 'Изменить оценку';
 
   @override
-  String get teacherRatingNoRound => 'Сейчас нет активного периода оценивания.';
+  String get teacherRatingNoRound => 'Нет активного раунда';
+
+  @override
+  String get teacherRatingNoAvailablePairs =>
+      'Нет доступных пар для оценивания';
+
+  @override
+  String get teacherRatingAllSent => 'Все доступные оценки отправлены';
 
   @override
   String teacherRatingOpensOn(String date) {
@@ -3759,7 +3769,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get teacherRatingGateway =>
-      'Мобильному приложению закрыт доступ к оцениванию.';
+      'Доступ к оцениванию преподавателей в мобильном приложении пока ограничен';
 
   @override
   String get teacherRatingComment => 'Комментарий';

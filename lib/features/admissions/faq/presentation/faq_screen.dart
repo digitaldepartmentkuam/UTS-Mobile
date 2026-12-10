@@ -3,6 +3,7 @@ import 'dart:async';
 import '../data/api_faq_repository.dart';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/shared/widgets/app_state_view.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/constants/app_colors.dart';
@@ -70,21 +71,17 @@ class _FaqScreenState extends ConsumerState<FaqScreen> {
         'Could not load questions',
       ),
     };
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(24, 24, 24, 120),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(Icons.error_outline, color: AppColors.primary, size: 36),
-            const SizedBox(height: 12),
-            Text(message, textAlign: TextAlign.center),
-            TextButton(
-              onPressed: _waiting ? null : refresh,
-              child: Text(label('Повторить', 'Қайталау', 'Retry')),
-            ),
-          ],
-        ),
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 120),
+      child: AppStateView(
+        compact: false,
+        icon: failure.code == 'not_for_app'
+            ? Icons.lock_outline
+            : Icons.error_outline,
+        tone: AppStateTone.error,
+        title: message,
+        actionLabel: label('Повторить', 'Қайталау', 'Retry'),
+        onAction: _waiting ? null : refresh,
       ),
     );
   }
@@ -104,7 +101,7 @@ class _FaqScreenState extends ConsumerState<FaqScreen> {
     body: ref
         .watch(faqProvider)
         .when(
-          loading: () => const Center(child: CircularProgressIndicator()),
+          loading: () => const AppStateView.loading(compact: false),
           skipLoadingOnRefresh: false,
           error: (error, _) => errorView(error),
           data: (questions) {
@@ -257,46 +254,31 @@ class _FaqScreenState extends ConsumerState<FaqScreen> {
                           ),
                           const SizedBox(height: 10),
                           if (filtered.isEmpty)
-                            StudentGlassCard(
-                              child: Padding(
-                                padding: const EdgeInsets.all(28),
-                                child: Column(
-                                  children: [
-                                    const Icon(
-                                      Icons.search_off_rounded,
-                                      size: 32,
-                                      color: AppColors.primary,
+                            AppStateView(
+                              icon: questions.isEmpty
+                                  ? Icons.inbox_outlined
+                                  : Icons.search_off,
+                              title: questions.isEmpty
+                                  ? label(
+                                      'Вопросов пока нет',
+                                      'Әзірге сұрақтар жоқ',
+                                      'No questions yet',
+                                    )
+                                  : label(
+                                      'По вашему запросу ничего не найдено',
+                                      'Сұрауыңыз бойынша ештеңе табылмады',
+                                      'No matching questions',
                                     ),
-                                    const SizedBox(height: 12),
-                                    Text(
-                                      questions.isEmpty
-                                          ? label(
-                                              'Вопросов пока нет',
-                                              'Әзірге сұрақтар жоқ',
-                                              'No questions yet',
-                                            )
-                                          : label(
-                                              'По вашему запросу ничего не найдено',
-                                              'Сұрауыңыз бойынша ештеңе табылмады',
-                                              'No matching questions',
-                                            ),
-                                      textAlign: TextAlign.center,
+                              actionLabel: questions.isEmpty
+                                  ? null
+                                  : label(
+                                      'Сбросить поиск',
+                                      'Іздеуді қалпына келтіру',
+                                      'Reset search',
                                     ),
-                                    if (questions.isNotEmpty)
-                                      TextButton(
-                                        onPressed: () =>
-                                            setState(_search.clear),
-                                        child: Text(
-                                          label(
-                                            'Сбросить поиск',
-                                            'Іздеуді қалпына келтіру',
-                                            'Reset search',
-                                          ),
-                                        ),
-                                      ),
-                                  ],
-                                ),
-                              ),
+                              onAction: questions.isEmpty
+                                  ? null
+                                  : () => setState(_search.clear),
                             ),
                           for (final item in filtered)
                             StudentGlassCard(

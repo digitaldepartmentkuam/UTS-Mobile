@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/shared/widgets/app_state_view.dart';
 import 'package:flutter_application_1/shared/widgets/universal_app_bar.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -28,23 +29,20 @@ class ProgramDetailsScreen extends ConsumerWidget {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: UniversalAppBar(title: Text(l.catalogAbout)),
-      body: ref.watch(details).when(
-              loading: () => const Center(child: CircularProgressIndicator()),
-              error: (_, _) => Center(child: Padding(
-                padding: const EdgeInsets.all(24),
-                child: Column(mainAxisSize: MainAxisSize.min, children: [
-                  const Icon(Icons.error_outline, color: AppColors.primary, size: 40),
-                  const SizedBox(height: 16),
-                  const ApplicantServerErrorText(),
-                  const SizedBox(height: 12),
-                  FilledButton(
-                    onPressed: () => ref.invalidate(details),
-                    child: Text(l.retry),
-                  ),
-                ]),
-              )),
-              data: (value) => _ProgramContent(program: value),
+      body: ref
+          .watch(details)
+          .when(
+            loading: () => const AppStateView.loading(compact: false),
+            error: (_, _) => AppStateView(
+              compact: false,
+              icon: Icons.error_outline,
+              tone: AppStateTone.error,
+              title: applicantServerError(context),
+              actionLabel: l.retry,
+              onAction: () => ref.invalidate(details),
             ),
+            data: (value) => _ProgramContent(program: value),
+          ),
     );
   }
 }

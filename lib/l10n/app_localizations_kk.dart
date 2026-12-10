@@ -555,6 +555,9 @@ class AppLocalizationsKk extends AppLocalizations {
   String get retry => 'Қайталау';
 
   @override
+  String get appStateLoading => 'Жүктелуде';
+
+  @override
   String get authCheckingSession => 'Серверлік сессия тексерілуде…';
 
   @override
@@ -3653,6 +3656,13 @@ class AppLocalizationsKk extends AppLocalizations {
   String get teacherRatingNoRound => 'Қазір белсенді бағалау кезеңі жоқ.';
 
   @override
+  String get teacherRatingNoAvailablePairs =>
+      'Бағалауға қолжетімді оқытушы мен пән жұптары жоқ';
+
+  @override
+  String get teacherRatingAllSent => 'Қолжетімді бағалардың бәрі жіберілді';
+
+  @override
   String teacherRatingOpensOn(String date) {
     return 'Басталуы $date';
   }
@@ -3721,7 +3731,7 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get teacherRatingGateway =>
-      'Мобильді қолданбаға бағалауға қол жеткізу шектелген.';
+      'Мобильді қолданбада оқытушыларды бағалау әзірге шектеулі';
 
   @override
   String get teacherRatingComment => 'Түсініктеме';

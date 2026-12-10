@@ -1,6 +1,7 @@
 import 'package:flutter_application_1/core/constants/app_colors.dart';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/shared/widgets/app_state_view.dart';
 import 'package:flutter_application_1/core/config/app_config.dart';
 import 'package:flutter_application_1/features/auth/application/auth_controller.dart';
 import 'package:flutter_application_1/features/notifications/application/push_controller.dart';
@@ -276,7 +277,12 @@ class _StudentShellState extends ConsumerState<StudentShell> {
     });
     final auth = ref.watch(authStateProvider);
     if (auth.status != AuthStatus.authenticated || auth.user == null) {
-      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+      return Scaffold(
+        body: AppStateView.loading(
+          compact: false,
+          title: context.l10n.authCheckingSession,
+        ),
+      );
     }
     if (!_pushStarted) {
       // Once signed in: register this phone for push (a no-op when Firebase is not configured).

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/shared/widgets/app_state_view.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/config/app_config.dart';
@@ -114,39 +115,37 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     InboxController controller,
   ) {
     if (state.loading && state.items.isEmpty) {
-      return const Center(child: CircularProgressIndicator());
+      return const AppStateView.loading(compact: false);
     }
     if (state.failure != null && state.items.isEmpty) {
-      return Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(l10n.notificationsLoadError),
-            const SizedBox(height: 12),
-            FilledButton(
-              key: const Key('notifications-retry'),
-              onPressed: controller.load,
-              child: Text(l10n.notificationsRetry),
-            ),
-          ],
-        ),
+      return AppStateView(
+        compact: false,
+        icon: Icons.error_outline,
+        tone: AppStateTone.error,
+        title: l10n.notificationsLoadError,
+        actionKey: const Key('notifications-retry'),
+        actionLabel: l10n.notificationsRetry,
+        onAction: controller.load,
       );
     }
     return RefreshIndicator(
       onRefresh: controller.load,
       child: state.items.isEmpty
-          ? ListView(
+          ? CustomScrollView(
               physics: const AlwaysScrollableScrollPhysics(),
-              children: [
-                SizedBox(
-                  height: 240,
-                  child: Center(
-                    child: Text(switch (state.scope) {
+              slivers: [
+                SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: AppStateView(
+                    compact: false,
+                    scrollable: false,
+                    icon: Icons.notifications_none,
+                    title: switch (state.scope) {
                       NotificationScope.all => l10n.notificationsEmpty,
                       NotificationScope.unread => l10n.notificationsEmptyUnread,
                       NotificationScope.confirm =>
                         l10n.notificationsEmptyConfirm,
-                    }, textAlign: TextAlign.center),
+                    },
                   ),
                 ),
               ],
@@ -159,10 +158,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
               separatorBuilder: (_, _) => const SizedBox(height: 8),
               itemBuilder: (context, index) {
                 if (index >= state.items.length) {
-                  return const Padding(
-                    padding: EdgeInsets.all(16),
-                    child: Center(child: CircularProgressIndicator()),
-                  );
+                  return const AppStateView.loading();
                 }
                 final item = state.items[index];
                 return NotificationTile(

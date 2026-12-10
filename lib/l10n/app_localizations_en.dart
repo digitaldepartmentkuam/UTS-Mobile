@@ -551,6 +551,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get retry => 'Retry';
 
   @override
+  String get appStateLoading => 'Loading';
+
+  @override
   String get authCheckingSession => 'Checking the server session…';
 
   @override
@@ -3684,6 +3687,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get teacherRatingNoRound => 'There is no active rating period.';
 
   @override
+  String get teacherRatingNoAvailablePairs =>
+      'No teacher and subject pairs are available to rate';
+
+  @override
+  String get teacherRatingAllSent =>
+      'All available ratings have been submitted';
+
+  @override
   String teacherRatingOpensOn(String date) {
     return 'Opens $date';
   }
@@ -3751,7 +3762,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get teacherRatingGateway =>
-      'The mobile app is blocked from accessing teacher ratings.';
+      'Access to teacher ratings in the mobile app is currently restricted';
 
   @override
   String get teacherRatingComment => 'Comment';

@@ -5,6 +5,7 @@ import 'package:flutter_application_1/shared/widgets/universal_app_bar.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/shared/widgets/app_state_view.dart';
 import 'package:flutter_application_1/core/constants/app_colors.dart';
 import 'package:flutter_application_1/features/student/attendance/application/attendance_summary_provider.dart';
 import 'package:flutter_application_1/features/student/attendance/domain/attendance_summary.dart';
@@ -37,17 +38,20 @@ class AttendanceSummaryScreen extends ConsumerWidget {
     final summary = ref.watch(myAttendanceSummaryProvider(termIdEnc));
     final references = ref.watch(scheduleReferencesProvider);
     return summary.when(
-            loading: () => const Center(child: CircularProgressIndicator()),
-            error: (error, _) => _ErrorState(
-              error: error,
-              onRetry: () =>
-                  ref.invalidate(myAttendanceSummaryProvider(termIdEnc)),
-            ),
-            data: (data) => RefreshIndicator(
-              onRefresh: () =>
-                  ref.refresh(myAttendanceSummaryProvider(termIdEnc).future),
-              child: _SummaryContent(summary: data, references: references, termName: termName),
-            ),
+      loading: () => const AppStateView.loading(compact: false),
+      error: (error, _) => _ErrorState(
+        error: error,
+        onRetry: () => ref.invalidate(myAttendanceSummaryProvider(termIdEnc)),
+      ),
+      data: (data) => RefreshIndicator(
+        onRefresh: () =>
+            ref.refresh(myAttendanceSummaryProvider(termIdEnc).future),
+        child: _SummaryContent(
+          summary: data,
+          references: references,
+          termName: termName,
+        ),
+      ),
     );
   }
 }
@@ -68,12 +72,14 @@ class AttendanceModuleScreen extends ConsumerWidget {
         onBack: onBack,
       ),
       body: schedule.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (_, _) => Center(
-          child: TextButton(
-            onPressed: () => ref.invalidate(currentScheduleProvider),
-            child: Text(l10n.studentUiRetry),
-          ),
+        loading: () => const AppStateView.loading(compact: false),
+        error: (_, _) => AppStateView(
+          compact: false,
+          icon: Icons.error_outline,
+          tone: AppStateTone.error,
+          title: l10n.studentScheduleUnavailable,
+          onAction: () => ref.invalidate(currentScheduleProvider),
+          actionLabel: l10n.studentUiRetry,
         ),
         data: (data) => AttendanceSummaryScreen(
           termIdEnc: data.term.idEnc,

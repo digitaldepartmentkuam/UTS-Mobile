@@ -1,6 +1,7 @@
 import 'syllabus_labels.dart';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/shared/widgets/app_state_view.dart';
 import 'package:flutter_application_1/core/constants/app_colors.dart';
 import 'package:flutter_application_1/features/student/shared/academic_localizations.dart';
 import 'package:flutter_application_1/features/student/syllabus/application/syllabus_providers.dart';
@@ -71,31 +72,15 @@ class _CurriculumScreenState extends ConsumerState<CurriculumScreen> {
         onBack: widget.onBack,
       ),
       body: plan.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (_, _) {
-          final l10n = context.l10n;
-          return Center(
-            child: Padding(
-              padding: const EdgeInsets.all(24),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(
-                    Icons.account_tree_outlined,
-                    size: 48,
-                    color: AppColors.primary,
-                  ),
-                  const SizedBox(height: 12),
-                  Text(l10n.studentUiCurriculumLoadFailed),
-                  TextButton(
-                    onPressed: () => ref.invalidate(curriculumProvider),
-                    child: Text(l10n.studentUiRetry),
-                  ),
-                ],
-              ),
-            ),
-          );
-        },
+        loading: () => const AppStateView.loading(compact: false),
+        error: (_, _) => AppStateView(
+          compact: false,
+          icon: Icons.error_outline,
+          tone: AppStateTone.error,
+          title: context.l10n.studentUiCurriculumLoadFailed,
+          actionLabel: context.l10n.studentUiRetry,
+          onAction: () => ref.invalidate(curriculumProvider),
+        ),
         data: (list) {
           final pages = _pages(list);
           final semester = _visible(list);

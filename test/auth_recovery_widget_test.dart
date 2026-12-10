@@ -106,7 +106,10 @@ void main() {
       expect(find.text('Check session again'), findsOneWidget);
 
       if (!expiredAccess) {
-        expect(find.text('No internet connection'), findsOneWidget);
+        expect(
+          find.text('Could not connect to the UTS server.'),
+          findsOneWidget,
+        );
         requests.offline = false;
       } else {
         expect((await store.readRecord())!.pendingSince, isNull);

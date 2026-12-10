@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/shared/widgets/app_state_view.dart';
 
 import '../../../../shared/widgets/floating_glass_dock.dart';
 
@@ -22,13 +23,15 @@ class MobileSessionsScreen extends ConsumerWidget {
     return Scaffold(
       appBar: UniversalAppBar(title: Text(l10n.mobileSessionsTitle)),
       body: sessions.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (_, _) => Center(
-          child: FilledButton.icon(
-            onPressed: () => ref.invalidate(mobileSessionsProvider),
-            icon: const Icon(Icons.refresh),
-            label: Text(l10n.mobileSessionsRetry),
-          ),
+        loading: () => const AppStateView.loading(compact: false),
+        error: (_, _) => AppStateView(
+          compact: false,
+          icon: Icons.error_outline,
+          tone: AppStateTone.error,
+          title: l10n.studentUiCheckConnectionRetry,
+          actionLabel: l10n.mobileSessionsRetry,
+          actionIcon: Icons.refresh,
+          onAction: () => ref.invalidate(mobileSessionsProvider),
         ),
         data: (items) => RefreshIndicator(
           onRefresh: () async => ref.refresh(mobileSessionsProvider.future),
@@ -41,9 +44,9 @@ class MobileSessionsScreen extends ConsumerWidget {
             ),
             children: [
               if (items.isEmpty)
-                Padding(
-                  padding: const EdgeInsets.all(32),
-                  child: Center(child: Text(l10n.mobileSessionsEmpty)),
+                AppStateView(
+                  icon: Icons.devices_outlined,
+                  title: l10n.mobileSessionsEmpty,
                 ),
               for (final session in items) _SessionCard(session: session),
               const SizedBox(height: 16),

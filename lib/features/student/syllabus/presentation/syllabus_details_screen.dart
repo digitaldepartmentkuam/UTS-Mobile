@@ -7,6 +7,7 @@ import 'package:flutter_application_1/shared/widgets/student_glass_card.dart';
 import 'package:flutter_application_1/shared/widgets/universal_app_bar.dart';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/shared/widgets/app_state_view.dart';
 import 'package:flutter_application_1/core/constants/app_colors.dart';
 import 'package:flutter_application_1/features/student/shared/academic_localizations.dart';
 import 'package:flutter_application_1/features/student/syllabus/application/syllabus_providers.dart';
@@ -47,7 +48,7 @@ class SyllabusDetailsScreen extends ConsumerWidget {
         title: Text(subject, maxLines: 1, overflow: TextOverflow.ellipsis),
       ),
       body: state.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const AppStateView.loading(compact: false),
         error: (error, _) => _ErrorState(
           failure: error is SyllabusFailure
               ? error

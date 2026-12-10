@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import '../../../app_lock/presentation/app_lock_settings_section.dart';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/shared/widgets/app_state_view.dart';
 import 'package:flutter_application_1/core/constants/app_colors.dart';
 import 'package:flutter_application_1/core/providers/locale_provider.dart';
 import 'package:flutter_application_1/features/auth/application/auth_controller.dart';
@@ -66,15 +67,16 @@ class StudentProfileScreen extends ConsumerWidget {
                             ),
                     ),
                   ),
-                  if (photoRequirement.hasError) ...[
-                    Text(l10n.studentUiCheckConnectionRetry),
-                    TextButton.icon(
-                      onPressed: () =>
+                  if (photoRequirement.hasError)
+                    AppStateView(
+                      icon: Icons.cloud_off_outlined,
+                      tone: AppStateTone.error,
+                      title: l10n.studentUiCheckConnectionRetry,
+                      onAction: () =>
                           ref.invalidate(profilePhotoRequirementProvider),
-                      icon: const Icon(Icons.refresh),
-                      label: Text(l10n.studentUiRetry),
+                      actionIcon: Icons.refresh,
+                      actionLabel: l10n.studentUiRetry,
                     ),
-                  ],
                   if (photoRequirement.value?.replacementRequired == true) ...[
                     const SizedBox(height: 12),
                     MaterialBanner(

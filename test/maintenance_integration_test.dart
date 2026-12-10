@@ -211,6 +211,10 @@ Future<void> _runtimeGate(WidgetTester tester) async {
 // A failed manual check must preserve a cold gate, with progress and no
 // invented ETA. Only an explicit open confirmation reveals navigation.
 Future<void> _coldGate(WidgetTester tester) async {
+  tester.view.devicePixelRatio = 1;
+  tester.view.physicalSize = const Size(640, 300);
+  addTearDown(tester.view.resetPhysicalSize);
+  addTearDown(tester.view.resetDevicePixelRatio);
   final adapter = _DelayedAdapter([
     config(active: true),
     const JsonReply(504, {}),
@@ -230,6 +234,8 @@ Future<void> _coldGate(WidgetTester tester) async {
   );
   expect(find.textContaining('Estimated end'), findsNothing);
   adapter.delay = const Duration(milliseconds: 250);
+  await tester.ensureVisible(find.text('Check availability'));
+  await tester.pumpAndSettle();
   await tester.tap(find.text('Check availability'));
   await tester.pump(Duration.zero);
   expect(find.text('Checking availability…'), findsOneWidget);
@@ -241,11 +247,16 @@ Future<void> _coldGate(WidgetTester tester) async {
     findsOneWidget,
   );
   expect(appNavigatorKey.currentState, isNull);
+  expect(tester.takeException(), isNull);
+  await tester.ensureVisible(find.text('Check availability'));
+  await tester.pumpAndSettle();
   await tester.tap(find.text('Check availability'));
   await tester.pumpAndSettle();
   expect(find.text('Maintenance in progress'), findsNothing);
   expect(appNavigatorKey.currentState, isNotNull);
   await tester.pumpWidget(const SizedBox.shrink());
+  tester.view.resetPhysicalSize();
+  tester.view.resetDevicePixelRatio();
 }
 
 // A future window stays dismissible while the route and time data stay usable.

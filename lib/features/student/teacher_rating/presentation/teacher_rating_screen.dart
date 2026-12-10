@@ -4,7 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../l10n/localization_extensions.dart';
 import '../../../../l10n/localized_formatters.dart';
+import '../../../../shared/widgets/app_state_view.dart';
 import '../application/teacher_rating_controller.dart';
+import '../domain/teacher_rating_repository.dart';
 import '../domain/teacher_ratings.dart';
 import 'teacher_rating_form.dart';
 import 'teacher_rating_widgets.dart';
@@ -29,21 +31,34 @@ class _TeacherRatingScreenState extends ConsumerState<TeacherRatingScreen> {
       context,
       title: l10n.teacherRatingTitle,
       onRefresh: refresh,
+      centerContent: ratings.asData?.value.round == null,
       children: ratings.when(
         skipLoadingOnRefresh: false,
-        loading: () => [ratingLoading(context)],
-        error: (error, _) => [
-          ratingSection(
-            context,
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(ratingErrorText(context, error)),
-                TextButton(onPressed: refresh, child: Text(l10n.retry)),
-              ],
+        loading: () => [ratingLoading(context, compact: false)],
+        error: (error, _) {
+          final kind = error is RatingFailure ? error.kind : null;
+          final gateway = kind == RatingFailureKind.gateway;
+          return [
+            AppStateView(
+              compact: false,
+              tone: gateway ? AppStateTone.neutral : AppStateTone.error,
+              icon: switch (kind) {
+                RatingFailureKind.gateway ||
+                RatingFailureKind.notStudent ||
+                RatingFailureKind.unauthorized => Icons.lock_outline,
+                RatingFailureKind.network => Icons.cloud_off_outlined,
+                _ => Icons.error_outline,
+              },
+              title: gateway
+                  ? l10n.teacherRatingUnavailable
+                  : ratingErrorText(context, error),
+              description: gateway ? l10n.teacherRatingGateway : null,
+              actionLabel: l10n.retry,
+              actionIcon: Icons.refresh,
+              onAction: refresh,
             ),
-          ),
-        ],
+          ];
+        },
         data: _content,
       ),
     );
@@ -55,23 +70,18 @@ class _TeacherRatingScreenState extends ConsumerState<TeacherRatingScreen> {
     if (round == null) {
       final next = ratings.next;
       return [
-        ratingSection(
-          context,
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(l10n.teacherRatingNoRound),
-              if (next != null) ...[
-                const SizedBox(height: 8),
-                Text(next.title, style: _heading(context)),
-                Text(
+        AppStateView(
+          compact: false,
+          icon: Icons.event_busy_outlined,
+          title: l10n.teacherRatingNoRound,
+          description: next?.title,
+          details: next == null
+              ? null
+              : Text(
                   l10n.teacherRatingOpensOn(
                     localizedDate(context, next.opensOn) ?? next.opensOn,
                   ),
                 ),
-              ],
-            ],
-          ),
         ),
       ];
     }
@@ -105,6 +115,19 @@ class _TeacherRatingScreenState extends ConsumerState<TeacherRatingScreen> {
           ],
         ),
       ),
+      if (ratings.total == 0)
+        AppStateView(
+          icon: Icons.inbox_outlined,
+          title: ratings.pairs.isEmpty
+              ? l10n.teacherRatingNoPairs
+              : l10n.teacherRatingNoAvailablePairs,
+        )
+      else if (ratings.rated == ratings.total)
+        AppStateView(
+          icon: Icons.check_circle_outline,
+          tone: AppStateTone.success,
+          title: l10n.teacherRatingAllSent,
+        ),
       if (ratings.pairs.isNotEmpty)
         Wrap(
           spacing: 8,
@@ -122,14 +145,12 @@ class _TeacherRatingScreenState extends ConsumerState<TeacherRatingScreen> {
               ),
           ],
         ),
-      if (visible.isEmpty)
-        ratingSection(
-          context,
-          Text(
-            ratings.pairs.isEmpty
-                ? l10n.teacherRatingNoPairs
-                : l10n.teacherRatingNoMatches,
-          ),
+      if (visible.isEmpty &&
+          ratings.pairs.isNotEmpty &&
+          !(ratings.total == 0 && _filter == RatingFilter.unrated))
+        AppStateView(
+          icon: Icons.search_off_outlined,
+          title: l10n.teacherRatingNoMatches,
         ),
       for (final pair in visible)
         ratingSection(

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/shared/widgets/app_state_view.dart';
 import 'package:flutter_application_1/shared/widgets/universal_app_bar.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -77,25 +78,14 @@ class _ProgramsScreenState extends ConsumerState<ProgramsScreen> {
         child: ref
             .watch(_pageProvider)
             .when(
-              loading: () => const Center(child: CircularProgressIndicator()),
-              error: (_, _) => Center(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.all(24),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(
-                        Icons.wifi_off_outlined,
-                        size: 40,
-                        color: AppColors.primary,
-                      ),
-                      const SizedBox(height: 16),
-                      const ApplicantServerErrorText(),
-                      const SizedBox(height: 16),
-                      FilledButton(onPressed: _refresh, child: Text(l.retry)),
-                    ],
-                  ),
-                ),
+              loading: () => const AppStateView.loading(compact: false),
+              error: (_, _) => AppStateView(
+                compact: false,
+                icon: Icons.cloud_off_outlined,
+                tone: AppStateTone.error,
+                title: applicantServerError(context),
+                actionLabel: l.retry,
+                onAction: _refresh,
               ),
               data: _content,
             ),
@@ -360,28 +350,14 @@ class _ProgramsScreenState extends ConsumerState<ProgramsScreen> {
                   ],
                   const SizedBox(height: 14),
                   if (items.isEmpty)
-                    StudentGlassCard(
-                      child: Padding(
-                        padding: const EdgeInsets.all(28),
-                        child: Column(
-                          children: [
-                            const Icon(
-                              Icons.search_off_rounded,
-                              size: 36,
-                              color: AppColors.primary,
-                            ),
-                            const SizedBox(height: 12),
-                            Text(l.catalogEmpty, textAlign: TextAlign.center),
-                            if (_query.isNotEmpty ||
-                                _level != 'all' ||
-                                _exam != null)
-                              TextButton(
-                                onPressed: _reset,
-                                child: Text(l.catalogReset),
-                              ),
-                          ],
-                        ),
-                      ),
+                    AppStateView(
+                      icon: Icons.search_off,
+                      title: l.catalogEmpty,
+                      actionLabel:
+                          _query.isNotEmpty || _level != 'all' || _exam != null
+                          ? l.catalogReset
+                          : null,
+                      onAction: _reset,
                     ),
                   for (final program in items) ...[
                     _ProgramCard(program: program),

@@ -5,6 +5,7 @@ import '../../../shared/widgets/global_settings_button.dart';
 import '../../../shared/widgets/quick_settings_sheet.dart';
 
 import 'package:flutter_application_1/shared/widgets/universal_app_bar.dart';
+import 'package:flutter_application_1/shared/widgets/app_state_view.dart';
 import 'package:flutter_application_1/app/app_navigator_observer.dart';
 import 'package:flutter_application_1/features/admissions/account/presentation/applicant_entry.dart';
 import 'package:flutter_application_1/features/auth/application/auth_controller.dart';
@@ -198,44 +199,33 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     child:
                         authState.status == AuthStatus.checkingSession ||
                             authState.status == AuthStatus.syncingProfile
-                        ? Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const CircularProgressIndicator(),
-                              const SizedBox(height: 16),
-                              Text(
-                                authState.status == AuthStatus.syncingProfile
-                                    ? l10n.authProfileSyncing
-                                    : l10n.authCheckingSession,
-                              ),
-                            ],
+                        ? AppStateView.loading(
+                            compact: false,
+                            title: authState.status == AuthStatus.syncingProfile
+                                ? l10n.authProfileSyncing
+                                : l10n.authCheckingSession,
                           )
                         : profileSyncFailed
-                        ? Column(
-                            mainAxisSize: MainAxisSize.min,
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              const Icon(Icons.sync_problem_outlined, size: 64),
-                              const SizedBox(height: 16),
-                              Text(
-                                l10n.authProfileSyncUnavailable,
-                                textAlign: TextAlign.center,
-                              ),
-                              if (authState.retryAt case final until?)
-                                _retryNotice(until),
-                              const SizedBox(height: 24),
-                              FilledButton(
-                                key: const Key('auth-profile-sync-retry'),
-                                onPressed: waiting ? null : _retryProfileSync,
-                                child: Text(l10n.retry),
-                              ),
-                              const SizedBox(height: 8),
-                              TextButton(
-                                key: const Key('auth-profile-sync-cancel'),
-                                onPressed: _cancelProfileSync,
-                                child: Text(l10n.authCancelLogin),
-                              ),
-                            ],
+                        ? AppStateView(
+                            compact: false,
+                            icon: Icons.sync_problem_outlined,
+                            tone: AppStateTone.error,
+                            title: l10n.authProfileSyncUnavailable,
+                            actionKey: const Key('auth-profile-sync-retry'),
+                            onAction: waiting ? null : _retryProfileSync,
+                            actionLabel: l10n.retry,
+                            details: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                if (authState.retryAt case final until?)
+                                  _retryNotice(until),
+                                TextButton(
+                                  key: const Key('auth-profile-sync-cancel'),
+                                  onPressed: _cancelProfileSync,
+                                  child: Text(l10n.authCancelLogin),
+                                ),
+                              ],
+                            ),
                           )
                         : Form(
                             key: _formKey,
@@ -398,67 +388,49 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final signInRequired =
         auth.message == AuthMessage.recoveryRequired ||
         auth.message == AuthMessage.loginUncertain;
-    final offline = auth.message == AuthMessage.connection;
+    final connection = auth.message == AuthMessage.connection;
     final waiting = auth.retryAt?.isAfter(DateTime.now().toUtc()) == true;
     return Scaffold(
       appBar: UniversalAppBar(title: Text(l10n.studentUiLoginTitle)),
       body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 420),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (checking)
-                    const CircularProgressIndicator()
-                  else
-                    Icon(
-                      offline ? Icons.wifi_off_outlined : Icons.sync_problem,
-                      size: 40,
-                      color: Theme.of(context).colorScheme.primary,
-                    ),
-                  const SizedBox(height: 16),
-                  Text(
-                    checking
-                        ? l10n.authSessionChecking
-                        : offline
-                        ? l10n.authSessionOffline
-                        : l10n.authSessionCheckUnavailable,
-                    textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.titleLarge,
-                  ),
-                  if (!checking) ...[
-                    const SizedBox(height: 8),
-                    Text(
-                      offline
-                          ? l10n.authSessionOfflineDescription
-                          : _errorText(auth.message),
-                      textAlign: TextAlign.center,
-                    ),
-                    if (auth.retryAt case final until?) _retryNotice(until),
-                    const SizedBox(height: 16),
-                    FilledButton(
-                      onPressed: waiting
-                          ? null
-                          : signInRequired
-                          ? () => setState(
-                              () => _showPasswordAfterRecovery = true,
-                            )
-                          : _retrySession,
-                      child: Text(
-                        signInRequired
-                            ? l10n.studentUiSignIn
-                            : l10n.studentUiRetrySessionCheck,
-                      ),
-                    ),
-                  ],
-                ],
+        child: checking
+            ? AppStateView.loading(
+                compact: false,
+                title: l10n.authSessionChecking,
+              )
+            : AppStateView(
+                compact: false,
+                icon: switch (auth.message) {
+                  AuthMessage.connection ||
+                  AuthMessage.server => Icons.cloud_off_outlined,
+                  AuthMessage.recoveryRequired ||
+                  AuthMessage.loginUncertain ||
+                  AuthMessage.sessionExpired => Icons.lock_outline,
+                  _ => Icons.sync_problem_outlined,
+                },
+                tone: AppStateTone.error,
+                title: switch (auth.message) {
+                  AuthMessage.connection => l10n.studentUiLoginConnection,
+                  AuthMessage.server => l10n.studentUiLoginServer,
+                  _ => l10n.authSessionCheckUnavailable,
+                },
+                description: connection
+                    ? l10n.authSessionOfflineDescription
+                    : auth.message == AuthMessage.server
+                    ? l10n.authSessionCheckUnavailable
+                    : _errorText(auth.message),
+                actionLabel: signInRequired
+                    ? l10n.studentUiSignIn
+                    : l10n.studentUiRetrySessionCheck,
+                onAction: waiting
+                    ? null
+                    : signInRequired
+                    ? () => setState(() => _showPasswordAfterRecovery = true)
+                    : _retrySession,
+                details: auth.retryAt == null
+                    ? null
+                    : _retryNotice(auth.retryAt!),
               ),
-            ),
-          ),
-        ),
       ),
     );
   }

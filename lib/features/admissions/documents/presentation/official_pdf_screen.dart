@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/shared/widgets/app_state_view.dart';
 import 'package:flutter_application_1/shared/widgets/universal_app_bar.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -59,55 +60,25 @@ class _OfficialPdfScreenState extends ConsumerState<OfficialPdfScreen> {
         future: _validation,
         builder: (context, snapshot) {
           if (snapshot.connectionState != ConnectionState.done) {
-            return const Center(child: CircularProgressIndicator());
+            return const AppStateView.loading(compact: false);
           }
-          if (snapshot.hasError) {
-            return _message(
-              l10n.documentsPdfError,
-              Wrap(
-                alignment: WrapAlignment.center,
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  FilledButton.icon(
-                    onPressed: () => setState(() => _validation = _validate()),
-                    icon: const Icon(Icons.refresh),
-                    label: Text(l10n.retry),
-                  ),
-                  OutlinedButton.icon(
-                    onPressed: () => launchUrl(
-                      widget.url,
-                      mode: LaunchMode.externalApplication,
-                    ),
-                    icon: const Icon(Icons.public),
-                    label: Text(l10n.documentsOpenBrowser),
-                  ),
-                ],
-              ),
-            );
-          }
-          return _message(
-            l10n.documentsPdfReady,
-            Wrap(
-              alignment: WrapAlignment.center,
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                FilledButton.icon(
-                  onPressed: () =>
+          final failed = snapshot.hasError;
+          return AppStateView(
+            compact: false,
+            icon: failed ? Icons.error_outline : Icons.picture_as_pdf_outlined,
+            tone: failed ? AppStateTone.error : AppStateTone.success,
+            title: failed ? l10n.documentsPdfError : l10n.documentsPdfReady,
+            actionIcon: failed ? Icons.refresh : Icons.open_in_new,
+            actionLabel: failed ? l10n.retry : l10n.documentsViewInApp,
+            onAction: failed
+                ? () => setState(() => _validation = _validate())
+                : () =>
                       launchUrl(widget.url, mode: LaunchMode.inAppBrowserView),
-                  icon: const Icon(Icons.open_in_new),
-                  label: Text(l10n.documentsViewInApp),
-                ),
-                OutlinedButton.icon(
-                  onPressed: () => launchUrl(
-                    widget.url,
-                    mode: LaunchMode.externalApplication,
-                  ),
-                  icon: const Icon(Icons.public),
-                  label: Text(l10n.documentsOpenBrowser),
-                ),
-              ],
+            details: OutlinedButton.icon(
+              onPressed: () =>
+                  launchUrl(widget.url, mode: LaunchMode.externalApplication),
+              icon: const Icon(Icons.public),
+              label: Text(l10n.documentsOpenBrowser),
             ),
           );
         },
@@ -115,18 +86,4 @@ class _OfficialPdfScreenState extends ConsumerState<OfficialPdfScreen> {
     );
   }
 
-  Widget _message(String text, Widget action) => Center(
-    child: SingleChildScrollView(
-      padding: const EdgeInsets.all(32),
-      child: Column(
-        children: [
-          const Icon(Icons.picture_as_pdf_outlined, size: 64),
-          const SizedBox(height: 16),
-          Text(text, textAlign: TextAlign.center),
-          const SizedBox(height: 20),
-          action,
-        ],
-      ),
-    ),
-  );
 }

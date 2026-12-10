@@ -1,23 +1,10 @@
 part of '../schedule_screen.dart';
 
-const _scheduleEmptyText = Color(0xFF68778C);
-
 class _LoadingView extends StatelessWidget {
   const _LoadingView({super.key});
   @override
-  Widget build(BuildContext context) => ColoredBox(
-    color: AppColors.background,
-    child: Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const CircularProgressIndicator(color: AppColors.primary),
-          const SizedBox(height: 16),
-          Text(context.l10n.scheduleLoading),
-        ],
-      ),
-    ),
-  );
+  Widget build(BuildContext context) =>
+      AppStateView.loading(title: context.l10n.scheduleLoading, compact: false);
 }
 
 class _InlineNotice extends StatelessWidget {
@@ -61,37 +48,12 @@ class _EmptyState extends StatelessWidget {
   final String title;
   final String message;
   @override
-  Widget build(BuildContext context) => Center(
-    child: Padding(
-      padding: const EdgeInsets.all(32),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 72,
-            height: 72,
-            decoration: const BoxDecoration(
-              color: AppColors.primaryContainer,
-              shape: BoxShape.circle,
-            ),
-            child: Icon(icon, size: 34, color: AppColors.primary),
-          ),
-          const SizedBox(height: 18),
-          Text(
-            title,
-            style: Theme.of(context).textTheme.titleLarge
-                ?.copyWith(fontWeight: FontWeight.w700),
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: 6),
-          Text(
-            message,
-            style: const TextStyle(color: _scheduleEmptyText),
-            textAlign: TextAlign.center,
-          ),
-        ],
-      ),
-    ),
+  Widget build(BuildContext context) => AppStateView(
+    compact: false,
+    scrollable: false,
+    icon: icon,
+    title: title,
+    description: message,
   );
 }
 
@@ -107,63 +69,33 @@ class _ErrorView extends StatelessWidget {
   Widget build(BuildContext context) {
     final forbidden = statusCode == 403;
     final badRequest = statusCode == 400;
+    final unavailable = (statusCode ?? 0) >= 500;
     final l10n = context.l10n;
-    return ColoredBox(
-      color: AppColors.background,
-      child: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(32),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 80,
-                height: 80,
-                decoration: const BoxDecoration(
-                  color: AppColors.primaryContainer,
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(
-                  forbidden
-                      ? Icons.lock_outline
-                      : badRequest
-                      ? Icons.event_busy_outlined
-                      : Icons.cloud_off_outlined,
-                  size: 38,
-                  color: AppColors.primary,
-                ),
-              ),
-              const SizedBox(height: 20),
-              Text(
-                forbidden
-                    ? l10n.studentUiScheduleForbidden
-                    : badRequest
-                    ? l10n.studentUiWeekUnavailable
-                    : l10n.studentUiScheduleLoadFailed,
-                style: Theme.of(context).textTheme.titleLarge
-                    ?.copyWith(fontWeight: FontWeight.w700),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 8),
-              Text(
-                forbidden
-                    ? l10n.studentUiScheduleHttpForbidden
-                    : badRequest
-                    ? l10n.studentUiScheduleHttpInvalid
-                    : l10n.studentUiCheckConnectionRetry,
-                textAlign: TextAlign.center,
-                style: const TextStyle(color: _scheduleEmptyText),
-              ),
-              const SizedBox(height: 20),
-              FilledButton.icon(
-                onPressed: onRetry,
-                icon: const Icon(Icons.refresh),
-                label: Text(l10n.studentUiRetry),
-              ),
-            ],
-          ),
-        ),
-      ),
+    return AppStateView(
+      compact: false,
+      tone: AppStateTone.error,
+      icon: forbidden
+          ? Icons.lock_outline
+          : badRequest
+          ? Icons.event_busy_outlined
+          : Icons.cloud_off_outlined,
+      title: forbidden
+          ? l10n.studentUiScheduleForbidden
+          : badRequest
+          ? l10n.studentUiWeekUnavailable
+          : unavailable
+          ? l10n.studentUiServerUnavailable
+          : l10n.studentUiScheduleLoadFailed,
+      description: forbidden
+          ? l10n.studentUiScheduleHttpForbidden
+          : badRequest
+          ? l10n.studentUiScheduleHttpInvalid
+          : unavailable
+          ? null
+          : l10n.studentUiCheckConnectionRetry,
+      actionLabel: l10n.studentUiRetry,
+      actionIcon: Icons.refresh,
+      onAction: onRetry,
     );
   }
 }

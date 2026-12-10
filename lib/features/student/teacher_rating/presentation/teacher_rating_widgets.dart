@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../l10n/localization_extensions.dart';
+import '../../../../shared/widgets/app_state_view.dart';
 import '../../../../shared/widgets/floating_glass_dock.dart';
 import '../../../../shared/widgets/student_glass_card.dart';
 import '../../../../shared/widgets/universal_app_bar.dart';
@@ -12,30 +13,55 @@ Widget ratingPage(
   required String title,
   required List<Widget> children,
   Future<void> Function()? onRefresh,
+  bool centerContent = false,
 }) {
   final dark = Theme.of(context).brightness == Brightness.dark;
-  final scroll = ListView(
-    physics: const AlwaysScrollableScrollPhysics(),
-    padding: EdgeInsets.fromLTRB(
-      16,
-      12,
-      16,
-      FloatingGlassDock.clearance(context),
-    ),
-    children: [
-      for (final child in children)
-        Padding(
-          padding: const EdgeInsets.only(bottom: 8),
-          child: Align(
-            alignment: Alignment.topCenter,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 640),
-              child: SizedBox(width: double.infinity, child: child),
-            ),
+  final Widget scroll = centerContent
+      ? LayoutBuilder(
+          builder: (context, constraints) {
+            final clearance = FloatingGlassDock.clearance(context);
+            return SingleChildScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: EdgeInsets.only(bottom: clearance),
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  minHeight: (constraints.maxHeight - clearance).clamp(
+                    0.0,
+                    double.infinity,
+                  ),
+                ),
+                child: Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: children,
+                  ),
+                ),
+              ),
+            );
+          },
+        )
+      : ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: EdgeInsets.fromLTRB(
+            16,
+            12,
+            16,
+            FloatingGlassDock.clearance(context),
           ),
-        ),
-    ],
-  );
+          children: [
+            for (final child in children)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Align(
+                  alignment: Alignment.topCenter,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 640),
+                    child: SizedBox(width: double.infinity, child: child),
+                  ),
+                ),
+              ),
+          ],
+        );
   return Scaffold(
     backgroundColor: dark
         ? Theme.of(context).colorScheme.surface
@@ -69,14 +95,11 @@ Widget ratingSection(BuildContext context, Widget child) {
   );
 }
 
-Widget ratingLoading(BuildContext context) => Padding(
-  padding: const EdgeInsets.all(20),
-  child: Center(
-    child: CircularProgressIndicator(
-      semanticsLabel: context.l10n.teacherRatingLoading,
-    ),
-  ),
-);
+Widget ratingLoading(BuildContext context, {bool compact = true}) =>
+    AppStateView.loading(
+      title: context.l10n.teacherRatingLoading,
+      compact: compact,
+    );
 
 String ratingErrorText(BuildContext context, Object error) {
   final l10n = context.l10n;

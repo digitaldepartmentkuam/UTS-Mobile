@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/providers/api_providers.dart';
 import '../../../../l10n/localization_extensions.dart';
+import '../../../../shared/widgets/app_state_view.dart';
 import '../application/teacher_rating_controller.dart';
 import '../domain/teacher_rating_repository.dart';
 import '../domain/teacher_ratings.dart';
@@ -113,31 +114,35 @@ class _TeacherRatingFormState extends ConsumerState<TeacherRatingForm> {
             ),
           ),
         if (failure != null && sameSession)
-          ratingSection(context, Text(ratingErrorText(context, failure))),
+          AppStateView(
+            icon: Icons.error_outline,
+            tone: AppStateTone.error,
+            title: ratingErrorText(context, failure),
+          ),
         if (!sameSession)
-          ratingSection(context, Text(l10n.profileSessionEnded))
+          AppStateView(
+            icon: Icons.lock_outline,
+            title: l10n.profileSessionEnded,
+          )
         else if (current.isLoading)
           ratingLoading(context)
         else if (current.hasError)
-          ratingSection(
-            context,
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(ratingErrorText(context, current.error!)),
-                TextButton(
-                  onPressed: _saving
-                      ? null
-                      : ref.read(teacherRatingsProvider.notifier).refresh,
-                  child: Text(l10n.retry),
-                ),
-              ],
-            ),
+          AppStateView(
+            icon: Icons.error_outline,
+            tone: AppStateTone.error,
+            title: ratingErrorText(context, current.error!),
+            actionLabel: l10n.retry,
+            onAction: _saving
+                ? null
+                : ref.read(teacherRatingsProvider.notifier).refresh,
           )
         else if (pair?.canRate != true ||
             ratings == null ||
             ratings.criteria.isEmpty)
-          ratingSection(context, Text(l10n.teacherRatingUnavailable))
+          AppStateView(
+            icon: Icons.lock_outline,
+            title: l10n.teacherRatingUnavailable,
+          )
         else ...[
           for (final criterion in ratings.criteria)
             ratingSection(context, _criterion(criterion)),

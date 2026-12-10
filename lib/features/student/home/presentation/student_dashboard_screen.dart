@@ -7,6 +7,7 @@ import '../application/upcoming_sessions.dart';
 import '../../academic_calendar/presentation/academic_calendar_screen.dart';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/shared/widgets/app_state_view.dart';
 import 'package:flutter_application_1/core/constants/app_colors.dart';
 import 'package:flutter_application_1/features/student/schedule/application/schedule_controller.dart';
 import 'package:flutter_application_1/features/student/schedule/application/schedule_references_controller.dart';
@@ -145,16 +146,16 @@ class StudentDashboardScreen extends ConsumerWidget {
                 ),
               ),
               schedule.when(
-                loading: () => const SliverToBoxAdapter(
-                  child: Padding(
-                    padding: EdgeInsets.all(32),
-                    child: Center(child: CircularProgressIndicator()),
-                  ),
+                loading: () => SliverToBoxAdapter(
+                  child: AppStateView.loading(title: l10n.scheduleLoading),
                 ),
                 error: (_, _) => SliverToBoxAdapter(
-                  child: _Message(
-                    text: l10n.studentScheduleUnavailable,
-                    onRetry: () {
+                  child: AppStateView(
+                    icon: Icons.cloud_off_outlined,
+                    tone: AppStateTone.error,
+                    title: l10n.studentScheduleUnavailable,
+                    actionLabel: l10n.studentUiRetry,
+                    onAction: () {
                       ref.invalidate(currentScheduleProvider);
                       final refs = ref.read(scheduleReferencesProvider);
                       if (refs.hasError ||
@@ -169,7 +170,10 @@ class StudentDashboardScreen extends ConsumerWidget {
                   final upcoming = upcomingSessions(data.sessions, now);
                   if (upcoming.isEmpty) {
                     return SliverToBoxAdapter(
-                      child: _Message(text: l10n.studentNoUpcomingLessons),
+                      child: AppStateView(
+                        icon: Icons.event_busy_outlined,
+                        title: l10n.studentNoUpcomingLessons,
+                      ),
                     );
                   }
                   final groups = groupSessionsByServerDates(
@@ -259,36 +263,4 @@ class _UpcomingDate extends StatelessWidget {
       ),
     );
   }
-}
-
-class _Message extends StatelessWidget {
-  const _Message({required this.text, this.onRetry});
-  final String text;
-  final VoidCallback? onRetry;
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.all(32),
-    child: Column(
-      children: [
-        const Icon(
-          Icons.event_available_outlined,
-          size: 44,
-          color: AppColors.primary,
-        ),
-        const SizedBox(height: 12),
-        Text(
-          text,
-          textAlign: TextAlign.center,
-          style: const TextStyle(color: AppColors.text),
-        ),
-        if (onRetry != null) ...[
-          const SizedBox(height: 8),
-          TextButton(
-            onPressed: onRetry,
-            child: Text(context.l10n.studentUiRetry),
-          ),
-        ],
-      ],
-    ),
-  );
 }
