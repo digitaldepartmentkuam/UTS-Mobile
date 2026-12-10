@@ -1,9 +1,5 @@
 part of '../syllabus_details_screen.dart';
 
-const _documentHeaderShadow = Color(0x241F6E77);
-const _syllabusHeaderCaption = Color(0xCFF7FBFC);
-const _headerSecondaryText = Color(0xE6F7FBFC);
-
 class _DocumentHeader extends StatelessWidget {
   const _DocumentHeader({
     required this.subject,
@@ -23,12 +19,15 @@ class _DocumentHeader extends StatelessWidget {
         .join(', ');
     final semesters =
         view.planEntries
-            .map((entry) => entry.semester)
+            .map((entry) => entry.semester?.trim())
             .whereType<String>()
+            .where((value) => value.isNotEmpty)
             .toSet()
             .toList()
           ..sort(_compareSemesters);
-    final semesterLabel = semesters.isEmpty ? null : semesters.join(', ');
+    final semesterLabel = semesters.isEmpty
+        ? null
+        : semesters.map((value) => studentTermName(context, value)).join(', ');
     final credits = syllabus.credits;
     final version = syllabus.version;
     final l10n = context.l10n;
@@ -40,7 +39,7 @@ class _DocumentHeader extends StatelessWidget {
         borderRadius: BorderRadius.circular(24),
         boxShadow: const [
           BoxShadow(
-            color: _documentHeaderShadow,
+            color: AppColors.shadow,
             blurRadius: 24,
             offset: Offset(0, 10),
           ),
@@ -52,7 +51,7 @@ class _DocumentHeader extends StatelessWidget {
           Text(
             l10n.studentUiSyllabusHeading,
             style: TextStyle(
-              color: _syllabusHeaderCaption,
+              color: AppColors.onPrimarySecondary,
               fontSize: 11,
               fontWeight: FontWeight.w800,
               letterSpacing: 1.2,
@@ -86,7 +85,7 @@ class _DocumentHeader extends StatelessWidget {
             Text(
               authors,
               style: const TextStyle(
-                color: _headerSecondaryText,
+                color: AppColors.onPrimarySecondary,
                 fontSize: 13,
                 height: 1.4,
               ),

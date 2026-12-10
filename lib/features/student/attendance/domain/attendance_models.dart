@@ -2,7 +2,8 @@
 const attendancePinLength = 4;
 final _attendancePinDigits = RegExp(r'^[0-9]+$');
 
-bool isValidAttendancePin(String code) => code.length == attendancePinLength && _attendancePinDigits.hasMatch(code);
+bool isValidAttendancePin(String code) =>
+    code.length == attendancePinLength && _attendancePinDigits.hasMatch(code);
 
 /// Check-in API codes differ from AttendanceRecordStatus (summary/history).
 enum AttendanceCheckinStatus {
@@ -173,7 +174,48 @@ class AttendanceQrPayload {
     required String expectedSessionId,
   }) {
     final uri = Uri.tryParse(raw);
-    if (uri == null || !uri.hasScheme || uri.userInfo.isNotEmpty) return null;
+    if (uri == null) return null;
+    return _parse(uri, trustedOrigin, expectedSessionId);
+  }
+
+  /// The external entry has no selected lesson. The server still checks
+  /// that the token is live and belongs to the lesson.
+  static AttendanceQrPayload? parseAppLink(
+    Uri uri, {
+    required Uri trustedOrigin,
+  }) {
+    if (uri.scheme != 'https' || uri.hasFragment || uri.path != '/checkin') {
+      return null;
+    }
+    try {
+      final params = uri.queryParametersAll;
+      if (params.length != 2 ||
+          params['s']?.length != 1 ||
+          params['t']?.length != 1) {
+        return null;
+      }
+      final payload = _parse(uri, trustedOrigin, null);
+      if (payload == null ||
+          payload.token.length != 16 ||
+          !_qrTokenPattern.hasMatch(payload.token)) {
+        return null;
+      }
+      return payload;
+    } on FormatException {
+      return null;
+    } on ArgumentError {
+      return null;
+    }
+  }
+
+  static final _qrTokenPattern = RegExp(r'^[A-Za-z0-9_-]{16}$');
+
+  static AttendanceQrPayload? _parse(
+    Uri uri,
+    Uri trustedOrigin,
+    String? expectedSessionId,
+  ) {
+    if (!uri.hasScheme || uri.userInfo.isNotEmpty) return null;
     final sameOrigin =
         uri.scheme == trustedOrigin.scheme &&
         uri.host == trustedOrigin.host &&
@@ -182,12 +224,15 @@ class AttendanceQrPayload {
     final token = uri.queryParameters['t'];
     if (!sameOrigin ||
         uri.path != '/checkin' ||
-        session != expectedSessionId ||
+        session == null ||
+        (expectedSessionId == null
+            ? session.trim().isEmpty
+            : session != expectedSessionId) ||
         token == null ||
         token.isEmpty) {
       return null;
     }
-    return AttendanceQrPayload(sessionIdEnc: session!, token: token);
+    return AttendanceQrPayload(sessionIdEnc: session, token: token);
   }
 }
 

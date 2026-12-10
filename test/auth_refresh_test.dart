@@ -1,14 +1,18 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
+import 'package:dio/io.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_application_1/core/network/api_client.dart';
 import 'package:flutter_application_1/core/network/session_coordinator.dart';
 import 'package:flutter_application_1/core/network/token_store.dart';
+import 'package:flutter_application_1/features/student/profile/data/api_profile_photo_repository.dart';
+import 'package:flutter_application_1/features/student/profile/domain/profile_photo.dart';
 
 const _body = {
   'success': true,
@@ -47,6 +51,25 @@ class _Adapter implements HttpClientAdapter {
   void close({bool force = false}) {}
 }
 
+class _OfflineHttpClient implements HttpClient {
+  int opens = 0;
+
+  @override
+  Future<HttpClientRequest> openUrl(String method, Uri url) async {
+    opens++;
+    throw const SocketException('synthetic DNS failure');
+  }
+
+  @override
+  set connectionTimeout(Duration? _) {}
+
+  @override
+  void close({bool force = false}) {}
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
 class _RefreshContractAdapter extends _Adapter {
   _RefreshContractAdapter() : super((_, _) => _response(200, _body));
 
@@ -64,6 +87,29 @@ class _RefreshContractAdapter extends _Adapter {
     return super.fetch(options, stream, cancel);
   }
 }
+
+class _MultipartAdapter extends _Adapter {
+  _MultipartAdapter(super.reply);
+
+  final bodies = <List<int>>[];
+
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? stream,
+    Future<void>? cancel,
+  ) async {
+    expect((options.data as FormData).isFinalized, isTrue);
+    bodies.add(await stream!.expand((chunk) => chunk).toList());
+    return super.fetch(options, stream, cancel);
+  }
+}
+
+ProfilePhotoFile _photo() => ProfilePhotoFile(
+  bytes: Uint8List.fromList([0xff, 0xd8, 0xff, 0x41, 0x42]),
+  fileName: 'avatar.jpg',
+  mimeType: 'image/jpeg',
+);
 
 class _FailingStore extends MemoryTokenStore {
   bool failRead = false;
@@ -83,6 +129,20 @@ class _FailingStore extends MemoryTokenStore {
     }
     if ((failCommit && value.refreshToken == 'refresh-new') || failJournal) {
       throw StateError('storage unavailable');
+    }
+    await super.writeRecord(value);
+  }
+}
+
+class _JournalGateStore extends MemoryTokenStore {
+  final journaling = Completer<void>();
+  final finishWrite = Completer<void>();
+
+  @override
+  Future<void> writeRecord(TokenRecord value) async {
+    if (value.pendingSince != null && !journaling.isCompleted) {
+      journaling.complete();
+      await finishWrite.future;
     }
     await super.writeRecord(value);
   }
@@ -137,6 +197,480 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     SecureTokenStore.debugResetProcessBarrier();
   });
+
+  for (final downtime in [
+    const Duration(minutes: 1),
+    const Duration(hours: 1),
+    const Duration(hours: 24),
+  ]) {
+    test('pre-send failure permits a fresh rotation after $downtime', () async {
+      var now = DateTime.utc(2026, 12, 10);
+      final store = MemoryTokenStore();
+      await store.writeRecord(
+        TokenRecord(
+          refreshToken: 'old',
+          refreshExpiresAt: now.add(const Duration(days: 30)),
+        ),
+      );
+      final http = _OfflineHttpClient();
+      final transport = Dio(BaseOptions(baseUrl: 'https://example.invalid'))
+        ..httpClientAdapter = IOHttpClientAdapter(createHttpClient: () => http);
+      final client = ApiClient(
+        tokenStore: store,
+        coordinator: SessionCoordinator(),
+        refreshDio: transport,
+        repeatWindow: Duration.zero,
+        now: () => now,
+      );
+      addTearDown(client.dispose);
+      expect(
+        (await client.restoreAccessToken()).status,
+        RefreshStatus.temporary,
+      );
+      expect(http.opens, 1);
+      expect((await store.readRecord())!.pendingSince, isNull);
+      expect(await store.readRefreshToken(), 'old');
+
+      now = now.add(downtime);
+      final online = _Adapter((_, _) => _response(200, _body));
+      transport.httpClientAdapter = online;
+      expect((await client.restoreAccessToken()).isSuccess, isTrue);
+      expect(online.requests, hasLength(1));
+      expect(await store.readRefreshToken(), 'refresh-new');
+    });
+  }
+
+  test('pre-send failure restores the earlier uncertain attempt', () async {
+    final now = DateTime.utc(2026, 12, 10);
+    final since = now.subtract(const Duration(seconds: 15));
+    final store = MemoryTokenStore();
+    await store.writeRecord(
+      TokenRecord(refreshToken: 'old', pendingSince: since),
+    );
+    final http = _OfflineHttpClient();
+    final transport = Dio(BaseOptions(baseUrl: 'https://example.invalid'))
+      ..httpClientAdapter = IOHttpClientAdapter(createHttpClient: () => http);
+    final client = ApiClient(
+      tokenStore: store,
+      coordinator: SessionCoordinator(),
+      refreshDio: transport,
+      repeatWindow: const Duration(minutes: 1),
+      now: () => now,
+    );
+    addTearDown(client.dispose);
+    expect((await client.refreshAccessToken()).status, RefreshStatus.temporary);
+    final journal = (await store.readRecord())!;
+    expect(journal.pendingSince, since);
+    expect(journal.recoveryAttempted, isFalse);
+    expect(http.opens, 1);
+  });
+
+  test(
+    'an ambiguous connection error preserves the journal and defers retry',
+    () async {
+      final store = MemoryTokenStore();
+      await store.writeRefreshToken('old');
+      final adapter = _Adapter((request, call) {
+        if (call == 1) {
+          throw DioException.connectionError(
+            requestOptions: request,
+            reason: 'synthetic disconnect',
+            error: const HttpException('response interrupted'),
+          );
+        }
+        return _response(200, _body);
+      });
+      final client = _client(store, adapter);
+      expect(
+        (await client.refreshAccessToken()).status,
+        RefreshStatus.temporary,
+      );
+      expect(adapter.requests, hasLength(1));
+      expect((await store.readRecord())!.pendingSince, isNotNull);
+      expect((await store.readRecord())!.recoveryAttempted, isFalse);
+      expect((await client.refreshAccessToken()).isSuccess, isTrue);
+      expect(adapter.requests, hasLength(2));
+    },
+  );
+
+  for (final status in [502, 503, 504]) {
+    test(
+      'gateway $status leaves an uncertain journal after connectivity returns',
+      () async {
+        final store = MemoryTokenStore();
+        await store.writeRefreshToken('old');
+        final adapter = _Adapter(
+          (_, call) =>
+              call == 1 ? _response(status, {}) : _response(200, _body),
+        );
+        final client = _client(store, adapter, repeat: Duration.zero);
+        expect(
+          (await client.refreshAccessToken()).status,
+          RefreshStatus.recoveryRequired,
+        );
+        expect(
+          (await client.restoreAccessToken()).status,
+          RefreshStatus.recoveryRequired,
+        );
+        expect(adapter.requests, hasLength(1));
+        expect((await store.readRecord())!.pendingSince, isNotNull);
+      },
+    );
+  }
+
+  test(
+    'contractual 503 on recovery retains the preceding pending journal',
+    () async {
+      final store = MemoryTokenStore();
+      final since = DateTime.now().toUtc();
+      await store.writeRecord(
+        TokenRecord(refreshToken: 'old', pendingSince: since),
+      );
+      final adapter = _Adapter(
+        (_, _) => _response(503, {
+          'details': {'code': 'mobile_signin_unavailable'},
+        }),
+      );
+      final client = _client(store, adapter);
+      expect(
+        (await client.refreshAccessToken()).status,
+        RefreshStatus.temporary,
+      );
+      final journal = (await store.readRecord())!;
+      expect(journal.pendingSince, since);
+      expect(journal.recoveryAttempted, isTrue);
+      expect(adapter.requests, hasLength(1));
+    },
+  );
+
+  test('uncoded refresh 401 retains the rotation journal', () async {
+    final store = MemoryTokenStore();
+    await store.writeRefreshToken('old');
+    final coordinator = SessionCoordinator();
+    addTearDown(coordinator.dispose);
+    final events = <SessionExpiredEvent>[];
+    addTearDown(coordinator.expiredSessions.listen(events.add).cancel);
+    final client = _client(
+      store,
+      _Adapter((_, _) => _response(401, {})),
+      coordinator: coordinator,
+      repeat: Duration.zero,
+    );
+    expect(
+      (await client.refreshAccessToken()).status,
+      RefreshStatus.unconfirmedUnauthorized,
+    );
+    expect(await store.readRefreshToken(), 'old');
+    expect((await store.readRecord())!.pendingSince, isNotNull);
+    expect(events, isEmpty);
+  });
+
+  test(
+    'terminal refusal for an old refresh adopts the newer stored pair',
+    () async {
+      final store = MemoryTokenStore();
+      await store.writeRefreshToken('old');
+      final coordinator = SessionCoordinator();
+      addTearDown(coordinator.dispose);
+      final events = <SessionExpiredEvent>[];
+      addTearDown(coordinator.expiredSessions.listen(events.add).cancel);
+      final started = Completer<void>();
+      final reply = Completer<ResponseBody>();
+      final adapter = _Adapter((_, _) {
+        started.complete();
+        return reply.future;
+      });
+      final client = _client(store, adapter, coordinator: coordinator);
+      final refreshing = client.refreshAccessToken();
+      await started.future;
+      await store.writeRecord(TokenRecord.fromResponse(_body).atVersion(2));
+      reply.complete(
+        _response(401, {
+          'details': {'code': 'refresh_invalid'},
+        }),
+      );
+      expect((await refreshing).isSuccess, isTrue);
+      expect(await store.readRefreshToken(), 'refresh-new');
+      expect(events, isEmpty);
+    },
+  );
+
+  test(
+    'protected 401 uses a newer stored pair without another rotation',
+    () async {
+      final store = MemoryTokenStore();
+      final client = _client(
+        store,
+        _Adapter((_, _) => throw StateError('unexpected refresh')),
+      );
+      final old = TokenRecord(
+        accessToken: 'old-access',
+        refreshToken: 'old-refresh',
+        accessExpiresAt: DateTime.utc(2099),
+        refreshExpiresAt: DateTime.utc(2099),
+      );
+      await store.writeRecord(old);
+      expect((await client.restoreAccessToken()).isSuccess, isTrue);
+      final adapter = _Adapter((request, call) async {
+        if (call == 1) {
+          await store.writeRecord(TokenRecord.fromResponse(_body).atVersion(1));
+          return _response(401, {});
+        }
+        return _response(200, {});
+      });
+      client.dio.httpClientAdapter = adapter;
+      await client.dio.get<void>(
+        '/protected',
+        options: protectedSessionOptions,
+      );
+      expect(adapter.requests.map((r) => r.headers['Authorization']), [
+        'Bearer old-access',
+        'Bearer access-new',
+      ]);
+      expect(await store.readRefreshToken(), 'refresh-new');
+    },
+  );
+
+  test('malformed response types differ from a storage read failure', () async {
+    final store = _FailingStore();
+    await store.writeRefreshToken('old');
+    final adapter = _Adapter(
+      (_, _) => _response(200, {
+        'success': true,
+        'data': {'refreshToken': 'next', 'accessToken': 123},
+      }),
+    );
+    final client = _client(store, adapter, repeat: Duration.zero);
+    expect(
+      (await client.refreshAccessToken()).status,
+      RefreshStatus.invalidResponse,
+    );
+    expect((await store.readRecord())!.pendingSince, isNotNull);
+    store.failRead = true;
+    expect(
+      (await client.restoreAccessToken()).status,
+      RefreshStatus.storageFailure,
+    );
+    expect(adapter.requests, hasLength(1));
+  });
+
+  test('disposing before dispatch releases the flight without poisoning the journal', () async {
+    final store = _JournalGateStore();
+    await store.writeRefreshToken('old');
+    final coordinator = SessionCoordinator();
+    addTearDown(coordinator.dispose);
+    final adapter = _Adapter((_, _) => _response(200, _body));
+    final owner = _client(store, adapter, coordinator: coordinator);
+    final beforeDispose = owner.refreshAccessToken();
+    await store.journaling.future;
+    owner.dispose();
+    final replacement = _client(store, adapter, coordinator: coordinator);
+    final joined = replacement.refreshAccessToken();
+    store.finishWrite.complete();
+    expect((await beforeDispose).status, RefreshStatus.stale);
+    expect((await joined).status, RefreshStatus.stale);
+    expect(adapter.requests, isEmpty);
+    expect((await store.readRecord())!.pendingSince, isNull);
+    expect((await replacement.refreshAccessToken()).isSuccess, isTrue);
+    expect(adapter.requests, hasLength(1));
+  });
+
+  test('profile photo is serialized again after a protected 401', () async {
+    final store = MemoryTokenStore();
+    await store.writeRefreshToken('old-refresh');
+    final refresh = _RefreshContractAdapter();
+    final client = _client(store, refresh, coordinator: SessionCoordinator());
+    client.setAccessToken('access-old');
+    final uploads = _MultipartAdapter(
+      (_, call) => _response(call == 1 ? 401 : 200, const {}),
+    );
+    client.dio.httpClientAdapter = uploads;
+    final bytes = Uint8List.fromList([0xff, 0xd8, 0xff, 0x41, 0x42]);
+
+    await ApiProfilePhotoRepository(client.dio).upload(
+      ProfilePhotoFile(
+        bytes: bytes,
+        fileName: 'avatar.jpg',
+        mimeType: 'image/jpeg',
+      ),
+    );
+
+    expect(refresh.requests, hasLength(1));
+    expect(
+      uploads.requests.map((request) => request.headers['Authorization']),
+      ['Bearer access-old', 'Bearer access-new'],
+    );
+    expect(uploads.bodies, hasLength(2));
+    expect(uploads.bodies.last, uploads.bodies.first);
+    final body = latin1.decode(uploads.bodies.last);
+    expect(body, contains('name="file"; filename="avatar.jpg"'));
+    expect(body, contains('content-type: image/jpeg'));
+    expect(body, contains('\r\n\r\n${latin1.decode(bytes)}\r\n'));
+  });
+
+  for (final (uploadStatus, refreshStatus, expectedCalls, failure) in [
+    (200, 200, 1, null),
+    (403, 200, 1, ProfilePhotoFailureType.forbidden),
+    (401, 401, 1, ProfilePhotoFailureType.unauthorized),
+    (401, 200, 2, ProfilePhotoFailureType.unauthorized),
+  ]) {
+    test('photo upload $uploadStatus with refresh $refreshStatus', () async {
+      final store = MemoryTokenStore();
+      await store.writeRefreshToken('old-refresh');
+      final refresh = _Adapter((_, _) => _response(refreshStatus, _body));
+      final coordinator = SessionCoordinator();
+      addTearDown(coordinator.dispose);
+      final client = _client(store, refresh, coordinator: coordinator)
+        ..setAccessToken('access-old');
+      final uploads = _MultipartAdapter((_, _) => _response(uploadStatus, {}));
+      client.dio.httpClientAdapter = uploads;
+
+      final operation = ApiProfilePhotoRepository(client.dio).upload(_photo());
+      if (failure == null) {
+        await operation;
+      } else {
+        await expectLater(
+          operation,
+          throwsA(
+            isA<ProfilePhotoFailure>().having(
+              (error) => error.type,
+              'type',
+              failure,
+            ),
+          ),
+        );
+      }
+      expect(uploads.bodies, hasLength(expectedCalls));
+      expect(refresh.requests, hasLength(uploadStatus == 401 ? 1 : 0));
+    });
+  }
+
+  test(
+    'parallel photo uploads share refresh and serialize independent bodies',
+    () async {
+      final store = MemoryTokenStore();
+      await store.writeRefreshToken('old-refresh');
+      final coordinator = SessionCoordinator();
+      addTearDown(coordinator.dispose);
+      final refresh = _RefreshContractAdapter();
+      final client = _client(store, refresh, coordinator: coordinator)
+        ..setAccessToken('access-old');
+      final uploads = _MultipartAdapter(
+        (request, _) => _response(
+          request.headers['Authorization'] == 'Bearer access-old' ? 401 : 200,
+          {},
+        ),
+      );
+      client.dio.httpClientAdapter = uploads;
+      final repository = ApiProfilePhotoRepository(client.dio);
+
+      await Future.wait([
+        repository.upload(_photo()),
+        repository.upload(_photo()),
+      ]);
+
+      expect(refresh.requests, hasLength(1));
+      expect(uploads.bodies, hasLength(4));
+      for (final request in uploads.requests.where(
+        (request) => request.headers['Authorization'] == 'Bearer access-new',
+      )) {
+        final index = uploads.requests.indexOf(request);
+        expect(
+          uploads.bodies.take(index).map(latin1.decode),
+          contains(latin1.decode(uploads.bodies[index])),
+        );
+      }
+    },
+  );
+
+  for (final (duringRetry, switchAccount, scenario) in [
+    (false, false, 'logout during refresh'),
+    (true, false, 'logout during retry'),
+    (true, true, 'account switch during retry'),
+  ]) {
+    test('$scenario fences the previous photo upload', () async {
+      final store = MemoryTokenStore();
+      await store.writeRefreshToken('old-refresh');
+      final coordinator = SessionCoordinator();
+      addTearDown(coordinator.dispose);
+      final started = Completer<void>();
+      final release = Completer<ResponseBody>();
+      Future<ResponseBody> delayed() {
+        started.complete();
+        return release.future;
+      }
+
+      final refresh = _Adapter(
+        (_, _) => duringRetry ? _response(200, _body) : delayed(),
+      );
+      final client = _client(store, refresh, coordinator: coordinator)
+        ..setAccessToken('access-old');
+      final uploads = _MultipartAdapter(
+        (_, call) => call == 1 ? _response(401, {}) : delayed(),
+      );
+      client.dio.httpClientAdapter = uploads;
+      final assertion = expectLater(
+        ApiProfilePhotoRepository(client.dio).upload(_photo()),
+        throwsA(isA<ProfilePhotoFailure>()),
+      );
+
+      await started.future;
+      await client.clearSession();
+      if (switchAccount) {
+        await store.beginSession(
+          const TokenRecord(
+            refreshToken: 'other-account-refresh',
+            accessToken: 'other-account-access',
+          ),
+        );
+      }
+      release.complete(_response(200, duringRetry ? {} : _body));
+      await assertion;
+
+      expect(uploads.bodies, hasLength(duringRetry ? 2 : 1));
+      expect(
+        (await store.readRecord())?.refreshToken,
+        switchAccount ? 'other-account-refresh' : null,
+      );
+    });
+  }
+
+  for (final cancel in [false, true]) {
+    test(
+      'multipart ${cancel ? 'cancellation' : 'timeout'} does not trigger replay',
+      () async {
+        final store = MemoryTokenStore();
+        await store.writeRefreshToken('old-refresh');
+        final coordinator = SessionCoordinator();
+        addTearDown(coordinator.dispose);
+        final refresh = _RefreshContractAdapter();
+        final client = _client(store, refresh, coordinator: coordinator)
+          ..setAccessToken('access-old');
+        final token = CancelToken();
+        final uploads = _MultipartAdapter((request, _) {
+          if (cancel) token.cancel();
+          throw DioException(
+            requestOptions: request,
+            type: cancel
+                ? DioExceptionType.cancel
+                : DioExceptionType.receiveTimeout,
+          );
+        });
+        client.dio.httpClientAdapter = uploads;
+        await expectLater(
+          client.dio.post<void>(
+            '/upload',
+            data: FormData.fromMap({'field': 'value'}),
+            cancelToken: token,
+            options: protectedSessionOptions,
+          ),
+          throwsA(isA<DioException>()),
+        );
+        expect(uploads.bodies, hasLength(1));
+        expect(refresh.requests, isEmpty);
+      },
+    );
+  }
 
   test('refresh sends POST to the mobile endpoint with a JSON body', () async {
     final store = MemoryTokenStore();
@@ -715,40 +1249,38 @@ void main() {
     expect(adapter.requests, isEmpty);
   });
 
-  test(
-    'explicit session_ended avoids refresh; repeated generic 401 expires once',
-    () async {
-      for (final explicit in [true, false]) {
-        final store = MemoryTokenStore();
-        await store.writeRefreshToken('old');
-        final coordinator = SessionCoordinator();
-        final events = <SessionExpiredEvent>[];
-        final sub = coordinator.expiredSessions.listen(events.add);
-        final refresh = _Adapter((_, _) => _response(200, _body));
-        final client = _client(store, refresh, coordinator: coordinator);
-        client.dio.httpClientAdapter = _Adapter(
-          (_, _) => _response(
-            401,
-            explicit
-                ? {
-                    'details': {'code': 'session_ended'},
-                  }
-                : {},
-          ),
+  test('only explicit session_ended expires after protected 401', () async {
+    for (final explicit in [true, false]) {
+      final store = MemoryTokenStore();
+      await store.writeRefreshToken('old');
+      final coordinator = SessionCoordinator();
+      final events = <SessionExpiredEvent>[];
+      final sub = coordinator.expiredSessions.listen(events.add);
+      final refresh = _Adapter((_, _) => _response(200, _body));
+      final client = _client(store, refresh, coordinator: coordinator);
+      client.dio.httpClientAdapter = _Adapter(
+        (_, _) => _response(
+          401,
+          explicit
+              ? {
+                  'details': {'code': 'session_ended'},
+                }
+              : {},
+        ),
+      );
+      try {
+        await client.dio.get<void>(
+          '/protected',
+          options: protectedSessionOptions,
         );
-        try {
-          await client.dio.get<void>(
-            '/protected',
-            options: protectedSessionOptions,
-          );
-        } catch (_) {}
-        expect(events, hasLength(1));
-        expect(refresh.requests.length, explicit ? 0 : 1);
-        await sub.cancel();
-        await coordinator.dispose();
-      }
-    },
-  );
+      } catch (_) {}
+      expect(events, hasLength(explicit ? 1 : 0));
+      expect(await store.readRefreshToken(), explicit ? 'old' : 'refresh-new');
+      expect(refresh.requests.length, explicit ? 0 : 1);
+      await sub.cancel();
+      await coordinator.dispose();
+    }
+  });
 
   test('429 cooldown prevents another refresh request', () async {
     final store = MemoryTokenStore();

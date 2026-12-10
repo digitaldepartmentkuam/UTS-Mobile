@@ -16,7 +16,11 @@ String authFailureText(BuildContext context, AuthFailure failure) {
     AuthFailureType.badSessionId => l10n.authSessionInvalid,
     AuthFailureType.accountNotFound => l10n.authAccountUnavailable,
     AuthFailureType.sessionExpired => l10n.profileSessionEnded,
-    AuthFailureType.recoveryRequired => l10n.authRecoveryRequired,
+    AuthFailureType.recoveryRequired ||
+    AuthFailureType.loginUncertain => l10n.authRecoveryRequired,
+    AuthFailureType.storageFailure => l10n.authSessionStorageUnavailable,
+    AuthFailureType.unconfirmedSession => l10n.authSessionCheckUnavailable,
+    AuthFailureType.invalidResponse => l10n.studentUiLoginInvalidResponse,
     AuthFailureType.rateLimited => l10n.profileUpdateRateLimited,
     AuthFailureType.connection => l10n.studentUiLoginConnection,
     AuthFailureType.timeout => l10n.studentUiLoginTimeout,
@@ -30,8 +34,9 @@ String authFailureText(BuildContext context, AuthFailure failure) {
 
 /// Displays waiting time only; never performs or retries an operation.
 class AuthRetryNotice extends StatefulWidget {
-  const AuthRetryNotice({super.key, required this.until});
+  const AuthRetryNotice({super.key, required this.until, this.onExpired});
   final DateTime until;
+  final VoidCallback? onExpired;
   @override
   State<AuthRetryNotice> createState() => _AuthRetryNoticeState();
 }
@@ -43,7 +48,10 @@ class _AuthRetryNoticeState extends State<AuthRetryNotice> {
     super.initState();
     _timer = Timer.periodic(const Duration(seconds: 1), (_) {
       if (mounted) setState(() {});
-      if (!widget.until.isAfter(DateTime.now().toUtc())) _timer?.cancel();
+      if (!widget.until.isAfter(DateTime.now().toUtc())) {
+        _timer?.cancel();
+        if (mounted) widget.onExpired?.call();
+      }
     });
   }
 

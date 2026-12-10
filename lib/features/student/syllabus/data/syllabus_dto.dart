@@ -173,7 +173,9 @@ abstract final class SyllabusListItemDto {
       result.add(
         SyllabusListItem(
           subjectIdEnc: subjectId,
-          lineSemester: jsonText(json['lineSemester']),
+          subjectName: jsonText(json['subjectName']),
+          lineSemester:
+              jsonText(json['lineSemester']) ?? jsonText(json['semester']),
           credits: jsonText(json['credits']),
           authorNames: [
             for (final author in jsonMapList(json['authors']))

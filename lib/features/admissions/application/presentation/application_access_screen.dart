@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/shared/widgets/universal_app_bar.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:flutter_application_1/l10n/app_localizations.dart';
@@ -30,7 +31,7 @@ class _ApplicationAccessScreenState
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.applicationCheck)),
+      appBar: UniversalAppBar(title: Text(l10n.applicationCheck)),
       body: Center(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(20),

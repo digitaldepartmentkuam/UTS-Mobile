@@ -29,6 +29,7 @@ import 'package:flutter_application_1/features/student/schedule/domain/schedule_
 import 'package:flutter_application_1/features/student/schedule/domain/schedule_reference_repository.dart';
 import 'package:flutter_application_1/features/student/schedule/domain/schedule_references.dart';
 import 'package:flutter_application_1/features/student/schedule/domain/schedule_repository.dart';
+import 'package:flutter_application_1/features/student/profile/presentation/student_profile_screen.dart';
 import 'package:flutter_application_1/features/student/shell/presentation/floating_glass_dock.dart';
 import 'package:flutter_application_1/features/student/shell/presentation/student_shell.dart';
 import 'package:flutter_application_1/l10n/app_localizations.dart';
@@ -376,6 +377,20 @@ void main() {
       final (container, auth, repo, gateway) = await _pumpShell(tester);
       await tester.tap(find.byKey(const Key('student-tab-profile')));
       await tester.pumpAndSettle();
+      // The profile is split into sections; sign-out lives in «settings».
+      await tester.scrollUntilVisible(
+        find.byKey(const Key('profile-section-settings')),
+        220,
+        scrollable: find
+            .descendant(
+              of: find.byType(StudentProfileScreen),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('profile-section-settings')));
+      await tester.pumpAndSettle();
       final logoutButton = find.byKey(const Key('profile-logout-button'));
       await tester.scrollUntilVisible(
         logoutButton,
@@ -387,6 +402,8 @@ void main() {
             )
             .first,
       );
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(logoutButton);
       await tester.pumpAndSettle();
       await tester.tap(logoutButton);
       await tester.pumpAndSettle();

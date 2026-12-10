@@ -16,6 +16,8 @@ StudentSyllabusList _plan() => const StudentSyllabusList(
   currentSemester: 3,
   academicYear: '2026-2027',
   programmeCode: '6В01507-1',
+  programmeName: 'Информатика',
+  enrollmentTypeName: 'Очная',
   enrollmentTypeIdEnc: 'form-1',
   items: [
     CurriculumDiscipline(
@@ -57,6 +59,9 @@ void main() {
   testWidgets('groups disciplines by semester and opens the syllabus', (
     tester,
   ) async {
+    tester.view.physicalSize = const Size(360, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
@@ -75,12 +80,20 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    expect(find.text('Информатика'), findsOneWidget);
+    expect(find.text('6В01507-1 · 2026-2027 · 2 курс · Очная'), findsOneWidget);
     expect(find.text('3 семестр'), findsOneWidget);
     expect(find.text('Математика'), findsOneWidget);
     expect(find.text('Физика'), findsNothing);
     expect(find.text('5 кредитов · 150 ч.'), findsOneWidget);
-    expect(find.text('Лекции 30'), findsOneWidget);
-    expect(find.text('Практика 15'), findsOneWidget);
+    expect(find.text('30 Лекции'), findsOneWidget);
+    expect(find.text('15 Практика'), findsOneWidget);
+    expect(find.text('15 СРОП'), findsOneWidget);
+    expect(find.text('90 СРО'), findsOneWidget);
+    final lecture = tester.getTopLeft(find.text('30 Лекции')).dy;
+    expect(tester.getTopLeft(find.text('15 Практика')).dy, lecture);
+    expect(tester.getTopLeft(find.text('15 СРОП')).dy, lecture);
+    expect(tester.getTopLeft(find.text('90 СРО')).dy, lecture);
     expect(find.textContaining('Лаб.'), findsNothing);
     expect(find.text('Текущий семестр'), findsNothing);
 
@@ -89,7 +102,7 @@ void main() {
     expect(find.text('4 семестр'), findsOneWidget);
     expect(find.text('Математика'), findsNothing);
     expect(find.text('Физика'), findsOneWidget);
-    expect(find.text('Лекции 20'), findsOneWidget);
+    expect(find.text('20 Лекции'), findsOneWidget);
     expect(find.text('Текущий семестр'), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('curriculum-phys-4')));

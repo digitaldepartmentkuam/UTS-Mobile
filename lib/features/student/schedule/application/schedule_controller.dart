@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../domain/schedule_models.dart';
@@ -13,12 +16,92 @@ final scheduleProvider =
       retry: (_, _) => null,
     );
 
-/// Current-week snapshot shared on first load, independent of week browsing.
-final currentScheduleProvider = FutureProvider<ScheduleState>((ref) async {
-  final repository = ref.watch(scheduleRepositoryProvider);
+final scheduleNowProvider = Provider<DateTime Function()>(
+  (ref) => DateTime.now,
+);
+
+/// Current-week snapshot shared with Schedule, independent of week browsing.
+final currentScheduleProvider =
+    AsyncNotifierProvider<CurrentScheduleController, ScheduleState>(
+      CurrentScheduleController.new,
+      retry: (_, _) => null,
+    );
+
+class CurrentScheduleController extends AsyncNotifier<ScheduleState> {
+  @override
+  Future<ScheduleState> build() async {
+    final repository = ref.watch(scheduleRepositoryProvider);
+    final now = ref.watch(scheduleNowProvider);
+    Timer? midnight;
+    AppLifecycleListener? lifecycle;
+    var disposed = false;
+    var refreshing = false;
+    ref.onDispose(() {
+      disposed = true;
+      midnight?.cancel();
+      lifecycle?.dispose();
+    });
+
+    var loadedAt = now();
+    var current = await _loadCurrentSchedule(repository, loadedAt);
+    if (disposed) return current;
+
+    Future<void> check() async {
+      if (disposed || refreshing) return;
+      final checkedAt = now();
+      final term = selectTerm(current.terms, checkedAt)!;
+      if (term.idEnc == current.term.idEnc &&
+          academicWeek(term, checkedAt) == current.week &&
+          term.contains(checkedAt) == term.contains(loadedAt)) {
+        return;
+      }
+
+      refreshing = true;
+      try {
+        final refreshed = await _loadCurrentSchedule(repository, checkedAt);
+        if (disposed) return;
+        loadedAt = checkedAt;
+        current = refreshed;
+        state = AsyncData(refreshed);
+      } catch (error, stackTrace) {
+        if (!disposed) state = AsyncError(error, stackTrace);
+      } finally {
+        refreshing = false;
+      }
+    }
+
+    void armMidnight() {
+      midnight?.cancel();
+      final time = now();
+      final nextDay = DateTime(time.year, time.month, time.day + 1);
+      midnight = Timer(nextDay.difference(time), () {
+        armMidnight();
+        unawaited(check());
+      });
+    }
+
+    void resume() {
+      armMidnight();
+      unawaited(check());
+    }
+
+    lifecycle = AppLifecycleListener(
+      onResume: resume,
+      onHide: () => midnight?.cancel(),
+    );
+    ref.onCancel(() => midnight?.cancel());
+    ref.onResume(resume);
+    armMidnight();
+    return current;
+  }
+}
+
+Future<ScheduleState> _loadCurrentSchedule(
+  ScheduleRepository repository,
+  DateTime now,
+) async {
   final student = await repository.getStudent();
   final terms = await repository.getTerms();
-  final now = DateTime.now();
   final term = selectTerm(terms, now);
   if (term == null) throw const ScheduleFailure(null, 'No academic terms');
   return _loadGrid(
@@ -28,7 +111,7 @@ final currentScheduleProvider = FutureProvider<ScheduleState>((ref) async {
     term: term,
     week: academicWeek(term, now),
   );
-}, retry: (_, _) => null);
+}
 
 /// Снимок расписания, выбранной недели и доступных фильтров UI.
 class ScheduleState {
@@ -78,12 +161,22 @@ class ScheduleState {
 /// делегируются [ScheduleRepository].
 class ScheduleController extends AsyncNotifier<ScheduleState> {
   int _requestId = 0;
+  bool _browsing = false;
 
   @override
   Future<ScheduleState> build() {
     _requestId++;
+    _browsing = false;
     ref.onDispose(() => _requestId++);
-    return ref.watch(currentScheduleProvider.future);
+    ref.listen(currentScheduleProvider, (_, next) {
+      if (next.isLoading) {
+        // Explicit refresh replaces the snapshot and discards pending browsing.
+        _requestId++;
+        _browsing = false;
+      }
+      if (!_browsing) state = next;
+    });
+    return ref.read(currentScheduleProvider.future);
   }
 
   Future<void> changeWeek(int delta) async {
@@ -97,7 +190,7 @@ class ScheduleController extends AsyncNotifier<ScheduleState> {
   Future<void> goToCurrentWeek() async {
     final current = state.value;
     if (current == null) return;
-    final week = academicWeek(current.term, DateTime.now());
+    final week = academicWeek(current.term, ref.read(scheduleNowProvider)());
     if (week == current.week) return;
     await _changeToWeek(current, week);
   }
@@ -108,7 +201,11 @@ class ScheduleController extends AsyncNotifier<ScheduleState> {
   Future<void> selectAcademicTerm(AcademicTerm term) async {
     final current = state.value;
     if (current == null) return;
-    await _changeSelection(current, term, academicWeek(term, DateTime.now()));
+    await _changeSelection(
+      current,
+      term,
+      academicWeek(term, ref.read(scheduleNowProvider)()),
+    );
   }
 
   Future<void> _changeSelection(
@@ -117,6 +214,7 @@ class ScheduleController extends AsyncNotifier<ScheduleState> {
     int week,
   ) async {
     final requestId = ++_requestId;
+    _browsing = true;
     final repository = ref.read(scheduleRepositoryProvider);
     state = AsyncData(current.copyWith(isChangingWeek: true));
     try {
@@ -154,7 +252,9 @@ Future<ScheduleState> _loadGrid(
     groupIdEnc: student.groupIdEnc,
     week: week,
   );
-  final filtered = filterForStudent(grid.sessions, student);
+  final filtered = grid.isStudentWeek
+      ? ScheduleFilterResult(sessions: grid.sessions, undeterminedCount: 0)
+      : filterForStudent(grid.sessions, student);
   if (kDebugMode) {
     final byDay = <int, int>{};
     for (final session in filtered.sessions) {

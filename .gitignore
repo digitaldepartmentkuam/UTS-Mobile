@@ -1,3 +1,6 @@
+# Local review snapshots (never commit)
+.local-backups/
+
 # Miscellaneous
 *.class
 *.log

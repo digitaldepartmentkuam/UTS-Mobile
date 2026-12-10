@@ -34,11 +34,17 @@ class MainActivity : FlutterFragmentActivity() {
             .setMethodCallHandler { call, result ->
                 if (call.method != "read") { result.notImplemented(); return@setMethodCallHandler }
                 val packageInfo = packageManager.getPackageInfo(packageName, 0)
+                @Suppress("DEPRECATION")
+                val versionCode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                    packageInfo.longVersionCode
+                } else {
+                    packageInfo.versionCode.toLong()
+                }
                 result.success(mapOf(
                     "clientType" to "Android",
                     "deviceModel" to "${Build.MANUFACTURER} ${Build.MODEL}".trim(),
                     "osVersion" to "Android ${Build.VERSION.RELEASE} (SDK ${Build.VERSION.SDK_INT})",
-                    "appVersion" to "${packageInfo.versionName}+${packageInfo.longVersionCode}"
+                    "appVersion" to "${packageInfo.versionName}+$versionCode"
                 ))
             }
     }

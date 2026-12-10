@@ -134,6 +134,48 @@ class ApiScheduleRepository
     required int week,
   }) async {
     try {
+      final (response, isStudentWeek) = await _requestGrid(
+        termIdEnc: termIdEnc,
+        groupIdEnc: groupIdEnc,
+        week: week,
+      );
+      final grid = TimetableGridDto.fromJson(
+        _data(response),
+        isStudentWeek: isStudentWeek,
+      );
+      if (kDebugMode) {
+        debugPrint(
+          '[schedule] gridStatus=${response.statusCode} '
+          'sourceSessions=${grid.rawSessionCount} '
+          'invalidDates=${grid.invalidDateCount}',
+        );
+      }
+      return grid;
+    } on ApiTransportException catch (e) {
+      if (kDebugMode) {
+        final body = e.responseData;
+        final requestId = body is Map ? body['requestId'] : null;
+        final safeTag = RegExp(r'^[a-zA-Z0-9_-]{1,100}$');
+        final code = e.details.code;
+        debugPrint(
+          '[schedule] gridStatus=${e.statusCode ?? 'none'} '
+          'kind=${e.kind.name} '
+          'code=${code != null && safeTag.hasMatch(code) ? code : '-'} '
+          'requestId=${requestId is String && safeTag.hasMatch(requestId) ? requestId : '-'}',
+        );
+      }
+      throw ScheduleFailure(e.statusCode, e);
+    } on FormatException catch (e) {
+      throw ScheduleFailure(null, e);
+    }
+  }
+
+  Future<(Response<Map<String, dynamic>>, bool)> _requestGrid({
+    required String termIdEnc,
+    required String groupIdEnc,
+    required int week,
+  }) async {
+    try {
       final response = await _handler.request<Map<String, dynamic>>(
         '/api/timetable/grid/byGroup',
         method: 'GET',
@@ -145,22 +187,19 @@ class ApiScheduleRepository
         },
         options: protectedSessionOptions,
       );
-      final grid = TimetableGridDto.fromJson(_data(response));
-      if (kDebugMode) {
-        debugPrint(
-          '[schedule] gridStatus=${response.statusCode} '
-          'sourceSessions=${grid.rawSessionCount} '
-          'invalidDates=${grid.invalidDateCount}',
-        );
+      return (response, false);
+    } on ApiTransportException catch (error) {
+      if (error.statusCode != 403 || error.details.code != 'not_for_app') {
+        rethrow;
       }
-      return grid;
-    } on ApiTransportException catch (e) {
-      if (kDebugMode) {
-        debugPrint('[schedule] gridStatus=${e.statusCode ?? 'network-error'}');
-      }
-      throw ScheduleFailure(e.statusCode, e);
-    } on FormatException catch (e) {
-      throw ScheduleFailure(null, e);
+      // This endpoint authorizes the caller's own week on the server.
+      final response = await _handler.request<Map<String, dynamic>>(
+        '/api/timetable/student/week',
+        method: 'GET',
+        queryParameters: {'termIdEnc': termIdEnc, 'week': week},
+        options: protectedSessionOptions,
+      );
+      return (response, true);
     }
   }
 

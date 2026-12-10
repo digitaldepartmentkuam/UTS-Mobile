@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/features/admissions/calendar/application/public_calendar_providers.dart';
+import 'package:flutter_application_1/features/admissions/calendar/domain/admission_event.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -7,6 +9,22 @@ import 'package:flutter_application_1/features/admissions/calendar/presentation/
 import 'package:flutter_application_1/l10n/app_localizations.dart';
 
 Widget _calendarApp({Locale locale = const Locale('ru')}) => ProviderScope(
+  overrides: [
+    admissionYearsProvider.overrideWith((ref) async => []),
+    publicCalendarProvider(null).overrideWith((ref) async {
+      final now = DateTime.now();
+      return [
+        AdmissionEvent(
+          id: 'event',
+          title: 'Приём документов',
+          description: 'Описание события',
+          startDate: DateTime(now.year, now.month, 8),
+          endDate: DateTime(now.year, now.month, 18),
+          type: AdmissionEventType.other,
+        ),
+      ];
+    }),
+  ],
   child: MaterialApp(
     locale: locale,
     supportedLocales: AppLocalizations.supportedLocales,
@@ -66,7 +84,7 @@ void main() {
 
     await tester.tap(find.byKey(key));
     await tester.pumpAndSettle();
-    expect(find.text('Демонстрационный приём документов'), findsWidgets);
+    expect(find.text('Приём документов'), findsWidgets);
   });
 
   testWidgets('empty day displays an empty state', (tester) async {

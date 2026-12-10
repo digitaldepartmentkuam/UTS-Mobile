@@ -43,9 +43,32 @@ class JsonQueueAdapter implements HttpClientAdapter {
   ) async {
     requests.add(options);
     final response = responses.removeAt(0);
-    return jsonResponse(response.status, response.body, headers: response.headers);
+    return jsonResponse(
+      response.status,
+      response.body,
+      headers: response.headers,
+    );
   }
 
   @override
   void close({bool force = false}) {}
+}
+
+class OfflineJsonQueueAdapter extends JsonQueueAdapter {
+  OfflineJsonQueueAdapter(super.responses);
+  bool offline = true;
+
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) async {
+    if (!offline) return super.fetch(options, requestStream, cancelFuture);
+    requests.add(options);
+    throw DioException.connectionError(
+      requestOptions: options,
+      reason: 'synthetic offline',
+    );
+  }
 }

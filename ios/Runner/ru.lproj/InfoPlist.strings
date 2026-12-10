@@ -1,2 +1,4 @@
 "NSFaceIDUsageDescription" = "Использовать Face ID для разблокировки UTS Mobile с вашего согласия.";
 "NSLocationWhenInUseUsageDescription" = "Местоположение передаётся однократно для проверки принятой отметки посещаемости, только пока приложение открыто.";
+"NSCameraUsageDescription" = "Камера используется для фотографии профиля и сканирования QR-кода посещаемости.";
+"NSPhotoLibraryUsageDescription" = "Галерея используется для выбора фотографии профиля.";

@@ -15,9 +15,13 @@ class AdmissionEvent {
     required this.endDate,
     required this.type,
     this.location,
+    this.academicYearId,
+    this.color = 0xFF1677FF,
   }) : assert(!endDate.isBefore(startDate));
 
   final String id;
+  final String? academicYearId;
+  final int color;
   final String title;
   final String description;
   final DateTime startDate;

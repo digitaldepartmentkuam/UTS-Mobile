@@ -5,6 +5,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_application_1/features/auth/application/user_session_cache.dart';
 
 import 'package:flutter_application_1/features/student/syllabus/application/syllabus_providers.dart';
 import 'package:flutter_application_1/features/student/syllabus/domain/syllabus_failure.dart';
@@ -60,6 +61,72 @@ Future<void> _openPlanSection(WidgetTester tester) async {
 }
 
 void main() {
+  test(
+    'each syllabus key is released after its last listener closes',
+    () async {
+      final repository = _FakeSyllabusRepository(
+        (_) async => syntheticDetails(),
+      );
+      final container = ProviderContainer(
+        overrides: [syllabusRepositoryProvider.overrideWithValue(repository)],
+      );
+      addTearDown(container.dispose);
+      final first = syllabusDetailsProvider('first');
+      final second = syllabusDetailsProvider('second');
+      final firstListener = container.listen(first, (_, _) {});
+      final secondListener = container.listen(second, (_, _) {});
+      final firstDetails = await container.read(first.future);
+      final secondDetails = await container.read(second.future);
+      expect(firstDetails, isNot(same(secondDetails)));
+      firstListener.close();
+      await container.pump();
+      expect(container.exists(first), isFalse);
+      expect(await container.read(second.future), same(secondDetails));
+      expect(repository.calls, 2);
+      final reopened = container.listen(first, (_, _) {});
+      expect(await container.read(first.future), isNot(same(firstDetails)));
+      expect(repository.calls, 3);
+      reopened.close();
+      secondListener.close();
+    },
+  );
+
+  test('session cache invalidation drops a pending syllabus result', () async {
+    final pending = Completer<SyllabusDetails>();
+    final newDetails = syntheticDetails();
+    final repository = _FakeSyllabusRepository(
+      (call) => call == 1 ? pending.future : Future.value(newDetails),
+    );
+    final container = ProviderContainer(
+      overrides: [syllabusRepositoryProvider.overrideWithValue(repository)],
+    );
+    addTearDown(container.dispose);
+    final clearCache = Provider<void Function()>(
+      (ref) =>
+          () => invalidateUserSessionCache(ref),
+    );
+    final details = syllabusDetailsProvider('same-id');
+    final listener = container.listen(details, (_, _) {});
+    expect(repository.calls, 1);
+    container.read(clearCache)();
+    expect(await container.read(details.future), same(newDetails));
+    pending.complete(syntheticDetails());
+    await container.pump();
+    expect(container.read(details).requireValue, same(newDetails));
+    listener.close();
+  });
+
+  testWidgets('rebuilding active syllabus details keeps the loaded request', (
+    tester,
+  ) async {
+    final repository = _FakeSyllabusRepository((_) async => syntheticDetails());
+    await tester.pumpWidget(_app(repository));
+    await tester.pumpAndSettle();
+    await tester.pumpWidget(_app(repository));
+    await tester.pumpAndSettle();
+    expect(repository.calls, 1);
+  });
+
   testWidgets('shows a loading indicator while the syllabus is loading', (
     tester,
   ) async {

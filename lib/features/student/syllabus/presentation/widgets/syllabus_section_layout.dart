@@ -1,39 +1,26 @@
 part of '../syllabus_details_screen.dart';
 
+const _noTileBorder = Border();
+
 class _GlassTile extends StatelessWidget {
   const _GlassTile({
     required this.child,
     required this.color,
     required this.borderRadius,
-    this.borderColor,
-    this.margin = EdgeInsets.zero,
   });
 
   final Widget child;
   final Color color;
   final BorderRadius borderRadius;
-  final Color? borderColor;
-  final EdgeInsetsGeometry margin;
-
   @override
-  Widget build(BuildContext context) => Container(
-    margin: margin,
-    child: Material(
-      color: color,
-      shape: RoundedRectangleBorder(
-        borderRadius: borderRadius,
-        side: borderColor == null
-            ? BorderSide.none
-            : BorderSide(color: borderColor!),
-      ),
-      child: child,
-    ),
+  Widget build(BuildContext context) => Material(
+    color: color,
+    shape: RoundedRectangleBorder(borderRadius: borderRadius),
+    child: child,
   );
 }
 
 class _SectionCard extends StatelessWidget {
-  static const _borderRadius = BorderRadius.all(Radius.circular(20));
-
   const _SectionCard({
     required this.number,
     required this.title,
@@ -46,69 +33,49 @@ class _SectionCard extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => Container(
+  Widget build(BuildContext context) => StudentGlassCard(
     margin: const EdgeInsets.only(bottom: 9),
-    decoration: BoxDecoration(
-      borderRadius: _borderRadius,
-      boxShadow: const [
-        BoxShadow(
-          color: AppColors.shadowSoft,
-          blurRadius: 18,
-          offset: Offset(0, 5),
+    child: ExpansionTile(
+      visualDensity: VisualDensity.compact,
+      shape: _noTileBorder,
+      collapsedShape: _noTileBorder,
+      tilePadding: const EdgeInsets.symmetric(horizontal: 12),
+      childrenPadding: EdgeInsets.zero,
+      iconColor: AppColors.primary,
+      collapsedIconColor: AppColors.primary,
+      leading: Container(
+        width: 28,
+        height: 28,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: AppColors.primary.withValues(alpha: .10),
+          borderRadius: BorderRadius.circular(9),
         ),
-      ],
-    ),
-    child: ClipRRect(
-      borderRadius: _borderRadius,
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
-        child: _GlassTile(
-          color: Colors.white.withValues(alpha: .58),
-          borderRadius: _borderRadius,
-          borderColor: Colors.white.withValues(alpha: .85),
-          child: ExpansionTile(
-            tilePadding: const EdgeInsets.symmetric(
-              horizontal: 14,
-              vertical: 2,
-            ),
-            childrenPadding: const EdgeInsets.fromLTRB(14, 0, 14, 12),
-            iconColor: AppColors.primary,
-            collapsedIconColor: AppColors.primary,
-            leading: Container(
-              width: 32,
-              height: 32,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: AppColors.primary.withValues(alpha: .10),
-                borderRadius: BorderRadius.circular(11),
-              ),
-              child: Icon(icon, size: 18, color: AppColors.primary),
-            ),
-            title: Text(
-              '$number. $title',
-              style: const TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w800,
-                color: AppColors.text,
-              ),
-            ),
-            children: [
-              ConstrainedBox(
-                constraints: BoxConstraints(
-                  maxHeight: MediaQuery.sizeOf(context).height * .55,
-                ),
-                child: Scrollbar(
-                  child: SingleChildScrollView(
-                    primary: false,
-                    physics: const ClampingScrollPhysics(),
-                    child: child,
-                  ),
-                ),
-              ),
-            ],
-          ),
+        child: Icon(icon, size: 16, color: AppColors.primary),
+      ),
+      title: Text(
+        '$number. $title',
+        style: const TextStyle(
+          fontSize: 14,
+          height: 1.25,
+          fontWeight: FontWeight.w700,
+          color: AppColors.text,
         ),
       ),
+      children: [
+        ConstrainedBox(
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.sizeOf(context).height * .55,
+          ),
+          child: Scrollbar(
+            child: SingleChildScrollView(
+              primary: false,
+              physics: const ClampingScrollPhysics(),
+              child: ColoredBox(color: AppColors.background, child: child),
+            ),
+          ),
+        ),
+      ],
     ),
   );
 }

@@ -35,6 +35,7 @@ dependencies:
   # Use with the CupertinoIcons class for iOS style icons.
   cupertino_icons: ^1.0.8
   url_launcher: ^6.3.3
+  app_links: ^7.2.2
   dio: ^5.11.1
   flutter_riverpod: ^3.4.3
   flutter_localizations:
@@ -55,6 +56,10 @@ dependencies:
   # Keep ^12: 13.x requires every app that uses it to compile against Android API 37.
   permission_handler: ^12.0.1
   geolocator: ^14.0.2
+  path_provider: ^2.1.6
+  share_plus: ^12.0.2
+  office_viewer: ^0.1.0
+  flutter_svg: ^2.5.1
 
 dev_dependencies:
   flutter_test:

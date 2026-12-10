@@ -1,10 +1,47 @@
 import 'package:flutter/widgets.dart';
+import 'package:flutter_application_1/features/admissions/application/application/admissions_draft_providers.dart';
+import 'admissions/draft_fixture.dart';
+import 'package:flutter_application_1/features/admissions/faq/application/faq_providers.dart';
+import 'package:flutter_application_1/features/admissions/faq/presentation/faq_screen.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_application_1/app/app.dart';
 import 'package:flutter_application_1/core/providers/locale_provider.dart';
+import 'package:flutter_application_1/features/auth/application/auth_controller.dart';
+import 'package:flutter_application_1/features/auth/presentation/login_screen.dart';
+import 'package:flutter_application_1/features/admissions/account/application/applicant_account_controller.dart';
+import 'package:flutter_application_1/features/admissions/account/domain/applicant_account.dart';
+import 'package:flutter_application_1/features/admissions/content/application/public_content_providers.dart';
+import 'package:flutter_application_1/features/admissions/content/domain/public_content.dart';
 import 'package:flutter_application_1/features/app_lock/application/app_lock_providers.dart';
+
 import 'app_lock/lock_fixture.dart';
+
+class _NoApplicantAccount extends ApplicantAccountController {
+  @override
+  Future<ApplicantAccount?> build() async => null;
+}
+
+class _UnauthenticatedAuth extends AuthController {
+  @override
+  AuthState build() => const AuthState.unauthenticated();
+
+  @override
+  Future<void> checkSession() async {}
+}
+
+class _HomeCarousel implements PublicContentRepository {
+  @override
+  Future<List<PublicContentItem>> carousel({required String language}) async =>
+      const [
+        PublicContentItem(
+          id: 'home',
+          title: 'Знакомьтесь, это наш университет',
+          body: 'Пост о университете',
+          sortOrder: 0,
+        ),
+      ];
+}
 
 class _RussianLocaleNotifier extends LocaleNotifier {
   @override
@@ -14,46 +51,104 @@ class _RussianLocaleNotifier extends LocaleNotifier {
 Widget _testApp() => ProviderScope(
   overrides: [
     localeProvider.overrideWith(_RussianLocaleNotifier.new),
+    faqProvider.overrideWith((ref) async => []),
+    admissionsDraftRepositoryProvider.overrideWithValue(MemoryAdmissionsDraftRepository()),
+    admissionsDraftProgramsProvider(1).overrideWith((ref) async => draftCatalogPage()),
+    authStateProvider.overrideWith(_UnauthenticatedAuth.new),
+    applicantAccountProvider.overrideWith(_NoApplicantAccount.new),
+    publicContentRepositoryProvider.overrideWithValue(_HomeCarousel()),
     appLockRepositoryProvider.overrideWithValue(FakeLockRepository()),
   ],
   child: const UtsApp(),
 );
 
 void main() {
-  testWidgets('UTS Mobile displays welcome screen', (
-    WidgetTester tester,
-  ) async {
-    // Запускаем приложение в тестовом окружении.
+  testWidgets('UTS Mobile opens login directly', (WidgetTester tester) async {
     await tester.pumpWidget(_testApp());
     await tester.pumpAndSettle();
 
-    // Проверяем название приложения.
-    expect(find.text('UTS Mobile'), findsOneWidget);
-
-    // Проверяем наличие двух режимов.
-    expect(find.text('Абитуриент'), findsOneWidget);
-    expect(find.text('Студент'), findsOneWidget);
+    expect(find.byType(LoginScreen), findsOneWidget);
+    expect(find.byKey(const Key('auth-username-field')), findsOneWidget);
+    expect(find.byKey(const Key('auth-password-field')), findsOneWidget);
+    expect(find.text('Я абитуриент'), findsOneWidget);
+    expect(find.text('Абитуриент'), findsNothing);
+    expect(find.text('Студент'), findsNothing);
   });
+
+  testWidgets(
+    'admissions nested Back preserves shell; home Back exits to login',
+    (tester) async {
+      await tester.pumpWidget(_testApp());
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('auth-applicant-button')));
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.text('Частые вопросы'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.drag(find.byType(Scrollable).first, const Offset(0, -160));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Частые вопросы').hitTestable());
+      await tester.pumpAndSettle();
+      expect(find.byType(FaqScreen), findsOneWidget);
+      expect(
+        find.byKey(const Key('admissions-navigation-bar')).hitTestable(),
+        findsOneWidget,
+      );
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byType(FaqScreen), findsNothing);
+      expect(
+        find.byKey(const Key('admissions-navigation-bar')),
+        findsOneWidget,
+      );
+      await tester.tap(find.byKey(const Key('universal-header-back')));
+      await tester.pumpAndSettle();
+      expect(find.byType(LoginScreen), findsOneWidget);
+      await tester.tap(find.byKey(const Key('auth-applicant-button')));
+      await tester.pumpAndSettle();
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byType(LoginScreen), findsOneWidget);
+    },
+  );
 
   testWidgets('Applicant navigation works', (WidgetTester tester) async {
     await tester.pumpWidget(_testApp());
     await tester.pumpAndSettle();
 
-    // Нажимаем на карточку абитуриента.
-    await tester.tap(find.text('Абитуриент'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('auth-applicant-button')));
 
     // Дожидаемся завершения анимации перехода.
     await tester.pumpAndSettle();
 
-    // Проверяем открывшийся экран.
+    expect(find.byKey(const Key('admissions-navigation-bar')), findsOneWidget);
+    expect(find.byTooltip('Настройки'), findsNothing);
+    await tester.tap(find.text('Заявки'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('admission-personal-card')), findsOneWidget);
+    expect(find.byKey(const Key('admission-contract-card')), findsOneWidget);
+    expect(find.byKey(const Key('admission-send-card')), findsOneWidget);
+    expect(find.byKey(const Key('admissions-navigation-bar')).hitTestable(), findsOneWidget);
+    await tester.tap(find.text('Главная'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('admissions-navigation-bar')), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Образовательные программы'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('Образовательные программы'), findsOneWidget);
-    expect(find.text('Подача документов'), findsOneWidget);
-    expect(find.text('Документы'), findsNothing);
+    expect(find.byKey(const Key('applicant-last-name')), findsNothing);
+    expect(find.byType(LoginScreen), findsNothing);
 
-    await tester.ensureVisible(find.text('Подача документов'));
-    await tester.tap(find.text('Подача документов'));
+    // The home header exits the outer admissions route; nested Navigator.pop
+    // would only address its first route.
+    await tester.tap(find.byKey(const Key('universal-header-back')));
     await tester.pumpAndSettle();
 
-    expect(find.text('Предварительная проверка документов'), findsOneWidget);
+    expect(find.byType(LoginScreen), findsOneWidget);
   });
 }

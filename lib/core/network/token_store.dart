@@ -14,6 +14,7 @@ class TokenRecord {
     this.version = 0,
     this.pendingSince,
     this.recoveryAttempted = false,
+    this.loginPending = false,
   });
   final String accessToken;
   final String refreshToken;
@@ -22,6 +23,9 @@ class TokenRecord {
   final int version;
   final DateTime? pendingSince;
   final bool recoveryAttempted;
+
+  /// A password login may already have replaced this session on the server.
+  final bool loginPending;
 
   bool get hasUsableAccess =>
       accessToken.isNotEmpty &&
@@ -38,6 +42,7 @@ class TokenRecord {
     version: version,
     pendingSince: since,
     recoveryAttempted: attempted,
+    loginPending: loginPending,
   );
 
   TokenRecord atVersion(int value) => TokenRecord(
@@ -48,6 +53,17 @@ class TokenRecord {
     version: value,
   );
 
+  TokenRecord withLoginPending(bool value) => TokenRecord(
+    refreshToken: refreshToken,
+    accessToken: accessToken,
+    accessExpiresAt: accessExpiresAt,
+    refreshExpiresAt: refreshExpiresAt,
+    version: version,
+    pendingSince: pendingSince,
+    recoveryAttempted: recoveryAttempted,
+    loginPending: value,
+  );
+
   Map<String, dynamic> toJson() => {
     'accessToken': accessToken,
     'refreshToken': refreshToken,
@@ -56,6 +72,7 @@ class TokenRecord {
     'version': version,
     'pendingSince': pendingSince?.toIso8601String(),
     'recoveryAttempted': recoveryAttempted,
+    if (loginPending) 'loginPending': true,
   };
 
   factory TokenRecord.fromJson(Map<String, dynamic> json) {
@@ -75,6 +92,7 @@ class TokenRecord {
       version: json['version'] as int? ?? 0,
       pendingSince: DateTime.tryParse(json['pendingSince'] as String? ?? ''),
       recoveryAttempted: json['recoveryAttempted'] == true,
+      loginPending: json['loginPending'] == true,
     );
   }
 

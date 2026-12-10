@@ -121,6 +121,16 @@ void main() {
       );
     },
   );
+  test('year months September through August and actual outlying periods', () {
+    final j = calendarEnvelope()['data'];
+    j['calendar']['periods'][0]['dateStart'] = '2026-08-30';
+    j['calendar']['periods'][1]['dateEnd'] = '2027-09-02';
+    final months = decodeAcademicCalendar(j)
+        .months(const CalendarYear('id', '2026–2027'));
+    expect(months.first, DateTime.utc(2026, 8));
+    expect(months.last, DateTime.utc(2027, 9));
+    expect(months.length, 14);
+  });
   test('initial academic year follows September boundary and server order fallback', () {
     const years = [
       CalendarYear('old', '2025-2026'),
@@ -162,4 +172,13 @@ void main() {
     j['calendar']['periods'][0]['periodID_Enc'] = '';
     expect(() => decodeAcademicCalendar(j), throwsFormatException);
   });
+  test(
+    'without year label use actual months, not an invented September year',
+    () {
+      final months = sampleCalendar().months(const CalendarYear('id', null));
+      expect(months.first, DateTime.utc(2026, 9));
+      expect(months.last, DateTime.utc(2026, 12));
+      expect(months.length, 4);
+    },
+  );
 }

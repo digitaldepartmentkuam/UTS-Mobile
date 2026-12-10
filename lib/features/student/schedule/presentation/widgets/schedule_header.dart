@@ -1,201 +1,218 @@
-import 'dart:ui';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_application_1/core/constants/app_colors.dart';
 import 'package:flutter_application_1/features/student/schedule/application/schedule_controller.dart';
 import 'package:flutter_application_1/features/student/schedule/domain/schedule_models.dart';
 import 'package:flutter_application_1/features/student/shared/academic_localizations.dart';
 import 'package:flutter_application_1/l10n/localization_extensions.dart';
+import 'package:flutter_application_1/shared/widgets/student_glass_card.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
-const _controlDisabledSurface = Color(0x0D111111);
-const _controlDisabledText = Color(0x66111111);
+import '../schedule_error_localization.dart';
 
-class ScheduleHeader extends ConsumerWidget {
-  static const _borderRadius = BorderRadius.all(Radius.circular(24));
+String _weekRange(BuildContext context, ScheduleState data) {
+  if (data.dates.isEmpty) return '—';
+  final format = DateFormat.MMMd(
+    Localizations.localeOf(context).toLanguageTag(),
+  );
+  return '${format.format(data.dates.first)} – ${format.format(data.dates.last)}';
+}
 
+class ScheduleHeader extends ConsumerStatefulWidget {
   const ScheduleHeader({super.key, required this.data});
   final ScheduleState data;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = context.l10n;
-    final currentWeek = academicWeek(data.term, DateTime.now());
-    final dateFormat = DateFormat.MMMd(
-      Localizations.localeOf(context).toLanguageTag(),
-    );
-    final range = data.dates.isEmpty
-        ? '—'
-        : '${dateFormat.format(data.dates.first)} — '
-              '${dateFormat.format(data.dates.last)}';
+  ConsumerState<ScheduleHeader> createState() => _ScheduleHeaderState();
+}
 
-    return SafeArea(
-      bottom: false,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            borderRadius: _borderRadius,
-            boxShadow: const [
-              BoxShadow(
-                color: AppColors.shadow,
-                blurRadius: 24,
-                offset: Offset(0, 8),
-              ),
-            ],
+class _ScheduleHeaderState extends ConsumerState<ScheduleHeader> {
+  bool _expanded = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final data = widget.data;
+    final l10n = context.l10n;
+    final controller = ref.read(scheduleProvider.notifier);
+    final group = data.student.groupName.trim().isEmpty
+        ? l10n.studentUiStudyGroup
+        : data.student.groupName;
+    final information = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          l10n.scheduleAcademicWeek(data.week),
+          style: const TextStyle(
+            color: AppColors.text,
+            fontWeight: FontWeight.w700,
+            fontSize: 14,
           ),
-          child: ClipRRect(
-            borderRadius: _borderRadius,
-            child: BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-              child: Container(
-                padding: const EdgeInsets.all(18),
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: .55),
-                  borderRadius: _borderRadius,
-                  border: Border.all(
-                    color: Colors.white.withValues(alpha: .75),
-                  ),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      l10n.scheduleTitle,
-                      style: Theme.of(context).textTheme.titleLarge
-                          ?.copyWith(fontWeight: FontWeight.w800),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      data.student.groupName.isEmpty
-                          ? l10n.studentUiStudyGroup
-                          : data.student.groupName,
-                      style: Theme.of(context).textTheme.bodySmall
-                          ?.copyWith(color: AppColors.textSecondary),
-                    ),
-                    const SizedBox(height: 14),
-                    Text(
-                      l10n.scheduleSemester,
-                      style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.textSecondary,
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    DropdownButtonFormField<String>(
-                      key: const Key('schedule-term-selector'),
-                      initialValue: data.term.idEnc,
-                      isExpanded: true,
-                      dropdownColor: Colors.white,
-                      iconEnabledColor: AppColors.primary,
-                      decoration: InputDecoration(
-                        filled: true,
-                        fillColor: Colors.white.withValues(alpha: .78),
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 8,
-                        ),
-                        enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(14),
-                          borderSide: const BorderSide(
-                            color: AppColors.outline,
-                          ),
-                        ),
-                        focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(14),
-                          borderSide: const BorderSide(
-                            color: AppColors.primary,
-                          ),
-                        ),
-                      ),
-                      items: data.terms
-                          .map(
-                            (term) => DropdownMenuItem(
-                              value: term.idEnc,
-                              child: Text(studentTermName(context, term.name)),
-                            ),
-                          )
-                          .toList(),
-                      onChanged: data.isChangingWeek
-                          ? null
-                          : (id) {
-                              final term = data.terms
-                                  .where((item) => item.idEnc == id)
-                                  .firstOrNull;
-                              if (term != null) {
-                                ref
-                                    .read(scheduleProvider.notifier)
-                                    .selectAcademicTerm(term);
-                              }
-                            },
-                    ),
-                    const SizedBox(height: 12),
-                    Row(
-                      children: [
-                        _NavButton(
-                          key: const Key('schedule-previous-week'),
-                          icon: Icons.chevron_left,
-                          enabled: !data.isChangingWeek && data.week > 1,
-                          onPressed: () => ref
-                              .read(scheduleProvider.notifier)
-                              .changeWeek(-1),
-                        ),
-                        Expanded(
-                          child: Column(
-                            children: [
-                              Text(
-                                l10n.scheduleAcademicWeek(data.week),
-                                style: const TextStyle(
-                                  color: AppColors.text,
-                                  fontWeight: FontWeight.w700,
-                                  fontSize: 16,
-                                ),
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                range,
-                                style: const TextStyle(
-                                  color: AppColors.textSecondary,
-                                  fontSize: 12,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        _NavButton(
-                          key: const Key('schedule-next-week'),
-                          icon: Icons.chevron_right,
-                          enabled:
-                              !data.isChangingWeek &&
-                              data.week < data.term.weeksCount,
-                          onPressed: () =>
-                              ref.read(scheduleProvider.notifier).changeWeek(1),
-                        ),
-                      ],
-                    ),
-                    if (data.week != currentWeek) ...[
-                      const SizedBox(height: 6),
-                      Center(
-                        child: TextButton.icon(
-                          key: const Key('schedule-current-week'),
-                          onPressed: data.isChangingWeek
-                              ? null
-                              : () => ref
-                                    .read(scheduleProvider.notifier)
-                                    .goToCurrentWeek(),
-                          icon: const Icon(Icons.today_outlined, size: 18),
-                          label: Text(l10n.scheduleCurrentWeek),
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          '$group · ${_weekRange(context, data)}',
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(
+            color: AppColors.textSecondary,
+            fontSize: 12,
+            height: 1.4,
+          ),
+        ),
+      ],
+    );
+    final actions = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        _NavButton(
+          key: const Key('schedule-previous-week'),
+          tooltip: l10n.schedulePreviousWeek,
+          icon: Icons.chevron_left_rounded,
+          enabled: !data.isChangingWeek && data.week > 1,
+          onPressed: () => controller.changeWeek(-1),
+        ),
+        const SizedBox(width: 4),
+        _NavButton(
+          key: const Key('schedule-next-week'),
+          tooltip: l10n.scheduleNextWeek,
+          icon: Icons.chevron_right_rounded,
+          enabled: !data.isChangingWeek && data.week < data.term.weeksCount,
+          onPressed: () => controller.changeWeek(1),
+        ),
+        const SizedBox(width: 8),
+        Semantics(
+          expanded: _expanded,
+          child: SizedBox.square(
+            dimension: 48,
+            child: IconButton.filledTonal(
+              key: const Key('schedule-settings-button'),
+              tooltip: l10n.scheduleSettingsTitle,
+              style: IconButton.styleFrom(
+                foregroundColor: AppColors.primary,
+                backgroundColor: AppColors.primary.withValues(alpha: .08),
               ),
+              icon: const Icon(Icons.tune_rounded),
+              onPressed: () => setState(() => _expanded = !_expanded),
             ),
           ),
         ),
+      ],
+    );
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 4),
+      child: StudentGlassCard(
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  final stacked =
+                      constraints.maxWidth < 280 ||
+                      MediaQuery.textScalerOf(context).scale(14) > 20;
+                  return stacked
+                      ? Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            information,
+                            const SizedBox(height: 8),
+                            Align(
+                              alignment: AlignmentDirectional.centerEnd,
+                              child: actions,
+                            ),
+                          ],
+                        )
+                      : Row(
+                          children: [
+                            Expanded(child: information),
+                            const SizedBox(width: 12),
+                            actions,
+                          ],
+                        );
+                },
+              ),
+              if (_expanded) ...[
+                const SizedBox(height: 12),
+                const Divider(height: 1, color: AppColors.disabledSurface),
+                const SizedBox(height: 12),
+                ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxHeight: MediaQuery.sizeOf(context).height * .5,
+                  ),
+                  child: SingleChildScrollView(
+                    key: const Key('schedule-settings-content'),
+                    primary: false,
+                    child: _ScheduleSettingsContent(data: data),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
       ),
+    );
+  }
+}
+
+class _ScheduleSettingsContent extends ConsumerWidget {
+  const _ScheduleSettingsContent({required this.data});
+  final ScheduleState data;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final controller = ref.read(scheduleProvider.notifier);
+    final l10n = context.l10n;
+    final currentWeek = academicWeek(data.term, DateTime.now());
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          l10n.scheduleSemester,
+          style: const TextStyle(
+            color: AppColors.textSecondary,
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          studentTermName(context, data.term.name),
+          key: const Key('schedule-current-term'),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(
+            color: AppColors.text,
+            fontSize: 14,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        const Padding(
+          padding: EdgeInsets.symmetric(vertical: 12),
+          child: Divider(height: 1, color: AppColors.disabledSurface),
+        ),
+        TextButton.icon(
+          key: const Key('schedule-current-week'),
+          onPressed: data.isChangingWeek || data.week == currentWeek
+              ? null
+              : () => controller.goToCurrentWeek(),
+          icon: const Icon(Icons.today_outlined, size: 20),
+          label: Text(l10n.scheduleCurrentWeek),
+        ),
+        if (data.isChangingWeek) ...[
+          const SizedBox(height: 8),
+          const LinearProgressIndicator(minHeight: 2),
+        ],
+        if (data.changeError case final message?) ...[
+          const SizedBox(height: 12),
+          Text(
+            studentWeekError(context, message),
+            style: TextStyle(color: Theme.of(context).colorScheme.error),
+          ),
+        ],
+      ],
     );
   }
 }
@@ -204,21 +221,26 @@ class _NavButton extends StatelessWidget {
   const _NavButton({
     super.key,
     required this.icon,
+    required this.tooltip,
     required this.enabled,
     required this.onPressed,
   });
   final IconData icon;
+  final String tooltip;
   final bool enabled;
   final VoidCallback onPressed;
+
   @override
-  Widget build(BuildContext context) => IconButton.filledTonal(
+  Widget build(BuildContext context) => IconButton(
+    tooltip: tooltip,
     onPressed: enabled ? onPressed : null,
-    icon: Icon(icon),
+    constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+    icon: Icon(icon, size: 24),
     style: IconButton.styleFrom(
-      backgroundColor: AppColors.primary.withValues(alpha: .11),
+      backgroundColor: AppColors.primary.withValues(alpha: .08),
       foregroundColor: AppColors.primary,
-      disabledBackgroundColor: _controlDisabledSurface,
-      disabledForegroundColor: _controlDisabledText,
+      disabledBackgroundColor: AppColors.disabledSurface,
+      disabledForegroundColor: AppColors.textDisabled,
     ),
   );
 }

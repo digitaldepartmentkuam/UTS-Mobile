@@ -8,6 +8,8 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_application_1/core/providers/api_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -193,6 +195,135 @@ ProviderContainer _container(_FakeAuthRepository repository) {
 }
 
 void main() {
+  test(
+    'failed login does not clear a saved pair or hang on storage cleanup',
+    () async {
+      final repository = _FakeAuthRepository()
+        ..session = true
+        ..clearFailure = StateError('cleanup unavailable')
+        ..loginFailure = const AuthFailure(AuthFailureType.connection);
+      final container = _container(repository);
+      addTearDown(container.dispose);
+      final auth = container.read(authStateProvider.notifier);
+      expect(await auth.login('other-student', 'synthetic-password'), isNull);
+      expect(container.read(authStateProvider).status, AuthStatus.error);
+      expect(repository.session, isTrue);
+      expect(repository.clearCalls, 0);
+    },
+  );
+
+  test('rejected login leaves the saved student session restorable', () async {
+    final store = MemoryTokenStore();
+    final pair = TokenRecord.fromResponse(_tokens.body as Map<String, dynamic>);
+    await store.writeRecord(pair);
+    final client = _client(tokenStore: store);
+    final adapter = JsonQueueAdapter([
+      const JsonReply(401, {
+        'details': {'code': 'invalid_credentials'},
+      }),
+      _me,
+    ]);
+    client.dio.httpClientAdapter = adapter;
+    final repository = _repository(client);
+    await expectLater(
+      repository.login('other-student', 'invalid'),
+      throwsA(
+        isA<AuthFailure>().having(
+          (failure) => failure.type,
+          'type',
+          AuthFailureType.invalidCredentials,
+        ),
+      ),
+    );
+    expect((await store.readRecord())!.loginPending, isFalse);
+    expect(await store.readRefreshToken(), pair.refreshToken);
+    expect((await repository.restoreSession())!.username, 'student-test');
+    expect(adapter.requests.map((r) => r.path), [
+      '/api/auth/mobile/login',
+      '/api/auth/me',
+    ]);
+  });
+
+  test('ambiguous login preserves tokens and prevents restoring the previous account', () async {
+    final store = MemoryTokenStore();
+    final pair = TokenRecord.fromResponse(_tokens.body as Map<String, dynamic>);
+    await store.writeRecord(pair);
+    final client = _client(tokenStore: store);
+    client.dio.httpClientAdapter = OfflineJsonQueueAdapter([]);
+    await expectLater(
+      _repository(client).login('other-student', 'synthetic-password'),
+      throwsA(isA<AuthFailure>()),
+    );
+    expect(await store.readRefreshToken(), pair.refreshToken);
+    expect((await store.readRecord())!.loginPending, isTrue);
+    final reloaded = _client(tokenStore: store);
+    final requests = JsonQueueAdapter([]);
+    reloaded.dio.httpClientAdapter = requests;
+    await expectLater(
+      _repository(reloaded).restoreSession(),
+      throwsA(
+        isA<AuthFailure>().having(
+          (failure) => failure.type,
+          'type',
+          AuthFailureType.loginUncertain,
+        ),
+      ),
+    );
+    expect(requests.requests, isEmpty);
+  });
+
+  test('DeviceKey survives logout, provider recreation and failed network operations', () async {
+    FlutterSecureStorage.setMockInitialValues({});
+    SharedPreferences.setMockInitialValues({});
+    SecureTokenStore.debugResetProcessBarrier();
+    addTearDown(SecureTokenStore.debugResetProcessBarrier);
+    final store = SecureTokenStore();
+    final firstScope = ProviderContainer();
+    final firstClient = _client(
+      tokenStore: store,
+      coordinator: SessionCoordinator(),
+    );
+    final first = ApiAuthRepository(
+      firstClient,
+      firstScope.read(deviceIdentityProvider),
+      _TestDeviceInfo(),
+    );
+    final firstRequests = JsonQueueAdapter([
+      _tokens,
+      _me,
+      const JsonReply(200, {'success': true}),
+    ]);
+    firstClient.dio.httpClientAdapter = firstRequests;
+    await first.login('student-test', 'synthetic-password');
+    final key = (firstRequests.requests.first.data as Map)['deviceKey'];
+    await first.logout();
+    expect(await store.readRecord(), isNull);
+    firstScope.dispose();
+
+    final secondScope = ProviderContainer();
+    addTearDown(secondScope.dispose);
+    final identity = secondScope.read(deviceIdentityProvider);
+    final secondClient = _client(
+      tokenStore: store,
+      coordinator: SessionCoordinator(),
+    );
+    final second = ApiAuthRepository(secondClient, identity, _TestDeviceInfo());
+    final offline = OfflineJsonQueueAdapter([_tokens, _me]);
+    secondClient.dio.httpClientAdapter = offline;
+    await expectLater(
+      second.login('student-test', 'synthetic-password'),
+      throwsA(isA<AuthFailure>()),
+    );
+    offline.offline = false;
+    await second.login('student-test', 'synthetic-password');
+    offline.offline = true;
+    await expectLater(second.restoreSession(), throwsA(isA<AuthFailure>()));
+    final logins = offline.requests.where(
+      (r) => r.path == '/api/auth/mobile/login',
+    );
+    expect(logins.map((r) => (r.data as Map)['deviceKey']), [key, key]);
+    expect(await identity.getOrCreateDeviceKey(), key);
+  });
   test('profile JSON accepts numbers and bool-like flags', () {
     final user = authUserFromJson({
       'userType': 'STUDENT',
@@ -211,6 +342,46 @@ void main() {
   });
 
   group('session generations', () {
+    test('session check after logout uses the new client generation', () async {
+      final store = MemoryTokenStore();
+      final adapter = JsonQueueAdapter([
+        _tokens,
+        _me,
+        const JsonReply(200, {'success': true}),
+      ]);
+      final container = ProviderContainer(
+        overrides: [
+          tokenStoreProvider.overrideWithValue(store),
+          deviceIdentityProvider.overrideWithValue(
+            MemoryDeviceIdentityService(),
+          ),
+          mobileDeviceInfoProvider.overrideWithValue(_TestDeviceInfo()),
+          dioProvider.overrideWith((ref) {
+            final dio = ref.watch(apiClientProvider).dio;
+            dio.httpClientAdapter = adapter;
+            return dio;
+          }),
+        ],
+      );
+      addTearDown(container.dispose);
+      final controller = container.read(authStateProvider.notifier);
+
+      expect(await controller.login('student-test', 'secret'), isNotNull);
+      await controller.logout();
+      await controller.checkSession();
+
+      expect(
+        container.read(authStateProvider).status,
+        AuthStatus.unauthenticated,
+      );
+      expect(await store.readRecord(), isNull);
+      expect(adapter.requests.map((request) => request.path), [
+        '/api/auth/mobile/login',
+        '/api/auth/me',
+        '/api/auth/mobile/logout',
+      ]);
+    });
+
     test('login 401 does not publish a global expiration event', () async {
       final coordinator = SessionCoordinator();
       addTearDown(coordinator.dispose);
@@ -240,7 +411,11 @@ void main() {
       addTearDown(coordinator.dispose);
       final client = _client(
         tokenStore: MemoryTokenStore(),
-        refreshResponses: [const JsonReply(401, {})],
+        refreshResponses: [
+          const JsonReply(401, {
+            'details': {'code': 'refresh_invalid'},
+          }),
+        ],
         coordinator: coordinator,
       );
       await client.acceptTokens(
@@ -280,7 +455,11 @@ void main() {
           final coordinator = SessionCoordinator();
           final client = _client(
             tokenStore: MemoryTokenStore(),
-            refreshResponses: [const JsonReply(401, {})],
+            refreshResponses: [
+              const JsonReply(401, {
+                'details': {'code': 'session_ended'},
+              }),
+            ],
             coordinator: coordinator,
           );
           await client.acceptTokens(
@@ -500,14 +679,14 @@ void main() {
           'password_change_required': AuthFailureType.passwordChangeRequired,
           'too_many_attempts': AuthFailureType.rateLimited,
           'mobile_signin_unavailable': AuthFailureType.mobileSignInUnavailable,
-          'refresh_invalid': AuthFailureType.sessionExpired,
-          'session_ended': AuthFailureType.sessionExpired,
+          'refresh_invalid': AuthFailureType.invalidRequest,
+          'session_ended': AuthFailureType.invalidRequest,
           'refresh_superseded': AuthFailureType.refreshSuperseded,
           'password_wrong': AuthFailureType.passwordWrong,
           'bad_id': AuthFailureType.badSessionId,
           'not_found': AuthFailureType.sessionNotFound,
           'account_not_found': AuthFailureType.accountNotFound,
-          'sign_in': AuthFailureType.sessionExpired,
+          'sign_in': AuthFailureType.unconfirmedSession,
           'not_for_app': AuthFailureType.forbidden,
           'error': AuthFailureType.server,
         };
@@ -654,7 +833,11 @@ void main() {
     test('maps a rejected /me request to an expired session', () async {
       final client = _client(
         tokenStore: MemoryTokenStore(),
-        refreshResponses: [const JsonReply(401, {})],
+        refreshResponses: [
+          const JsonReply(401, {
+            'details': {'code': 'refresh_invalid'},
+          }),
+        ],
       );
       await client.acceptTokens(
         accessToken: 'old-access',
@@ -679,7 +862,11 @@ void main() {
     test('maps a rejected profile PATCH to an expired session', () async {
       final client = _client(
         tokenStore: MemoryTokenStore(),
-        refreshResponses: [const JsonReply(401, {})],
+        refreshResponses: [
+          const JsonReply(401, {
+            'details': {'code': 'session_ended'},
+          }),
+        ],
       );
       await client.acceptTokens(
         accessToken: 'old-access',
@@ -1328,6 +1515,10 @@ void main() {
 
         await container.read(authStateProvider.notifier).checkSession();
 
+        expect(
+          container.read(authStateProvider).status,
+          AuthStatus.sessionUnavailable,
+        );
         expect(container.read(authStateProvider).message, message);
         expect(repository.clearCalls, 0);
         expect(repository.session, isTrue);
@@ -1715,7 +1906,11 @@ void main() {
       await store.writeRefreshToken('rejected-refresh');
       final client = _client(
         tokenStore: store,
-        refreshResponses: [const JsonReply(401, {})],
+        refreshResponses: [
+          const JsonReply(401, {
+            'details': {'code': 'refresh_invalid'},
+          }),
+        ],
       );
       final events = <SessionExpiredEvent>[];
       final sub = client.coordinator.expiredSessions.listen(events.add);

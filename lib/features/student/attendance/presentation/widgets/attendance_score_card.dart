@@ -16,7 +16,8 @@ const _legendColumns = 2;
 const _legendItemRadius = BorderRadius.all(Radius.circular(10));
 
 class _AttendanceScoreCard extends StatefulWidget {
-  const _AttendanceScoreCard({required this.summary});
+  const _AttendanceScoreCard({required this.summary, required this.termName});
+  final String? termName;
 
   final MyAttendanceSummary summary;
 
@@ -37,6 +38,7 @@ class _AttendanceScoreCardState extends State<_AttendanceScoreCard> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final largeText = MediaQuery.textScalerOf(context).scale(28) > 36;
     final counts = [
       widget.summary.present,
       widget.summary.late,
@@ -69,6 +71,9 @@ class _AttendanceScoreCardState extends State<_AttendanceScoreCard> {
                 fontWeight: FontWeight.w800,
               ),
             ),
+            if (widget.termName case final name?)
+              Text(name, textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.bodySmall),
             const SizedBox(height: 14),
             SizedBox(
               width: _ringDiameter,
@@ -111,7 +116,10 @@ class _AttendanceScoreCardState extends State<_AttendanceScoreCard> {
                     Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text(
+                        SizedBox(
+                          width: _ringInnerHitRadius * 2,
+                          child: FittedBox(fit: BoxFit.scaleDown, child:
+Text(
                           percent == null ? '—' : '${percent.round()}%',
                           key: const Key('attendance-category-percent'),
                           style: TextStyle(
@@ -119,7 +127,10 @@ class _AttendanceScoreCardState extends State<_AttendanceScoreCard> {
                             fontSize: 28,
                             fontWeight: FontWeight.w800,
                           ),
+                        )
+                          ),
                         ),
+                        if (!largeText)
                         Text(
                           labels[_selected],
                           textAlign: TextAlign.center,
@@ -134,6 +145,7 @@ class _AttendanceScoreCardState extends State<_AttendanceScoreCard> {
                 ),
               ),
             ),
+            if (largeText) Text(labels[_selected], textAlign: TextAlign.center),
             const SizedBox(height: 16),
             for (var row = 0; row < 2; row++) ...[
               Row(

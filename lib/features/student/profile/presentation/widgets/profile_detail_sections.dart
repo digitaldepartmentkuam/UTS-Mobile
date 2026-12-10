@@ -79,10 +79,8 @@ class _ProfileDetailScaffold extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: AppColors.background,
-    appBar: AppBar(
+    appBar: UniversalAppBar(
       title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
-      backgroundColor: AppColors.background,
-      surfaceTintColor: Colors.transparent,
     ),
     body: ListView(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 110),
@@ -284,6 +282,8 @@ class _NotesCard extends StatelessWidget {
 /// Значение, которое сервер отдаёт закрытым (ИИН, номер документа). Показ по запросу, в этом экране.
 class _RevealRow extends StatefulWidget {
   const _RevealRow({
+    super.key,
+    this.icon,
     required this.label,
     required this.masked,
     this.onReveal,
@@ -291,6 +291,7 @@ class _RevealRow extends StatefulWidget {
     this.editKey,
   });
 
+  final IconData? icon;
   final String label;
   final String? masked;
   final Future<String> Function()? onReveal;
@@ -342,6 +343,18 @@ class _RevealRowState extends State<_RevealRow> {
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Row(
         children: [
+          if (widget.icon case final icon?) ...[
+          Container(
+            width: 36,
+            height: 36,
+            decoration: BoxDecoration(
+              color: AppColors.primary.withValues(alpha: 0.1),
+              borderRadius: BorderRadius.circular(11),
+            ),
+            child: Icon(icon, size: 18, color: AppColors.primary),
+          ),
+          const SizedBox(width: 12),
+          ],
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

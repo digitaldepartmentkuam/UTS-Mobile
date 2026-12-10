@@ -22,9 +22,8 @@ import 'package:flutter_application_1/features/student/attendance/domain/attenda
 import 'package:flutter_application_1/features/student/schedule/domain/schedule_repository.dart';
 import 'package:flutter_application_1/features/student/schedule/domain/schedule_references.dart';
 import 'package:flutter_application_1/features/student/schedule/presentation/schedule_screen.dart';
-import 'package:flutter_application_1/features/student/schedule/presentation/schedule_view_mode.dart';
+import 'package:flutter_application_1/features/student/schedule/presentation/widgets/schedule_header.dart';
 import 'package:flutter_application_1/features/student/schedule/presentation/widgets/schedule_week_list.dart';
-import 'package:flutter_application_1/features/student/shell/presentation/student_shell_navigation.dart';
 import 'package:flutter_application_1/l10n/app_localizations.dart';
 
 class _FailingRepository
@@ -263,6 +262,21 @@ class _DelayedRepository extends _ReferencesRepository {
   }
 }
 
+class _TwoTermRepository extends _ReferencesRepository {
+  @override
+  Future<List<AcademicTerm>> getTerms() async => [
+    ...await super.getTerms(),
+    AcademicTerm(
+      idEnc: 'spring',
+      name: '2',
+      startDate: DateTime(2027, 1, 1),
+      endDate: DateTime(2027, 6, 30),
+      weeksCount: 24,
+      isActive: false,
+    ),
+  ];
+}
+
 TimetableGrid _gridFor(int week) => TimetableGridDto.fromJson({
   'weekNo': week,
   'dates': ['2026-12-02'],
@@ -270,6 +284,201 @@ TimetableGrid _gridFor(int week) => TimetableGridDto.fromJson({
 });
 
 void main() {
+  testWidgets('current schedule switches terms at the period boundary', (
+    tester,
+  ) async {
+    final repository = _TwoTermRepository();
+    var now = DateTime(2026, 12, 31, 23, 59, 59);
+    final container = ProviderContainer(
+      overrides: [
+        scheduleRepositoryProvider.overrideWithValue(repository),
+        scheduleNowProvider.overrideWithValue(() => now),
+      ],
+    );
+    addTearDown(container.dispose);
+    container.listen(currentScheduleProvider, (_, _) {});
+    expect(
+      (await container.read(currentScheduleProvider.future)).term.idEnc,
+      'term',
+    );
+    now = DateTime(2027, 1, 1);
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump();
+    final updated = container.read(currentScheduleProvider).requireValue;
+    expect(updated.term.idEnc, 'spring');
+    expect(updated.week, 1);
+    expect(repository.gridCalls, 2);
+    container.dispose();
+  });
+
+  for (final logout in [false, true]) {
+    testWidgets(
+      'week rollover handles ${logout ? 'session invalidation' : 'load failure'}',
+      (tester) async {
+        final repository = _DelayedRepository();
+        var now = DateTime(2026, 10, 25, 23, 59, 59);
+        final container = ProviderContainer(
+          overrides: [
+            scheduleRepositoryProvider.overrideWithValue(repository),
+            scheduleNowProvider.overrideWithValue(() => now),
+          ],
+        );
+        addTearDown(container.dispose);
+        container.listen(currentScheduleProvider, (_, _) {});
+        final initial = await container.read(currentScheduleProvider.future);
+
+        repository.delay = true;
+        now = DateTime(2026, 10, 26);
+        await tester.pump(const Duration(seconds: 1));
+        await tester.pump();
+        final pending = repository.pending.single;
+        if (logout) {
+          repository.delay = false;
+          container.invalidate(currentScheduleProvider);
+          await container.read(currentScheduleProvider.future);
+          pending.complete(_gridFor(18));
+          await tester.pump();
+          expect(
+            container.read(currentScheduleProvider).requireValue.week,
+            initial.week + 1,
+          );
+        } else {
+          pending.completeError(const ScheduleFailure(503));
+          await tester.pump();
+          expect(
+            container.read(currentScheduleProvider).error,
+            isA<ScheduleFailure>(),
+          );
+          expect(repository.pending, hasLength(1));
+        }
+        container.dispose();
+      },
+    );
+  }
+
+  for (final resume in [false, true]) {
+    testWidgets(
+      'current schedule rolls over ${resume ? 'on resume' : 'at midnight'}',
+      (tester) async {
+        final repository = _ReferencesRepository();
+        var now = DateTime(2026, 10, 25, 23, 59, 59);
+        final container = ProviderContainer(
+          overrides: [
+            scheduleRepositoryProvider.overrideWithValue(repository),
+            scheduleNowProvider.overrideWithValue(() => now),
+          ],
+        );
+        addTearDown(container.dispose);
+        container.listen(scheduleProvider, (_, _) {});
+        await container.read(scheduleProvider.future);
+        final initial = container.read(currentScheduleProvider).requireValue;
+        await container.read(scheduleProvider.notifier).changeWeek(-1);
+        final selectedWeek = container.read(scheduleProvider).requireValue.week;
+
+        if (resume) {
+          tester.binding.handleAppLifecycleStateChanged(
+            AppLifecycleState.inactive,
+          );
+          tester.binding.handleAppLifecycleStateChanged(
+            AppLifecycleState.hidden,
+          );
+        }
+        now = DateTime(2026, 10, 26);
+        if (resume) {
+          tester.binding.handleAppLifecycleStateChanged(
+            AppLifecycleState.inactive,
+          );
+          tester.binding.handleAppLifecycleStateChanged(
+            AppLifecycleState.resumed,
+          );
+        }
+        await tester.pump(Duration(seconds: resume ? 0 : 1));
+        await tester.pump();
+
+        expect(
+          container.read(currentScheduleProvider).requireValue.week,
+          initial.week + 1,
+        );
+        expect(
+          container.read(scheduleProvider).requireValue.week,
+          selectedWeek,
+        );
+        expect(repository.gridCalls, 3);
+        now = DateTime(2026, 10, 27);
+        await tester.pump(const Duration(days: 1));
+        expect(repository.gridCalls, 3);
+        container.dispose();
+      },
+    );
+  }
+  for (final locale in ['ru', 'kk', 'en']) {
+    testWidgets('compact schedule settings fit narrow large text ($locale)', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(320, 640);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final repository = _ReferencesRepository();
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [scheduleRepositoryProvider.overrideWithValue(repository)],
+          child: MaterialApp(
+            locale: Locale(locale),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            builder: (context, child) => MediaQuery(
+              data: MediaQuery.of(context)
+                  .copyWith(textScaler: TextScaler.linear(2)),
+              child: child!,
+            ),
+            home: Scaffold(
+              body: Consumer(
+                builder: (context, ref, _) {
+                  return ref
+                      .watch(scheduleProvider)
+                      .when(
+                        data: (data) => ScheduleHeader(data: data),
+                        loading: () => const SizedBox.shrink(),
+                        error: (error, stack) => Text(error.toString()),
+                      );
+                },
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('schedule-current-term')), findsNothing);
+      final previous = find.byKey(const Key('schedule-previous-week'));
+      final next = find.byKey(const Key('schedule-next-week'));
+      final settings = find.byKey(const Key('schedule-settings-button'));
+      expect(
+        tester.getCenter(previous).dx,
+        lessThan(tester.getCenter(next).dx),
+      );
+      expect(
+        tester.getCenter(next).dx,
+        lessThan(tester.getCenter(settings).dx),
+      );
+      final calls = repository.gridCalls;
+      await tester.tap(find.byKey(const Key('schedule-settings-button')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('schedule-current-term')), findsOneWidget);
+      await tester.ensureVisible(
+        find.byKey(const Key('schedule-current-week')),
+      );
+      await tester.pumpAndSettle();
+      expect(repository.gridCalls, calls);
+      expect(tester.takeException(), isNull);
+      expect(find.byType(BottomSheet), findsNothing);
+      await tester.tap(find.byKey(const Key('schedule-settings-button')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('schedule-current-term')), findsNothing);
+      expect(find.byKey(const Key('schedule-settings-button')), findsOneWidget);
+    });
+  }
+
   test(
     'dashboard snapshot stays on current week and term while browsing',
     () async {
@@ -617,20 +826,19 @@ void main() {
           locale: const Locale('ru'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          home: Scaffold(
-            body: ScheduleScreen(
-              section: ScheduleSection.lessons,
-              onSectionChanged: (_) {},
-            ),
-          ),
+          home: const ScheduleScreen(),
         ),
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('schedule-view-day')));
+    final day = find.byKey(
+      ValueKey('schedule-day-card-${DateTime(2026, 10, 26).toIso8601String()}'),
+    );
+    await tester.ensureVisible(day);
+    await tester.tap(
+      find.descendant(of: day, matching: find.byType(InkWell)).first,
+    );
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('schedule-day-0')));
-    await tester.pump();
     expect(find.text('Название дисциплины не найдено'), findsOneWidget);
   });
 
@@ -649,21 +857,49 @@ void main() {
           locale: const Locale('ru'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          home: Scaffold(
-            body: ScheduleScreen(
-              section: ScheduleSection.lessons,
-              onSectionChanged: (_) {},
-            ),
-          ),
+          home: const ScheduleScreen(),
         ),
       ),
     );
     await tester.pumpAndSettle();
     final before = repository.gridCalls;
+    expect(find.byKey(const Key('schedule-current-term')), findsNothing);
+    expect(find.byKey(const Key('schedule-next-week')), findsOneWidget);
+    expect(repository.gridCalls, before);
     await tester.tap(find.byKey(const Key('schedule-next-week')));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
     expect(repository.gridCalls, before + 1);
+    await tester.pumpAndSettle();
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(ScheduleScreen)),
+    );
+    final selectedWeek = container.read(scheduleProvider).value!.week;
+    final l10n = AppLocalizations.of(
+      tester.element(find.byType(ScheduleScreen)),
+    )!;
+    // Week controls work while settings stay collapsed.
+    expect(find.byKey(const Key('schedule-current-term')), findsNothing);
+    await tester.tap(find.byKey(const Key('schedule-settings-button')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('schedule-current-term')), findsOneWidget);
+    expect(find.text(l10n.scheduleAcademicWeek(selectedWeek)), findsWidgets);
+    await tester.tap(find.byKey(const Key('schedule-previous-week')));
+    await tester.pumpAndSettle();
+    expect(repository.gridCalls, before + 2);
+    await tester.ensureVisible(
+      find.byKey(const Key('schedule-settings-button')),
+    );
+    await tester.tap(find.byKey(const Key('schedule-settings-button')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('schedule-current-term')), findsNothing);
+    expect(find.byKey(const Key('schedule-settings-button')), findsOneWidget);
+    final callsAfterSelection = repository.gridCalls;
+    await tester.tap(find.byKey(const Key('schedule-settings-button')));
+    await tester.pumpAndSettle();
+    expect(repository.gridCalls, callsAfterSelection);
+    expect(find.byKey(const Key('schedule-current-term')), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('lesson card opens the scrollable details bottom sheet', (
@@ -681,20 +917,19 @@ void main() {
           locale: const Locale('ru'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          home: Scaffold(
-            body: ScheduleScreen(
-              section: ScheduleSection.lessons,
-              onSectionChanged: (_) {},
-            ),
-          ),
+          home: const ScheduleScreen(),
         ),
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('schedule-view-day')));
+    final day = find.byKey(
+      ValueKey('schedule-day-card-${DateTime(2026, 10, 26).toIso8601String()}'),
+    );
+    await tester.ensureVisible(day);
+    await tester.tap(
+      find.descendant(of: day, matching: find.byType(InkWell)).first,
+    );
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('schedule-day-0')));
-    await tester.pump();
     expect(find.byKey(const Key('lesson-card-session')), findsOneWidget);
     await tester.tap(find.byKey(const Key('lesson-card-session')));
     await tester.pump();
@@ -706,174 +941,113 @@ void main() {
     expect(find.byType(ScheduleScreen), findsOneWidget);
   });
 
-  testWidgets('switches day and week-list views without another grid request', (
-    tester,
-  ) async {
-    tester.binding.platformDispatcher.localeTestValue = const Locale('ru');
-    addTearDown(tester.binding.platformDispatcher.clearLocaleTestValue);
+  testWidgets(
+    'displays week days and lesson details without another grid request',
+    (tester) async {
+      tester.binding.platformDispatcher.localeTestValue = const Locale('ru');
+      addTearDown(tester.binding.platformDispatcher.clearLocaleTestValue);
 
-    final repository = _ReferencesRepository(
-      sessions: [
-        _classDto(id: 'late', startTime: '13:00', endTime: '13:50'),
-        _classDto(id: 'early', startTime: '08:00', endTime: '08:50'),
-        _classDto(id: 'cancelled', startTime: '10:00', state: 1),
-        _classDto(id: 'moved', date: '2026-10-27', state: 2),
-      ],
-    );
-
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          scheduleRepositoryProvider.overrideWithValue(repository),
-          scheduleReferenceRepositoryProvider.overrideWithValue(repository),
-          attendanceCheckinRepositoryProvider.overrideWithValue(repository),
+      final repository = _ReferencesRepository(
+        sessions: [
+          _classDto(id: 'late', startTime: '13:00', endTime: '13:50'),
+          _classDto(id: 'early', startTime: '08:00', endTime: '08:50'),
+          _classDto(id: 'cancelled', startTime: '10:00', state: 1),
+          _classDto(id: 'moved', date: '2026-10-27', state: 2),
         ],
-        child: MaterialApp(
-          locale: const Locale('ru'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: Scaffold(
-            body: ScheduleScreen(
-              section: ScheduleSection.lessons,
-              onSectionChanged: (_) {},
-            ),
+      );
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            scheduleRepositoryProvider.overrideWithValue(repository),
+            scheduleReferenceRepositoryProvider.overrideWithValue(repository),
+            attendanceCheckinRepositoryProvider.overrideWithValue(repository),
+          ],
+          child: MaterialApp(
+            locale: const Locale('ru'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: const ScheduleScreen(),
           ),
         ),
-      ),
-    );
+      );
 
-    await tester.pumpAndSettle();
-
-    final initialGridCalls = repository.gridCalls;
-
-    final contentFinder = find.byKey(const ValueKey('schedule-content'));
-
-    // Переключаемся на недельный список.
-    await tester.tap(find.byKey(const Key('schedule-view-week-list')));
-    await tester.pumpAndSettle();
-
-    expect(repository.gridCalls, initialGridCalls);
-
-    expect(
-      tester
-          .widget<SegmentedButton<ScheduleViewMode>>(
-            find.byKey(const Key('schedule-view-mode-switch')),
-          )
-          .selected,
-      {ScheduleViewMode.weekList},
-    );
-
-    final l10n = AppLocalizations.of(
-      tester.element(find.byType(ScheduleScreen)),
-    )!;
-
-    expect(find.text(l10n.scheduleLessonCount(3)), findsOneWidget);
-
-    await tester.ensureVisible(find.byKey(const Key('lesson-card-cancelled')));
-    await tester.pumpAndSettle();
-    expect(find.text(l10n.studentUiLessonCancelled), findsOneWidget);
-
-    // День в недельном списке свёрнут: сначала открываем вторник, потом занятие.
-    final movedFinder = find.byKey(const Key('lesson-card-moved'));
-    final tuesdayHeader = find.text(l10n.scheduleLessonCount(1));
-
-    final weekScrollable = find
-        .descendant(of: contentFinder, matching: find.byType(Scrollable))
-        .first;
-
-    await tester.scrollUntilVisible(
-      tuesdayHeader,
-      200,
-      scrollable: weekScrollable,
-    );
-    await tester.pumpAndSettle();
-    expect(tuesdayHeader, findsOneWidget);
-    await tester.tap(tuesdayHeader);
-    await tester.pumpAndSettle();
-
-    await tester.scrollUntilVisible(
-      movedFinder,
-      200,
-      scrollable: weekScrollable,
-    );
-    await tester.pumpAndSettle();
-    expect(movedFinder, findsOneWidget);
-    expect(find.text('Перенесено'), findsOneWidget);
-
-    await tester.tap(movedFinder);
-    await tester.pumpAndSettle();
-
-    expect(find.byType(DraggableScrollableSheet), findsOneWidget);
-
-    // Закрываем подробности.
-    await tester.binding.handlePopRoute();
-    await tester.pumpAndSettle();
-
-    expect(find.byType(DraggableScrollableSheet), findsNothing);
-
-    // Возвращаем прокрутку к началу.
-    final scrollableState = tester.state<ScrollableState>(weekScrollable);
-
-    scrollableState.position.jumpTo(0);
-    await tester.pumpAndSettle();
-
-    // Переключаемся обратно на режим по дням.
-    await tester.tap(find.byKey(const Key('schedule-view-day')));
-    await tester.pumpAndSettle();
-
-    expect(
-      tester
-          .widget<SegmentedButton<ScheduleViewMode>>(
-            find.byKey(const Key('schedule-view-mode-switch')),
-          )
-          .selected,
-      {ScheduleViewMode.day},
-    );
-
-    // Выбираем понедельник.
-    final mondayFinder = find.byKey(const Key('schedule-day-0'));
-
-    await tester.ensureVisible(mondayFinder);
-    await tester.pumpAndSettle();
-
-    await tester.tap(mondayFinder);
-    await tester.pumpAndSettle();
-
-    // После переключения снова возвращаемся
-    // к началу основного списка.
-    final dayScrollable = find
-        .descendant(of: contentFinder, matching: find.byType(Scrollable))
-        .first;
-
-    tester.state<ScrollableState>(dayScrollable).position.jumpTo(0);
-
-    await tester.pumpAndSettle();
-
-    // Прокручиваем вниз, пока карточка
-    // раннего занятия не появится в дереве.
-    final earlyFinder = find.byKey(const Key('lesson-card-early'));
-
-    for (var i = 0; i < 12 && earlyFinder.evaluate().isEmpty; i++) {
-      await tester.drag(dayScrollable, const Offset(0, -120));
       await tester.pumpAndSettle();
-    }
 
-    expect(earlyFinder, findsOneWidget);
+      final initialGridCalls = repository.gridCalls;
 
-    await tester.ensureVisible(earlyFinder);
-    await tester.pumpAndSettle();
+      final contentFinder = find.byKey(const ValueKey('schedule-content'));
 
-    await tester.tap(earlyFinder);
-    await tester.pumpAndSettle();
+      final l10n = AppLocalizations.of(
+        tester.element(find.byType(ScheduleScreen)),
+      )!;
+      final monday = find.text(l10n.scheduleLessonCount(3));
+      await tester.ensureVisible(monday);
+      expect(monday, findsOneWidget);
+      expect(
+        find.byKey(const Key('lesson-card-early')).hitTestable(),
+        findsNothing,
+      );
+      await tester.tap(monday);
+      await tester.pumpAndSettle();
+      final earlyFinder = find.byKey(const Key('lesson-card-early'));
+      final lateFinder = find.byKey(const Key('lesson-card-late'));
+      expect(earlyFinder, findsOneWidget);
+      expect(
+        tester.getTopLeft(earlyFinder).dy,
+        lessThan(tester.getTopLeft(lateFinder).dy),
+      );
 
-    expect(find.byType(DraggableScrollableSheet), findsOneWidget);
+      await tester.ensureVisible(
+        find.byKey(const Key('lesson-card-cancelled')),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.studentUiLessonCancelled), findsOneWidget);
 
-    // Смена режимов не должна повторно
-    // загружать расписание.
-    expect(repository.gridCalls, initialGridCalls);
-  });
+      // День в недельном списке свёрнут: сначала открываем вторник, потом занятие.
+      final movedFinder = find.byKey(const Key('lesson-card-moved'));
+      final tuesdayHeader = find.text(l10n.scheduleLessonCount(1));
 
-  testWidgets('shows a distinct empty-week state in list view', (tester) async {
+      final weekScrollable = find
+          .descendant(of: contentFinder, matching: find.byType(Scrollable))
+          .first;
+
+      await tester.scrollUntilVisible(
+        tuesdayHeader,
+        200,
+        scrollable: weekScrollable,
+      );
+      await tester.pumpAndSettle();
+      expect(tuesdayHeader, findsOneWidget);
+      await tester.tap(tuesdayHeader);
+      await tester.pumpAndSettle();
+
+      await tester.scrollUntilVisible(
+        movedFinder,
+        200,
+        scrollable: weekScrollable,
+      );
+      await tester.pumpAndSettle();
+      expect(movedFinder, findsOneWidget);
+      expect(find.text('Перенесено'), findsOneWidget);
+
+      await tester.tap(movedFinder);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(DraggableScrollableSheet), findsOneWidget);
+
+      // Закрываем подробности.
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+
+      expect(find.byType(DraggableScrollableSheet), findsNothing);
+
+      expect(movedFinder, findsOneWidget);
+      expect(repository.gridCalls, initialGridCalls);
+    },
+  );
+
+  testWidgets('shows a distinct empty-week state', (tester) async {
     tester.binding.platformDispatcher.localeTestValue = const Locale('ru');
     addTearDown(tester.binding.platformDispatcher.clearLocaleTestValue);
     final repository = _ReferencesRepository(sessions: const []);
@@ -888,17 +1062,10 @@ void main() {
           locale: const Locale('ru'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          home: Scaffold(
-            body: ScheduleScreen(
-              section: ScheduleSection.lessons,
-              onSectionChanged: (_) {},
-            ),
-          ),
+          home: const ScheduleScreen(),
         ),
       ),
     );
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('schedule-view-week-list')));
     await tester.pumpAndSettle();
     await tester.drag(
       find.byKey(const ValueKey('schedule-content')),
@@ -936,12 +1103,7 @@ void main() {
               size: Size(320, 720),
               textScaler: TextScaler.linear(1.8),
             ),
-            child: Scaffold(
-              body: ScheduleScreen(
-                section: ScheduleSection.lessons,
-                onSectionChanged: (_) {},
-              ),
-            ),
+            child: const ScheduleScreen(),
           ),
         ),
       ),
@@ -1117,6 +1279,57 @@ void main() {
     expect(result.sessions, isEmpty);
     expect(result.undeterminedCount, 1);
   });
+
+  test(
+    'loads the signed-in student week when the group grid is blocked',
+    () async {
+      final adapter = JsonQueueAdapter([
+        const JsonReply(403, {
+          'details': {'code': 'not_for_app'},
+        }),
+        const JsonReply(200, {
+          'success': true,
+          'data': {
+            'weekNo': 9,
+            'dates': ['2026-10-26'],
+            'classes': [
+              {
+                'sessionID_Enc': 'lesson',
+                'date': '2026-10-26',
+                'day': 1,
+                'slotNo': 2,
+                'timeStart': '10:00',
+                'timeEnd': '10:50',
+                'subject': 'Math',
+                'activityType': 0,
+                'room': '204',
+                'teachers': ['Teacher'],
+                'cancelled': false,
+              },
+            ],
+          },
+        }),
+      ]);
+      final grid = await ApiScheduleRepository(_dio(adapter))
+          .getGrid(termIdEnc: 'term', groupIdEnc: 'group', week: 9);
+
+      expect(adapter.requests.map((request) => request.path), [
+        '/api/timetable/grid/byGroup',
+        '/api/timetable/student/week',
+      ]);
+      expect(adapter.requests.last.queryParameters, {
+        'termIdEnc': 'term',
+        'week': 9,
+      });
+      expect(grid.isStudentWeek, isTrue);
+      final lesson = grid.sessions.single;
+      expect(lesson.idEnc, 'lesson');
+      expect(lesson.subjectName, 'Math');
+      expect(lesson.roomName, '204');
+      expect(lesson.primaryTeacher?.name, 'Teacher');
+      expect(lesson.state, TimetableSessionState.scheduled);
+    },
+  );
 
   for (final status in [400, 403]) {
     test('surfaces HTTP $status without converting it to empty data', () async {

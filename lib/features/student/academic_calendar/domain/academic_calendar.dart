@@ -143,4 +143,27 @@ class AcademicCalendar {
         ? []
         : next.where((p) => p.start == next.first.start).toList();
   }
+
+  List<DateTime> months(CalendarYear year) {
+    final startYear = year.startYear;
+    DateTime? start = startYear == null ? null : DateTime.utc(startYear, 9);
+    DateTime? end = startYear == null ? null : DateTime.utc(startYear + 1, 8);
+    for (final p in periods) {
+      if (start == null || p.start.isBefore(start)) {
+        start = DateTime.utc(p.start.year, p.start.month);
+      }
+      if (end == null || p.end.isAfter(end)) {
+        end = DateTime.utc(p.end.year, p.end.month);
+      }
+    }
+    if (start == null || end == null) return [];
+    return [
+      for (
+        var m = start;
+        !m.isAfter(end);
+        m = DateTime.utc(m.year, m.month + 1)
+      )
+        m,
+    ];
+  }
 }

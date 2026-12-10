@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../l10n/localization_extensions.dart';
@@ -31,15 +30,8 @@ Color periodColor(int type, List<AcademicPeriodType> types) =>
 
 String calendarDateLabel(BuildContext context, DateTime date) =>
     localizedDate(context, date.toIso8601String().substring(0, 10))!;
-String calendarRangeLabel(BuildContext context, CalendarRange range) {
-  final locale = Localizations.localeOf(context).toLanguageTag();
-  final withYear = DateFormat.yMMMd(locale);
-  if (range.start == range.end) return withYear.format(range.start);
-  final start = range.start.year == range.end.year
-      ? DateFormat.MMMd(locale).format(range.start)
-      : withYear.format(range.start);
-  return '$start – ${withYear.format(range.end)}';
-}
+String calendarRangeLabel(BuildContext context, CalendarRange range) =>
+    '${calendarDateLabel(context, range.start)} – ${calendarDateLabel(context, range.end)}';
 
 String calendarError(BuildContext context, Object error) {
   final l10n = context.l10n;

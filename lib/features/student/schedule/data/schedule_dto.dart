@@ -97,9 +97,13 @@ abstract final class TimetableSessionDto {
 }
 
 abstract final class TimetableGridDto {
-  static TimetableGrid fromJson(Map<String, dynamic> json) {
+  static TimetableGrid fromJson(
+    Map<String, dynamic> json, {
+    bool isStudentWeek = false,
+  }) {
+    final rows = json[isStudentWeek ? 'classes' : 'sessions'];
     if (json['dates'] is! List ||
-        json['sessions'] is! List ||
+        rows is! List ||
         (json['weekNo'] != null && json['weekNo'] is! num)) {
       throw const FormatException('Invalid timetable grid');
     }
@@ -114,12 +118,14 @@ abstract final class TimetableGridDto {
       }
     }
     final sessions = <TimetableSession>[];
-    final rawSessions = json['sessions'] as List? ?? const [];
+    final rawSessions = rows;
     for (final value in rawSessions) {
       TimetableSession? session;
       try {
         if (value is Map<String, dynamic>) {
-          session = TimetableSessionDto.tryFromJson(value);
+          session = TimetableSessionDto.tryFromJson(
+            isStudentWeek ? _studentClassFields(value) : value,
+          );
         }
       } on TypeError {
         // Preserve valid rows and report malformed rows to the UI.
@@ -139,6 +145,33 @@ abstract final class TimetableGridDto {
       sessions: sessions,
       rawSessionCount: rawSessions.length,
       invalidDateCount: invalid,
+      isStudentWeek: isStudentWeek,
     );
+  }
+
+  // The server resolves names and returns only the signed-in student's classes.
+  static Map<String, dynamic> _studentClassFields(Map<String, dynamic> row) {
+    final id = row['sessionID_Enc'];
+    final teachers = row['teachers'];
+    if (id is! String ||
+        id.isEmpty ||
+        teachers is! List ||
+        teachers.any((name) => name is! String) ||
+        row['cancelled'] is! bool) {
+      throw const FormatException('Invalid student timetable class');
+    }
+    return {
+      ...row,
+      'dayOfWeek': row['day'],
+      'subjectName': row['subject'],
+      'roomName': row['room'],
+      'teachers': [
+        for (var i = 0; i < teachers.length; i++)
+          {'fullName': teachers[i], 'isPrimary': i == 0},
+      ],
+      'state': row['cancelled'] == true
+          ? TimetableSessionState.cancelled.serverValue
+          : TimetableSessionState.scheduled.serverValue,
+    };
   }
 }

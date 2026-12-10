@@ -1,0 +1,10 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["REPLACE_WITH_APP_ID_PREFIX.kz.kuam.uts.mobile"],
+        "components": [{ "/": "/checkin" }]
+      }
+    ]
+  }
+}

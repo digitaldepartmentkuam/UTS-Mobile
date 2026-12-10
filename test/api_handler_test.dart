@@ -409,6 +409,7 @@ void main() {
 
       // Проверяем идентификаторы.
       expect(program.id, 'encoded-program-1');
+      expect(program.admissionId, isNull);
       expect(program.courseId, 'encoded-course-1');
       expect(program.academicYearId, 'encoded-year-1');
 
@@ -427,10 +428,10 @@ void main() {
       expect(program.minScoreGrant, 65);
 
       // Проверяем маршрут.
-      expect(adapter.requests.single.path, '/api/admissions/public/programs');
+      expect(adapter.requests.single.path, '/api/admissions/public/catalog');
 
       // Проверяем параметры пагинации.
-      expect(adapter.requests.single.queryParameters['page'], 1);
+      expect(adapter.requests.single.queryParameters['pageNumber'], 1);
       expect(adapter.requests.single.queryParameters['pageSize'], 20);
     });
 
@@ -439,6 +440,8 @@ void main() {
         _Spec(
           200,
           jsonEnvelope({
+            'baseCourseCode': '6B001',
+            'variants': [{
             'id_Enc': 'encoded-program-1',
             'courseID_Enc': 'encoded-course-1',
             'courseCode': '6B001',
@@ -451,13 +454,14 @@ void main() {
             'examType': 'ent',
             'minScorePaid': 50,
             'minScoreGrant': 65,
+            }],
           }),
         ),
       ]);
 
       final repository = ApiProgramRepository(_dio(adapter));
 
-      final program = await repository.getProgram('encoded-program-1');
+      final program = await repository.getCatalogProgram(courseId: 'encoded-course-1', academicYearId: 'encoded-year-1');
 
       expect(program.id, 'encoded-program-1');
       expect(program.code, '6B001');
@@ -465,7 +469,7 @@ void main() {
 
       expect(
         adapter.requests.single.path,
-        '/api/admissions/public/programs/encoded-program-1',
+        '/api/admissions/public/catalog/get',
       );
     });
   });

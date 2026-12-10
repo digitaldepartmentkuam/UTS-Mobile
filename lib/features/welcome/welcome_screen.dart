@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/shared/widgets/universal_app_bar.dart';
+import 'package:flutter_application_1/app/app_navigator_observer.dart';
+
+import 'package:flutter_application_1/features/admissions/account/presentation/applicant_entry.dart';
 import 'package:flutter_application_1/core/constants/app_colors.dart';
-import 'package:flutter_application_1/features/admissions/presentation/admissions_home_screen.dart';
 import 'package:flutter_application_1/features/auth/presentation/login_screen.dart';
 import 'package:flutter_application_1/l10n/app_localizations.dart';
 import 'package:flutter_application_1/l10n/localization_extensions.dart';
@@ -13,11 +16,7 @@ class WelcomeScreen extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
 
     return Scaffold(
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        actions: const [SizedBox(width: 12)],
-      ),
+      appBar: const UniversalAppBar(title: Text('UTS Mobile')),
       body: SafeArea(
         child: LayoutBuilder(
           builder: (context, constraints) {
@@ -127,7 +126,10 @@ class WelcomeScreen extends StatelessWidget {
   void _openApplicant(BuildContext context) {
     Navigator.push(
       context,
-      MaterialPageRoute(builder: (_) => const AdmissionsHomeScreen()),
+      MaterialPageRoute(
+        settings: const RouteSettings(name: admissionsHomeRouteName),
+        builder: (_) => const ApplicantEntry(),
+      ),
     );
   }
 

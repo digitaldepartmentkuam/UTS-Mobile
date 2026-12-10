@@ -28,6 +28,14 @@ abstract final class AppColors {
   static const attendanceLate = Color(0xFFB7791F);
   static const attendanceExcused = Color(0xFF718096);
 
+  static const surface = Color(0xFFFFFFFF);
+  static const glassSurface = Color(0x9EFFFFFF);
+  static const glassBorder = Color(0xDBFFFFFF);
+  static const disabledSurface = Color(0x0D111111);
+  static const dragHandle = Color(0x38111111);
+  static const shadowStrong = Color(0x25000000);
+  static const onPrimarySecondary = Color(0xDDF7FBFC);
+
   static const outline = Color(0x1A111111);
   static const divider = Color(0x10111111);
   static const subtleSurface = Color(0x14111111);
