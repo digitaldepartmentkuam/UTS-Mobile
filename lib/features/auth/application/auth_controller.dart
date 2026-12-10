@@ -167,7 +167,9 @@ class AuthController extends Notifier<AuthState> {
     return const AuthState.checking();
   }
 
-  Future<void> checkSession() {
+  Future<void> checkSession() => _startSessionCheck();
+
+  Future<void> _startSessionCheck({bool preserveAuthenticated = false}) {
     final generation = ref.read(sessionCoordinatorProvider).generation;
     final current = _sessionCheck;
     if (current != null && _checkingGeneration == generation) return current;
@@ -177,15 +179,34 @@ class AuthController extends Notifier<AuthState> {
     }
     _checkingGeneration = generation;
     late final Future<void> check;
-    check = _checkSession(generation).whenComplete(() {
-      if (identical(_sessionCheck, check)) _sessionCheck = null;
-    });
+    check =
+        _checkSession(
+          generation,
+          preserveAuthenticated: preserveAuthenticated,
+        ).whenComplete(() {
+          if (identical(_sessionCheck, check)) _sessionCheck = null;
+        });
     return _sessionCheck = check;
   }
 
-  Future<void> _checkSession(int generation) async {
+  Future<void> recoverAfterMaintenance() async {
+    if (state.status == AuthStatus.sessionUnavailable) {
+      await checkSession();
+    } else if (state.status == AuthStatus.authenticated) {
+      // The root gate covers the existing routes while the normal restore
+      // flow confirms the session. Keeping the status avoids remounting them.
+      await _startSessionCheck(preserveAuthenticated: true);
+    }
+  }
+
+  Future<void> _checkSession(
+    int generation, {
+    required bool preserveAuthenticated,
+  }) async {
     final operation = ++_operation;
-    state = const AuthState.checking();
+    if (!preserveAuthenticated || state.status != AuthStatus.authenticated) {
+      state = const AuthState.checking();
+    }
     final repository = ref.read(authRepositoryProvider);
     try {
       final cleanup = _pendingLocalCleanup;
@@ -207,7 +228,10 @@ class AuthController extends Notifier<AuthState> {
         await _discardNonStudentSession(generation);
         return;
       }
-      state = AuthState.authenticated(user);
+      state = AuthState.authenticated(
+        user,
+        fromPasswordLogin: state.fromPasswordLogin,
+      );
     } on AuthFailure catch (failure) {
       if (!_isCurrent(generation, operation)) return;
       if (failure.type == AuthFailureType.sessionExpired) {

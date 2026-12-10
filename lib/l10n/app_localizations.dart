@@ -100,6 +100,78 @@ abstract class AppLocalizations {
     Locale('ru'),
   ];
 
+  /// No description provided for @maintenanceTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Идут технические работы'**
+  String get maintenanceTitle;
+
+  /// No description provided for @maintenanceDefaultMessage.
+  ///
+  /// In ru, this message translates to:
+  /// **'UTS Mobile временно недоступен, пока мы обновляем платформу.'**
+  String get maintenanceDefaultMessage;
+
+  /// No description provided for @maintenanceEstimatedEnd.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ориентировочное завершение: {time}'**
+  String maintenanceEstimatedEnd(String time);
+
+  /// No description provided for @maintenanceContinues.
+  ///
+  /// In ru, this message translates to:
+  /// **'Технические работы продолжаются.'**
+  String get maintenanceContinues;
+
+  /// No description provided for @maintenanceChecking.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверяем доступность…'**
+  String get maintenanceChecking;
+
+  /// No description provided for @maintenanceCheck.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверить доступность'**
+  String get maintenanceCheck;
+
+  /// No description provided for @maintenanceCheckFailed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось проверить доступность. Попробуйте ещё раз.'**
+  String get maintenanceCheckFailed;
+
+  /// No description provided for @maintenanceAutoCheck.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пока приложение открыто, доступность проверяется автоматически.'**
+  String get maintenanceAutoCheck;
+
+  /// No description provided for @maintenanceSessionSaved.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ваша сессия сохранена на этом устройстве.'**
+  String get maintenanceSessionSaved;
+
+  /// No description provided for @maintenanceScheduled.
+  ///
+  /// In ru, this message translates to:
+  /// **'Запланированы технические работы'**
+  String get maintenanceScheduled;
+
+  /// No description provided for @maintenanceStarts.
+  ///
+  /// In ru, this message translates to:
+  /// **'Начало: {time}'**
+  String maintenanceStarts(String time);
+
+  /// No description provided for @maintenanceDismiss.
+  ///
+  /// In ru, this message translates to:
+  /// **'Закрыть уведомление о технических работах'**
+  String get maintenanceDismiss;
+
   /// No description provided for @attendanceOpensAt.
   ///
   /// In ru, this message translates to:

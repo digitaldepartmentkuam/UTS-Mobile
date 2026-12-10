@@ -10,6 +10,49 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get maintenanceTitle => 'Maintenance in progress';
+
+  @override
+  String get maintenanceDefaultMessage =>
+      'UTS Mobile is temporarily unavailable while we update the platform.';
+
+  @override
+  String maintenanceEstimatedEnd(String time) {
+    return 'Estimated end: $time';
+  }
+
+  @override
+  String get maintenanceContinues => 'Maintenance is still in progress.';
+
+  @override
+  String get maintenanceChecking => 'Checking availability…';
+
+  @override
+  String get maintenanceCheck => 'Check availability';
+
+  @override
+  String get maintenanceCheckFailed =>
+      'Could not check availability. Please try again.';
+
+  @override
+  String get maintenanceAutoCheck =>
+      'Availability is checked automatically while the app is open.';
+
+  @override
+  String get maintenanceSessionSaved => 'Your session is saved on this device.';
+
+  @override
+  String get maintenanceScheduled => 'Upcoming maintenance';
+
+  @override
+  String maintenanceStarts(String time) {
+    return 'Starts: $time';
+  }
+
+  @override
+  String get maintenanceDismiss => 'Dismiss maintenance notice';
+
+  @override
   String attendanceOpensAt(String time) {
     return 'Opens: $time (campus time).';
   }

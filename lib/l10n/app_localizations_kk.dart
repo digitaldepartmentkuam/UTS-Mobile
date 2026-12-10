@@ -10,6 +10,50 @@ class AppLocalizationsKk extends AppLocalizations {
   AppLocalizationsKk([String locale = 'kk']) : super(locale);
 
   @override
+  String get maintenanceTitle => 'Техникалық жұмыстар жүріп жатыр';
+
+  @override
+  String get maintenanceDefaultMessage =>
+      'Платформаны жаңарту кезінде UTS Mobile уақытша қолжетімсіз.';
+
+  @override
+  String maintenanceEstimatedEnd(String time) {
+    return 'Болжалды аяқталу уақыты: $time';
+  }
+
+  @override
+  String get maintenanceContinues => 'Техникалық жұмыстар әлі жалғасып жатыр.';
+
+  @override
+  String get maintenanceChecking => 'Қолжетімділікті тексеріп жатырмыз…';
+
+  @override
+  String get maintenanceCheck => 'Қолжетімділікті тексеру';
+
+  @override
+  String get maintenanceCheckFailed =>
+      'Қолжетімділікті тексеру мүмкін болмады. Қайталап көріңіз.';
+
+  @override
+  String get maintenanceAutoCheck =>
+      'Қолданба ашық кезде қолжетімділік автоматты түрде тексеріледі.';
+
+  @override
+  String get maintenanceSessionSaved => 'Сеансыңыз осы құрылғыда сақталған.';
+
+  @override
+  String get maintenanceScheduled => 'Техникалық жұмыстар жоспарланған';
+
+  @override
+  String maintenanceStarts(String time) {
+    return 'Басталуы: $time';
+  }
+
+  @override
+  String get maintenanceDismiss =>
+      'Техникалық жұмыстар туралы хабарландыруды жабу';
+
+  @override
   String attendanceOpensAt(String time) {
     return 'Ашылуы: $time (кампус уақыты).';
   }

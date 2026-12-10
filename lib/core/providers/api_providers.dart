@@ -6,10 +6,19 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:flutter_application_1/core/network/api_client.dart';
 import 'package:flutter_application_1/core/network/api_handler.dart';
+import 'package:flutter_application_1/core/network/maintenance_http.dart';
 import 'package:flutter_application_1/core/network/session_coordinator.dart';
 import 'package:flutter_application_1/core/network/token_store.dart';
 import 'package:flutter_application_1/core/security/device_identity_service.dart';
 import 'package:flutter_application_1/core/security/mobile_device_info_service.dart';
+
+import '../config/app_config_repository.dart';
+
+final maintenanceHttpProvider = Provider<MaintenanceHttp>((ref) {
+  final http = MaintenanceHttp();
+  ref.onDispose(http.dispose);
+  return http;
+});
 
 /// Владеет монотонным поколением пользовательской сессии приложения.
 final sessionCoordinatorProvider = Provider<SessionCoordinator>((ref) {
@@ -35,6 +44,7 @@ final apiClientProvider = Provider<ApiClient>((ref) {
   final client = ApiClient(
     coordinator: ref.watch(sessionCoordinatorProvider),
     tokenStore: ref.watch(tokenStoreProvider),
+    maintenanceHttp: ref.watch(maintenanceHttpProvider),
   );
 
   ref.onDispose(client.dispose);
@@ -49,6 +59,10 @@ final dioProvider = Provider<Dio>((ref) {
 /// Предоставляет общий envelope/transport handler поверх того же Dio.
 final apiHandlerProvider = Provider<ApiHandler>((ref) {
   return ApiHandler(ref.watch(dioProvider));
+});
+
+final appConfigRepositoryProvider = Provider<AppConfigRepository>((ref) {
+  return AppConfigRepository(ref.watch(apiHandlerProvider));
 });
 
 final authRepositoryProvider = Provider<AuthRepository>((ref) {

@@ -120,7 +120,11 @@ class ApiAuthRepository implements AuthRepository {
       'not_for_app',
       'account_not_found',
     };
-    if (!notSent && !rejectedCodes.contains(failure.code)) return;
+    final maintenance =
+        failure.statusCode == 503 && failure.code == 'maintenance';
+    if (!notSent && !maintenance && !rejectedCodes.contains(failure.code)) {
+      return;
+    }
     try {
       await _client.restoreRejectedLogin(previous);
     } catch (_) {

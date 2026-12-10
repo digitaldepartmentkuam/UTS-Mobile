@@ -5,6 +5,7 @@ import 'dart:convert';
 import 'package:cryptography/cryptography.dart';
 import 'package:cryptography/dart.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
@@ -22,6 +23,8 @@ import '../features/app_lock/presentation/app_lock_gate.dart';
 import '../features/auth/application/auth_controller.dart';
 import '../features/auth/presentation/student_home_screen.dart';
 import '../features/app_lock/application/app_lock_binding.dart';
+import '../features/maintenance/application/maintenance_controller.dart';
+import '../features/maintenance/presentation/maintenance_gate.dart';
 import '../features/student/attendance/application/attendance_action_controller.dart';
 import '../features/student/attendance/domain/attendance_models.dart';
 import '../features/student/attendance/presentation/attendance_qr_feedback.dart';
@@ -41,6 +44,7 @@ class _UtsAppState extends ConsumerState<UtsApp> with WidgetsBindingObserver {
   late final AppNavigatorObserver _navigatorObserver;
   late final SessionCoordinator _sessions;
   late final StreamSubscription<int> _sessionChanges;
+  late final MaintenanceController _maintenance;
   StreamSubscription<Uri>? _linkSubscription;
   final _attendanceOrigin = AppConfig.attendanceAppLinkOrigin();
   final _pendingLinks = Queue<AttendanceQrPayload>();
@@ -50,12 +54,34 @@ class _UtsAppState extends ConsumerState<UtsApp> with WidgetsBindingObserver {
   bool _mayFollowLogin = false;
   bool _openLogin = false;
   bool _linkFrameScheduled = false;
+  bool _navigationStarted = false;
+  bool _recoveringAfterMaintenance = false;
 
   @override
   void initState() {
     super.initState();
     _navigatorObserver = AppNavigatorObserver();
     WidgetsBinding.instance.addObserver(this);
+    _maintenance = ref.read(maintenanceProvider.notifier);
+    ref.listenManual(maintenanceProvider.select((state) => state.isActive), (
+      wasActive,
+      active,
+    ) {
+      if (active) {
+        FocusManager.instance.primaryFocus?.unfocus();
+      } else if (wasActive == true && _navigationStarted) {
+        unawaited(_recoverAfterMaintenance());
+      }
+      _scheduleAttendance();
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final lifecycle = WidgetsBinding.instance.lifecycleState;
+      _maintenance.setForeground(
+        lifecycle == null || lifecycle == AppLifecycleState.resumed,
+        checkImmediately: false,
+      );
+    });
     _sessions = ref.read(sessionCoordinatorProvider);
     _sessionChanges = _sessions.generations.listen((_) {
       final auth = ref.read(authStateProvider);
@@ -92,6 +118,7 @@ class _UtsAppState extends ConsumerState<UtsApp> with WidgetsBindingObserver {
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _maintenance.setForeground(false);
     unawaited(_linkSubscription?.cancel());
     unawaited(_sessionChanges.cancel());
     _clearAttendance();
@@ -164,7 +191,9 @@ class _UtsAppState extends ConsumerState<UtsApp> with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    _maintenance.setForeground(state == AppLifecycleState.resumed);
     if (state != AppLifecycleState.resumed) return;
+    if (_maintenanceBlocksNavigation) return;
     _scheduleAttendance();
     final auth = ref.read(authStateProvider);
     if (auth.status == AuthStatus.sessionUnavailable &&
@@ -173,6 +202,34 @@ class _UtsAppState extends ConsumerState<UtsApp> with WidgetsBindingObserver {
             auth.message == AuthMessage.server ||
             auth.message == AuthMessage.mobileSignInUnavailable)) {
       unawaited(ref.read(authStateProvider.notifier).checkSession());
+    }
+  }
+
+  bool get _maintenanceBlocksNavigation =>
+      _recoveringAfterMaintenance || ref.read(maintenanceProvider).isActive;
+
+  @override
+  Future<bool> didPopRoute() async => _maintenanceBlocksNavigation;
+
+  @override
+  bool handleStartBackGesture(PredictiveBackEvent backEvent) =>
+      _maintenanceBlocksNavigation;
+
+  Future<void> _recoverAfterMaintenance() async {
+    if (_recoveringAfterMaintenance) return;
+    final auth = ref.read(authStateProvider);
+    if (auth.status != AuthStatus.sessionUnavailable &&
+        auth.status != AuthStatus.authenticated) {
+      return;
+    }
+    setState(() => _recoveringAfterMaintenance = true);
+    try {
+      await ref.read(authStateProvider.notifier).recoverAfterMaintenance();
+    } finally {
+      if (mounted) {
+        setState(() => _recoveringAfterMaintenance = false);
+        _scheduleAttendance();
+      }
     }
   }
 
@@ -201,6 +258,7 @@ class _UtsAppState extends ConsumerState<UtsApp> with WidgetsBindingObserver {
   Future<void> _processAttendance() async {
     if (_pendingLinks.isEmpty ||
         _attendanceOperation != null ||
+        _maintenanceBlocksNavigation ||
         WidgetsBinding.instance.lifecycleState != AppLifecycleState.resumed) {
       return;
     }
@@ -234,6 +292,7 @@ class _UtsAppState extends ConsumerState<UtsApp> with WidgetsBindingObserver {
       );
       if (!mounted ||
           !context.mounted ||
+          _maintenanceBlocksNavigation ||
           !_sessions.isCurrent(generation) ||
           !identical(_attendanceOperation, operation) ||
           !_attendanceUnlocked) {
@@ -263,14 +322,23 @@ class _UtsAppState extends ConsumerState<UtsApp> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) {
     final locale = ref.watch(localeProvider);
+    final maintenanceActive = ref.watch(
+      maintenanceProvider.select((state) => state.isActive),
+    );
+    if (!maintenanceActive) _navigationStarted = true;
     final authStatus = ref.watch(
       authStateProvider.select((state) => state.status),
     );
     final authenticated = authStatus == AuthStatus.authenticated;
-    final startup = ref.watch(appLockStartupProvider);
-    final protectedStartup = startup.value == true;
+    final startup = _navigationStarted
+        ? ref.watch(appLockStartupProvider)
+        : null;
+    final protectedStartup = startup?.value == true;
     final loginRequested = ref.watch(appLockLoginRequestedProvider);
-    if (authenticated && !startup.isLoading && !startup.hasError) {
+    if (authenticated &&
+        startup != null &&
+        !startup.isLoading &&
+        !startup.hasError) {
       ref.listen(appLockBindingProvider, (_, _) => _scheduleAttendance());
       ref.listen(
         appLockControllerProvider.select((lock) => lock.stage),
@@ -307,8 +375,11 @@ class _UtsAppState extends ConsumerState<UtsApp> with WidgetsBindingObserver {
       builder: (context, child) {
         return Directionality(
           textDirection: TextDirection.ltr,
-          child: AppLockGate(
-            child: Stack(fit: StackFit.expand, children: [?child]),
+          child: MaintenanceGate(
+            recovering: _recoveringAfterMaintenance,
+            child: _navigationStarted && child != null
+                ? AppLockGate(child: child)
+                : null,
           ),
         );
       },
