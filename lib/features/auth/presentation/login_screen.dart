@@ -30,12 +30,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _usernameController = TextEditingController();
   final _passwordController = TextEditingController();
   bool _obscurePassword = true;
+  bool _showPasswordAfterRecovery = false;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted && widget.restoreSession) {
+      if (mounted &&
+          widget.restoreSession &&
+          ref.read(authStateProvider).status == AuthStatus.checkingSession) {
         ref.read(authStateProvider.notifier).checkSession();
       }
     });
@@ -117,6 +120,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       AuthMessage.connection => l10n.studentUiLoginConnection,
       AuthMessage.tls => l10n.studentUiLoginTls,
       AuthMessage.invalidResponse => l10n.studentUiLoginInvalidResponse,
+      AuthMessage.storageFailure => l10n.authSessionStorageUnavailable,
+      AuthMessage.unconfirmedSession => l10n.authSessionCheckUnavailable,
+      AuthMessage.loginUncertain => l10n.authRecoveryRequired,
+      AuthMessage.sessionExpired => l10n.profileSessionEnded,
       AuthMessage.notStudent => l10n.studentUiLoginStudentOnly,
       AuthMessage.passwordChangeRequired => l10n.authPasswordChangeRequired,
       AuthMessage.clientInvalid => l10n.authClientInvalid,
@@ -149,6 +156,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
     final authState = ref.watch(authStateProvider);
     final l10n = context.l10n;
+    if (authState.status == AuthStatus.checkingSession ||
+        (authState.status == AuthStatus.sessionUnavailable &&
+            !_showPasswordAfterRecovery)) {
+      return _sessionRecovery(context, authState);
+    }
     final loading =
         authState.status == AuthStatus.loggingIn ||
         authState.status == AuthStatus.syncingProfile;
@@ -300,7 +312,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                       ? l10n.studentUiEnterPassword
                                       : null,
                                 ),
-                                if (authState.status == AuthStatus.error) ...[
+                                if (authState.status == AuthStatus.error ||
+                                    authState.status ==
+                                        AuthStatus.sessionUnavailable ||
+                                    authState.message ==
+                                        AuthMessage.sessionExpired) ...[
                                   const SizedBox(height: 16),
                                   Semantics(
                                     liveRegion: true,
@@ -341,9 +357,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                   TextButton(
                                     onPressed: loading || waiting
                                         ? null
-                                        : () => ref
-                                              .read(authStateProvider.notifier)
-                                              .checkSession(),
+                                        : _retrySession,
                                     child: Text(
                                       l10n.studentUiRetrySessionCheck,
                                     ),
@@ -366,6 +380,84 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 ),
               ),
           ],
+        ),
+      ),
+    );
+  }
+
+  void _retrySession() {
+    if (_showPasswordAfterRecovery) {
+      setState(() => _showPasswordAfterRecovery = false);
+    }
+    ref.read(authStateProvider.notifier).checkSession();
+  }
+
+  Widget _sessionRecovery(BuildContext context, AuthState auth) {
+    final l10n = context.l10n;
+    final checking = auth.status == AuthStatus.checkingSession;
+    final signInRequired =
+        auth.message == AuthMessage.recoveryRequired ||
+        auth.message == AuthMessage.loginUncertain;
+    final offline = auth.message == AuthMessage.connection;
+    final waiting = auth.retryAt?.isAfter(DateTime.now().toUtc()) == true;
+    return Scaffold(
+      appBar: UniversalAppBar(title: Text(l10n.studentUiLoginTitle)),
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 420),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (checking)
+                    const CircularProgressIndicator()
+                  else
+                    Icon(
+                      offline ? Icons.wifi_off_outlined : Icons.sync_problem,
+                      size: 40,
+                      color: Theme.of(context).colorScheme.primary,
+                    ),
+                  const SizedBox(height: 16),
+                  Text(
+                    checking
+                        ? l10n.authSessionChecking
+                        : offline
+                        ? l10n.authSessionOffline
+                        : l10n.authSessionCheckUnavailable,
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
+                  if (!checking) ...[
+                    const SizedBox(height: 8),
+                    Text(
+                      offline
+                          ? l10n.authSessionOfflineDescription
+                          : _errorText(auth.message),
+                      textAlign: TextAlign.center,
+                    ),
+                    if (auth.retryAt case final until?) _retryNotice(until),
+                    const SizedBox(height: 16),
+                    FilledButton(
+                      onPressed: waiting
+                          ? null
+                          : signInRequired
+                          ? () => setState(
+                              () => _showPasswordAfterRecovery = true,
+                            )
+                          : _retrySession,
+                      child: Text(
+                        signInRequired
+                            ? l10n.studentUiSignIn
+                            : l10n.studentUiRetrySessionCheck,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
         ),
       ),
     );

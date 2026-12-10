@@ -238,6 +238,24 @@ class AppLocalizationsKk extends AppLocalizations {
       'Сессияны қауіпсіз қалпына келтіру мүмкін емес. Қайта кіріңіз.';
 
   @override
+  String get authSessionChecking => 'Сақталған сессия тексерілуде';
+
+  @override
+  String get authSessionOffline => 'Интернетке қосылмаған';
+
+  @override
+  String get authSessionOfflineDescription =>
+      'Қолданба сақталған сессияны тексере алмайды. Интернет байланысын тексеріп, әрекетті қайталаңыз.';
+
+  @override
+  String get authSessionCheckUnavailable =>
+      'Сақталған сессияны тексеру мүмкін болмады';
+
+  @override
+  String get authSessionStorageUnavailable =>
+      'Сессия қоймасы қолжетімсіз. Әрекетті қайталаңыз.';
+
+  @override
   String get authUnknownDevice => 'Белгісіз құрылғы';
 
   @override

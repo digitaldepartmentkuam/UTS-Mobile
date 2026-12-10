@@ -7,29 +7,16 @@ class _GlassTile extends StatelessWidget {
     required this.child,
     required this.color,
     required this.borderRadius,
-    this.borderColor,
-    this.margin = EdgeInsets.zero,
   });
 
   final Widget child;
   final Color color;
   final BorderRadius borderRadius;
-  final Color? borderColor;
-  final EdgeInsetsGeometry margin;
-
   @override
-  Widget build(BuildContext context) => Container(
-    margin: margin,
-    child: Material(
-      color: color,
-      shape: RoundedRectangleBorder(
-        borderRadius: borderRadius,
-        side: borderColor == null
-            ? BorderSide.none
-            : BorderSide(color: borderColor!),
-      ),
-      child: child,
-    ),
+  Widget build(BuildContext context) => Material(
+    color: color,
+    shape: RoundedRectangleBorder(borderRadius: borderRadius),
+    child: child,
   );
 }
 

@@ -236,6 +236,24 @@ class AppLocalizationsRu extends AppLocalizations {
       'Безопасное восстановление сеанса недоступно. Выполните вход повторно.';
 
   @override
+  String get authSessionChecking => 'Проверка сохранённой сессии';
+
+  @override
+  String get authSessionOffline => 'Нет подключения к интернету';
+
+  @override
+  String get authSessionOfflineDescription =>
+      'Приложение не может проверить сохранённую сессию. Проверьте соединение и повторите попытку.';
+
+  @override
+  String get authSessionCheckUnavailable =>
+      'Не удалось проверить сохранённую сессию';
+
+  @override
+  String get authSessionStorageUnavailable =>
+      'Хранилище сессии недоступно. Повторите попытку.';
+
+  @override
   String get authUnknownDevice => 'Неизвестное устройство';
 
   @override

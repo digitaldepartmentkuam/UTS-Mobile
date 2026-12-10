@@ -128,6 +128,7 @@ class _UtsAppState extends ConsumerState<UtsApp> with WidgetsBindingObserver {
       _mayFollowLogin = switch (auth.status) {
         AuthStatus.checkingSession ||
         AuthStatus.unauthenticated ||
+        AuthStatus.sessionUnavailable ||
         AuthStatus.error => true,
         _ => false,
       };
@@ -163,7 +164,16 @@ class _UtsAppState extends ConsumerState<UtsApp> with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) _scheduleAttendance();
+    if (state != AppLifecycleState.resumed) return;
+    _scheduleAttendance();
+    final auth = ref.read(authStateProvider);
+    if (auth.status == AuthStatus.sessionUnavailable &&
+        (auth.message == AuthMessage.connection ||
+            auth.message == AuthMessage.timeout ||
+            auth.message == AuthMessage.server ||
+            auth.message == AuthMessage.mobileSignInUnavailable)) {
+      unawaited(ref.read(authStateProvider.notifier).checkSession());
+    }
   }
 
   void _scheduleAttendance() {

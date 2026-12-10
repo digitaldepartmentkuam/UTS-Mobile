@@ -235,6 +235,24 @@ class AppLocalizationsEn extends AppLocalizations {
       'The session cannot be recovered safely. Sign in again.';
 
   @override
+  String get authSessionChecking => 'Checking your saved session';
+
+  @override
+  String get authSessionOffline => 'No internet connection';
+
+  @override
+  String get authSessionOfflineDescription =>
+      'The app cannot check your saved session. Check your connection and try again.';
+
+  @override
+  String get authSessionCheckUnavailable =>
+      'Could not check your saved session';
+
+  @override
+  String get authSessionStorageUnavailable =>
+      'Session storage is unavailable. Try again.';
+
+  @override
   String get authUnknownDevice => 'Unknown device';
 
   @override

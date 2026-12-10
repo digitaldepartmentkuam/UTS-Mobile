@@ -1,4 +1,18 @@
+import 'dart:io';
+
 import 'package:dio/dio.dart';
+import 'package:dio/io.dart';
+
+/// Dio's IO adapter produces these errors while opening the connection,
+/// before adding the request body or closing the HTTP request to send it.
+/// Call only for non-redirecting requests.
+bool requestWasNotSent(Dio dio, DioException error) =>
+    !error.requestOptions.followRedirects &&
+    error.response == null &&
+    dio.httpClientAdapter.runtimeType == IOHttpClientAdapter &&
+    (error.type == DioExceptionType.connectionTimeout ||
+        (error.type == DioExceptionType.connectionError &&
+            error.error is SocketException));
 
 /// Opt-in for multipart bodies whose files can create a fresh stream on clone.
 const replayableMultipartExtraKey = 'uts.http.replayableMultipart';
@@ -330,7 +344,7 @@ class ApiHandler {
         ? _string(responseData['message'])
         : null;
     return ApiTransportException(
-      kind: error.error is FormatException
+      kind: error.error is FormatException || error.error is TypeError
           ? ApiTransportFailureKind.invalidResponse
           : status != null
           ? ApiTransportFailureKind.http

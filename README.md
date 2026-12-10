@@ -116,6 +116,19 @@ flutter run --debug `
 
 `API_BASE_URL` — куда Dio отправляет запросы; `QR_ORIGIN` — откуда разрешено принимать QR-ссылки. При изменении `dart-define` нужен полный перезапуск приложения. Локальный HTTP — только для изолированной debug-среды с соответствующей Android-конфигурацией; для production используйте HTTPS и проверку TLS.
 
+### Окно повтора мобильного refresh
+
+`MOBILE_REFRESH_REPEAT_WINDOW_SECONDS` задаётся при сборке приложения и по умолчанию равно `0`. Указывайте только значение, подтверждённое для развёрнутого Backend конкретного окружения. Значение в репозитории Backend само по себе не подтверждает конфигурацию развёртывания.
+
+Запуск staging-mobile в PowerShell. Сохраните `0`, пока окно staging не подтверждено.
+
+```powershell
+$stagingRefreshRepeatSeconds = 0
+flutter run --dart-define=API_BASE_URL=https://staging-mobile.uts.kuam.kz --dart-define=MOBILE_REFRESH_REPEAT_WINDOW_SECONDS=$stagingRefreshRepeatSeconds
+```
+
+Для production используйте `https://uts.kuam.kz` и отдельно подтверждённое production-значение. Клиент допускает один безопасный повтор внутри окна с запасом в две секунды. За пределами окна для неопределённой ротации требуется новый вход.
+
 ## Дизайн и локализация
 
 - Material 3, фирменный цвет `#2456B8`.

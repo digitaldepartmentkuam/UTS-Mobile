@@ -37,8 +37,8 @@ import 'package:flutter_application_1/features/student/attendance/domain/attenda
 import 'package:flutter_application_1/features/student/schedule/domain/schedule_models.dart';
 import 'package:flutter_application_1/features/student/schedule/domain/schedule_references.dart';
 import 'package:flutter_application_1/features/student/schedule/domain/schedule_repository.dart';
-import 'package:flutter_application_1/features/student/schedule/presentation/widgets/schedule_day_strip.dart';
-import 'package:flutter_application_1/features/student/schedule/presentation/schedule_view_mode.dart';
+import 'package:flutter_application_1/features/student/schedule/presentation/schedule_screen.dart';
+import 'package:flutter_application_1/features/student/attendance/presentation/attendance_summary_screen.dart';
 import 'package:flutter_application_1/features/student/shell/presentation/student_shell.dart';
 import 'package:flutter_application_1/l10n/app_localizations.dart';
 import 'package:flutter_application_1/shared/widgets/global_settings_button.dart';
@@ -504,10 +504,7 @@ void main() {
       await _openScheduleFromMore(tester);
       await tester.pumpAndSettle();
       expect(find.byType(AcademicCalendarScreen), findsNothing);
-      expect(
-        find.byKey(const Key('schedule-view-mode-switch')),
-        findsOneWidget,
-      );
+      expect(find.byType(ScheduleScreen), findsOneWidget);
     },
   );
   testWidgets('dock stays reachable on every tab while the content scrolls', (
@@ -597,37 +594,18 @@ void main() {
     await _openScheduleFromMore(tester);
     await tester.pumpAndSettle();
     final initialCalls = repository.gridCalls;
-    await tester.tap(find.byKey(const Key('schedule-view-day')));
+    await tester.tap(find.byKey(const Key('schedule-next-week')));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('schedule-day-0')));
-    await tester.pump();
-    expect(
-      tester.widget<ScheduleDayStrip>(find.byType(ScheduleDayStrip)).selected,
-      0,
-    );
-    await tester.tap(find.byKey(const Key('schedule-view-week-list')));
-    await tester.pumpAndSettle();
+    final selectedWeek = container.read(scheduleProvider).requireValue.week;
+    expect(repository.gridCalls, initialCalls + 1);
     await tester.tap(find.byKey(const Key('student-tab-profile')));
     await tester.pumpAndSettle();
     expect(find.text('Test Student'), findsWidgets);
     expect(find.text('БЖр-32'), findsWidgets);
     await _openScheduleFromMore(tester);
-    await tester.pump();
-    expect(repository.gridCalls, initialCalls);
-    expect(
-      tester
-          .widget<SegmentedButton<ScheduleViewMode>>(
-            find.byKey(const Key('schedule-view-mode-switch')),
-          )
-          .selected,
-      {ScheduleViewMode.weekList},
-    );
-    await tester.tap(find.byKey(const Key('schedule-view-day')));
-    await tester.pump();
-    expect(
-      tester.widget<ScheduleDayStrip>(find.byType(ScheduleDayStrip)).selected,
-      0,
-    );
+    expect(find.byType(ScheduleScreen), findsOneWidget);
+    expect(container.read(scheduleProvider).requireValue.week, selectedWeek);
+    expect(repository.gridCalls, initialCalls + 1);
   });
 
   testWidgets('student header shows notifications and returns home', (
@@ -693,22 +671,23 @@ void main() {
     expect(find.text('Менің қатысуым'), findsOneWidget);
   });
 
-  testWidgets('attendance mode is lazy and does not reload when toggled', (
+  testWidgets('attendance is lazy and stays cached across dashboard visits', (
     tester,
   ) async {
     final (container, _, _, summary) = await _pumpShell(tester);
     addTearDown(container.dispose);
     await _openScheduleFromMore(tester);
-    await tester.pumpAndSettle();
     expect(summary.calls, 0);
-    await tester.tap(find.byKey(const Key('schedule-mode-attendance')));
-    await tester.pumpAndSettle();
-    expect(summary.calls, 1);
-    await tester.tap(find.byKey(const Key('schedule-mode-lessons')));
-    await tester.pump();
-    await tester.tap(find.byKey(const Key('schedule-mode-attendance')));
-    await tester.pumpAndSettle();
-    expect(summary.calls, 1);
+    for (var visit = 0; visit < 2; visit++) {
+      await tester.tap(find.byKey(const Key('student-tab-home')));
+      await tester.pumpAndSettle();
+      final entry = find.byKey(const Key('dashboard-attendance-service'));
+      await tester.ensureVisible(entry);
+      await tester.tap(entry);
+      await tester.pumpAndSettle();
+      expect(find.byType(AttendanceSummaryScreen), findsOneWidget);
+      expect(summary.calls, 1);
+    }
   });
 
   testWidgets(
@@ -735,30 +714,14 @@ void main() {
       final dashboardOffset = dashboardScroll.position.pixels;
       await tester.tap(find.byKey(const Key('dashboard-schedule-service')));
       await tester.pumpAndSettle();
-      expect(find.byKey(const Key('schedule-mode-lessons')), findsOneWidget);
-      expect(
-        tester
-            .widget<SegmentedButton<int>>(
-              find.byKey(const Key('schedule-mode-switch')),
-            )
-            .selected,
-        {0},
-      );
+      expect(find.byType(ScheduleScreen), findsOneWidget);
 
-      expect(find.byKey(const Key('schedule-term-selector')), findsNothing);
+      expect(find.byKey(const Key('schedule-current-term')), findsNothing);
       await tester.tap(find.byKey(const Key('schedule-next-week')));
       await tester.pumpAndSettle();
-      expect(find.byKey(const Key('schedule-term-selector')), findsNothing);
-      await tester.drag(
-        find.byKey(const ValueKey('schedule-content')),
-        const Offset(0, -180),
-      );
+      expect(find.byKey(const Key('schedule-current-term')), findsNothing);
+      await tester.tap(find.byKey(const Key('schedule-settings-button')));
       await tester.pumpAndSettle();
-      await tester.ensureVisible(find.byKey(const Key('schedule-view-day')));
-      await tester.tap(find.byKey(const Key('schedule-view-day')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('schedule-day-0')));
-      await tester.pump();
       await tester.drag(
         find.byKey(const ValueKey('schedule-content')),
         const Offset(0, -180),
@@ -785,10 +748,7 @@ void main() {
       await tester.tap(find.byKey(const Key('dashboard-schedule-service')));
       await tester.pumpAndSettle();
       expect(container.read(scheduleProvider).requireValue.week, selectedWeek);
-      expect(
-        tester.widget<ScheduleDayStrip>(find.byType(ScheduleDayStrip)).selected,
-        0,
-      );
+      expect(find.byKey(const Key('schedule-current-term')), findsOneWidget);
       expect(scheduleScroll.position.pixels, closeTo(scheduleOffset, 0.1));
       expect(schedule.gridCalls, initialGridCalls + 1);
       expect(schedule.studentCalls, 1);
@@ -802,14 +762,7 @@ void main() {
       );
       await tester.tap(find.byKey(const Key('dashboard-attendance-service')));
       await tester.pumpAndSettle();
-      expect(
-        tester
-            .widget<SegmentedButton<int>>(
-              find.byKey(const Key('schedule-mode-switch')),
-            )
-            .selected,
-        {1},
-      );
+      expect(find.byType(AttendanceSummaryScreen), findsOneWidget);
       expect(summary.calls, 1);
 
       await tester.tap(find.byKey(const Key('student-tab-home')));
@@ -823,16 +776,7 @@ void main() {
 
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
-      expect(
-        tester
-            .widget<SegmentedButton<int>>(
-              find.byKey(const Key('schedule-mode-switch')),
-            )
-            .selected,
-        {0},
-      );
-      await tester.binding.handlePopRoute();
-      await tester.pumpAndSettle();
+      expect(find.byType(AttendanceSummaryScreen), findsNothing);
       expect(
         find.byKey(const Key('dashboard-schedule-service')),
         findsOneWidget,
@@ -845,12 +789,13 @@ void main() {
   testWidgets('logout confirms, clears providers and opens login', (
     tester,
   ) async {
-    final (container, auth, _, _) = await _pumpShell(tester);
+    final (container, auth, schedule, _) = await _pumpShell(tester);
     addTearDown(container.dispose);
     await _openScheduleFromMore(tester);
+    final gridCalls = schedule.gridCalls;
+    await tester.tap(find.byKey(const Key('schedule-settings-button')));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('schedule-view-day')));
-    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('schedule-current-term')), findsOneWidget);
     await tester.tap(find.byKey(const Key('student-tab-profile')));
     await tester.pumpAndSettle();
     await _openProfileSection(tester, 'profile-section-settings');
@@ -883,14 +828,9 @@ void main() {
     await tester.pumpAndSettle();
     await _openScheduleFromMore(tester);
     await tester.pumpAndSettle();
-    expect(
-      tester
-          .widget<SegmentedButton<ScheduleViewMode>>(
-            find.byKey(const Key('schedule-view-mode-switch')),
-          )
-          .selected,
-      {ScheduleViewMode.weekList},
-    );
+    expect(find.byType(ScheduleScreen), findsOneWidget);
+    expect(find.byKey(const Key('schedule-current-term')), findsNothing);
+    expect(schedule.gridCalls, greaterThan(gridCalls));
   });
 
   testWidgets(

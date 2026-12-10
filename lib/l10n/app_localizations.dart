@@ -484,6 +484,36 @@ abstract class AppLocalizations {
   /// **'Безопасное восстановление сеанса недоступно. Выполните вход повторно.'**
   String get authRecoveryRequired;
 
+  /// No description provided for @authSessionChecking.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверка сохранённой сессии'**
+  String get authSessionChecking;
+
+  /// No description provided for @authSessionOffline.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет подключения к интернету'**
+  String get authSessionOffline;
+
+  /// No description provided for @authSessionOfflineDescription.
+  ///
+  /// In ru, this message translates to:
+  /// **'Приложение не может проверить сохранённую сессию. Проверьте соединение и повторите попытку.'**
+  String get authSessionOfflineDescription;
+
+  /// No description provided for @authSessionCheckUnavailable.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось проверить сохранённую сессию'**
+  String get authSessionCheckUnavailable;
+
+  /// No description provided for @authSessionStorageUnavailable.
+  ///
+  /// In ru, this message translates to:
+  /// **'Хранилище сессии недоступно. Повторите попытку.'**
+  String get authSessionStorageUnavailable;
+
   /// No description provided for @authUnknownDevice.
   ///
   /// In ru, this message translates to:

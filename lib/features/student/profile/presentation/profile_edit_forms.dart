@@ -26,7 +26,6 @@ String displayPhone(String? value) {
   return phone.startsWith('+') ? phone : '+$phone';
 }
 
-
 class ProfileDetailsSheet extends ConsumerStatefulWidget {
   const ProfileDetailsSheet({super.key, required this.user});
 
@@ -131,7 +130,6 @@ class _ProfileDetailsSheetState extends ConsumerState<ProfileDetailsSheet> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final colors = Theme.of(context).colorScheme;
     return Dialog(
       insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
       constraints: const BoxConstraints(maxWidth: 440),
@@ -342,11 +340,18 @@ class _ChangePasswordSheetState extends ConsumerState<ChangePasswordSheet> {
                     child: const Icon(Icons.lock_outline),
                   ),
                   const SizedBox(width: 12),
-                  Expanded(child: Text(l10n.profileChangePassword,
-                      style: Theme.of(context).textTheme.titleLarge)),
+                  Expanded(
+                    child: Text(
+                      l10n.profileChangePassword,
+                      style: Theme.of(context).textTheme.titleLarge,
+                    ),
+                  ),
                   IconButton(
-                    tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
-                    onPressed: _submitting ? null : () => Navigator.pop(context),
+                    tooltip: MaterialLocalizations.of(context)
+                        .closeButtonTooltip,
+                    onPressed: _submitting
+                        ? null
+                        : () => Navigator.pop(context),
                     icon: const Icon(Icons.close),
                   ),
                 ],
@@ -460,7 +465,9 @@ class _PasswordField extends StatelessWidget {
       filled: true,
       border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
       suffixIcon: IconButton(
-        tooltip: visible ? context.l10n.studentUiHide : context.l10n.studentUiShow,
+        tooltip: visible
+            ? context.l10n.studentUiHide
+            : context.l10n.studentUiShow,
         onPressed: enabled ? onToggle : null,
         icon: Icon(visible ? Icons.visibility_off : Icons.visibility),
       ),

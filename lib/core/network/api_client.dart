@@ -20,6 +20,8 @@ enum RefreshStatus {
   noSession,
   invalidResponse,
   storageFailure,
+  unconfirmedUnauthorized,
+  loginUncertain,
 }
 
 class RefreshResult {
@@ -37,9 +39,11 @@ class ApiClient {
     SessionCoordinator? coordinator,
     Dio? refreshDio,
     Duration? repeatWindow,
+    DateTime Function()? now,
   }) : tokenStore = tokenStore ?? SecureTokenStore(),
        coordinator = coordinator ?? SessionCoordinator.process,
        _refreshDio = refreshDio ?? Dio(_baseOptions()),
+       _now = now ?? _utcNow,
        repeatWindow =
            repeatWindow ??
            const Duration(seconds: AppConfig.refreshRepeatSeconds) {
@@ -61,6 +65,8 @@ class ApiClient {
   final TokenStore tokenStore;
   final SessionCoordinator coordinator;
   final Duration repeatWindow;
+  final DateTime Function() _now;
+  static DateTime _utcNow() => DateTime.now().toUtc();
   late final int generation;
   String? _accessToken;
   int? _clearGeneration;
@@ -110,6 +116,28 @@ class ApiClient {
       coordinator.runStorage<TokenRecord?>(generation, tokenStore.readRecord);
   Future<bool> hasRefreshToken() async =>
       (await readTokens())?.refreshToken.isNotEmpty == true && _isCurrent;
+
+  Future<TokenRecord?> markLoginPending() =>
+      coordinator.runStorage<TokenRecord?>(generation, () async {
+        final record = await tokenStore.readRecord();
+        if (_isCurrent && record != null && !record.loginPending) {
+          await tokenStore.writeRecord(record.withLoginPending(true));
+        }
+        return record;
+      });
+
+  Future<void> restoreRejectedLogin(TokenRecord? previous) async {
+    if (previous == null || previous.loginPending) return;
+    await coordinator.runStorage(generation, () async {
+      final current = await tokenStore.readRecord();
+      if (_isCurrent &&
+          current?.loginPending == true &&
+          current?.version == previous.version &&
+          current?.refreshToken == previous.refreshToken) {
+        await tokenStore.writeRecord(previous);
+      }
+    });
+  }
 
   Future<void> acceptTokens({
     required String accessToken,
@@ -174,46 +202,42 @@ class ApiClient {
         return;
       }
       final code = ApiErrorDetails(error.response?.data).code;
-      if (code == 'session_ended' || code == 'refresh_invalid') {
-        coordinator.reportUnauthorized(generation);
-        handler.next(error);
-        return;
-      }
       final latest = _activeTokens[_context];
       if (latest != null) _accessToken = latest.accessToken;
       final usedToken = request.headers['Authorization'];
       final obsolete = hasAccessToken && usedToken != 'Bearer $_accessToken';
+      if (code == 'session_ended') {
+        // Access rotation does not change the server session in this generation.
+        coordinator.reportUnauthorized(generation);
+        handler.next(error);
+        return;
+      }
       if (request.extra['uts.auth.retried'] == true) {
         if (obsolete) {
           handler.reject(_staleRequest(request));
         } else {
-          coordinator.reportUnauthorized(generation);
           handler.next(error);
         }
         return;
       }
       final result = obsolete
           ? RefreshResult(RefreshStatus.success, tokens: latest)
-          : await refreshAccessToken();
+          : await refreshAccessToken(
+              rejectedAuthorization: usedToken is String ? usedToken : null,
+            );
       if (!_isCurrent) {
         handler.reject(_staleRequest(request));
         return;
       }
       if (!result.isSuccess || !hasAccessToken) {
-        if (result.status == RefreshStatus.expired ||
-            result.status == RefreshStatus.noSession) {
-          coordinator.reportUnauthorized(generation);
-          handler.next(error);
-        } else {
-          handler.next(
-            result.error?.copyWith(requestOptions: request) ??
-                DioException(
-                  requestOptions: request,
-                  type: DioExceptionType.connectionError,
-                  error: result,
-                ),
-          );
-        }
+        handler.next(
+          DioException(
+            requestOptions: request,
+            type: result.error?.type ?? DioExceptionType.unknown,
+            response: result.error?.response,
+            error: result,
+          ),
+        );
         return;
       }
       final body = request.data;
@@ -248,8 +272,12 @@ class ApiClient {
         return const RefreshResult(RefreshStatus.stale);
       }
       if (record == null) return const RefreshResult(RefreshStatus.noSession);
-      if (record.refreshExpiresAt?.isBefore(DateTime.now().toUtc()) == true) {
-        return _expired();
+      if (record.loginPending) {
+        return const RefreshResult(RefreshStatus.loginUncertain);
+      }
+      if (!_pendingCommits.containsKey(_context) &&
+          record.refreshExpiresAt?.isAfter(_now()) == false) {
+        return await _expireIfCurrent(record);
       }
       if (record.pendingSince != null ||
           _pendingCommits.containsKey(_context)) {
@@ -271,12 +299,17 @@ class ApiClient {
     }
   }
 
-  Future<RefreshResult> refreshAccessToken() async {
+  Future<RefreshResult> refreshAccessToken({
+    String? rejectedAuthorization,
+  }) async {
     if (!_isCurrent) {
       return const RefreshResult(RefreshStatus.stale);
     }
     final key = _context;
-    final future = _flights.putIfAbsent(key, () => _refreshOnce());
+    final future = _flights.putIfAbsent(
+      key,
+      () => _refreshOnce(rejectedAuthorization),
+    );
     try {
       final result = await future;
       if (!_isCurrent) {
@@ -285,6 +318,7 @@ class ApiClient {
       if (result.isSuccess) {
         final current = await readTokens();
         if (!_isCurrent ||
+            current?.loginPending == true ||
             current?.refreshToken != result.tokens?.refreshToken ||
             current?.version != result.tokens?.version) {
           return const RefreshResult(RefreshStatus.stale);
@@ -299,9 +333,46 @@ class ApiClient {
     }
   }
 
-  RefreshResult _expired() {
+  RefreshResult _expired([DioException? error]) {
     coordinator.reportUnauthorized(generation);
-    return const RefreshResult(RefreshStatus.expired);
+    return RefreshResult(RefreshStatus.expired, error: error);
+  }
+
+  Future<RefreshResult> _expireIfCurrent(
+    TokenRecord old, [
+    DioException? error,
+  ]) async {
+    final result = await coordinator.runStorage(generation, () async {
+      final current = await tokenStore.readRecord();
+      if (!_isCurrent || current == null || current.loginPending) {
+        return const RefreshResult(RefreshStatus.stale);
+      }
+      if (current.version != old.version ||
+          current.refreshToken != old.refreshToken) {
+        return current.hasUsableAccess
+            ? RefreshResult(RefreshStatus.success, tokens: current)
+            : RefreshResult(RefreshStatus.superseded, error: error);
+      }
+      return _expired(error);
+    });
+    return result ?? const RefreshResult(RefreshStatus.stale);
+  }
+
+  Future<void> _restoreJournal(
+    TokenRecord journal,
+    TokenRecord previous,
+  ) async {
+    await coordinator.runStorage(generation, () async {
+      final current = await tokenStore.readRecord();
+      if (coordinator.isCurrent(generation) &&
+          current?.version == journal.version &&
+          current?.refreshToken == journal.refreshToken &&
+          current?.loginPending == false &&
+          current?.pendingSince == journal.pendingSince &&
+          current?.recoveryAttempted == journal.recoveryAttempted) {
+        await tokenStore.writeRecord(previous);
+      }
+    });
   }
 
   Future<RefreshResult> _commit(TokenRecord old, TokenRecord next) async {
@@ -309,7 +380,7 @@ class ApiClient {
       generation,
       () async {
         final current = await tokenStore.readRecord();
-        if (current == null) return old;
+        if (current == null || current.loginPending) return old;
         if (current.refreshToken != old.refreshToken ||
             current.version != old.version) {
           return current;
@@ -331,20 +402,29 @@ class ApiClient {
     return RefreshResult(RefreshStatus.success, tokens: saved);
   }
 
-  Future<RefreshResult> _refreshOnce() async {
+  Future<RefreshResult> _refreshOnce(String? rejectedAuthorization) async {
     try {
       final old = await readTokens();
       if (!_isCurrent) {
         return const RefreshResult(RefreshStatus.stale);
       }
       if (old == null) return const RefreshResult(RefreshStatus.noSession);
+      if (old.loginPending) {
+        return const RefreshResult(RefreshStatus.loginUncertain);
+      }
       final pending = _pendingCommits[_context];
       if (pending != null) return await _commit(pending.$1, pending.$2);
       if (old.refreshExpiresAt != null &&
-          !old.refreshExpiresAt!.isAfter(DateTime.now().toUtc())) {
-        return _expired();
+          !old.refreshExpiresAt!.isAfter(_now())) {
+        return await _expireIfCurrent(old);
       }
-      if (_notBefore[_context]?.isAfter(DateTime.now().toUtc()) == true) {
+      if (rejectedAuthorization != null &&
+          old.pendingSince == null &&
+          old.hasUsableAccess &&
+          rejectedAuthorization != 'Bearer ${old.accessToken}') {
+        return RefreshResult(RefreshStatus.success, tokens: old);
+      }
+      if (_notBefore[_context]?.isAfter(_now()) == true) {
         return RefreshResult(
           RefreshStatus.temporary,
           error: _deferredErrors[_context],
@@ -363,7 +443,7 @@ class ApiClient {
         repeatWindow <= Duration.zero) {
       return false;
     }
-    final elapsed = DateTime.now().toUtc().difference(since);
+    final elapsed = _now().difference(since);
     return !elapsed.isNegative &&
         elapsed + const Duration(seconds: 2) < repeatWindow;
   }
@@ -376,7 +456,7 @@ class ApiClient {
     if (recovering && !_canRecover(old)) {
       return const RefreshResult(RefreshStatus.recoveryRequired);
     }
-    final started = old.pendingSince ?? DateTime.now().toUtc();
+    final started = old.pendingSince ?? _now();
     final journal = old.pending(started, attempted: recovering);
     // Never send a rotating credential before the uncertainty marker is durable.
     final saved = await coordinator.runStorage<TokenRecord?>(
@@ -385,7 +465,10 @@ class ApiClient {
         final current = await tokenStore.readRecord();
         if (current == null ||
             current.refreshToken != old.refreshToken ||
-            current.version != old.version) {
+            current.version != old.version ||
+            current.pendingSince != old.pendingSince ||
+            current.recoveryAttempted != old.recoveryAttempted ||
+            current.loginPending) {
           return current;
         }
         await tokenStore.writeRecord(journal);
@@ -393,6 +476,9 @@ class ApiClient {
       },
     );
     if (!_isCurrent) {
+      if (identical(saved, journal) && coordinator.isCurrent(generation)) {
+        await _restoreJournal(journal, old);
+      }
       return const RefreshResult(RefreshStatus.stale);
     }
     if (!identical(saved, journal)) {
@@ -406,9 +492,10 @@ class ApiClient {
           ? started
                 .add(repeatWindow)
                 .subtract(const Duration(seconds: 2))
-                .difference(DateTime.now().toUtc())
+                .difference(_now())
           : const Duration(seconds: 45);
       if (budget <= Duration.zero) {
+        await _restoreJournal(journal, old);
         return const RefreshResult(RefreshStatus.recoveryRequired);
       }
       final timeout = Duration(milliseconds: min(15000, budget.inMilliseconds));
@@ -416,6 +503,7 @@ class ApiClient {
       final request =
           Options(
               method: 'POST',
+              followRedirects: false,
               sendTimeout: timeout,
               receiveTimeout: timeout,
             ).compose(
@@ -438,8 +526,15 @@ class ApiClient {
               );
             },
           );
-      final next = TokenRecord.fromResponse(response.data)
-          .atVersion(old.version + 1);
+      final TokenRecord next;
+      try {
+        next = TokenRecord.fromResponse(response.data)
+            .atVersion(old.version + 1);
+      } on FormatException {
+        return const RefreshResult(RefreshStatus.invalidResponse);
+      } on TypeError {
+        return const RefreshResult(RefreshStatus.invalidResponse);
+      }
       if (!_isCurrent) {
         return const RefreshResult(RefreshStatus.stale);
       }
@@ -454,10 +549,15 @@ class ApiClient {
         error.response?.headers,
       );
       final code = details.code;
-      if (code == 'refresh_invalid' ||
-          code == 'session_ended' ||
-          error.response?.statusCode == 401) {
-        return _expired();
+      final status = error.response?.statusCode;
+      if (status == 401) {
+        if (code == 'refresh_invalid' || code == 'session_ended') {
+          return _expireIfCurrent(old, error);
+        }
+        return RefreshResult(
+          RefreshStatus.unconfirmedUnauthorized,
+          error: error,
+        );
       }
       if (error.response?.statusCode == 409 && code == 'refresh_superseded') {
         final newest = await readTokens();
@@ -469,30 +569,40 @@ class ApiClient {
             return _sendRefresh(newest, supersededRetry: true);
           }
         }
+        await _restoreJournal(journal, old.pending(started, attempted: true));
         return RefreshResult(RefreshStatus.superseded, error: error);
       }
-      if (error.response == null ||
-          ((error.response?.statusCode ?? 0) >= 500 &&
-              code != 'mobile_signin_unavailable')) {
-        if (_canRecover(journal)) {
+      if (requestWasNotSent(_refreshDio, error)) {
+        await _restoreJournal(journal, old);
+        return RefreshResult(RefreshStatus.temporary, error: error);
+      }
+      if (error.error is FormatException || error.error is TypeError) {
+        return const RefreshResult(RefreshStatus.invalidResponse);
+      }
+      final throttled = status == 429;
+      final unavailable = status == 503 && code == 'mobile_signin_unavailable';
+      if (!throttled && !unavailable) {
+        if (error.type != DioExceptionType.connectionError &&
+            error.type != DioExceptionType.cancel &&
+            _canRecover(journal)) {
           return _sendRefresh(journal, supersededRetry: supersededRetry);
+        }
+        if (error.type == DioExceptionType.connectionError &&
+            _canRecover(journal)) {
+          return RefreshResult(RefreshStatus.temporary, error: error);
         }
         return RefreshResult(RefreshStatus.recoveryRequired, error: error);
       }
-      // Throttle/unavailability responses retain credentials and defer retry.
-      await coordinator.runStorage(generation, () async {
-        final current = await tokenStore.readRecord();
-        if (current?.refreshToken == old.refreshToken &&
-            current?.version == old.version) {
-          await tokenStore.writeRecord(old.atVersion(old.version));
-        }
-      });
+      // A definitive refusal of this request says nothing about an older one.
+      if (!recovering && (unavailable || code == 'too_many_attempts')) {
+        await _restoreJournal(journal, old);
+      }
       if (!_isCurrent) {
         return const RefreshResult(RefreshStatus.stale);
       }
       final failures = (_failures[_context] ?? 0) + 1;
       _failures[_context] = failures;
-      _notBefore[_context] = DateTime.now().toUtc().add(
+      _notBefore[_context] = _now().add(
         Duration(
           milliseconds: max(
             (details.retryAfter ?? 0) * 1000,
@@ -503,8 +613,6 @@ class ApiClient {
       );
       _deferredErrors[_context] = error;
       return RefreshResult(RefreshStatus.temporary, error: error);
-    } on FormatException {
-      return const RefreshResult(RefreshStatus.invalidResponse);
     }
   }
 
@@ -531,8 +639,11 @@ class ApiClient {
 
   static final Map<(Object, SessionCoordinator, int), int> _clients = {};
 
-  static void _evict((Object, SessionCoordinator, int) key) {
-    _flights.remove(key);
+  static void _evict(
+    (Object, SessionCoordinator, int) key, {
+    bool keepFlight = false,
+  }) {
+    if (!keepFlight) _flights.remove(key);
     _pendingCommits.remove(key);
     _notBefore.remove(key);
     _failures.remove(key);
@@ -571,7 +682,8 @@ class ApiClient {
     unawaited(_generationSubscription.cancel());
     final count = (_clients[_context] ?? 1) - 1;
     if (count <= 0) {
-      _evict(_context);
+      // Keep the flight fenced until it can finish or undo a pre-send journal.
+      _evict(_context, keepFlight: coordinator.isCurrent(generation));
     } else {
       _clients[_context] = count;
     }

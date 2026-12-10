@@ -16,7 +16,11 @@ String authFailureText(BuildContext context, AuthFailure failure) {
     AuthFailureType.badSessionId => l10n.authSessionInvalid,
     AuthFailureType.accountNotFound => l10n.authAccountUnavailable,
     AuthFailureType.sessionExpired => l10n.profileSessionEnded,
-    AuthFailureType.recoveryRequired => l10n.authRecoveryRequired,
+    AuthFailureType.recoveryRequired ||
+    AuthFailureType.loginUncertain => l10n.authRecoveryRequired,
+    AuthFailureType.storageFailure => l10n.authSessionStorageUnavailable,
+    AuthFailureType.unconfirmedSession => l10n.authSessionCheckUnavailable,
+    AuthFailureType.invalidResponse => l10n.studentUiLoginInvalidResponse,
     AuthFailureType.rateLimited => l10n.profileUpdateRateLimited,
     AuthFailureType.connection => l10n.studentUiLoginConnection,
     AuthFailureType.timeout => l10n.studentUiLoginTimeout,
