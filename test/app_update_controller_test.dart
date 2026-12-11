@@ -99,7 +99,7 @@ void main() {
   tearDown(() => debugDefaultTargetPlatformOverride = null);
 
   group('server advice', () {
-    test('no client section and unknown values mean nothing to do', () async {
+    test('no client section and unknown values change nothing', () async {
       final f = _fixture([
         config(withClient: false),
         config(update: 'something-new'),
@@ -177,6 +177,21 @@ void main() {
       });
       expect(snapshot.maintenance.isActive, isTrue);
       expect(snapshot.update.requirement, AppUpdateRequirement.none);
+      expect(snapshot.update.hasVerdict, isFalse);
+    });
+
+    test('only an explicit verdict counts as a verdict', () {
+      AppUpdateAdvice advice(Object? client) =>
+          AppUpdateAdvice.fromConfig({'client': client});
+      expect(advice({'update': 'none'}).hasVerdict, isTrue);
+      expect(advice({'update': 'available'}).hasVerdict, isTrue);
+      expect(advice({'update': 'required'}).hasVerdict, isTrue);
+      expect(advice({'update': 'something-new'}).hasVerdict, isFalse);
+      expect(advice({'update': 5}).hasVerdict, isFalse);
+      expect(advice({'platform': 'ios'}).hasVerdict, isFalse);
+      expect(advice(null).hasVerdict, isFalse);
+      expect(advice('garbage').hasVerdict, isFalse);
+      expect(AppUpdateAdvice.fromConfig(const {}).hasVerdict, isFalse);
     });
   });
 
@@ -265,6 +280,48 @@ void main() {
 
     test('the server can lift a required update', () async {
       final f = _fixture([config(update: 'required'), config(update: 'none')]);
+      await f.controller.check(force: true);
+      expect(f.state.isRequired, isTrue);
+      await f.controller.check(force: true);
+      expect(f.state.isRequired, isFalse);
+    });
+
+    test('an answer without a verdict keeps a required update', () async {
+      final f = _fixture([
+        config(update: 'required', clientUrl: _play),
+        config(withClient: false), // the version header did not arrive
+        config(update: 'something-new'), // a value this app does not know
+        config(), // a client section without an update field
+      ]);
+      await f.controller.check(force: true);
+      expect(f.state.isRequired, isTrue);
+      for (var i = 0; i < 3; i++) {
+        await f.controller.check(force: true);
+        expect(f.state.isRequired, isTrue, reason: 'answer $i');
+        expect(f.state.storeUrl, Uri.parse(_play), reason: 'answer $i');
+      }
+      expect(f.adapter.requests, hasLength(4));
+    });
+
+    test('an answer without a verdict keeps the soft prompt', () async {
+      final f = _fixture([
+        config(update: 'available', latest: '9.9.9'),
+        config(withClient: false),
+      ]);
+      await f.controller.check(force: true);
+      expect(f.state.promptVisible, isTrue);
+      await f.controller.check(force: true);
+      expect(f.state.requirement, AppUpdateRequirement.available);
+      expect(f.state.promptVisible, isTrue);
+    });
+
+    test('an explicit verdict still replaces a missing one', () async {
+      final f = _fixture([
+        config(update: 'required'),
+        config(withClient: false),
+        config(update: 'none'),
+      ]);
+      await f.controller.check(force: true);
       await f.controller.check(force: true);
       expect(f.state.isRequired, isTrue);
       await f.controller.check(force: true);

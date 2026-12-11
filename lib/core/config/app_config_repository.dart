@@ -25,7 +25,7 @@ class MaintenanceWindow {
 /// What the server asks of this app version. Mirrors `client.update` of
 /// `GET /api/app/config`: `none`, `available` (a newer version exists) or
 /// `required` (this version is no longer supported). A value the app does not
-/// know is read as `none`.
+/// know gives no verdict at all (see [AppUpdateAdvice.undecided]).
 enum AppUpdateRequirement { none, available, required }
 
 class AppUpdateAdvice {
@@ -33,9 +33,20 @@ class AppUpdateAdvice {
     this.requirement = AppUpdateRequirement.none,
     this.storeUrl,
     this.latestVersion,
+    this.hasVerdict = true,
   });
 
+  /// The server said, explicitly, that nothing is asked of this version.
   static const none = AppUpdateAdvice();
+
+  /// The answer carried no usable verdict: no `client` section (the version
+  /// header did not arrive, or the server is older), or a value this app does
+  /// not know. That is not "none": what the app already knows stays, so a
+  /// blocked version is never freed by an answer that did not look at it.
+  static const undecided = AppUpdateAdvice(hasVerdict: false);
+
+  /// False for [undecided]; the other fields mean nothing then.
+  final bool hasVerdict;
 
   final AppUpdateRequirement requirement;
 
@@ -45,17 +56,20 @@ class AppUpdateAdvice {
   /// The newest released version of this platform, when the server states it.
   final String? latestVersion;
 
-  /// Never throws: whatever is unreadable here means "nothing to do", so a
-  /// broken update section can never hide the maintenance state next to it.
+  /// Never throws: whatever is unreadable here gives no verdict, so a broken
+  /// update section can never hide the maintenance state next to it, and never
+  /// frees a version that is already known to be unsupported.
   factory AppUpdateAdvice.fromConfig(Map<Object?, Object?> config) {
     try {
       final client = config['client'];
-      if (client is! Map) return none;
+      if (client is! Map) return undecided;
       final requirement = switch (client['update']) {
         'required' => AppUpdateRequirement.required,
         'available' => AppUpdateRequirement.available,
-        _ => AppUpdateRequirement.none,
+        'none' => AppUpdateRequirement.none,
+        _ => null,
       };
+      if (requirement == null) return undecided;
       if (requirement == AppUpdateRequirement.none) return none;
       final platform = client['platform'];
       String? latest;
@@ -81,7 +95,7 @@ class AppUpdateAdvice {
         latestVersion: latest,
       );
     } catch (_) {
-      return none;
+      return undecided;
     }
   }
 
