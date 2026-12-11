@@ -8,6 +8,7 @@ import 'package:flutter_application_1/shared/widgets/app_state_view.dart';
 import 'package:flutter_application_1/core/constants/app_colors.dart';
 import 'package:flutter_application_1/core/providers/locale_provider.dart';
 import 'package:flutter_application_1/features/auth/application/auth_controller.dart';
+import 'package:flutter_application_1/features/notifications/presentation/notification_settings_screen.dart';
 import 'package:flutter_application_1/features/student/profile/application/profile_photo_controller.dart';
 import 'package:flutter_application_1/features/student/profile/domain/profile_photo.dart';
 import 'package:flutter_application_1/features/student/profile/presentation/profile_detail_screens.dart';
@@ -232,6 +233,18 @@ class StudentProfileScreen extends ConsumerWidget {
                   onSelectionChanged: (selection) => ref
                       .read(localeProvider.notifier)
                       .changeLocale(Locale(selection.first)),
+                ),
+              ),
+              ListTile(
+                key: const Key('profile-notification-settings'),
+                leading: const Icon(Icons.notifications_outlined),
+                title: Text(l10n.notificationsSettings),
+                subtitle: Text(l10n.notificationsSettingsSubtitle),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const NotificationSettingsScreen(),
+                  ),
                 ),
               ),
               ListTile(

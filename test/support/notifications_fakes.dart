@@ -164,7 +164,14 @@ class FakeNotificationsRepository implements NotificationsRepository {
       >[];
   final registered =
       <
-        ({String token, String platform, String? deviceKey, String? appVersion})
+        ({
+          String token,
+          String platform,
+          String deviceKey,
+          int version,
+          String locale,
+          String? appVersion,
+        })
       >[];
   final removed = <String>[];
   final read = <String>[];
@@ -316,7 +323,9 @@ class FakeNotificationsRepository implements NotificationsRepository {
   Future<void> registerDevice({
     required String token,
     required String platform,
-    String? deviceKey,
+    required String deviceKey,
+    required int version,
+    required String locale,
     String? appVersion,
   }) async {
     calls.add('registerDevice');
@@ -327,12 +336,18 @@ class FakeNotificationsRepository implements NotificationsRepository {
       token: token,
       platform: platform,
       deviceKey: deviceKey,
+      version: version,
+      locale: locale,
       appVersion: appVersion,
     ));
   }
 
   @override
-  Future<void> removeDevice(String token) async {
+  Future<void> removeDevice(
+    String token, {
+    required String deviceKey,
+    required int version,
+  }) async {
     calls.add('removeDevice');
     if (failRemove) {
       throw const NotificationsFailure(kind: NotificationsFailureKind.network);
@@ -341,7 +356,7 @@ class FakeNotificationsRepository implements NotificationsRepository {
   }
 
   @override
-  Future<bool> sendTestPush({required String lang}) async {
+  Future<bool> sendTestPush() async {
     calls.add('sendTestPush');
     return testPushDelivered;
   }

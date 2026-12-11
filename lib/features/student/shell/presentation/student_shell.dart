@@ -47,6 +47,18 @@ class _StudentShellState extends ConsumerState<StudentShell> {
   }
 
   @override
+  void initState() {
+    super.initState();
+    // While the app lock is closed this shell does not exist, so a push tapped meanwhile
+    // left its target in the provider with nobody listening: act on it once we are built.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final pending = ref.read(notificationNavigationProvider);
+      if (pending != null) _handleNotificationTarget(pending);
+    });
+  }
+
+  @override
   void dispose() {
     _moduleVersion.dispose();
     super.dispose();
