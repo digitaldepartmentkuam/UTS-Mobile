@@ -2,6 +2,7 @@ import '../../../../l10n/localization_extensions.dart';
 import '../../../../shared/widgets/student_glass_card.dart';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/shared/widgets/floating_glass_dock.dart';
 import 'package:flutter_application_1/shared/widgets/app_state_view.dart';
 import 'package:flutter_application_1/shared/widgets/universal_app_bar.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -36,6 +37,7 @@ class ContactsScreen extends ConsumerWidget {
     return Scaffold(
       appBar: UniversalAppBar(title: Text(context.l10n.contactsTitle)),
       body: SafeArea(
+        bottom: false,
         child: contacts.when(
           loading: () => const AppStateView.loading(compact: false),
           error: (_, _) => AppStateView(
@@ -57,7 +59,12 @@ class ContactsScreen extends ConsumerWidget {
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 800),
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 120),
+          padding: EdgeInsets.fromLTRB(
+            16,
+            16,
+            16,
+            FloatingGlassDock.clearance(context),
+          ),
           children: [
             if (data.callCenter != null) ...[
               _callCenter(context, data.callCenter!),

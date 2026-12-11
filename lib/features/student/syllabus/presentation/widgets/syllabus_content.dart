@@ -15,7 +15,12 @@ class _SyllabusContent extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 120),
+      padding: EdgeInsets.fromLTRB(
+        16,
+        8,
+        16,
+        FloatingGlassDock.clearance(context),
+      ),
       children: [
         _DocumentHeader(subject: subject, syllabus: syllabus, view: view),
         _SectionCard(

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/shared/widgets/floating_glass_dock.dart';
 import 'package:flutter_application_1/shared/widgets/app_state_view.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -147,7 +148,12 @@ class _DocumentsScreenState extends ConsumerState<DocumentsScreen> {
       backgroundColor: AppColors.background,
       appBar: UniversalAppBar(title: Text(l.applicationDocumentsTitle)),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 120),
+        padding: EdgeInsets.fromLTRB(
+          16,
+          16,
+          16,
+          FloatingGlassDock.clearance(context),
+        ),
         children: [
           DropdownButtonFormField<String>(
             initialValue: _level,

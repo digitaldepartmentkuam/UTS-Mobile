@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 
 import '../../../../core/network/api_handler.dart';
+import '../../../../core/network/api_client.dart';
 import '../../../../core/network/session_coordinator.dart';
 import '../../../../core/security/device_identity_service.dart';
 import '../../../../core/security/mobile_device_info_service.dart';
@@ -57,8 +58,13 @@ class ApiScheduleRepository
     return info;
   }
 
-  Options _clientOptions(MobileDeviceInfo info) =>
+  Options _clientOptions(MobileDeviceInfo info, {bool singleAttempt = false}) =>
       protectedSessionOptions.copyWith(
+        followRedirects: singleAttempt ? false : null,
+        extra: {
+          ...?protectedSessionOptions.extra,
+          if (singleAttempt) sessionNoAuthReplayExtraKey: true,
+        },
         contentType: Headers.jsonContentType,
         headers: {
           'X-UTS-Client': '${info.clientType.toLowerCase()}/${info.appVersion}',
@@ -268,26 +274,62 @@ class ApiScheduleRepository
         path,
         method: 'POST',
         data: {...body, 'deviceID': device},
-        options: _clientOptions(info),
+        options: _clientOptions(info, singleAttempt: true),
       );
       final envelope = response.data;
       if (envelope == null || envelope['success'] != true) {
-        throw _attendanceBodyFailure(response.statusCode, envelope);
+        throw _attendanceBodyFailure(
+          response.statusCode,
+          envelope,
+          mayHaveCommitted: envelope?['success'] != false,
+        );
       }
       final value = envelope['data'];
       if (value is! Map<String, dynamic>) {
         throw const AttendanceFailure(
           statusCode: null,
           code: AttendanceFailureCode.invalidResponse,
+          mayHaveCommitted: true,
         );
       }
       return CheckinResultDto.fromJson(value);
     } on ApiTransportException catch (e) {
-      throw _attendanceFailure(e);
+      final source = e.source;
+      final refresh = source?.error;
+      final notSent = source != null && _handler.wasNotSent(source);
+      final retryableRefresh =
+          refresh is RefreshResult &&
+          (refresh.isSuccess ||
+              refresh.status == RefreshStatus.temporary ||
+              refresh.status == RefreshStatus.recoveryRequired);
+      final retryAfter = e.details.retryAfter;
+      final mayHaveCommitted = switch (e.kind) {
+        ApiTransportFailureKind.timeout ||
+        ApiTransportFailureKind.connection ||
+        ApiTransportFailureKind.invalidResponse => true,
+        ApiTransportFailureKind.http => (e.statusCode ?? 0) >= 500,
+        _ => false,
+      };
+      throw _attendanceBodyFailure(
+        e.statusCode,
+        e.responseData,
+        isRetryableCheckin: notSent || retryableRefresh || e.statusCode == 429,
+        authorizationRefreshed: refresh is RefreshResult && refresh.isSuccess,
+        retryAt: retryAfter == null
+            ? null
+            : DateTime.now().toUtc().add(Duration(seconds: retryAfter)),
+        mayHaveCommitted:
+            mayHaveCommitted &&
+            !notSent &&
+            refresh is! RefreshResult &&
+            e.statusCode != 429 &&
+            e.details.code != 'maintenance',
+      );
     } on FormatException {
       throw const AttendanceFailure(
         statusCode: null,
         code: AttendanceFailureCode.invalidResponse,
+        mayHaveCommitted: true,
       );
     }
   }
@@ -296,11 +338,22 @@ class ApiScheduleRepository
     return _attendanceBodyFailure(error.statusCode, error.responseData);
   }
 
-  AttendanceFailure _attendanceBodyFailure(int? statusCode, Object? body) {
+  AttendanceFailure _attendanceBodyFailure(
+    int? statusCode,
+    Object? body, {
+    bool mayHaveCommitted = false,
+    bool isRetryableCheckin = false,
+    bool authorizationRefreshed = false,
+    DateTime? retryAt,
+  }) {
     final map = body is Map<String, dynamic> ? body : const <String, dynamic>{};
     final details = map['details'];
     return AttendanceFailure(
       statusCode: statusCode,
+      mayHaveCommitted: mayHaveCommitted,
+      isRetryableCheckin: isRetryableCheckin,
+      authorizationRefreshed: authorizationRefreshed,
+      retryAt: retryAt,
       serverCode: details is Map<String, dynamic>
           ? details['code']?.toString()
           : null,

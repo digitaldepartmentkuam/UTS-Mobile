@@ -23,6 +23,8 @@ class LessonDetailsSheet extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final references = ref.watch(scheduleReferencesProvider);
+    final cancelled = session.state == TimetableSessionState.cancelled;
+    final moved = session.state == TimetableSessionState.moved;
     final subject = ScheduleReferenceLabels.subject(
       context,
       session,
@@ -199,6 +201,16 @@ class LessonDetailsSheet extends ConsumerWidget {
                           ],
                         ),
                       ),
+                      if (cancelled || moved)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 8),
+                          child: Align(
+                            alignment: AlignmentDirectional.centerStart,
+                            child: LessonScheduleStatusBadge(
+                              cancelled: cancelled,
+                            ),
+                          ),
+                        ),
                       _DetailCard(
                         icon: Icons.schedule_outlined,
                         title: l10n.studentUiLessonTimeAndPlace,
@@ -268,10 +280,15 @@ class LessonDetailsSheet extends ConsumerWidget {
                       ),
                       _DetailCard(
                         icon: Icons.how_to_reg_outlined,
-                        title: l10n.attendanceLessonStatus,
+                        title: l10n.attendanceCheckinTitle,
                         child: AttendancePanel(
                           sessionId: session.idEnc,
                           startsAt: startsAt,
+                          lesson: ScheduleReferenceLabels.checkinLesson(
+                            context,
+                            session,
+                            references,
+                          ),
                         ),
                       ),
                     ],

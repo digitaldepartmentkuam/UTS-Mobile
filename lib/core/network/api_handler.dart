@@ -156,6 +156,7 @@ class ApiEnvelope<T> {
 /// выполняет retry. Переданные [Options] проходят через interceptor-ы
 /// ApiClient, поэтому SessionRequestPolicy и generation fencing сохраняются.
 class ApiHandler {
+  bool wasNotSent(DioException error) => requestWasNotSent(_dio, error);
   const ApiHandler(this._dio);
 
   final Dio _dio;

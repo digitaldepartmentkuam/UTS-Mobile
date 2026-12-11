@@ -119,6 +119,7 @@ class _CheckinRepository
   Future<MyAttendanceStatus> getAttendanceStatus(String sessionIdEnc) async =>
       MyAttendanceStatusDto.fromJson({
         'marked': true,
+        'status': 0,
         'codeState': 'closed',
         'codeWindowMin': 0,
       });

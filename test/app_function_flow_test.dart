@@ -122,6 +122,75 @@ void main() {
     });
   });
 
+  for (final (orientation, size, padding, keyboardHeight) in [
+    ('portrait', const Size(390, 680), const FakeViewPadding(bottom: 34), 220.0),
+    (
+      'landscape',
+      const Size(680, 390),
+      const FakeViewPadding(left: 36, top: 20, right: 28, bottom: 26),
+      110.0,
+    ),
+  ]) {
+    testWidgets('admissions home clears the dock with keyboard ($orientation)', (
+      tester,
+    ) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = size;
+      tester.view.padding = padding;
+      tester.view.viewPadding = padding;
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetPadding);
+      addTearDown(tester.view.resetViewPadding);
+      addTearDown(tester.view.resetViewInsets);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [authStateProvider.overrideWith(_UnauthenticatedAuth.new)],
+          child: const MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: AdmissionsHomeScreen(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final list = find.byKey(const PageStorageKey('admissions-home-scroll'));
+      final scrollable = find.descendant(
+        of: list,
+        matching: find.byType(Scrollable),
+      );
+      final position = tester.state<ScrollableState>(scrollable).position;
+      final dock = find.byKey(const Key('admissions-navigation-bar'));
+      final last = find.text(
+        AppLocalizations.of(tester.element(list))!.admissionInfo,
+      );
+
+      Future<void> expectClearance() async {
+        position.jumpTo(position.maxScrollExtent);
+        await tester.pumpAndSettle();
+        expect(
+          tester.getTopLeft(dock).dy - tester.getBottomLeft(last).dy,
+          closeTo(16, 1),
+        );
+        expect(last.hitTestable(), findsOneWidget);
+      }
+
+      await expectClearance();
+      tester.view.padding = FakeViewPadding(
+        left: padding.left,
+        top: padding.top,
+        right: padding.right,
+      );
+      tester.view.viewInsets = FakeViewPadding(bottom: keyboardHeight);
+      await tester.pumpAndSettle();
+      expect(
+        tester.getBottomLeft(dock).dy,
+        closeTo(size.height - keyboardHeight - 10, 1),
+      );
+      await expectClearance();
+    });
+  }
+
   testWidgets('end to end: login, every applicant section, and an empty application', (tester) async {
     await tester.pumpWidget(ProviderScope(
       overrides: [

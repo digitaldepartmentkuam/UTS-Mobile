@@ -24,6 +24,8 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../../shared/widgets/student_glass_card.dart';
 import '../../../../shared/widgets/universal_app_bar.dart';
 import '../../academic_calendar/presentation/academic_calendar_screen.dart';
+import '../../attendance/application/attendance_action_controller.dart';
+import '../../attendance/application/attendance_summary_provider.dart';
 
 class StudentShell extends ConsumerStatefulWidget {
   const StudentShell({super.key});
@@ -36,7 +38,13 @@ class _StudentShellState extends ConsumerState<StudentShell> {
       GlobalKey<NavigatorState>();
   final ValueNotifier<int> _moduleVersion = ValueNotifier<int>(0);
 
-  void _refreshModule() => _moduleVersion.value++;
+  void _refreshModule() {
+    _moduleVersion.value++;
+    if (_index == 6) ref.invalidate(myAttendanceSummaryProvider);
+    if (_index == 6) {
+      ref.read(confirmedAttendanceProvider.notifier).refreshRecent();
+    }
+  }
 
   @override
   void dispose() {
@@ -149,11 +157,19 @@ class _StudentShellState extends ConsumerState<StudentShell> {
         onBack: () => _selectTab(0),
       ),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 110),
+        padding: EdgeInsets.fromLTRB(
+          16,
+          16,
+          16,
+          FloatingGlassDock.clearance(context),
+        ),
         children: [
           StudentGlassCard(
             child: ListTile(
-              leading: const Icon(Icons.home_outlined, color: AppColors.primary),
+              leading: const Icon(
+                Icons.home_outlined,
+                color: AppColors.primary,
+              ),
               title: Text(
                 l.studentHomeTab,
                 style: const TextStyle(fontWeight: FontWeight.w600),
@@ -300,10 +316,9 @@ class _StudentShellState extends ConsumerState<StudentShell> {
         backgroundColor: AppColors.background,
         body: LayoutBuilder(
           builder: (context, constraints) {
-            final bottomInset = MediaQuery.paddingOf(context).bottom;
             return Stack(
               children: [
-                Positioned.fill(
+                FloatingGlassDock.positionedContent(
                   child: Navigator(
                     key: _moduleNavigatorKey,
                     onGenerateRoute: (_) => MaterialPageRoute<void>(
@@ -313,6 +328,7 @@ class _StudentShellState extends ConsumerState<StudentShell> {
                           index: _index,
                           children: [
                             StudentDashboardScreen(
+                              isActive: _index == 0,
                               openSchedule: _openSchedule,
                               openSyllabus: _openSyllabus,
                               openCurriculum: _openCurriculum,
@@ -354,7 +370,7 @@ class _StudentShellState extends ConsumerState<StudentShell> {
                 ),
                 // Stays above every student tab and nested module. Scrolling must not hide it.
                 Positioned(
-                  bottom: bottomInset + 10,
+                  bottom: FloatingGlassDock.bottomOffset(context),
                   left: 24,
                   right: 24,
                   child: Center(

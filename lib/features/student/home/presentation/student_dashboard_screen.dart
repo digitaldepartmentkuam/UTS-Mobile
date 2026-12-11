@@ -1,3 +1,8 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter_application_1/core/providers/api_providers.dart';
+
 import 'editable_dashboard_services.dart';
 
 import 'package:flutter_application_1/shared/widgets/floating_glass_dock.dart';
@@ -5,12 +10,14 @@ import 'package:flutter_application_1/shared/widgets/universal_app_bar.dart';
 
 import '../application/upcoming_sessions.dart';
 import '../../academic_calendar/presentation/academic_calendar_screen.dart';
+import '../../attendance/application/attendance_action_controller.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_application_1/shared/widgets/app_state_view.dart';
 import 'package:flutter_application_1/core/constants/app_colors.dart';
 import 'package:flutter_application_1/features/student/schedule/application/schedule_controller.dart';
 import 'package:flutter_application_1/features/student/schedule/application/schedule_references_controller.dart';
+import 'package:flutter_application_1/features/student/schedule/domain/schedule_models.dart';
 import 'package:flutter_application_1/features/student/schedule/presentation/widgets/lesson_card.dart';
 import 'package:flutter_application_1/features/student/schedule/presentation/widgets/lesson_details_sheet.dart';
 import 'package:flutter_application_1/features/student/schedule/presentation/widgets/schedule_week_list.dart';
@@ -19,40 +26,168 @@ import 'package:flutter_application_1/l10n/localization_extensions.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
-class StudentDashboardScreen extends ConsumerWidget {
+class StudentDashboardScreen extends ConsumerStatefulWidget {
   const StudentDashboardScreen({
     super.key,
     required this.openSchedule,
     required this.openSyllabus,
     required this.openCurriculum,
     this.openAcademicCalendar,
+    this.isActive = true,
   });
   final ValueChanged<ScheduleSection> openSchedule;
   final VoidCallback openSyllabus;
   final VoidCallback openCurriculum;
   final VoidCallback? openAcademicCalendar;
+  final bool isActive;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<StudentDashboardScreen> createState() =>
+      _StudentDashboardScreenState();
+}
+
+class _StudentDashboardScreenState extends ConsumerState<StudentDashboardScreen>
+    with WidgetsBindingObserver {
+  Timer? _boundary;
+  ScheduleState? _previousSnapshot;
+  List<TimetableSession> _overnight = const [];
+  List<String> _attendanceIds = const [];
+  int? _attendanceGeneration;
+  int _attendanceBatch = 0;
+  bool _refreshAttendance = false;
+  bool _refreshingSchedule = false;
+
+  bool get _isForeground {
+    final lifecycle = WidgetsBinding.instance.lifecycleState;
+    return lifecycle == null || lifecycle == AppLifecycleState.resumed;
+  }
+
+  void _syncUpcomingAttendance(List<TimetableSession> upcoming) {
+    if (!widget.isActive || !_isForeground || _refreshingSchedule) return;
+    final coordinator = ref.read(sessionCoordinatorProvider);
+    final generation = coordinator.generation;
+    final ids = upcoming
+        .map((session) => session.idEnc)
+        .where((id) => id.isNotEmpty)
+        .toSet()
+        .toList(growable: false);
+    if (!_refreshAttendance &&
+        generation == _attendanceGeneration &&
+        listEquals(ids, _attendanceIds)) {
+      return;
+    }
+    _refreshAttendance = false;
+    _attendanceGeneration = generation;
+    _attendanceIds = ids;
+    final batch = ++_attendanceBatch;
+    if (ids.isEmpty) return;
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted ||
+          batch != _attendanceBatch ||
+          !coordinator.isCurrent(generation)) {
+        return;
+      }
+      if (!widget.isActive || !_isForeground || _refreshingSchedule) {
+        _refreshAttendance = true;
+        return;
+      }
+      final attendance = ref.read(confirmedAttendanceProvider.notifier);
+      for (final id in ids) {
+        unawaited(
+          attendance.load(id, updateRecent: false).then<void>(
+            (_) {},
+            onError: (Object _, StackTrace _) {
+              // The schedule stays available and cached marks remain last known.
+            },
+          ),
+        );
+      }
+    });
+  }
+
+  List<TimetableSession> _fromCurrentSchedule(
+    ScheduleState data,
+    DateTime now,
+  ) {
+    final previous = _previousSnapshot;
+    _previousSnapshot = data;
+    if (previous == null || previous.student.idEnc != data.student.idEnc) {
+      _overnight = const [];
+    } else {
+      final changedWeek =
+          previous.week != data.week || previous.term.idEnc != data.term.idEnc;
+      final today = DateTime.utc(now.year, now.month, now.day);
+      final seen = data.sessions.map((session) => session.idEnc).toSet();
+      // A class from yesterday can still be running when the weekly grid changes.
+      _overnight = upcomingSessions([
+        for (final session in [
+          ..._overnight,
+          if (changedWeek) ...previous.sessions,
+        ])
+          if (DateTime.utc(
+                session.date.year,
+                session.date.month,
+                session.date.day,
+              ).isBefore(today) &&
+              seen.add(session.idEnc))
+            session,
+      ], now);
+    }
+    return upcomingSessions([..._overnight, ...data.sessions], now);
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      setState(() => _refreshAttendance = true);
+    } else {
+      _boundary?.cancel();
+    }
+  }
+
+  @override
+  void dispose() {
+    _boundary?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = context.l10n;
     final schedule = ref.watch(currentScheduleProvider);
     final references = ref.watch(scheduleReferencesProvider);
+    _boundary?.cancel();
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: UniversalAppBar(title: Text(l10n.studentHomeTab)),
       body: SafeArea(
+        bottom: false,
         child: RefreshIndicator(
           onRefresh: () async {
-            final futures = <Future<Object?>>[
-              ref.refresh(currentScheduleProvider.future),
-            ];
-            final refs = ref.read(scheduleReferencesProvider);
-            if (refs.hasError || refs.value?.failed.isNotEmpty == true) {
-              futures.add(
-                ref.read(scheduleReferencesProvider.notifier).reload(),
-              );
+            _refreshingSchedule = true;
+            try {
+              final futures = <Future<Object?>>[
+                ref.refresh(currentScheduleProvider.future),
+              ];
+              final refs = ref.read(scheduleReferencesProvider);
+              if (refs.hasError || refs.value?.failed.isNotEmpty == true) {
+                futures.add(
+                  ref.read(scheduleReferencesProvider.notifier).reload(),
+                );
+              }
+              await Future.wait(futures);
+            } finally {
+              _refreshingSchedule = false;
+              if (mounted) setState(() => _refreshAttendance = true);
             }
-            await Future.wait(futures);
           },
           child: CustomScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
@@ -82,27 +217,28 @@ class StudentDashboardScreen extends ConsumerWidget {
                           DashboardModule(
                             l10n.scheduleTitle,
                             Icons.calendar_month_outlined,
-                            () => openSchedule(ScheduleSection.lessons),
+                            () => widget.openSchedule(ScheduleSection.lessons),
                           ),
                           DashboardModule(
                             l10n.studentMyAttendance,
                             Icons.fact_check_outlined,
-                            () => openSchedule(ScheduleSection.attendance),
+                            () =>
+                                widget.openSchedule(ScheduleSection.attendance),
                           ),
                           DashboardModule(
                             l10n.studentUiSyllabusModule,
                             Icons.menu_book_outlined,
-                            openSyllabus,
+                            widget.openSyllabus,
                           ),
                           DashboardModule(
-                            l10n.studentUiCurriculum,
+                            l10n.studentUiCurriculumShort,
                             Icons.account_tree_outlined,
-                            openCurriculum,
+                            widget.openCurriculum,
                           ),
                           DashboardModule(
                             l10n.acTitle,
                             Icons.date_range_outlined,
-                            openAcademicCalendar ??
+                            widget.openAcademicCalendar ??
                                 () => Navigator.of(context).push(
                                   MaterialPageRoute<void>(
                                     builder: (_) =>
@@ -132,7 +268,8 @@ class StudentDashboardScreen extends ConsumerWidget {
                         ),
                       ),
                       TextButton.icon(
-                        onPressed: () => openSchedule(ScheduleSection.lessons),
+                        onPressed: () =>
+                            widget.openSchedule(ScheduleSection.lessons),
                         style: TextButton.styleFrom(
                           foregroundColor: AppColors.primary,
                           padding: const EdgeInsets.symmetric(horizontal: 6),
@@ -166,8 +303,37 @@ class StudentDashboardScreen extends ConsumerWidget {
                   ),
                 ),
                 data: (data) {
-                  final now = ref.watch(scheduleNowProvider)();
-                  final upcoming = upcomingSessions(data.sessions, now);
+                  final now = ref.watch(scheduleCampusNowProvider)();
+                  var upcoming = _fromCurrentSchedule(data, now);
+                  if (upcoming.isEmpty && data.dates.isNotEmpty) {
+                    final following = ref.watch(
+                      followingUpcomingSessionsProvider,
+                    );
+                    if (following.isLoading && !following.hasValue) {
+                      return SliverToBoxAdapter(
+                        child: AppStateView.loading(
+                          title: l10n.scheduleLoading,
+                        ),
+                      );
+                    }
+                    if (following.hasError) {
+                      return SliverToBoxAdapter(
+                        child: AppStateView(
+                          icon: Icons.cloud_off_outlined,
+                          tone: AppStateTone.error,
+                          title: l10n.studentScheduleUnavailable,
+                          actionLabel: l10n.studentUiRetry,
+                          onAction: () =>
+                              ref.invalidate(followingUpcomingSessionsProvider),
+                        ),
+                      );
+                    }
+                    upcoming = upcomingSessions(
+                      following.value ?? const [],
+                      now,
+                    );
+                  }
+                  _syncUpcomingAttendance(upcoming);
                   if (upcoming.isEmpty) {
                     return SliverToBoxAdapter(
                       child: AppStateView(
@@ -176,9 +342,23 @@ class StudentDashboardScreen extends ConsumerWidget {
                       ),
                     );
                   }
+                  final lifecycle = WidgetsBinding.instance.lifecycleState;
+                  if (lifecycle == null ||
+                      lifecycle == AppLifecycleState.resumed) {
+                    _boundary = Timer(
+                      untilUpcomingBoundary(upcoming, now),
+                      () => setState(() {}),
+                    );
+                  }
                   final groups = groupSessionsByServerDates(
                     upcoming
-                        .map((session) => DateUtils.dateOnly(session.date))
+                        .map(
+                          (session) => DateTime.utc(
+                            session.date.year,
+                            session.date.month,
+                            session.date.day,
+                          ),
+                        )
                         .toSet()
                         .toList(),
                     upcoming,
@@ -228,7 +408,7 @@ class _UpcomingDate extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final locale = Localizations.localeOf(context).toLanguageTag();
-    final tomorrow = DateTime(now.year, now.month, now.day + 1);
+    final tomorrow = DateTime.utc(now.year, now.month, now.day + 1);
     final weekday = DateFormat.EEEE(locale).format(date);
     final dayLabel = DateUtils.isSameDay(date, now)
         ? l10n.studentUiToday

@@ -15,6 +15,7 @@ import 'package:flutter_application_1/features/student/attendance/application/at
 import 'package:flutter_application_1/features/student/attendance/domain/attendance_checkin_repository.dart';
 import 'package:flutter_application_1/features/student/attendance/domain/attendance_location.dart';
 import 'package:flutter_application_1/features/student/attendance/domain/attendance_models.dart';
+import 'package:flutter_application_1/features/student/attendance/presentation/attendance_checkin_result.dart';
 import 'package:flutter_application_1/features/student/schedule/application/schedule_repository_providers.dart';
 import 'package:flutter_application_1/l10n/app_localizations_en.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -195,6 +196,9 @@ void main() {
       expect(app.checkin.calls, isEmpty);
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
       await tester.pumpAndSettle();
+      expect(app.checkin.calls, [('class', _token)]);
+      await tester.tap(find.byKey(const Key('attendance-result-done')));
+      await tester.pumpAndSettle();
       expect(app.checkin.calls, [('class', _token), ('second', _token)]);
       await app.deliver(tester, duplicate);
       expect(app.checkin.calls, hasLength(2));
@@ -269,6 +273,68 @@ void main() {
       expect(app.location.lookups, 1);
       expect(app.location.calls, [('class', AttendanceLocationStatus.denied)]);
       expect(app.checkin.calls, [('class', _token)]);
+    },
+  );
+
+  testWidgets(
+    'a definitive QR rejection can be retried on the same result screen',
+    (tester) async {
+      final app = _TestApp()
+        ..checkin.failure = const AttendanceFailure(
+          statusCode: 401,
+          authorizationRefreshed: true,
+          isRetryableCheckin: true,
+        );
+      await app.mount(tester, initial: _environmentLink);
+      expect(find.byType(AttendanceCheckinResultScreen), findsOneWidget);
+      expect(find.byKey(const Key('student-navigation-bar')), findsNothing);
+      expect(
+        find.text(_english.attendanceAuthorizationRefreshed),
+        findsOneWidget,
+      );
+      expect(app.checkin.calls, hasLength(1));
+      app.checkin.failure = null;
+      await tester.tap(find.text(_english.retry));
+      await tester.pumpAndSettle();
+      expect(app.checkin.calls, hasLength(2));
+      expect(find.byType(AttendanceCheckinResultScreen), findsOneWidget);
+      await tester.tap(find.byKey(const Key('attendance-result-done')));
+      await tester.pumpAndSettle();
+      expect(find.byType(AttendanceCheckinResultScreen), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'closing the first QR result keeps location running before the second link',
+    (tester) async {
+      final app = _TestApp()..checkin.result = _acceptedWithLocation;
+      final firstLocation = app.location.pending =
+          Completer<AttendanceLocation>();
+      await app.mount(tester, initial: _environmentLink);
+      await tester.tap(find.text(_english.attendanceLocationAllow));
+      await tester.pumpAndSettle();
+      await app.deliver(tester, _secondLink);
+      await tester.tap(find.byKey(const Key('attendance-result-done')));
+      await tester.pumpAndSettle();
+      expect(app.checkin.calls, [('class', _token)]);
+      expect(app.location.calls, isEmpty);
+
+      app.location.pending = null;
+      firstLocation.complete(
+        const AttendanceLocation(AttendanceLocationStatus.denied),
+      );
+      await tester.pumpAndSettle();
+      expect(app.checkin.calls, [('class', _token), ('second', _token)]);
+      await tester.tap(find.text(_english.attendanceLocationAllow));
+      await tester.pumpAndSettle();
+      expect(app.location.calls, [
+        ('class', AttendanceLocationStatus.denied),
+        ('second', AttendanceLocationStatus.denied),
+      ]);
+      expect(find.text(_english.attendanceLocationNotSaved), findsOneWidget);
+      expect(find.byIcon(Icons.info_outline), findsOneWidget);
+      expect(find.text(_english.attendancePresent), findsNothing);
+      expect(find.byKey(const Key('attendance-result-done')), findsOneWidget);
     },
   );
 
@@ -478,7 +544,7 @@ class _TestApp {
         child: UtsApp(attendanceLinks: links.stream),
       ),
     );
-    await tester.pumpAndSettle();
+    await _pumpCheckin(tester);
   }
 
   Future<void> login(WidgetTester tester) async {
@@ -492,7 +558,17 @@ class _TestApp {
 
   Future<void> deliver(WidgetTester tester, Uri uri) async {
     links.add(uri);
-    await tester.pumpAndSettle();
+    await _pumpCheckin(tester);
+  }
+
+  Future<void> _pumpCheckin(WidgetTester tester) async {
+    if (checkin.pending?.isCompleted == false) {
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pump();
+    } else {
+      await tester.pumpAndSettle();
+    }
   }
 }
 
@@ -549,6 +625,7 @@ class _CheckinRepository implements AttendanceCheckinRepository {
 class _DeniedLocation
     implements AttendanceLocationService, AttendanceLocationRepository {
   int lookups = 0;
+  Completer<AttendanceLocation>? pending;
   final calls = <(String, AttendanceLocationStatus)>[];
 
   @override
@@ -557,7 +634,8 @@ class _DeniedLocation
   @override
   Future<AttendanceLocation> locate() async {
     lookups++;
-    return const AttendanceLocation(AttendanceLocationStatus.denied);
+    return pending?.future ??
+        const AttendanceLocation(AttendanceLocationStatus.denied);
   }
 
   @override

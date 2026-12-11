@@ -1,4 +1,3 @@
-
 import 'package:flutter_application_1/features/student/schedule/application/schedule_controller.dart';
 import 'package:flutter_application_1/shared/widgets/universal_app_bar.dart';
 
@@ -18,6 +17,8 @@ import 'package:flutter_application_1/shared/widgets/floating_glass_dock.dart';
 import 'package:flutter_application_1/shared/widgets/student_glass_card.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+
+import '../application/attendance_action_controller.dart';
 
 part 'widgets/attendance_summary_content.dart';
 part 'widgets/attendance_score_card.dart';
@@ -44,8 +45,12 @@ class AttendanceSummaryScreen extends ConsumerWidget {
         onRetry: () => ref.invalidate(myAttendanceSummaryProvider(termIdEnc)),
       ),
       data: (data) => RefreshIndicator(
-        onRefresh: () =>
+        onRefresh: () async {
+          await Future.wait([
             ref.refresh(myAttendanceSummaryProvider(termIdEnc).future),
+            ref.read(confirmedAttendanceProvider.notifier).refreshRecent(),
+          ]);
+        },
         child: _SummaryContent(
           summary: data,
           references: references,

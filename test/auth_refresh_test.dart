@@ -11,8 +11,13 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_application_1/core/network/api_client.dart';
 import 'package:flutter_application_1/core/network/session_coordinator.dart';
 import 'package:flutter_application_1/core/network/token_store.dart';
+import 'package:flutter_application_1/core/security/device_identity_service.dart';
 import 'package:flutter_application_1/features/student/profile/data/api_profile_photo_repository.dart';
 import 'package:flutter_application_1/features/student/profile/domain/profile_photo.dart';
+import 'package:flutter_application_1/features/student/attendance/domain/attendance_models.dart';
+import 'package:flutter_application_1/features/student/schedule/data/api_schedule_repository.dart';
+
+import 'helpers/attendance_device.dart';
 
 const _body = {
   'success': true,
@@ -507,6 +512,166 @@ void main() {
     expect(body, contains('content-type: image/jpeg'));
     expect(body, contains('\r\n\r\n${latin1.decode(bytes)}\r\n'));
   });
+
+  test(
+    'check-in refreshes the session after 401 without replaying the POST',
+    () async {
+      final store = MemoryTokenStore();
+      await store.writeRefreshToken('old-refresh');
+      final refresh = _RefreshContractAdapter();
+      final coordinator = SessionCoordinator();
+      addTearDown(coordinator.dispose);
+      final client = _client(store, refresh, coordinator: coordinator)
+        ..setAccessToken('access-old');
+      final checkins = _Adapter((_, _) => _response(401, const {}));
+      client.dio.httpClientAdapter = checkins;
+      final repository = ApiScheduleRepository(
+        client.dio,
+        deviceIdentity: MemoryDeviceIdentityService(),
+        deviceInfo: const AttendanceDeviceInfo(),
+      );
+
+      await expectLater(
+        repository.checkinWithPin(sessionIdEnc: 'session', code: '0123'),
+        throwsA(
+          isA<AttendanceFailure>()
+              .having((failure) => failure.statusCode, 'status', 401)
+              .having(
+                (failure) => failure.authorizationRefreshed,
+                'refresh success',
+                true,
+              )
+              .having(
+                (failure) => failure.isRetryableCheckin,
+                'explicit retry',
+                true,
+              )
+              .having(
+                (failure) => failure.mayHaveCommitted,
+                'uncertainty',
+                false,
+              ),
+        ),
+      );
+      expect(refresh.requests, hasLength(1));
+      expect(checkins.requests, hasLength(1));
+      expect(await store.readRefreshToken(), 'refresh-new');
+      final retry = _Adapter(
+        (_, _) => _response(200, {
+          'success': true,
+          'data': {
+            'status': 0,
+            'verdict': 'present',
+            'previousStatus': null,
+            'askLocation': false,
+          },
+        }),
+      );
+      client.dio.httpClientAdapter = retry;
+      final result = await repository.checkinWithPin(
+        sessionIdEnc: 'session',
+        code: '0123',
+      );
+      expect(result.verdict, CheckinVerdict.present);
+      expect(
+        retry.requests.single.headers['Authorization'],
+        'Bearer access-new',
+      );
+      expect(refresh.requests, hasLength(1));
+    },
+  );
+
+  test(
+    'check-in keeps the refresh 429 instead of returning the original 401',
+    () async {
+      final store = MemoryTokenStore();
+      await store.writeRefreshToken('old-refresh');
+      final refresh = _Adapter(
+        (_, _) => ResponseBody.fromString(
+          '{"details":{"code":"too_many_attempts"}}',
+          429,
+          headers: {
+            Headers.contentTypeHeader: [Headers.jsonContentType],
+            'retry-after': ['45'],
+          },
+        ),
+      );
+      final coordinator = SessionCoordinator();
+      addTearDown(coordinator.dispose);
+      final client = _client(store, refresh, coordinator: coordinator)
+        ..setAccessToken('access-old');
+      final checkins = _Adapter((_, _) => _response(401, const {}));
+      client.dio.httpClientAdapter = checkins;
+      final repository = ApiScheduleRepository(
+        client.dio,
+        deviceIdentity: MemoryDeviceIdentityService(),
+        deviceInfo: const AttendanceDeviceInfo(),
+      );
+
+      await expectLater(
+        repository.checkinWithPin(sessionIdEnc: 'lesson', code: '0123'),
+        throwsA(
+          isA<AttendanceFailure>()
+              .having((error) => error.statusCode, 'status', 429)
+              .having((error) => error.retryAt, 'Retry-After', isNotNull)
+              .having((error) => error.mayHaveCommitted, 'uncertainty', false),
+        ),
+      );
+      expect(refresh.requests, hasLength(1));
+      expect(checkins.requests, hasLength(1));
+    },
+  );
+
+  test(
+    'check-in connection failure before send is not an uncertain POST',
+    () async {
+      final offline = _OfflineHttpClient();
+      final dio = Dio(BaseOptions(baseUrl: 'https://example.invalid'))
+        ..httpClientAdapter = IOHttpClientAdapter(
+          createHttpClient: () => offline,
+        );
+      addTearDown(dio.close);
+      final repository = ApiScheduleRepository(
+        dio,
+        deviceIdentity: MemoryDeviceIdentityService(),
+        deviceInfo: const AttendanceDeviceInfo(),
+      );
+
+      await expectLater(
+        repository.checkinWithPin(sessionIdEnc: 'lesson', code: '0123'),
+        throwsA(
+          isA<AttendanceFailure>()
+              .having(
+                (error) => error.isRetryableCheckin,
+                'explicit retry',
+                true,
+              )
+              .having((error) => error.mayHaveCommitted, 'uncertainty', false),
+        ),
+      );
+      expect(offline.opens, 1);
+      final retry = _Adapter(
+        (_, _) => _response(200, {
+          'success': true,
+          'data': {
+            'status': 0,
+            'verdict': 'present',
+            'previousStatus': null,
+            'askLocation': false,
+          },
+        }),
+      );
+      dio.httpClientAdapter = retry;
+      expect(
+        (await repository.checkinWithPin(
+          sessionIdEnc: 'lesson',
+          code: '0123',
+        )).verdict,
+        CheckinVerdict.present,
+      );
+      expect(retry.requests, hasLength(1));
+    },
+  );
 
   for (final (uploadStatus, refreshStatus, expectedCalls, failure) in [
     (200, 200, 1, null),

@@ -2,19 +2,27 @@ import '../domain/attendance_models.dart';
 import '../domain/attendance_summary.dart';
 
 abstract final class MyAttendanceStatusDto {
-  static MyAttendanceStatus fromJson(Map<String, dynamic> json) =>
-      MyAttendanceStatus(
-        marked: json['marked'] == true,
-        status: (json['status'] as num?)?.toInt(),
-        source: (json['source'] as num?)?.toInt(),
-        isMadeUp: json['isMadeUp'] == true,
-        markedAt: DateTime.tryParse('${json['markedAt'] ?? ''}'),
-        codeState: AttendanceCodeState.fromServer(json['codeState']),
-        codeWindowMin: (json['codeWindowMin'] as num?)?.toInt() ?? 0,
-        codeOpensAt: DateTime.tryParse('${json['codeOpensAt'] ?? ''}'),
-        codeClosesAt: DateTime.tryParse('${json['codeClosesAt'] ?? ''}'),
-        codeSecondsToChange: (json['codeSecondsToChange'] as num?)?.toInt(),
-      );
+  static MyAttendanceStatus fromJson(Map<String, dynamic> json) {
+    final marked = json['marked'];
+    if (marked is! bool) {
+      throw const FormatException('Missing attendance mark state');
+    }
+    if (marked && json['status'] is! int) {
+      throw const FormatException('Missing recorded attendance status');
+    }
+    return MyAttendanceStatus(
+      marked: marked,
+      status: (json['status'] as num?)?.toInt(),
+      source: (json['source'] as num?)?.toInt(),
+      isMadeUp: json['isMadeUp'] == true,
+      markedAt: DateTime.tryParse('${json['markedAt'] ?? ''}'),
+      codeState: AttendanceCodeState.fromServer(json['codeState']),
+      codeWindowMin: (json['codeWindowMin'] as num?)?.toInt() ?? 0,
+      codeOpensAt: DateTime.tryParse('${json['codeOpensAt'] ?? ''}'),
+      codeClosesAt: DateTime.tryParse('${json['codeClosesAt'] ?? ''}'),
+      codeSecondsToChange: (json['codeSecondsToChange'] as num?)?.toInt(),
+    );
+  }
 }
 
 abstract final class CheckinResultDto {

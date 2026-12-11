@@ -6,7 +6,11 @@ import 'package:flutter_application_1/core/config/app_config.dart';
 import 'package:flutter_application_1/core/constants/app_colors.dart';
 import 'package:flutter_application_1/features/student/attendance/domain/attendance_models.dart';
 import 'package:flutter_application_1/l10n/localization_extensions.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
+
+import '../application/attendance_action_controller.dart';
+import 'attendance_checkin_result.dart';
 
 class CameraLease {
   CameraLease({required this.stop, required this.disposeResource});
@@ -42,25 +46,18 @@ Future<bool> runQrSubmission({
   }
 }
 
-class AttendanceQrScanner extends StatefulWidget {
-  const AttendanceQrScanner({
-    super.key,
-    required this.sessionId,
-    required this.onToken,
-  });
+class AttendanceQrScanner extends ConsumerStatefulWidget {
+  const AttendanceQrScanner({super.key, required this.sessionId, this.lesson});
   final String sessionId;
-  final Future<bool> Function(String token) onToken;
+  final AttendanceLessonInfo? lesson;
 
   @override
-  State<AttendanceQrScanner> createState() => _AttendanceQrScannerState();
+  ConsumerState<AttendanceQrScanner> createState() =>
+      _AttendanceQrScannerState();
 }
 
-class _AttendanceQrScannerState extends State<AttendanceQrScanner>
+class _AttendanceQrScannerState extends ConsumerState<AttendanceQrScanner>
     with SingleTickerProviderStateMixin, WidgetsBindingObserver {
-  static const _minCutoutExtent = 200.0;
-  static const _maxCutoutExtent = 320.0;
-  static const _cutoutExtentRatio = 0.72;
-  static const _minFrameExtent = 210.0;
   static const _maxFrameExtent = 280.0;
   static const _frameCenterHeightRatio = 0.46;
   late final MobileScannerController _controller;
@@ -68,6 +65,7 @@ class _AttendanceQrScannerState extends State<AttendanceQrScanner>
   late final AnimationController _scanLineController;
   final _gate = QrSubmissionGate();
   bool _sending = false;
+  bool _cameraTransitionFailed = false;
   bool _invalid = false;
   bool _torchOn = false;
   bool _appActive = true;
@@ -161,30 +159,57 @@ class _AttendanceQrScannerState extends State<AttendanceQrScanner>
       if (mounted) setState(() => _invalid = true);
       return;
     }
+    final controller = ref.read(attendanceActionProvider.notifier);
+    controller.dismissResult(widget.sessionId);
     setState(() {
       _sending = true;
       _invalid = false;
+      _cameraTransitionFailed = false;
     });
     try {
-      final success = await runQrSubmission(
-        stop: () => _updateCamera(false),
-        submit: () => widget.onToken(payload.token),
-        resume: () => _updateCamera(true),
-        isActive: () => mounted && !_cameraClosing && _appActive,
+      await _updateCamera(false);
+      if (!mounted || !_appActive) return;
+      _gate.remember(raw);
+      final navigator = Navigator.of(context, rootNavigator: true);
+      final locationContext = navigator.overlay!.context;
+      final sessionId = widget.sessionId;
+      final lesson = widget.lesson;
+      final request = controller.submitQr(sessionId, payload.token);
+      final route = openAttendanceCheckinScreen(
+        context,
+        sessionId,
+        lesson: lesson,
+        replace: true,
+        canReplaceCode: true,
+        onRetry: () {
+          controller.dismissResult(sessionId);
+          navigator.pushReplacement(
+            MaterialPageRoute<void>(
+              builder: (_) =>
+                  AttendanceQrScanner(sessionId: sessionId, lesson: lesson),
+            ),
+          );
+        },
       );
-      if (!mounted) return;
-      if (success) {
-        _gate.remember(raw);
-        Navigator.of(context).pop();
-      }
-    } catch (_) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(context.l10n.studentUiCheckConnectionRetry)),
+      final result = await request;
+      if (route.isCurrent && locationContext.mounted) {
+        await requestAttendanceLocation(
+          locationContext,
+          controller,
+          sessionId,
+          result,
         );
       }
+      await route.completed;
+    } catch (_) {
+      if (mounted) setState(() => _cameraTransitionFailed = true);
     } finally {
-      if (mounted) setState(() => _sending = false);
+      if (mounted) {
+        setState(() => _sending = false);
+        if (ModalRoute.of(context)?.isCurrent == true && _appActive) {
+          unawaited(_updateCamera(true).catchError((Object _) {}));
+        }
+      }
     }
   }
 
@@ -200,6 +225,11 @@ class _AttendanceQrScannerState extends State<AttendanceQrScanner>
         foregroundColor: Colors.white,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
+        leading: IconButton(
+          tooltip: l10n.attendanceClose,
+          onPressed: () => Navigator.of(context).pop(),
+          icon: const Icon(Icons.close),
+        ),
         actions: [
           IconButton(
             tooltip: _torchOn ? l10n.studentUiTorchOff : l10n.studentUiTorchOn,
@@ -212,12 +242,10 @@ class _AttendanceQrScannerState extends State<AttendanceQrScanner>
       ),
       body: LayoutBuilder(
         builder: (context, constraints) {
-          final cutoutSize =
-              math
-                  .min(constraints.maxWidth, constraints.maxHeight)
-                  .clamp(_minCutoutExtent, _maxCutoutExtent) *
-              _cutoutExtentRatio;
-          final frameSize = cutoutSize.clamp(_minFrameExtent, _maxFrameExtent);
+          final frameSize = math.min(
+            _maxFrameExtent,
+            math.min(constraints.maxWidth * .76, constraints.maxHeight * .46),
+          );
           final center = Offset(
             constraints.maxWidth / 2,
             constraints.maxHeight * _frameCenterHeightRatio,
@@ -262,57 +290,48 @@ class _AttendanceQrScannerState extends State<AttendanceQrScanner>
               Positioned(
                 left: 24,
                 right: 24,
-                top: frameRect.bottom + 24,
-                child: Center(
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 10,
+                bottom: 12,
+                child: SafeArea(
+                  top: false,
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxHeight: constraints.maxHeight * .28,
                     ),
-                    decoration: BoxDecoration(
-                      color: Colors.black.withValues(alpha: 0.55),
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(
-                        color: Colors.white.withValues(alpha: 0.16),
-                      ),
-                    ),
-                    child: Text(
-                      _invalid
-                          ? l10n.attendanceInvalidQr
-                          : l10n.studentUiPointCamera,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: _invalid
-                            ? AppColors.onScannerError
-                            : Colors.white.withValues(alpha: 0.92),
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
+                    child: SingleChildScrollView(
+                      child: Center(
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 10,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Colors.black.withValues(alpha: 0.55),
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(
+                              color: Colors.white.withValues(alpha: 0.16),
+                            ),
+                          ),
+                          child: Text(
+                            _cameraTransitionFailed
+                                ? l10n.studentUiCheckConnectionRetry
+                                : _invalid
+                                ? l10n.attendanceInvalidQr
+                                : l10n.studentUiPointCamera,
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              color: _invalid
+                                  ? AppColors.onScannerError
+                                  : Colors.white.withValues(alpha: 0.92),
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
                       ),
                     ),
                   ),
                 ),
               ),
-              if (_sending)
-                ColoredBox(
-                  color: Colors.black54,
-                  child: Center(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const CircularProgressIndicator(color: Colors.white),
-                        const SizedBox(height: 12),
-                        Text(
-                          l10n.attendanceSending,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
             ],
           );
         },

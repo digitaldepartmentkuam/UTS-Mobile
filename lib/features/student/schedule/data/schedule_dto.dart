@@ -1,5 +1,20 @@
 import '../domain/schedule_models.dart';
 
+final _calendarDatePattern = RegExp(r'^(\d{4})-(\d{2})-(\d{2})(?:[Tt ].*)?$');
+
+DateTime? _calendarDate(Object? value) {
+  if (value is! String) return null;
+  final parts = _calendarDatePattern.firstMatch(value);
+  if (parts == null || DateTime.tryParse(value) == null) return null;
+  final year = int.parse(parts[1]!);
+  final month = int.parse(parts[2]!);
+  final day = int.parse(parts[3]!);
+  final date = DateTime.utc(year, month, day);
+  return date.year == year && date.month == month && date.day == day
+      ? date
+      : null;
+}
+
 abstract final class StudentProfileDto {
   static StudentProfile fromJson(Map<String, dynamic> json) => StudentProfile(
     idEnc: json['studentID_Enc'] as String? ?? '',
@@ -63,7 +78,7 @@ abstract final class SessionGroupDto {
 
 abstract final class TimetableSessionDto {
   static TimetableSession? tryFromJson(Map<String, dynamic> json) {
-    final date = DateTime.tryParse('${json['date'] ?? ''}');
+    final date = _calendarDate(json['date']);
     if (date == null) return null;
     final teachers = (json['teachers'] as List? ?? const [])
         .whereType<Map<String, dynamic>>()
@@ -110,7 +125,7 @@ abstract final class TimetableGridDto {
     final dates = <DateTime>[];
     var invalid = 0;
     for (final value in (json['dates'] as List? ?? const [])) {
-      final date = DateTime.tryParse('$value');
+      final date = _calendarDate(value);
       if (date == null) {
         invalid++;
       } else {
