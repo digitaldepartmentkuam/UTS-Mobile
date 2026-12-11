@@ -50,7 +50,25 @@
       ]
     },
     {
-      "source": "/(main.dart.js|assets/(.*)|canvaskit/(.*))",
+      "source": "/main.dart.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=3600, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/assets/:path*",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=3600, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/canvaskit/:path*",
       "headers": [
         {
           "key": "Cache-Control",
