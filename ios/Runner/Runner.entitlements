@@ -2,6 +2,10 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<!-- Phone pushes (APNs, via Firebase). "development" for debug/dev-signed builds; Xcode switches it to
+	     "production" automatically when archiving with a distribution profile (App Store / TestFlight). -->
+	<key>aps-environment</key>
+	<string>development</string>
 	<key>com.apple.developer.associated-domains</key>
 	<array>
 		<string>applinks:uts.kuam.kz</string>
