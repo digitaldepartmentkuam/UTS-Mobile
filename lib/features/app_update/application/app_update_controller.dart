@@ -58,8 +58,9 @@ final appUpdateClockProvider = Provider<DateTime Function()>(
 /// Asks `/api/app/config` whether this version must or may update.
 ///
 /// It only ever follows the server's advice (`client.update`); it never decides
-/// by itself. A failed check changes nothing: a version already known to be
-/// unsupported stays blocked, and a working app is never blocked by an error.
+/// by itself. A failed check, or an answer without a verdict, changes nothing:
+/// a version already known to be unsupported stays blocked, and a working app
+/// is never blocked by an error.
 class AppUpdateController extends Notifier<AppUpdateState> {
   static const _minimumGap = Duration(seconds: 30);
 
@@ -117,6 +118,10 @@ class AppUpdateController extends Notifier<AppUpdateState> {
   }
 
   Future<void> _apply(AppUpdateAdvice advice) async {
+    // An answer that carried no verdict (no `client` section, an unknown value)
+    // did not look at this version, so it frees nothing and blocks nothing:
+    // only an explicit `none`, `available` or `required` changes the state.
+    if (!advice.hasVerdict) return;
     var dismissed = false;
     if (advice.requirement == AppUpdateRequirement.available) {
       dismissed = await _wasPostponed(advice.latestVersion);
