@@ -4,6 +4,7 @@ import 'package:flutter_application_1/shared/widgets/student_glass_card.dart';
 import 'package:flutter_application_1/shared/widgets/universal_app_bar.dart';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/shared/widgets/floating_glass_dock.dart';
 import 'package:flutter_application_1/core/constants/app_colors.dart';
 import 'package:flutter_application_1/features/student/shared/academic_localizations.dart';
 import 'package:flutter_application_1/features/student/syllabus/domain/syllabus_models.dart';
@@ -34,7 +35,12 @@ class SyllabusMaterialScreen extends StatelessWidget {
       backgroundColor: AppColors.background,
       appBar: UniversalAppBar(title: Text(l10n.studentUiLessonMaterial)),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 120),
+        padding: EdgeInsets.fromLTRB(
+          16,
+          8,
+          16,
+          FloatingGlassDock.clearance(context),
+        ),
         children: [
           Container(
             padding: const EdgeInsets.all(20),

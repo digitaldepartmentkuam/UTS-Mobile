@@ -145,6 +145,10 @@ class AttendanceFailure implements Exception {
     this.closesAt,
     this.minutes,
     this.left,
+    this.mayHaveCommitted = false,
+    this.isRetryableCheckin = false,
+    this.authorizationRefreshed = false,
+    this.retryAt,
   });
   final int? statusCode;
   final String? _serverCode;
@@ -154,6 +158,10 @@ class AttendanceFailure implements Exception {
       ? _code
       : AttendanceFailureCode.fromServer(_serverCode);
   final String? safeMessage;
+  final bool mayHaveCommitted;
+  final bool isRetryableCheckin;
+  final bool authorizationRefreshed;
+  final DateTime? retryAt;
 
   /// Campus wall clock yyyy-MM-dd HH:mm; never convert to device timezone.
   final String? opensAt;

@@ -1,9 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_application_1/features/auth/application/auth_controller.dart';
 import 'package:flutter_application_1/features/auth/domain/auth_user.dart';
+import 'package:flutter_application_1/features/notifications/application/notifications_providers.dart';
+import 'package:flutter_application_1/features/notifications/presentation/notifications_screen.dart';
+import 'package:flutter_application_1/l10n/app_localizations.dart';
 import 'package:flutter_application_1/shared/widgets/universal_app_bar.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'support/notifications_fakes.dart';
 
 class _GuestAuth extends AuthController {
   @override
@@ -12,14 +17,20 @@ class _GuestAuth extends AuthController {
 
 class _StudentAuth extends AuthController {
   @override
-  AuthState build() => const AuthState.authenticated(
-    AuthUser(userType: 'STUDENT'),
-  );
+  AuthState build() =>
+      const AuthState.authenticated(AuthUser(userType: 'STUDENT'));
 }
 
 Widget _app(AuthController Function() auth) => ProviderScope(
-  overrides: [authStateProvider.overrideWith(auth)],
+  overrides: [
+    authStateProvider.overrideWith(auth),
+    notificationsRepositoryProvider.overrideWithValue(
+      FakeNotificationsRepository()..unreadOverride = 7,
+    ),
+  ],
   child: const MaterialApp(
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
     home: Scaffold(appBar: UniversalAppBar(title: Text('Page'))),
   ),
 );
@@ -27,16 +38,21 @@ Widget _app(AuthController Function() auth) => ProviderScope(
 void main() {
   testWidgets('guests do not see header notifications', (tester) async {
     await tester.pumpWidget(_app(_GuestAuth.new));
-    expect(find.byKey(const Key('universal-header-notifications')), findsNothing);
+    expect(find.byKey(const Key('notification-bell')), findsNothing);
   });
 
-  testWidgets('students see a header notification that is still in development',
-      (tester) async {
+  testWidgets('students see the unread count and can open the inbox', (
+    tester,
+  ) async {
     await tester.pumpWidget(_app(_StudentAuth.new));
-    expect(find.byKey(const Key('universal-header-notifications')), findsOneWidget);
-    await tester.tap(find.byKey(const Key('universal-header-notifications')));
-    await tester.pump();
-    expect(find.text('In development'), findsOneWidget);
+    await tester.pumpAndSettle();
+    final bell = find.byKey(const Key('notification-bell'));
+    expect(bell, findsOneWidget);
+    expect(find.text('7'), findsOneWidget);
+    expect(tester.getSize(bell), const Size.square(48));
+    await tester.tap(bell);
+    await tester.pumpAndSettle();
+    expect(find.byType(NotificationsScreen), findsOneWidget);
   });
 
   testWidgets('back is shown only when the page can close', (tester) async {

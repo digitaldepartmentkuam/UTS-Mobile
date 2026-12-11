@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/shared/widgets/app_state_view.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/constants/app_colors.dart';
@@ -312,17 +313,15 @@ class _ApplicantApplicationsContentState extends ConsumerState<ApplicantApplicat
       });
     }
     return draftState.when(
-      loading: () => const Center(child: CircularProgressIndicator()),
-      error: (_, _) => Center(child: SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          const Icon(Icons.lock_outline_rounded, color: AppColors.primary, size: 32),
-          const SizedBox(height: 12),
-          Text(l.admissionDraftLoadError, textAlign: TextAlign.center),
-          const SizedBox(height: 12),
-          FilledButton(onPressed: () => ref.invalidate(admissionsDraftProvider), child: Text(l.retry)),
-        ]),
-      )),
+      loading: () => const AppStateView.loading(),
+      error: (_, _) => AppStateView(
+        compact: false,
+        icon: Icons.lock_outline,
+        tone: AppStateTone.error,
+        title: l.admissionDraftLoadError,
+        actionLabel: l.retry,
+        onAction: () => ref.invalidate(admissionsDraftProvider),
+      ),
       data: (draft) => RefreshIndicator(
         color: AppColors.primary,
         onRefresh: _refreshStoredApplications,

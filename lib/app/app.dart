@@ -28,8 +28,9 @@ import '../features/app_update/presentation/app_update_gate.dart';
 import '../features/maintenance/application/maintenance_controller.dart';
 import '../features/maintenance/presentation/maintenance_gate.dart';
 import '../features/student/attendance/application/attendance_action_controller.dart';
+import '../features/student/attendance/application/attendance_summary_provider.dart';
 import '../features/student/attendance/domain/attendance_models.dart';
-import '../features/student/attendance/presentation/attendance_qr_feedback.dart';
+import '../features/student/attendance/presentation/attendance_checkin_result.dart';
 
 final GlobalKey<NavigatorState> appNavigatorKey = GlobalKey<NavigatorState>();
 
@@ -148,9 +149,7 @@ class _UtsAppState extends ConsumerState<UtsApp> with WidgetsBindingObserver {
         _authenticatedGeneration != _sessions.generation) {
       return;
     }
-    final fingerprint = const DartSha256().hashSync(
-      utf8.encode('${payload.token}${payload.sessionIdEnc}'),
-    );
+    final fingerprint = _attendanceFingerprint(payload);
     if (!_receivedLinks.add(fingerprint)) return;
 
     if (_pendingLinks.isEmpty) {
@@ -178,7 +177,11 @@ class _UtsAppState extends ConsumerState<UtsApp> with WidgetsBindingObserver {
     _mayFollowLogin = false;
     _openLogin = false;
     _attendanceOperation = null;
+    _receivedLinks.clear();
   }
+
+  Hash _attendanceFingerprint(AttendanceQrPayload payload) => const DartSha256()
+      .hashSync(utf8.encode('${payload.token}${payload.sessionIdEnc}'));
 
   Widget _loginRoute({bool restoreSession = true}) => PopScope<void>(
     canPop: _pendingLinks.isEmpty,
@@ -198,6 +201,12 @@ class _UtsAppState extends ConsumerState<UtsApp> with WidgetsBindingObserver {
     if (_maintenanceBlocksNavigation) return;
     _scheduleAttendance();
     final auth = ref.read(authStateProvider);
+    if (auth.status == AuthStatus.authenticated &&
+        auth.user?.isStudent == true &&
+        _attendanceUnlocked) {
+      ref.invalidate(attendanceStatusProvider);
+      ref.invalidate(myAttendanceSummaryProvider);
+    }
     if (auth.status == AuthStatus.sessionUnavailable &&
         (auth.message == AuthMessage.connection ||
             auth.message == AuthMessage.timeout ||
@@ -291,31 +300,54 @@ class _UtsAppState extends ConsumerState<UtsApp> with WidgetsBindingObserver {
     final operation = _attendanceOperation = Object();
     final payload = _pendingLinks.removeFirst();
     final controller = ref.read(attendanceActionProvider.notifier);
+    bool canShowResult() =>
+        mounted &&
+        context.mounted &&
+        !_maintenanceBlocksNavigation &&
+        _sessions.isCurrent(generation) &&
+        identical(_attendanceOperation, operation) &&
+        _attendanceUnlocked;
     try {
-      final result = await controller.submitQr(
-        payload.sessionIdEnc,
-        payload.token,
-      );
-      if (!mounted ||
-          !context.mounted ||
-          _maintenanceBlocksNavigation ||
-          !_sessions.isCurrent(generation) ||
-          !identical(_attendanceOperation, operation) ||
-          !_attendanceUnlocked) {
+      final active = ref.read(attendanceActionProvider)[payload.sessionIdEnc];
+      if (active?.isLoading == true ||
+          active?.value?.verification == AttendanceVerification.checking) {
+        _receivedLinks.remove(_attendanceFingerprint(payload));
         return;
       }
-      if (result == null) {
-        showAttendanceQrError(
-          context,
-          ref.read(attendanceActionProvider)[payload.sessionIdEnc]?.error,
-        );
-      } else {
-        await showAttendanceQrSuccess(
-          context,
-          controller,
+      late final MaterialPageRoute<void> route;
+      Future<void> submit() async {
+        final result = await controller.submitQr(
           payload.sessionIdEnc,
-          result,
+          payload.token,
         );
+        if (context.mounted && route.isCurrent && canShowResult()) {
+          await requestAttendanceLocation(
+            context,
+            controller,
+            payload.sessionIdEnc,
+            result,
+          );
+        }
+      }
+
+      var attempt = submit();
+      route = openAttendanceCheckinScreen(
+        context,
+        payload.sessionIdEnc,
+        onRetry: () {
+          if (canShowResult()) attempt = submit();
+        },
+      );
+      await route.completed;
+      await attempt;
+      if (canShowResult()) {
+        if (ref
+                .read(attendanceActionProvider)[payload.sessionIdEnc]
+                ?.hasError ==
+            true) {
+          _receivedLinks.remove(_attendanceFingerprint(payload));
+        }
+        controller.dismissResult(payload.sessionIdEnc);
       }
     } finally {
       if (identical(_attendanceOperation, operation)) {

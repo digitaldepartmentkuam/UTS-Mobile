@@ -80,30 +80,20 @@ class _ErrorState extends StatelessWidget {
   final VoidCallback onRetry;
 
   @override
-  Widget build(BuildContext context) => Center(
-    child: Padding(
-      padding: const EdgeInsets.all(24),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Icon(
-            Icons.menu_book_outlined,
-            size: 44,
-            color: AppColors.primary,
-          ),
-          const SizedBox(height: 12),
-          Text(
-            _failureMessage(context, failure),
-            textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 14, height: 1.4),
-          ),
-          TextButton(
-            onPressed: onRetry,
-            child: Text(context.l10n.studentUiRetry),
-          ),
-        ],
-      ),
-    ),
+  Widget build(BuildContext context) => AppStateView(
+    compact: false,
+    icon: switch (failure.kind) {
+      SyllabusFailureKind.forbidden ||
+      SyllabusFailureKind.unauthorized => Icons.lock_outline,
+      SyllabusFailureKind.network ||
+      SyllabusFailureKind.server => Icons.cloud_off_outlined,
+      SyllabusFailureKind.notFound => Icons.inbox_outlined,
+      _ => Icons.error_outline,
+    },
+    tone: AppStateTone.error,
+    title: _failureMessage(context, failure),
+    actionLabel: context.l10n.studentUiRetry,
+    onAction: onRetry,
   );
 }
 
@@ -312,12 +302,9 @@ class _EmptyText extends StatelessWidget {
   const _EmptyText();
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: EdgeInsets.symmetric(vertical: 8),
-    child: Text(
-      context.l10n.studentUiSectionEmpty,
-      style: TextStyle(fontSize: 13, color: AppColors.textMuted),
-    ),
+  Widget build(BuildContext context) => AppStateView(
+    icon: Icons.inbox_outlined,
+    title: context.l10n.studentUiSectionEmpty,
   );
 }
 

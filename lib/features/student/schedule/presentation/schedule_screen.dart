@@ -1,6 +1,7 @@
 import 'schedule_error_localization.dart';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/shared/widgets/app_state_view.dart';
 import 'package:flutter_application_1/shared/widgets/floating_glass_dock.dart';
 import 'package:flutter_application_1/shared/widgets/universal_app_bar.dart';
 import 'package:flutter_application_1/core/constants/app_colors.dart';
@@ -37,22 +38,28 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen> {
         title: Text(context.l10n.scheduleTitle),
         onBack: widget.onBack,
       ),
-      body: AnimatedSwitcher(
-        duration: const Duration(milliseconds: 220),
-        child: schedule.when(
-          loading: () => const _LoadingView(key: ValueKey('loading')),
-          error: (error, _) => _ErrorView(
-            key: const ValueKey('error'),
-            statusCode: error is ScheduleFailure ? error.statusCode : null,
-            onRetry: () {
-              ref.invalidate(currentScheduleProvider);
-              final refs = ref.read(scheduleReferencesProvider);
-              if (refs.hasError || refs.value?.failed.isNotEmpty == true) {
-                ref.read(scheduleReferencesProvider.notifier).reload();
-              }
-            },
+      body: SafeArea(
+        // Scaffold already offsets the body below the app bar. The dock's
+        // bottom reserve belongs inside the scroll view.
+        top: false,
+        bottom: false,
+        child: AnimatedSwitcher(
+          duration: const Duration(milliseconds: 220),
+          child: schedule.when(
+            loading: () => const _LoadingView(key: ValueKey('loading')),
+            error: (error, _) => _ErrorView(
+              key: const ValueKey('error'),
+              statusCode: error is ScheduleFailure ? error.statusCode : null,
+              onRetry: () {
+                ref.invalidate(currentScheduleProvider);
+                final refs = ref.read(scheduleReferencesProvider);
+                if (refs.hasError || refs.value?.failed.isNotEmpty == true) {
+                  ref.read(scheduleReferencesProvider.notifier).reload();
+                }
+              },
+            ),
+            data: (data) => _content(data, references),
           ),
-          data: (data) => _content(data, references),
         ),
       ),
     );
@@ -71,6 +78,7 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen> {
         data.undeterminedCount > 0 ||
         hasUnmatchedSessions;
     final l10n = context.l10n;
+    final dockClearance = FloatingGlassDock.clearance(context);
     return RefreshIndicator(
       onRefresh: () async {
         final futures = <Future<Object?>>[
@@ -124,16 +132,16 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen> {
               ),
             )
           else
-            ScheduleWeekListSliver(
-              groups: weekGroups,
-              references: references,
-              onLessonTap: _showDetails,
+            SliverPadding(
+              padding: EdgeInsets.only(bottom: dockClearance),
+              sliver: ScheduleWeekListSliver(
+                groups: weekGroups,
+                references: references,
+                onLessonTap: _showDetails,
+              ),
             ),
-          SliverPadding(
-            padding: EdgeInsets.only(
-              bottom: FloatingGlassDock.clearance(context),
-            ),
-          ),
+          if (weekGroups.isEmpty)
+            SliverToBoxAdapter(child: SizedBox(height: dockClearance)),
         ],
       ),
     );

@@ -13,6 +13,7 @@ import '../../student/profile/application/profile_photo_controller.dart';
 import '../../student/schedule/application/schedule_controller.dart';
 import '../../student/schedule/application/schedule_references_controller.dart';
 import '../../student/syllabus/application/syllabus_providers.dart';
+import '../../student/teacher_rating/application/teacher_rating_controller.dart';
 
 void invalidateUserSessionCache(Ref ref) {
   ref.invalidate(calendarYearsProvider);
@@ -25,6 +26,7 @@ void invalidateUserSessionCache(Ref ref) {
   ref.invalidate(currentScheduleProvider);
   ref.invalidate(scheduleReferencesProvider);
   ref.invalidate(attendanceStatusProvider);
+  ref.invalidate(confirmedAttendanceProvider);
   ref.invalidate(attendanceActionProvider);
   ref.invalidate(attendanceLocationProgressProvider);
   ref.invalidate(myAttendanceSummaryProvider);
@@ -41,4 +43,5 @@ void invalidateUserSessionCache(Ref ref) {
   ref.invalidate(syllabusListProvider);
   ref.invalidate(curriculumProvider);
   ref.invalidate(syllabusDetailsProvider);
+  ref.invalidate(teacherRatingsProvider);
 }

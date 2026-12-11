@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/shared/widgets/app_state_view.dart';
 
 import '../../../../shared/widgets/floating_glass_dock.dart';
 
@@ -123,36 +124,20 @@ class _DocumentViewerScreenState extends State<DocumentViewerScreen> {
         Expanded(
           child: OfficeDocumentView(
             controller: _controller,
-            errorBuilder: (context, error, retry) => Center(
-              child: Padding(
-                padding: const EdgeInsets.all(24),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(
-                      Icons.description_outlined,
-                      size: 48,
-                      color: AppColors.primary,
-                    ),
-                    const SizedBox(height: 16),
-                    Text(
-                      label(
-                        'Не удалось показать документ. Можно повторить или экспортировать файл.',
-                        'Құжат көрсетілмеді. Қайталауға немесе файлды экспорттауға болады.',
-                        'Could not display the document. Retry or export the file.',
-                      ),
-                      textAlign: TextAlign.center,
-                    ),
-                    TextButton(
-                      onPressed: retry,
-                      child: Text(label('Повторить', 'Қайталау', 'Retry')),
-                    ),
-                    TextButton(
-                      onPressed: _share,
-                      child: Text(label('Поделиться', 'Бөлісу', 'Share')),
-                    ),
-                  ],
-                ),
+            errorBuilder: (context, error, retry) => AppStateView(
+              compact: false,
+              icon: Icons.description_outlined,
+              tone: AppStateTone.error,
+              title: label(
+                'Не удалось показать документ. Можно повторить или экспортировать файл.',
+                'Құжат көрсетілмеді. Қайталауға немесе файлды экспорттауға болады.',
+                'Could not display the document. Retry or export the file.',
+              ),
+              onAction: retry,
+              actionLabel: label('Повторить', 'Қайталау', 'Retry'),
+              details: TextButton(
+                onPressed: _share,
+                child: Text(label('Поделиться', 'Бөлісу', 'Share')),
               ),
             ),
           ),

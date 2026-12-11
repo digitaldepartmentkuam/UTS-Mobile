@@ -34,7 +34,10 @@ class _SummaryContent extends StatelessWidget {
             if (referencesIncomplete)
               const Padding(padding: EdgeInsets.symmetric(horizontal: 16), child: _ReferenceNotice()),
             if (summary.subjects.isEmpty)
-              Padding(padding: const EdgeInsets.all(16), child: Text(l10n.attendanceNoSubjectStats))
+              AppStateView(
+                icon: Icons.inbox_outlined,
+                title: l10n.attendanceNoSubjectStats,
+              )
             else
               ...ListTile.divideTiles(
                 color: AppColors.outline,

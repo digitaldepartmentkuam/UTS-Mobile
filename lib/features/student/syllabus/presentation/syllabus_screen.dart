@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/shared/widgets/floating_glass_dock.dart';
+import 'package:flutter_application_1/shared/widgets/app_state_view.dart';
 import 'package:flutter_application_1/shared/widgets/student_glass_card.dart';
 import 'package:flutter_application_1/shared/widgets/universal_app_bar.dart';
 import 'package:flutter_application_1/core/constants/app_colors.dart';
@@ -26,39 +28,32 @@ class SyllabusScreen extends ConsumerWidget {
         onBack: onBack,
       ),
       body: syllabi.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (_, _) {
-          final l10n = context.l10n;
-          return Center(
-            child: Padding(
-              padding: const EdgeInsets.all(24),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(
-                    Icons.menu_book_outlined,
-                    size: 48,
-                    color: AppColors.primary,
-                  ),
-                  const SizedBox(height: 12),
-                  Text(l10n.studentUiSyllabiLoadFailed),
-                  TextButton(
-                    onPressed: () => ref.invalidate(syllabusListProvider),
-                    child: Text(l10n.studentUiRetry),
-                  ),
-                ],
-              ),
-            ),
-          );
-        },
+        loading: () => const AppStateView.loading(compact: false),
+        error: (_, _) => AppStateView(
+          compact: false,
+          icon: Icons.error_outline,
+          tone: AppStateTone.error,
+          title: context.l10n.studentUiSyllabiLoadFailed,
+          actionLabel: context.l10n.studentUiRetry,
+          onAction: () => ref.invalidate(syllabusListProvider),
+        ),
         data: (items) {
           // Лимит в 5 записей сохранён из предыдущей версии экрана.
           final visible = items.take(5).toList();
           if (visible.isEmpty) {
-            return Center(child: Text(context.l10n.studentUiNoSyllabi));
+            return AppStateView(
+              compact: false,
+              icon: Icons.inbox_outlined,
+              title: context.l10n.studentUiNoSyllabi,
+            );
           }
           return ListView.builder(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 110),
+            padding: EdgeInsets.fromLTRB(
+              16,
+              8,
+              16,
+              FloatingGlassDock.clearance(context),
+            ),
             itemCount: visible.length,
             itemBuilder: (context, index) {
               final item = visible[index];

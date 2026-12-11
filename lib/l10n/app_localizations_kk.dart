@@ -10,6 +10,101 @@ class AppLocalizationsKk extends AppLocalizations {
   AppLocalizationsKk([String locale = 'kk']) : super(locale);
 
   @override
+  String studentLessonDetailsDate(String date, String weekday) {
+    return '$date, $weekday';
+  }
+
+  @override
+  String get attendanceLessonNotStarted => 'Сабақ әлі басталған жоқ';
+
+  @override
+  String get attendanceCheckinTitle => 'Қатысуды белгілеу';
+
+  @override
+  String get attendanceEnterPin => 'PIN кодын енгізіңіз';
+
+  @override
+  String get attendanceCheckedIn => 'Қатысуыңыз тіркелді!';
+
+  @override
+  String get attendanceDone => 'Дайын';
+
+  @override
+  String get attendanceVerifiedStatus => 'Қатысудың ағымдағы мәртебесі';
+
+  @override
+  String get attendanceVerifying => 'Қатысуды тексеріп жатырмыз…';
+
+  @override
+  String get attendanceUnconfirmed => 'Қатысуды растау мүмкін болмады';
+
+  @override
+  String get attendanceUnconfirmedBody =>
+      'Нәтиже әзірге белгісіз. Қатысу мәртебесін тексеріңіз.';
+
+  @override
+  String get attendanceAuthorizationRefreshed =>
+      'Сеанс жаңартылды. Белгілеуді қайталаңыз.';
+
+  @override
+  String get attendanceStatusCheckFailed =>
+      'Мәртебе жүктелмеді. Қайта тексеріңіз.';
+
+  @override
+  String get attendanceRetryAfterCheck =>
+      'Серверде әзірге белгі жоқ. Қолмен қайталап көріңіз.';
+
+  @override
+  String get attendanceCheckStatus => 'Мәртебені тексеру';
+
+  @override
+  String get attendanceCheckinFailed => 'Қатысу белгісін жіберу мүмкін болмады';
+
+  @override
+  String get attendanceScanAgain => 'Басқа QR кодын сканерлеу';
+
+  @override
+  String attendancePreviousStatus(String status) {
+    return 'Алдыңғы мәртебе: $status';
+  }
+
+  @override
+  String attendanceLastKnown(String status) {
+    return 'Соңғы белгілі мәртебе: $status';
+  }
+
+  @override
+  String attendanceCardNotUpdated(String status) {
+    return '$status · жаңартылмаған';
+  }
+
+  @override
+  String get studentAllLessons => 'Барлық сабақтар';
+
+  @override
+  String get studentUiLessonTimeAndPlace => 'Уақыты мен орны';
+
+  @override
+  String studentUpcomingDate(String day, String date) {
+    return '$day, $date';
+  }
+
+  @override
+  String studentUpcomingRoom(String number) {
+    return '$number-ауд.';
+  }
+
+  @override
+  String studentUpcomingBuilding(String number) {
+    return '$number-корпус';
+  }
+
+  @override
+  String studentUpcomingLocation(String building, String room) {
+    return '$building · $room';
+  }
+
+  @override
   String get maintenanceTitle => 'Техникалық жұмыстар жүріп жатыр';
 
   @override
@@ -130,15 +225,14 @@ class AppLocalizationsKk extends AppLocalizations {
   String get attendanceLocationDecline => 'Жібермеу';
 
   @override
-  String get attendanceLocationRequesting =>
-      'Қатысу белгіленді. Орналасқан жер сұралуда…';
+  String get attendanceLocationRequesting => 'Орналасқан жер сұралуда…';
 
   @override
   String get attendanceLocationSaved => 'Орналасқан жер жіберілді.';
 
   @override
   String get attendanceLocationNotSaved =>
-      'Қатысу белгіленді. Орналасқан жер сақталмады; қайта белгілеу қажет емес.';
+      'Орналасқан жер сақталмады. Қайта белгілеу қажет емес.';
 
   @override
   String get lockTitle => 'Қолданбаны қорғау';
@@ -519,6 +613,9 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get retry => 'Қайталау';
+
+  @override
+  String get appStateLoading => 'Жүктелуде';
 
   @override
   String get authCheckingSession => 'Серверлік сессия тексерілуде…';
@@ -2326,14 +2423,17 @@ class AppLocalizationsKk extends AppLocalizations {
       'Тақырыптың қысқаша жоспарын құрып, негізгі үш қорытындыны жазыңыз. Сабақта талқылау үшін бір мысал дайындаңыз.';
 
   @override
-  String get studentUiCurriculum => 'Оқу жоспары';
+  String get studentUiCurriculum => 'Жеке оқу жоспары';
+
+  @override
+  String get studentUiCurriculumShort => 'ЖОЖ';
 
   @override
   String get studentUiCurriculumLoadFailed =>
-      'Оқу жоспарын жүктеу мүмкін болмады';
+      'Жеке оқу жоспарын жүктеу мүмкін болмады';
 
   @override
-  String get studentUiCurriculumEmpty => 'Оқу жоспарында пәндер жоқ';
+  String get studentUiCurriculumEmpty => 'Жеке оқу жоспарында пәндер жоқ';
 
   @override
   String get studentUiSemesterEmpty => 'Бұл семестрде пәндер жоқ';
@@ -2350,6 +2450,9 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get studentUiChooseSyllabus => 'Силлабусты таңдаңыз';
+
+  @override
+  String get studentUiOpenCurriculumSyllabus => 'Силлабусты ашу';
 
   @override
   String get studentUiNavigation => 'Негізгі навигация';
@@ -3633,4 +3736,111 @@ class AppLocalizationsKk extends AppLocalizations {
   @override
   String get webFeatureUnavailable =>
       'Бұл функция тек мобильді қосымшада қолжетімді.';
+
+  @override
+  String get teacherRatingTitle => 'Оқытушыларды бағалау';
+
+  @override
+  String get teacherRatingAction => 'Оқытушыны бағалау';
+
+  @override
+  String get teacherRatingEdit => 'Бағаны өзгерту';
+
+  @override
+  String get teacherRatingNoRound => 'Қазір белсенді бағалау кезеңі жоқ.';
+
+  @override
+  String get teacherRatingNoAvailablePairs =>
+      'Бағалауға қолжетімді оқытушы мен пән жұптары жоқ';
+
+  @override
+  String get teacherRatingAllSent => 'Қолжетімді бағалардың бәрі жіберілді';
+
+  @override
+  String teacherRatingOpensOn(String date) {
+    return 'Басталуы $date';
+  }
+
+  @override
+  String teacherRatingClosesOn(String date) {
+    return 'Аяқталуы $date';
+  }
+
+  @override
+  String teacherRatingProgress(String rated, String total) {
+    return 'Бағаланды $rated / $total';
+  }
+
+  @override
+  String teacherRatingAttendance(String attended, String held) {
+    return 'Қатысқан сабақтар $attended / $held';
+  }
+
+  @override
+  String get teacherRatingAll => 'Барлығы';
+
+  @override
+  String get teacherRatingUnrated => 'Бағаланбағандар';
+
+  @override
+  String get teacherRatingRated => 'Бағаланғандар';
+
+  @override
+  String get teacherRatingPending => 'Баға қойылмаған';
+
+  @override
+  String get teacherRatingUnavailable => 'Бағалау қолжетімсіз.';
+
+  @override
+  String get teacherRatingNoPairs => 'Бұл кезеңде бағалайтын оқытушылар жоқ.';
+
+  @override
+  String get teacherRatingNoMatches => 'Таңдалған сүзгіге сай нәтиже жоқ.';
+
+  @override
+  String get teacherRatingLoading => 'Бағалау деректері жүктелуде';
+
+  @override
+  String get teacherRatingError =>
+      'Бағалау деректерін жүктеу немесе сақтау мүмкін болмады.';
+
+  @override
+  String get teacherRatingRoundEnded =>
+      'Бағалау кезеңі аяқталды немесе енді қолжетімсіз.';
+
+  @override
+  String get teacherRatingCriteriaChanged =>
+      'Бағалау нысаны өзгерді. Критерийлер мен балдарды тексеріңіз.';
+
+  @override
+  String get teacherRatingSelectionChanged =>
+      'Бағалау деректері өзгерді. Оқытушылар тізімін тексеріңіз.';
+
+  @override
+  String get teacherRatingCommentRequired =>
+      'Төмен бағаға түсініктеме жазыңыз.';
+
+  @override
+  String get teacherRatingStudentOnly => 'Бағалау тек студенттерге қолжетімді.';
+
+  @override
+  String get teacherRatingGateway =>
+      'Мобильді қолданбада оқытушыларды бағалау әзірге шектеулі';
+
+  @override
+  String get teacherRatingComment => 'Түсініктеме';
+
+  @override
+  String get teacherRatingAllScores => 'Әр критерийге балл таңдаңыз.';
+
+  @override
+  String get teacherRatingSaving => 'Сақталуда…';
+
+  @override
+  String get teacherRatingSaved => 'Баға сақталды.';
+
+  @override
+  String teacherRatingScore(String criterion, int score) {
+    return '$criterion, $score балл';
+  }
 }

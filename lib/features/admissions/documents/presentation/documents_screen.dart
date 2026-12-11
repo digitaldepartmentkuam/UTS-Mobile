@@ -2,6 +2,8 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/shared/widgets/floating_glass_dock.dart';
+import 'package:flutter_application_1/shared/widgets/app_state_view.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'document_viewer_screen.dart';
@@ -154,7 +156,12 @@ class _DocumentsScreenState extends ConsumerState<DocumentsScreen> {
       backgroundColor: AppColors.background,
       appBar: UniversalAppBar(title: Text(l.applicationDocumentsTitle)),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 120),
+        padding: EdgeInsets.fromLTRB(
+          16,
+          16,
+          16,
+          FloatingGlassDock.clearance(context),
+        ),
         children: [
           DropdownButtonFormField<String>(
             initialValue: _level,
@@ -173,29 +180,27 @@ class _DocumentsScreenState extends ConsumerState<DocumentsScreen> {
           ),
           const SizedBox(height: 16),
           documents.when(
-            loading: () => const Center(child: CircularProgressIndicator()),
-            error: (error, _) => Column(
-              children: [
-                Text(errorText(error)),
-                TextButton(
-                  onPressed: waiting(error is DocumentsFailure ? error : null)
-                      ? null
-                      : () => ref.invalidate(publicDocumentsProvider(_level)),
-                  child: Text(label('Повторить', 'Қайталау', 'Retry')),
-                ),
-              ],
+            loading: () => const AppStateView.loading(),
+            error: (error, _) => AppStateView(
+              icon: error is DocumentsFailure && error.code == 'not_for_app'
+                  ? Icons.lock_outline
+                  : Icons.error_outline,
+              tone: AppStateTone.error,
+              title: errorText(error),
+              actionLabel: label('Повторить', 'Қайталау', 'Retry'),
+              onAction: waiting(error is DocumentsFailure ? error : null)
+                  ? null
+                  : () => ref.invalidate(publicDocumentsProvider(_level)),
             ),
             data: (items) => Column(
               children: [
                 if (items.isEmpty)
-                  Padding(
-                    padding: const EdgeInsets.all(24),
-                    child: Text(
-                      label(
-                        'Требования пока не опубликованы',
-                        'Талаптар әлі жарияланбаған',
-                        'Requirements have not been published yet',
-                      ),
+                  AppStateView(
+                    icon: Icons.inbox_outlined,
+                    title: label(
+                      'Требования пока не опубликованы',
+                      'Талаптар әлі жарияланбаған',
+                      'Requirements have not been published yet',
                     ),
                   ),
                 for (final document in items) ...[

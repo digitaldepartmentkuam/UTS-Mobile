@@ -156,6 +156,7 @@ class ApiEnvelope<T> {
 /// выполняет retry. Переданные [Options] проходят через interceptor-ы
 /// ApiClient, поэтому SessionRequestPolicy и generation fencing сохраняются.
 class ApiHandler {
+  bool wasNotSent(DioException error) => requestWasNotSent(_dio, error);
   const ApiHandler(this._dio);
 
   final Dio _dio;
@@ -229,6 +230,23 @@ class ApiHandler {
     options: options,
     cancelToken: cancelToken,
     allowNullData: allowNullData,
+  );
+
+  /// Выполняет PUT и разбирает стандартный UTS envelope без auto-retry.
+  Future<ApiEnvelope<T>> putData<T>(
+    String path, {
+    required T Function(Object? data) decode,
+    required Object? data,
+    Options? options,
+    CancelToken? cancelToken,
+  }) => _requestData(
+    path,
+    method: 'PUT',
+    decode: decode,
+    data: data,
+    options: options,
+    cancelToken: cancelToken,
+    allowNullData: false,
   );
 
   /// Выполняет PATCH и разбирает стандартный UTS envelope без auto-retry.

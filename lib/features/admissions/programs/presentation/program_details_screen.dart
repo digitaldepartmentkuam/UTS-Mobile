@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/shared/widgets/floating_glass_dock.dart';
+import 'package:flutter_application_1/shared/widgets/app_state_view.dart';
 import 'package:flutter_application_1/shared/widgets/universal_app_bar.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -28,23 +30,20 @@ class ProgramDetailsScreen extends ConsumerWidget {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: UniversalAppBar(title: Text(l.catalogAbout)),
-      body: ref.watch(details).when(
-              loading: () => const Center(child: CircularProgressIndicator()),
-              error: (_, _) => Center(child: Padding(
-                padding: const EdgeInsets.all(24),
-                child: Column(mainAxisSize: MainAxisSize.min, children: [
-                  const Icon(Icons.error_outline, color: AppColors.primary, size: 40),
-                  const SizedBox(height: 16),
-                  const ApplicantServerErrorText(),
-                  const SizedBox(height: 12),
-                  FilledButton(
-                    onPressed: () => ref.invalidate(details),
-                    child: Text(l.retry),
-                  ),
-                ]),
-              )),
-              data: (value) => _ProgramContent(program: value),
+      body: ref
+          .watch(details)
+          .when(
+            loading: () => const AppStateView.loading(compact: false),
+            error: (_, _) => AppStateView(
+              compact: false,
+              icon: Icons.error_outline,
+              tone: AppStateTone.error,
+              title: applicantServerError(context),
+              actionLabel: l.retry,
+              onAction: () => ref.invalidate(details),
             ),
+            data: (value) => _ProgramContent(program: value),
+          ),
     );
   }
 }
@@ -87,10 +86,15 @@ class _ProgramContentState extends ConsumerState<_ProgramContent> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
-    return SafeArea(child: Center(child: ConstrainedBox(
+    return SafeArea(bottom: false, child: Center(child: ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 800),
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 120),
+        padding: EdgeInsets.fromLTRB(
+          20,
+          8,
+          20,
+          FloatingGlassDock.clearance(context),
+        ),
         children: [
           StudentGlassCard(child: Padding(
             padding: const EdgeInsets.all(20),

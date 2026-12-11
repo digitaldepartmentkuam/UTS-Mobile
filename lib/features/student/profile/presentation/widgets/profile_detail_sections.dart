@@ -18,31 +18,16 @@ class _CardScaffold extends ConsumerWidget {
       title: title,
       children: card.when(
         data: (value) => builder(context, ref, value),
-        loading: () => const [
-          Padding(
-            padding: EdgeInsets.symmetric(vertical: 48),
-            child: Center(child: CircularProgressIndicator()),
+        loading: () => const [AppStateView.loading()],
+        error: (_, _) => [
+          AppStateView(
+            icon: Icons.error_outline,
+            tone: AppStateTone.error,
+            title: context.l10n.studentUiCardLoadFailed,
+            actionLabel: context.l10n.studentUiRetry,
+            onAction: () => ref.invalidate(personCardProvider),
           ),
         ],
-        error: (_, _) {
-          final l10n = context.l10n;
-          return [
-            StudentGlassCard(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  children: [
-                    Text(l10n.studentUiCardLoadFailed),
-                    TextButton(
-                      onPressed: () => ref.invalidate(personCardProvider),
-                      child: Text(l10n.studentUiRetry),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ];
-        },
       ),
     );
   }
@@ -83,7 +68,12 @@ class _ProfileDetailScaffold extends StatelessWidget {
       title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
     ),
     body: ListView(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 110),
+      padding: EdgeInsets.fromLTRB(
+        16,
+        8,
+        16,
+        FloatingGlassDock.clearance(context),
+      ),
       children: children,
     ),
   );

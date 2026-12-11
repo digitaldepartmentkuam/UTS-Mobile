@@ -23,10 +23,17 @@ import 'package:flutter_application_1/features/auth/application/auth_controller.
 import 'package:flutter_application_1/features/auth/domain/auth_repository.dart';
 import 'package:flutter_application_1/features/auth/domain/auth_user.dart';
 import 'package:flutter_application_1/features/auth/domain/mobile_session.dart';
+import 'package:flutter_application_1/features/notifications/application/notifications_providers.dart';
+import 'package:flutter_application_1/features/notifications/presentation/notifications_screen.dart';
 import 'package:flutter_application_1/features/student/attendance/application/attendance_summary_provider.dart';
+import 'package:flutter_application_1/features/student/attendance/application/attendance_action_controller.dart';
 import 'package:flutter_application_1/features/student/attendance/domain/attendance_summary.dart';
 import 'package:flutter_application_1/features/student/attendance/domain/attendance_summary_repository.dart';
 import 'package:flutter_application_1/features/student/schedule/application/schedule_controller.dart';
+import 'package:flutter_application_1/features/student/schedule/application/schedule_repository_providers.dart'
+    show
+        attendanceCheckinRepositoryProvider,
+        scheduleReferenceRepositoryProvider;
 import 'package:flutter_application_1/features/student/profile/application/profile_photo_controller.dart';
 import 'package:flutter_application_1/features/student/profile/domain/profile_photo.dart';
 import 'package:flutter_application_1/features/student/profile/domain/profile_photo_repository.dart';
@@ -43,6 +50,8 @@ import 'package:flutter_application_1/features/student/shell/presentation/studen
 import 'package:flutter_application_1/l10n/app_localizations.dart';
 import 'package:flutter_application_1/shared/widgets/global_settings_button.dart';
 import 'package:flutter_application_1/shared/widgets/global_settings_overlay.dart';
+
+import 'support/notifications_fakes.dart';
 
 /// The dock stays on screen. This only settles animations before a tap.
 Future<void> _revealDock(WidgetTester tester) async {
@@ -154,10 +163,14 @@ class _ScheduleRepo
         ScheduleRepository,
         ScheduleReferenceRepository,
         AttendanceCheckinRepository {
+  _ScheduleRepo({this.rows = const []});
+
+  final List<Map<String, Object?>> rows;
   int gridCalls = 0;
   int studentCalls = 0;
   int termCalls = 0;
   int referenceCalls = 0;
+  int attendanceCalls = 0;
   @override
   Future<StudentProfile> getStudent() async {
     studentCalls++;
@@ -202,7 +215,7 @@ class _ScheduleRepo
         '2026-10-30',
         '2026-10-31',
       ],
-      'sessions': const [],
+      'sessions': rows,
     });
   }
 
@@ -239,12 +252,15 @@ class _ScheduleRepo
   }
 
   @override
-  Future<MyAttendanceStatus> getAttendanceStatus(String sessionIdEnc) async =>
-      MyAttendanceStatusDto.fromJson({
-        'marked': false,
-        'codeState': 'off',
-        'codeWindowMin': 0,
-      });
+  Future<MyAttendanceStatus> getAttendanceStatus(String sessionIdEnc) async {
+    attendanceCalls++;
+    return MyAttendanceStatusDto.fromJson({
+      'marked': false,
+      'codeState': 'off',
+      'codeWindowMin': 0,
+    });
+  }
+
   @override
   Future<CheckinResult> checkinWithPin({
     required String sessionIdEnc,
@@ -286,10 +302,11 @@ Future<(ProviderContainer, _AuthRepo, _ScheduleRepo, _SummaryRepo)> _pumpShell(
   WidgetTester tester, {
   bool calendar = false,
   bool globalSettings = false,
+  List<Map<String, Object?>> scheduleRows = const [],
 }) async {
   SharedPreferences.setMockInitialValues({});
   final auth = _AuthRepo();
-  final schedule = _ScheduleRepo();
+  final schedule = _ScheduleRepo(rows: scheduleRows);
   final summary = _SummaryRepo();
   final container = ProviderContainer(
     overrides: [
@@ -303,7 +320,13 @@ Future<(ProviderContainer, _AuthRepo, _ScheduleRepo, _SummaryRepo)> _pumpShell(
         ),
       ],
       authRepositoryProvider.overrideWithValue(auth),
+      notificationsRepositoryProvider.overrideWithValue(
+        FakeNotificationsRepository(),
+      ),
       scheduleRepositoryProvider.overrideWithValue(schedule),
+      attendanceCheckinRepositoryProvider.overrideWithValue(schedule),
+      if (scheduleRows.isNotEmpty)
+        scheduleReferenceRepositoryProvider.overrideWithValue(schedule),
       attendanceSummaryRepositoryProvider.overrideWithValue(summary),
       profilePhotoRepositoryProvider.overrideWithValue(_PhotoRepo()),
     ],
@@ -353,6 +376,136 @@ Future<(ProviderContainer, _AuthRepo, _ScheduleRepo, _SummaryRepo)> _pumpShell(
 }
 
 void main() {
+  for (final (orientation, size, padding) in [
+    ('portrait', const Size(390, 680), const FakeViewPadding(bottom: 34)),
+    (
+      'landscape',
+      const Size(680, 390),
+      const FakeViewPadding(left: 36, top: 20, right: 28, bottom: 26),
+    ),
+  ]) {
+    testWidgets('last schedule lesson scrolls above the dock ($orientation)', (
+      tester,
+    ) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = size;
+      tester.view.padding = padding;
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetPadding);
+      final (container, _, repository, _) = await _pumpShell(
+        tester,
+        scheduleRows: [
+          for (var hour = 8; hour <= 17; hour++)
+            {
+              'sessionID_Enc': 'lesson-$hour',
+              'date': '2026-10-26',
+              'subjectName': 'Lesson $hour',
+              'timeStart': '$hour:00',
+              'timeEnd': '$hour:50',
+              'groups': [
+                {'groupID_Enc': 'group', 'isAllActive': true},
+              ],
+            },
+        ],
+      );
+      addTearDown(container.dispose);
+      container.read(confirmedAttendanceProvider.notifier).accept('lesson-17', 0);
+      await _openScheduleFromMore(tester);
+      expect(repository.attendanceCalls, 0);
+      final refresh = find.descendant(
+        of: find.byType(ScheduleScreen),
+        matching: find.byType(RefreshIndicator),
+      );
+      final refreshing = tester.widget<RefreshIndicator>(refresh).onRefresh();
+      await tester.pumpAndSettle();
+      await refreshing;
+      expect(repository.attendanceCalls, 0);
+      final content = find.byKey(const ValueKey('schedule-content'));
+      final appBar = find.descendant(
+        of: find.byType(ScheduleScreen),
+        matching: find.byType(AppBar),
+      );
+      final viewport = tester.getRect(content);
+      expect(viewport.top, tester.getBottomLeft(appBar).dy);
+      expect(viewport.left, greaterThanOrEqualTo(padding.left));
+      expect(viewport.right, lessThanOrEqualTo(size.width - padding.right));
+
+      final day = find.byKey(
+        const ValueKey('schedule-day-card-2026-10-26T00:00:00.000'),
+      );
+      await tester.ensureVisible(day);
+      await tester.pumpAndSettle();
+      final dayHeader = find
+          .descendant(of: day, matching: find.byType(InkWell))
+          .first;
+      final arrow = find.descendant(
+        of: dayHeader,
+        matching: find.byIcon(Icons.keyboard_arrow_down_rounded),
+      );
+      final l10n = AppLocalizations.of(tester.element(dayHeader))!;
+      final count = find.descendant(
+        of: dayHeader,
+        matching: find.text(l10n.scheduleLessonCount(10)),
+      );
+      final headerRect = tester.getRect(dayHeader);
+      expect(tester.getTopRight(arrow).dx, closeTo(headerRect.right - 16, 1));
+      expect(tester.getTopRight(count).dx, closeTo(tester.getTopLeft(arrow).dx, 1));
+      await tester.tap(dayHeader);
+      await tester.pumpAndSettle();
+
+      final scrollable = find
+          .descendant(
+            of: find.byKey(const ValueKey('schedule-content')),
+            matching: find.byType(Scrollable),
+          )
+          .first;
+      final position = tester.state<ScrollableState>(scrollable).position;
+      position.jumpTo(position.maxScrollExtent);
+      await tester.pumpAndSettle();
+
+      final last = find.byKey(const Key('lesson-card-lesson-17'));
+      final dock = find.byKey(const Key('student-navigation-bar'));
+      expect(tester.getBottomLeft(last).dy, lessThan(tester.getTopLeft(dock).dy));
+      expect(last.hitTestable(), findsOneWidget);
+    });
+
+    testWidgets('last profile card clears the dock ($orientation)', (
+      tester,
+    ) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = size;
+      tester.view.padding = padding;
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetPadding);
+      final (container, _, _, _) = await _pumpShell(tester);
+      addTearDown(container.dispose);
+      final dock = find.byKey(const Key('student-navigation-bar'));
+
+      await tester.tap(find.byKey(const Key('student-tab-profile')));
+      await tester.pumpAndSettle();
+
+      final scrollable = find
+          .descendant(
+            of: find.byType(StudentProfileScreen),
+            matching: find.byType(Scrollable),
+          )
+          .first;
+      final position = tester.state<ScrollableState>(scrollable).position;
+      expect(position.maxScrollExtent, greaterThan(0));
+      position.jumpTo(position.maxScrollExtent);
+      await tester.pumpAndSettle();
+
+      final last = find.byKey(const Key('profile-section-security'));
+      expect(
+        tester.getTopLeft(dock).dy - tester.getBottomLeft(last).dy,
+        closeTo(16, 1),
+      );
+      expect(last.hitTestable(), findsOneWidget);
+    });
+  }
+
   for (final action in ['current', 'all', 'others']) {
     for (final dismissal in [
       'button',
@@ -613,10 +766,25 @@ void main() {
   ) async {
     final (container, _, _, _) = await _pumpShell(tester);
     addTearDown(container.dispose);
-    await tester.tap(find.byKey(const Key('universal-header-notifications')));
-    await tester.pump();
-    expect(find.text('In development'), findsOneWidget);
+    final appBar = find.byType(AppBar);
+    final bell = find.byKey(const Key('notification-bell'));
+    expect(find.descendant(of: appBar, matching: bell), findsOneWidget);
+    expect(bell, findsOneWidget);
+    expect(tester.getSize(bell), const Size.square(48));
+    final title = find.descendant(of: appBar, matching: find.text('Home'));
+    expect(tester.getCenter(title).dx, tester.getCenter(appBar).dx);
+    await tester.tap(bell);
+    await tester.pumpAndSettle();
+    expect(find.byType(NotificationsScreen), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('student-tab-profile')));
+    await tester.pumpAndSettle();
+    expect(bell.hitTestable(), findsOneWidget);
+    await tester.tap(bell.hitTestable());
+    await tester.pumpAndSettle();
+    expect(find.byType(NotificationsScreen), findsOneWidget);
+    await tester.pageBack();
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('universal-header-back')));
     await tester.pumpAndSettle();
@@ -671,7 +839,7 @@ void main() {
     expect(find.text('Менің қатысуым'), findsOneWidget);
   });
 
-  testWidgets('attendance is lazy and stays cached across dashboard visits', (
+  testWidgets('attendance loads lazily and refreshes on every visit', (
     tester,
   ) async {
     final (container, _, _, summary) = await _pumpShell(tester);
@@ -686,7 +854,7 @@ void main() {
       await tester.tap(entry);
       await tester.pumpAndSettle();
       expect(find.byType(AttendanceSummaryScreen), findsOneWidget);
-      expect(summary.calls, 1);
+      expect(summary.calls, visit + 1);
     }
   });
 
@@ -772,7 +940,7 @@ void main() {
       );
       await tester.tap(find.byKey(const Key('dashboard-attendance-service')));
       await tester.pumpAndSettle();
-      expect(summary.calls, 1);
+      expect(summary.calls, 2);
 
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();

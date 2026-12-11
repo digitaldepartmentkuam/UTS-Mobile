@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/shared/widgets/floating_glass_dock.dart';
+import 'package:flutter_application_1/shared/widgets/app_state_view.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../l10n/app_localizations.dart';
@@ -20,19 +22,14 @@ class NotificationSettingsScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: Text(l10n.notificationsSettings)),
       body: prefs.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (_, _) => Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(l10n.notificationSettingsLoadFailed),
-              const SizedBox(height: 12),
-              FilledButton(
-                onPressed: () => ref.invalidate(notificationPrefsProvider),
-                child: Text(l10n.notificationsRetry),
-              ),
-            ],
-          ),
+        loading: () => const AppStateView.loading(compact: false),
+        error: (_, _) => AppStateView(
+          compact: false,
+          icon: Icons.error_outline,
+          tone: AppStateTone.error,
+          title: l10n.notificationSettingsLoadFailed,
+          actionLabel: l10n.notificationsRetry,
+          onAction: () => ref.invalidate(notificationPrefsProvider),
         ),
         data: (value) => _Body(prefs: value),
       ),
@@ -63,7 +60,9 @@ class _Body extends ConsumerWidget {
     ];
 
     return ListView(
-      padding: const EdgeInsets.only(bottom: 32),
+      padding: EdgeInsets.only(
+        bottom: FloatingGlassDock.clearance(context, spacing: 32),
+      ),
       children: [
         _Header(l10n.notificationSettingsSections, theme),
         _Hint(l10n.notificationSettingsSectionsHint),

@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../maintenance/application/maintenance_controller.dart';
 import '../domain/schedule_models.dart';
 import '../domain/schedule_repository.dart';
 
@@ -20,6 +21,18 @@ final scheduleNowProvider = Provider<DateTime Function()>(
   (ref) => DateTime.now,
 );
 
+/// The schedule uses the campus wall clock from the shared app config.
+final scheduleCampusNowProvider = Provider<DateTime Function()>((ref) {
+  final fallback = ref.watch(scheduleNowProvider);
+  final config = ref.watch(maintenanceProvider.notifier);
+  final offset = ref.watch(
+    maintenanceProvider.select((_) => config.campusOffsetMinutes),
+  );
+  if (offset == null) return fallback;
+  return () =>
+      config.estimatedServerTime.toUtc().add(Duration(minutes: offset));
+});
+
 /// Current-week snapshot shared with Schedule, independent of week browsing.
 final currentScheduleProvider =
     AsyncNotifierProvider<CurrentScheduleController, ScheduleState>(
@@ -28,10 +41,22 @@ final currentScheduleProvider =
     );
 
 class CurrentScheduleController extends AsyncNotifier<ScheduleState> {
+  Future<ScheduleState> loadFollowingWeek(
+    ScheduleState current,
+    AcademicTerm term,
+    int week,
+  ) => _loadGrid(
+    ref.read(scheduleRepositoryProvider),
+    student: current.student,
+    terms: current.terms,
+    term: term,
+    week: week,
+  );
+
   @override
   Future<ScheduleState> build() async {
     final repository = ref.watch(scheduleRepositoryProvider);
-    final now = ref.watch(scheduleNowProvider);
+    final now = ref.watch(scheduleCampusNowProvider);
     Timer? midnight;
     AppLifecycleListener? lifecycle;
     var disposed = false;
@@ -73,7 +98,9 @@ class CurrentScheduleController extends AsyncNotifier<ScheduleState> {
     void armMidnight() {
       midnight?.cancel();
       final time = now();
-      final nextDay = DateTime(time.year, time.month, time.day + 1);
+      final nextDay = time.isUtc
+          ? DateTime.utc(time.year, time.month, time.day + 1)
+          : DateTime(time.year, time.month, time.day + 1);
       midnight = Timer(nextDay.difference(time), () {
         armMidnight();
         unawaited(check());
@@ -190,7 +217,10 @@ class ScheduleController extends AsyncNotifier<ScheduleState> {
   Future<void> goToCurrentWeek() async {
     final current = state.value;
     if (current == null) return;
-    final week = academicWeek(current.term, ref.read(scheduleNowProvider)());
+    final week = academicWeek(
+      current.term,
+      ref.read(scheduleCampusNowProvider)(),
+    );
     if (week == current.week) return;
     await _changeToWeek(current, week);
   }
@@ -204,7 +234,7 @@ class ScheduleController extends AsyncNotifier<ScheduleState> {
     await _changeSelection(
       current,
       term,
-      academicWeek(term, ref.read(scheduleNowProvider)()),
+      academicWeek(term, ref.read(scheduleCampusNowProvider)()),
     );
   }
 

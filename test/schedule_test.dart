@@ -1,4 +1,5 @@
 import 'package:flutter_application_1/features/student/attendance/data/attendance_dto.dart';
+import 'package:flutter_application_1/features/student/attendance/application/attendance_action_controller.dart';
 import 'package:flutter_application_1/features/student/schedule/data/schedule_dto.dart';
 import 'package:flutter_application_1/features/student/schedule/application/schedule_repository_providers.dart';
 import 'package:flutter_application_1/features/student/attendance/domain/attendance_checkin_repository.dart';
@@ -22,8 +23,10 @@ import 'package:flutter_application_1/features/student/attendance/domain/attenda
 import 'package:flutter_application_1/features/student/schedule/domain/schedule_repository.dart';
 import 'package:flutter_application_1/features/student/schedule/domain/schedule_references.dart';
 import 'package:flutter_application_1/features/student/schedule/presentation/schedule_screen.dart';
+import 'package:flutter_application_1/features/student/schedule/presentation/widgets/lesson_card.dart';
 import 'package:flutter_application_1/features/student/schedule/presentation/widgets/schedule_header.dart';
 import 'package:flutter_application_1/features/student/schedule/presentation/widgets/schedule_week_list.dart';
+import 'package:flutter_application_1/features/student/syllabus/application/syllabus_providers.dart';
 import 'package:flutter_application_1/l10n/app_localizations.dart';
 
 class _FailingRepository
@@ -86,6 +89,9 @@ class _ReferencesRepository
   int groupCalls = 0;
   bool failRooms = false;
   int gridCalls = 0;
+  int attendanceCalls = 0;
+  int? attendanceMark = 1;
+  bool failAttendance = false;
 
   @override
   Future<SubjectReferencePage> getSubjectsPage({
@@ -155,14 +161,18 @@ class _ReferencesRepository
   }
 
   @override
-  Future<MyAttendanceStatus> getAttendanceStatus(String sessionIdEnc) async =>
-      _status();
+  Future<MyAttendanceStatus> getAttendanceStatus(String sessionIdEnc) async {
+    attendanceCalls++;
+    if (failAttendance) throw const ScheduleFailure(503);
+    return _status(attendanceMark);
+  }
+
   @override
   Future<CheckinResult> checkinWithPin({
     required String sessionIdEnc,
     required String code,
   }) async => const CheckinResult(
-    status: 1,
+    status: 0,
     verdict: CheckinVerdict.present,
     previousStatus: null,
   );
@@ -171,15 +181,15 @@ class _ReferencesRepository
     required String sessionIdEnc,
     required String token,
   }) async => const CheckinResult(
-    status: 1,
+    status: 0,
     verdict: CheckinVerdict.present,
     previousStatus: null,
   );
 }
 
-MyAttendanceStatus _status() => MyAttendanceStatusDto.fromJson({
-  'marked': true,
-  'status': 1,
+MyAttendanceStatus _status(int? mark) => MyAttendanceStatusDto.fromJson({
+  'marked': mark != null,
+  'status': mark,
   'source': 2,
   'isMadeUp': false,
   'markedAt': '2026-10-30T09:01:00Z',
@@ -284,6 +294,129 @@ TimetableGrid _gridFor(int week) => TimetableGridDto.fromJson({
 });
 
 void main() {
+  testWidgets(
+    'dashboard lessons show marks and schedule lessons only show details arrows',
+    (tester) async {
+      final repository = _ReferencesRepository();
+      final container = ProviderContainer(
+        overrides: [
+          attendanceCheckinRepositoryProvider.overrideWithValue(repository),
+        ],
+      );
+      addTearDown(container.dispose);
+      final sessions = TimetableGridDto.fromJson({
+        'weekNo': 9,
+        'dates': ['2026-10-26', '2026-10-27'],
+        'sessions': [_classDto(), _classDto(id: 'future', date: '2026-10-27')],
+      }).sessions;
+      const references = AsyncData(ScheduleReferences());
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: MaterialApp(
+            locale: const Locale('en'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Scaffold(
+              body: ListView(
+                children: [
+                  LessonCard(
+                    session: sessions.first,
+                    references: references,
+                    onTap: () {},
+                  ),
+                  LessonListCard(
+                    sessions: sessions,
+                    references: references,
+                    onLessonTap: (_) {},
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(repository.attendanceCalls, 0);
+      final card = find.byKey(const Key('lesson-card-session')).first;
+      Finder inside(Finder finder) =>
+          find.descendant(of: card, matching: finder);
+      expect(find.text('Absent'), findsNothing);
+      expect(find.byIcon(Icons.chevron_right), findsNWidgets(2));
+      expect(inside(find.byIcon(Icons.chevron_right)), findsNothing);
+      expect(find.byKey(const Key('lesson-qr-session')), findsOneWidget);
+
+      repository.attendanceMark = 0;
+      await container
+          .read(attendanceActionProvider.notifier)
+          .submitQr('session', 'token');
+      await tester.pumpAndSettle();
+      expect(repository.attendanceCalls, 1);
+      expect(find.text('Present'), findsOneWidget);
+      final checkmark = inside(find.byIcon(Icons.check_circle_outline));
+      expect(checkmark, findsOneWidget);
+      expect(
+        tester.getCenter(checkmark).dx,
+        greaterThan(tester.getCenter(inside(find.text('Present'))).dx),
+      );
+      expect(find.byKey(const Key('lesson-qr-session')), findsNothing);
+      expect(find.byKey(const Key('lesson-qr-future')), findsNothing);
+
+      final controller = container.read(confirmedAttendanceProvider.notifier);
+      repository.attendanceMark = 1;
+      await controller.refreshRecent();
+      await tester.pumpAndSettle();
+      expect(repository.attendanceCalls, 2);
+      expect(find.text('Absent'), findsOneWidget);
+      expect(find.byKey(const Key('lesson-qr-session')), findsOneWidget);
+      expect(inside(find.byIcon(Icons.cancel_outlined)), findsNothing);
+      expect(
+        tester
+            .widget<IconButton>(
+              inside(find.byKey(const Key('lesson-qr-session'))),
+            )
+            .onPressed,
+        isNotNull,
+      );
+
+      repository.attendanceMark = 2;
+      await controller.refreshRecent();
+      await tester.pumpAndSettle();
+      expect(inside(find.text('Late')), findsOneWidget);
+      expect(inside(find.byIcon(Icons.schedule_outlined)), findsOneWidget);
+      expect(find.byKey(const Key('lesson-qr-session')), findsNothing);
+
+      repository.attendanceMark = 3;
+      await controller.refreshRecent();
+      await tester.pumpAndSettle();
+      expect(inside(find.text('Excused')), findsOneWidget);
+      expect(inside(find.byIcon(Icons.event_available_outlined)), findsNothing);
+      expect(find.byKey(const Key('lesson-qr-session')), findsOneWidget);
+
+      repository.failAttendance = true;
+      await controller.refreshRecent();
+      await tester.pumpAndSettle();
+      expect(inside(find.text('Excused · not updated')), findsOneWidget);
+      expect(inside(find.byIcon(Icons.event_available_outlined)), findsNothing);
+      expect(find.byKey(const Key('lesson-qr-session')), findsOneWidget);
+
+      repository
+        ..failAttendance = false
+        ..attendanceMark = 99;
+      await controller.refreshRecent();
+      await tester.pumpAndSettle();
+      expect(inside(find.text('Unknown status')), findsNothing);
+      expect(inside(find.byIcon(Icons.help_outline)), findsNothing);
+      expect(find.byKey(const Key('lesson-qr-session')), findsOneWidget);
+
+      repository.attendanceMark = null;
+      await controller.refreshRecent();
+      await tester.pumpAndSettle();
+      expect(repository.attendanceCalls, 7);
+      expect(find.text('Absent'), findsNothing);
+      expect(find.text('Present'), findsNothing);
+    },
+  );
   testWidgets('current schedule switches terms at the period boundary', (
     tester,
   ) async {
@@ -912,6 +1045,7 @@ void main() {
           scheduleRepositoryProvider.overrideWithValue(repository),
           scheduleReferenceRepositoryProvider.overrideWithValue(repository),
           attendanceCheckinRepositoryProvider.overrideWithValue(repository),
+          syllabusListProvider.overrideWith((_) async => []),
         ],
         child: MaterialApp(
           locale: const Locale('ru'),
@@ -930,11 +1064,47 @@ void main() {
       find.descendant(of: day, matching: find.byType(InkWell)).first,
     );
     await tester.pumpAndSettle();
-    expect(find.byKey(const Key('lesson-card-session')), findsOneWidget);
-    await tester.tap(find.byKey(const Key('lesson-card-session')));
+    final card = find.byKey(const Key('lesson-card-session'));
+    expect(card, findsOneWidget);
+    expect(
+      find.descendant(of: card, matching: find.byIcon(Icons.chevron_right)),
+      findsOneWidget,
+    );
+    expect(find.byKey(const Key('lesson-qr-session')), findsNothing);
+    expect(repository.attendanceCalls, 0);
+    await tester.tap(card);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.byType(DraggableScrollableSheet), findsOneWidget);
+    final details = find.byType(DraggableScrollableSheet);
+    final qr = find.descendant(
+      of: details,
+      matching: find.byKey(const Key('details-qr-session')),
+    );
+    expect(qr, findsNothing);
+    expect(
+      find.descendant(of: details, matching: find.byIcon(Icons.qr_code_2)),
+      findsNothing,
+    );
+    final pin = find.byKey(const Key('attendance-pin-field'));
+    await tester.scrollUntilVisible(
+      pin,
+      220,
+      scrollable: find
+          .descendant(of: details, matching: find.byType(Scrollable))
+          .first,
+    );
+    await tester.pumpAndSettle();
+    expect(pin.hitTestable(), findsOneWidget);
+    expect(find.text('Отсутствовал'), findsOneWidget);
+    expect(repository.attendanceCalls, 1);
+    final container = ProviderScope.containerOf(tester.element(details));
+    repository.attendanceMark = 0;
+    await container.read(confirmedAttendanceProvider.notifier).refreshRecent();
+    await tester.pumpAndSettle();
+    expect(find.text('Присутствовал'), findsOneWidget);
+    expect(qr, findsNothing);
+    expect(pin, findsNothing);
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(find.byType(DraggableScrollableSheet), findsNothing);
@@ -962,6 +1132,10 @@ void main() {
             scheduleRepositoryProvider.overrideWithValue(repository),
             scheduleReferenceRepositoryProvider.overrideWithValue(repository),
             attendanceCheckinRepositoryProvider.overrideWithValue(repository),
+            syllabusListProvider.overrideWith((_) async => []),
+            scheduleNowProvider.overrideWithValue(
+              () => DateTime(2026, 10, 28, 14),
+            ),
           ],
           child: MaterialApp(
             locale: const Locale('ru'),
@@ -1002,7 +1176,7 @@ void main() {
         find.byKey(const Key('lesson-card-cancelled')),
       );
       await tester.pumpAndSettle();
-      expect(find.text(l10n.studentUiLessonCancelled), findsOneWidget);
+      expect(find.text(l10n.studentUiLessonCancelled), findsNothing);
 
       // День в недельном списке свёрнут: сначала открываем вторник, потом занятие.
       final movedFinder = find.byKey(const Key('lesson-card-moved'));
@@ -1029,12 +1203,13 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(movedFinder, findsOneWidget);
-      expect(find.text('Перенесено'), findsOneWidget);
+      expect(find.text('Перенесено'), findsNothing);
 
       await tester.tap(movedFinder);
       await tester.pumpAndSettle();
 
       expect(find.byType(DraggableScrollableSheet), findsOneWidget);
+      expect(find.text('Перенесено'), findsOneWidget);
 
       // Закрываем подробности.
       await tester.binding.handlePopRoute();

@@ -6,6 +6,7 @@ import '../../../core/constants/app_colors.dart';
 import '../../../core/providers/api_providers.dart';
 import '../../../l10n/localization_extensions.dart';
 import '../../../l10n/localized_formatters.dart';
+import '../../../shared/widgets/app_state_view.dart';
 import '../../../shared/widgets/student_glass_card.dart';
 import '../../auth/application/auth_controller.dart';
 import '../application/maintenance_controller.dart';
@@ -63,7 +64,12 @@ class MaintenanceGate extends ConsumerWidget {
         if (state.isActive)
           MaintenanceScreen(state: state, controller: controller)
         else if (recovering)
-          const Scaffold(body: Center(child: CircularProgressIndicator())),
+          Scaffold(
+            body: AppStateView.loading(
+              title: context.l10n.maintenanceChecking,
+              compact: false,
+            ),
+          ),
       ],
     );
   }
@@ -88,109 +94,42 @@ class MaintenanceScreen extends ConsumerWidget {
     final savedSession = ref.watch(_savedSessionProvider).value == true;
     return Scaffold(
       body: SafeArea(
-        child: LayoutBuilder(
-          builder: (context, constraints) => SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
-            child: ConstrainedBox(
-              constraints: BoxConstraints(
-                minHeight: (constraints.maxHeight - 48).clamp(
-                  0.0,
-                  double.infinity,
+        child: AppStateView(
+          compact: false,
+          icon: Icons.build_outlined,
+          title: l10n.maintenanceTitle,
+          description: window.message ?? l10n.maintenanceDefaultMessage,
+          actionIcon: Icons.refresh,
+          actionLabel: state.checking
+              ? l10n.maintenanceChecking
+              : l10n.maintenanceCheck,
+          onAction: controller.check,
+          busy: state.checking,
+          details: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (ends != null)
+                Text(
+                  ends.isAfter(controller.estimatedServerTime)
+                      ? l10n.maintenanceEstimatedEnd(
+                          _time(context, ends, controller),
+                        )
+                      : l10n.maintenanceContinues,
+                  textAlign: TextAlign.center,
                 ),
-              ),
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 440),
-                  child: StudentGlassCard(
-                    child: Padding(
-                      padding: const EdgeInsets.all(24),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(
-                            Icons.build_circle_outlined,
-                            size: 48,
-                            color: AppColors.primary,
-                          ),
-                          const SizedBox(height: 12),
-                          Text(
-                            'UTS Mobile',
-                            style: theme.textTheme.titleMedium,
-                          ),
-                          const SizedBox(height: 8),
-                          Semantics(
-                            header: true,
-                            child: Text(
-                              l10n.maintenanceTitle,
-                              style: theme.textTheme.headlineSmall?.copyWith(
-                                fontWeight: FontWeight.w600,
-                              ),
-                              textAlign: TextAlign.center,
-                            ),
-                          ),
-                          const SizedBox(height: 12),
-                          Text(
-                            window.message ?? l10n.maintenanceDefaultMessage,
-                            textAlign: TextAlign.center,
-                          ),
-                          if (ends != null) ...[
-                            const SizedBox(height: 8),
-                            Text(
-                              ends.isAfter(controller.estimatedServerTime)
-                                  ? l10n.maintenanceEstimatedEnd(
-                                      _time(context, ends, controller),
-                                    )
-                                  : l10n.maintenanceContinues,
-                              textAlign: TextAlign.center,
-                            ),
-                          ],
-                          const SizedBox(height: 20),
-                          FilledButton.icon(
-                            onPressed: state.checking ? null : controller.check,
-                            icon: state.checking
-                                ? const SizedBox.square(
-                                    dimension: 18,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2,
-                                    ),
-                                  )
-                                : const Icon(Icons.refresh),
-                            label: Text(
-                              state.checking
-                                  ? l10n.maintenanceChecking
-                                  : l10n.maintenanceCheck,
-                            ),
-                          ),
-                          const SizedBox(height: 12),
-                          if (state.phase == MaintenancePhase.unavailable)
-                            Semantics(
-                              liveRegion: true,
-                              child: Text(
-                                l10n.maintenanceCheckFailed,
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                  color: theme.colorScheme.error,
-                                ),
-                              ),
-                            ),
-                          Text(
-                            l10n.maintenanceAutoCheck,
-                            textAlign: TextAlign.center,
-                            style: theme.textTheme.bodySmall,
-                          ),
-                          if (savedSession)
-                            Text(
-                              l10n.maintenanceSessionSaved,
-                              textAlign: TextAlign.center,
-                              style: theme.textTheme.bodySmall,
-                            ),
-                        ],
-                      ),
-                    ),
+              if (state.phase == MaintenancePhase.unavailable)
+                Semantics(
+                  liveRegion: true,
+                  child: Text(
+                    l10n.maintenanceCheckFailed,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: theme.colorScheme.error),
                   ),
                 ),
-              ),
-            ),
+              Text(l10n.maintenanceAutoCheck, textAlign: TextAlign.center),
+              if (savedSession)
+                Text(l10n.maintenanceSessionSaved, textAlign: TextAlign.center),
+            ],
           ),
         ),
       ),

@@ -236,15 +236,21 @@ class _HistoryListState extends State<_HistoryList> {
                 ),
               ),
             if (visible.isEmpty)
-              Text(l10n.attendanceNoHistory)
+              AppStateView(
+                icon: Icons.history_outlined,
+                title: l10n.attendanceNoHistory,
+              )
             else
-              ...ListTile.divideTiles(color: AppColors.outline, tiles: visible.map(
-                (item) => _HistoryCard(
-                  item: item,
-                  subjectName:
-                      widget.names[item.subjectIdEnc] ?? l10n.attendanceUnknownSubject,
+              ...ListTile.divideTiles(
+                color: AppColors.outline,
+                tiles: visible.map(
+                  (item) => _HistoryCard(
+                    item: item,
+                    subjectName: widget.names[item.subjectIdEnc] ??
+                        l10n.attendanceUnknownSubject,
+                  ),
                 ),
-              )),
+              ),
           ],
         );
   }
@@ -384,30 +390,19 @@ class _ErrorState extends StatelessWidget {
       AttendanceSummaryFailureKind.invalid => l10n.attendanceSummaryInvalid,
       _ => l10n.attendanceSummaryNetwork,
     };
-    return Center(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(32),
-        child: Column(
-          children: [
-            Icon(
-              failure?.kind == AttendanceSummaryFailureKind.unauthorized ||
-                      failure?.kind == AttendanceSummaryFailureKind.forbidden
-                  ? Icons.lock_outline
-                  : Icons.cloud_off_outlined,
-              size: 56,
-              color: Theme.of(context).colorScheme.error,
-            ),
-            const SizedBox(height: 16),
-            Text(message, textAlign: TextAlign.center),
-            const SizedBox(height: 16),
-            FilledButton.icon(
-              onPressed: onRetry,
-              icon: const Icon(Icons.refresh),
-              label: Text(l10n.retry),
-            ),
-          ],
-        ),
-      ),
+    return AppStateView(
+      compact: false,
+      icon: switch (failure?.kind) {
+        AttendanceSummaryFailureKind.unauthorized ||
+        AttendanceSummaryFailureKind.forbidden => Icons.lock_outline,
+        AttendanceSummaryFailureKind.invalid => Icons.error_outline,
+        _ => Icons.cloud_off_outlined,
+      },
+      tone: AppStateTone.error,
+      title: message,
+      actionLabel: l10n.retry,
+      actionIcon: Icons.refresh,
+      onAction: onRetry,
     );
   }
 }

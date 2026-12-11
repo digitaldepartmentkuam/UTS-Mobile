@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 
 const sessionPolicyExtraKey = 'uts.session.policy';
 const sessionGenerationExtraKey = 'uts.session.generation';
+const sessionNoAuthReplayExtraKey = 'uts.session.noAuthReplay';
 
 /// Контекст запроса, определяющий допустимую семантику HTTP 401.
 enum SessionRequestPolicy { public, login, protected, logout }

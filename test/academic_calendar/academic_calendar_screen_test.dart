@@ -428,7 +428,7 @@ void main() {
     },
   );
   testWidgets(
-    'safe insets and scroll clearance keep content above floating dock',
+    'standalone calendar keeps safe insets without dock clearance',
     (tester) async {
       tester.view.padding = const FakeViewPadding(
         left: 20,
@@ -448,7 +448,7 @@ void main() {
         find.byType(SingleChildScrollView).first,
       );
       final padding = scroll.padding! as EdgeInsets;
-      expect(padding.bottom, greaterThanOrEqualTo(76 + 10 + 16 + 34));
+      expect(padding.bottom, 16 + 34);
       await _expandGrid(tester);
       expect(
         tester.getRect(find.byKey(const Key('calendar-month-panel'))).left,

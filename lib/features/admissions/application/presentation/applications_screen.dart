@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/shared/widgets/app_state_view.dart';
 import 'package:flutter_application_1/shared/widgets/universal_app_bar.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -322,19 +323,8 @@ class _EmptyRecent extends StatelessWidget {
   final String message;
 
   @override
-  Widget build(BuildContext context) => Card(
-    margin: EdgeInsets.zero,
-    child: Padding(
-      padding: const EdgeInsets.all(16),
-      child: Row(
-        children: [
-          const Icon(Icons.history_outlined),
-          const SizedBox(width: 12),
-          Expanded(child: Text(message)),
-        ],
-      ),
-    ),
-  );
+  Widget build(BuildContext context) =>
+      AppStateView(icon: Icons.history_outlined, title: message);
 }
 
 class _RecentApplicationCard extends StatelessWidget {

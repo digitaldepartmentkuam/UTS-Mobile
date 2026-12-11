@@ -292,17 +292,24 @@ void main() {
       tester,
     ) async {
       final repo = FakeNotificationsRepository(items: [sampleNotification('a')])
-        ..unreadOverride = 3;
+        ..unreadOverride = 0;
       await _pump(tester, const Scaffold(body: NotificationBell()), repo: repo);
-      expect(find.text('3'), findsOneWidget);
+      expect(tester.widget<Badge>(find.byType(Badge)).isLabelVisible, isFalse);
 
-      repo.unreadOverride = 150;
       final container = ProviderScope.containerOf(
         tester.element(find.byType(NotificationBell)),
       );
-      container.invalidate(unreadCountProvider);
-      await tester.pumpAndSettle();
-      expect(find.text('99+'), findsOneWidget);
+      for (final (count, label) in [
+        (1, '1'),
+        (3, '3'),
+        (99, '99'),
+        (150, '99+'),
+      ]) {
+        repo.unreadOverride = count;
+        container.invalidate(unreadCountProvider);
+        await tester.pumpAndSettle();
+        expect(find.text(label), findsOneWidget);
+      }
 
       await tester.tap(find.byKey(const Key('notification-bell')));
       await tester.pumpAndSettle();

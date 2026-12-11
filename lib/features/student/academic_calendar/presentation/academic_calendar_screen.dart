@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/shared/widgets/app_state_view.dart';
 import 'package:flutter_application_1/shared/widgets/universal_app_bar.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -238,13 +239,7 @@ class _CalendarContentState extends State<_CalendarContent> {
                       style: const TextStyle(color: AppColors.textSecondary),
                     ),
                 if (selectedPeriods.isEmpty && exceptions.isEmpty)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 6),
-                    child: Text(
-                      l10n.acNoEvents,
-                      style: const TextStyle(color: AppColors.textSecondary),
-                    ),
-                  ),
+                  _CalendarMessage(l10n.acNoEvents),
               ],
             ),
           ),
@@ -408,12 +403,8 @@ class _CalendarContentState extends State<_CalendarContent> {
 class _CalendarLoading extends StatelessWidget {
   const _CalendarLoading();
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.all(32),
-    child: Center(
-      child: CircularProgressIndicator(semanticsLabel: context.l10n.acLoading),
-    ),
-  );
+  Widget build(BuildContext context) =>
+      AppStateView.loading(title: context.l10n.acLoading);
 }
 
 class _CalendarMessage extends StatelessWidget {
@@ -421,7 +412,7 @@ class _CalendarMessage extends StatelessWidget {
   final String text;
   @override
   Widget build(BuildContext context) =>
-      Padding(padding: const EdgeInsets.all(_pagePadding), child: Text(text));
+      AppStateView(icon: Icons.event_busy_outlined, title: text);
 }
 
 class _CalendarError extends StatelessWidget {
@@ -429,15 +420,11 @@ class _CalendarError extends StatelessWidget {
   final Object error;
   final VoidCallback retry;
   @override
-  Widget build(BuildContext context) => StudentGlassCard(
-    child: Padding(
-      padding: const EdgeInsets.all(_pagePadding),
-      child: Column(
-        children: [
-          Text(calendarError(context, error)),
-          TextButton(onPressed: retry, child: Text(context.l10n.retry)),
-        ],
-      ),
-    ),
+  Widget build(BuildContext context) => AppStateView(
+    icon: Icons.error_outline,
+    tone: AppStateTone.error,
+    title: calendarError(context, error),
+    actionLabel: context.l10n.retry,
+    onAction: retry,
   );
 }

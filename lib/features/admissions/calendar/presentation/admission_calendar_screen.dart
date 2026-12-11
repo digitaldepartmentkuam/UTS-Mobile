@@ -4,6 +4,8 @@ import '../../../../shared/widgets/student_glass_card.dart';
 import '../application/public_calendar_providers.dart';
 import '../data/api_admission_calendar_repository.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/shared/widgets/floating_glass_dock.dart';
+import 'package:flutter_application_1/shared/widgets/app_state_view.dart';
 import 'package:flutter_application_1/shared/widgets/universal_app_bar.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -83,7 +85,12 @@ class _AdmissionCalendarScreenState
         onRefresh: waiting ? () async {} : _refresh,
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 120),
+          padding: EdgeInsets.fromLTRB(
+            16,
+            12,
+            16,
+            FloatingGlassDock.clearance(context),
+          ),
           children: [
             if (years.isNotEmpty) ...[
               DropdownButtonFormField<String>(
@@ -106,11 +113,14 @@ class _AdmissionCalendarScreenState
             ],
             events.when(
               skipLoadingOnRefresh: false,
-              loading: () => const Padding(padding: EdgeInsets.all(40),
-                child: Center(child: CircularProgressIndicator())),
-              error: (_, _) => _StateMessage(
-                icon: Icons.event_busy_outlined, text: applicantServerError(context),
-                action: FilledButton(onPressed: waiting ? null : _refresh, child: Text(l.retry))),
+              loading: () => const AppStateView.loading(),
+              error: (_, _) => AppStateView(
+                icon: Icons.error_outline,
+                tone: AppStateTone.error,
+                title: applicantServerError(context),
+                actionLabel: l.retry,
+                onAction: waiting ? null : _refresh,
+              ),
               data: (items) => items.isEmpty
                   ? _SmallEmpty(text: l.calendarNoEvents)
                   : Column(children: [
@@ -375,42 +385,11 @@ class _AdmissionCalendarScreenState
       a.year == b.year && a.month == b.month && a.day == b.day;
 }
 
-class _StateMessage extends StatelessWidget {
-  const _StateMessage({required this.icon, required this.text, this.action});
-
-  final IconData icon;
-  final String text;
-  final Widget? action;
-
-  @override
-  Widget build(BuildContext context) => Center(
-    child: SingleChildScrollView(
-      padding: const EdgeInsets.all(32),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(icon, size: 56, color: Theme.of(context).colorScheme.primary),
-          const SizedBox(height: 16),
-          Text(text, textAlign: TextAlign.center),
-          if (action != null) ...[const SizedBox(height: 16), action!],
-        ],
-      ),
-    ),
-  );
-}
-
 class _SmallEmpty extends StatelessWidget {
   const _SmallEmpty({required this.text});
   final String text;
 
   @override
-  Widget build(BuildContext context) => Container(
-    width: double.infinity,
-    padding: const EdgeInsets.all(20),
-    decoration: BoxDecoration(
-      color: Theme.of(context).colorScheme.surfaceContainerHighest,
-      borderRadius: BorderRadius.circular(12),
-    ),
-    child: Text(text, textAlign: TextAlign.center),
-  );
+  Widget build(BuildContext context) =>
+      AppStateView(icon: Icons.event_busy_outlined, title: text);
 }

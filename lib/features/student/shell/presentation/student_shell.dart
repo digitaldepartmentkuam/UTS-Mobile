@@ -1,6 +1,7 @@
 import 'package:flutter_application_1/core/constants/app_colors.dart';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/shared/widgets/app_state_view.dart';
 import 'package:flutter_application_1/core/config/app_config.dart';
 import 'package:flutter_application_1/features/auth/application/auth_controller.dart';
 import 'package:flutter_application_1/features/notifications/application/push_controller.dart';
@@ -15,6 +16,7 @@ import 'package:flutter_application_1/features/student/shell/presentation/floati
 import 'package:flutter_application_1/features/student/shell/presentation/student_shell_navigation.dart';
 import 'package:flutter_application_1/features/student/syllabus/presentation/curriculum_screen.dart';
 import 'package:flutter_application_1/features/student/syllabus/presentation/syllabus_screen.dart';
+import 'package:flutter_application_1/features/student/teacher_rating/presentation/teacher_rating_screen.dart';
 import 'package:flutter_application_1/l10n/localization_extensions.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -22,6 +24,8 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../../shared/widgets/student_glass_card.dart';
 import '../../../../shared/widgets/universal_app_bar.dart';
 import '../../academic_calendar/presentation/academic_calendar_screen.dart';
+import '../../attendance/application/attendance_action_controller.dart';
+import '../../attendance/application/attendance_summary_provider.dart';
 
 class StudentShell extends ConsumerStatefulWidget {
   const StudentShell({super.key});
@@ -34,7 +38,13 @@ class _StudentShellState extends ConsumerState<StudentShell> {
       GlobalKey<NavigatorState>();
   final ValueNotifier<int> _moduleVersion = ValueNotifier<int>(0);
 
-  void _refreshModule() => _moduleVersion.value++;
+  void _refreshModule() {
+    _moduleVersion.value++;
+    if (_index == 6) ref.invalidate(myAttendanceSummaryProvider);
+    if (_index == 6) {
+      ref.read(confirmedAttendanceProvider.notifier).refreshRecent();
+    }
+  }
 
   @override
   void dispose() {
@@ -110,6 +120,12 @@ class _StudentShellState extends ConsumerState<StudentShell> {
     if (mounted) setState(() => _calendarOpen = false);
   }
 
+  void _openTeacherRating() {
+    _moduleNavigatorKey.currentState?.push<void>(
+      MaterialPageRoute(builder: (_) => const TeacherRatingScreen()),
+    );
+  }
+
   String _moreLabel(BuildContext context) =>
       switch (Localizations.localeOf(context).languageCode) {
         'kk' => 'Оқу',
@@ -133,6 +149,7 @@ class _StudentShellState extends ConsumerState<StudentShell> {
       (l.studentUiSyllabusModule, Icons.menu_book_outlined, _openSyllabus),
       (l.studentUiCurriculum, Icons.account_tree_outlined, _openCurriculum),
       (l.acTitle, Icons.date_range_outlined, _openAcademicCalendar),
+      (l.teacherRatingTitle, Icons.star_border, _openTeacherRating),
     ];
     return Scaffold(
       appBar: UniversalAppBar(
@@ -140,11 +157,19 @@ class _StudentShellState extends ConsumerState<StudentShell> {
         onBack: () => _selectTab(0),
       ),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 110),
+        padding: EdgeInsets.fromLTRB(
+          16,
+          16,
+          16,
+          FloatingGlassDock.clearance(context),
+        ),
         children: [
           StudentGlassCard(
             child: ListTile(
-              leading: const Icon(Icons.home_outlined, color: AppColors.primary),
+              leading: const Icon(
+                Icons.home_outlined,
+                color: AppColors.primary,
+              ),
               title: Text(
                 l.studentHomeTab,
                 style: const TextStyle(fontWeight: FontWeight.w600),
@@ -268,7 +293,12 @@ class _StudentShellState extends ConsumerState<StudentShell> {
     });
     final auth = ref.watch(authStateProvider);
     if (auth.status != AuthStatus.authenticated || auth.user == null) {
-      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+      return Scaffold(
+        body: AppStateView.loading(
+          compact: false,
+          title: context.l10n.authCheckingSession,
+        ),
+      );
     }
     if (!_pushStarted) {
       // Once signed in: register this phone for push (a no-op when Firebase is not configured).
@@ -286,10 +316,9 @@ class _StudentShellState extends ConsumerState<StudentShell> {
         backgroundColor: AppColors.background,
         body: LayoutBuilder(
           builder: (context, constraints) {
-            final bottomInset = MediaQuery.paddingOf(context).bottom;
             return Stack(
               children: [
-                Positioned.fill(
+                FloatingGlassDock.positionedContent(
                   child: Navigator(
                     key: _moduleNavigatorKey,
                     onGenerateRoute: (_) => MaterialPageRoute<void>(
@@ -299,6 +328,7 @@ class _StudentShellState extends ConsumerState<StudentShell> {
                           index: _index,
                           children: [
                             StudentDashboardScreen(
+                              isActive: _index == 0,
                               openSchedule: _openSchedule,
                               openSyllabus: _openSyllabus,
                               openCurriculum: _openCurriculum,
@@ -340,7 +370,7 @@ class _StudentShellState extends ConsumerState<StudentShell> {
                 ),
                 // Stays above every student tab and nested module. Scrolling must not hide it.
                 Positioned(
-                  bottom: bottomInset + 10,
+                  bottom: FloatingGlassDock.bottomOffset(context),
                   left: 24,
                   right: 24,
                   child: Center(

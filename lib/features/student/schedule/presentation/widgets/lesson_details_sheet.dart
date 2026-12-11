@@ -23,6 +23,8 @@ class LessonDetailsSheet extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final references = ref.watch(scheduleReferencesProvider);
+    final cancelled = session.state == TimetableSessionState.cancelled;
+    final moved = session.state == TimetableSessionState.moved;
     final subject = ScheduleReferenceLabels.subject(
       context,
       session,
@@ -40,6 +42,24 @@ class LessonDetailsSheet extends ConsumerWidget {
         ScheduleReferenceLabels.teacher(context, teacher, references),
     ];
     final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final dark = theme.brightness == Brightness.dark;
+    final date = session.date;
+    final startTime = parseClockTime(session.slot.startTime);
+    final startsAt = DateTime(
+      date.year,
+      date.month,
+      date.day,
+      startTime?.hour ?? 0,
+      startTime?.minute ?? 0,
+    );
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    final dateLabel = l10n.studentLessonDetailsDate(
+      DateFormat('d MMMM', locale).format(date),
+      DateFormat.EEEE(locale).format(date),
+    );
+    final start = formatClockTime(session.slot.startTime);
+    final end = formatClockTime(session.slot.endTime);
     final groups = [
       for (final group in session.groups)
         '${ScheduleReferenceLabels.group(context, group, references)}${group.isAllActive
@@ -55,67 +75,73 @@ class LessonDetailsSheet extends ConsumerWidget {
       minChildSize: .55,
       maxChildSize: .96,
       builder: (context, controller) {
-        final l10n = context.l10n;
+        final decoration = BoxDecoration(
+          color: dark ? theme.colorScheme.surface : AppColors.background,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+        );
+        final header = Column(
+          children: [
+            const SizedBox(height: 8),
+            Container(
+              width: 40,
+              height: 4,
+              decoration: BoxDecoration(
+                color: dark ? theme.colorScheme.outline : AppColors.dragHandle,
+                borderRadius: BorderRadius.circular(4),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(18, 2, 8, 2),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      l10n.scheduleDetails,
+                      style: TextStyle(
+                        color: dark
+                            ? theme.colorScheme.onSurface
+                            : AppColors.text,
+                        fontSize: 18,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: l10n.studentUiClose,
+                    onPressed: () => Navigator.of(context).pop(),
+                    icon: const Icon(Icons.close_rounded),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        );
         return DecoratedBox(
-          decoration: const BoxDecoration(
-            color: AppColors.background,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-          ),
+          decoration: decoration,
           child: SafeArea(
             top: false,
             child: CustomScrollView(
               controller: controller,
               keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
               slivers: [
-                SliverToBoxAdapter(
-                  child: Column(
-                    children: [
-                      const SizedBox(height: 10),
-                      Container(
-                        width: 40,
-                        height: 4,
-                        decoration: BoxDecoration(
-                          color: AppColors.dragHandle,
-                          borderRadius: BorderRadius.circular(4),
-                        ),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(18, 12, 8, 8),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: Text(
-                                l10n.scheduleDetails,
-                                style: const TextStyle(
-                                  color: AppColors.text,
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.w800,
-                                ),
-                              ),
-                            ),
-                            IconButton(
-                              tooltip: l10n.studentUiClose,
-                              onPressed: () => Navigator.of(context).pop(),
-                              icon: const Icon(Icons.close_rounded),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+                if (MediaQuery.orientationOf(context) == Orientation.landscape)
+                  PinnedHeaderSliver(
+                    child: DecoratedBox(decoration: decoration, child: header),
+                  )
+                else
+                  SliverToBoxAdapter(child: header),
                 SliverPadding(
                   padding: EdgeInsets.fromLTRB(
                     16,
-                    4,
+                    0,
                     16,
-                    24 + MediaQuery.viewInsetsOf(context).bottom,
+                    16 + MediaQuery.viewInsetsOf(context).bottom,
                   ),
                   sliver: SliverList.list(
                     children: [
                       Container(
-                        margin: const EdgeInsets.only(bottom: 12),
-                        padding: const EdgeInsets.all(20),
+                        margin: const EdgeInsets.only(bottom: 8),
+                        padding: const EdgeInsets.all(16),
                         decoration: BoxDecoration(
                           color: AppColors.primary,
                           borderRadius: BorderRadius.circular(24),
@@ -142,7 +168,7 @@ class LessonDetailsSheet extends ConsumerWidget {
                                 fontWeight: FontWeight.w800,
                               ),
                             ),
-                            const SizedBox(height: 9),
+                            const SizedBox(height: 5),
                             Text(
                               subject,
                               style: const TextStyle(
@@ -152,8 +178,17 @@ class LessonDetailsSheet extends ConsumerWidget {
                                 fontWeight: FontWeight.w800,
                               ),
                             ),
+                            const SizedBox(height: 6),
+                            Text(
+                              dateLabel,
+                              style: const TextStyle(
+                                color: AppColors.onPrimarySecondary,
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
                             if (session.topic?.trim().isNotEmpty == true) ...[
-                              const SizedBox(height: 10),
+                              const SizedBox(height: 6),
                               Text(
                                 session.topic!,
                                 style: const TextStyle(
@@ -166,33 +201,39 @@ class LessonDetailsSheet extends ConsumerWidget {
                           ],
                         ),
                       ),
+                      if (cancelled || moved)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 8),
+                          child: Align(
+                            alignment: AlignmentDirectional.centerStart,
+                            child: LessonScheduleStatusBadge(
+                              cancelled: cancelled,
+                            ),
+                          ),
+                        ),
                       _DetailCard(
                         icon: Icons.schedule_outlined,
-                        title: l10n.studentUiDateTime,
-                        child: Wrap(
-                          spacing: 8,
-                          runSpacing: 8,
+                        title: l10n.studentUiLessonTimeAndPlace,
+                        child: Column(
+                          spacing: 5,
                           children: [
-                            _DetailChip(
-                              Icons.event_outlined,
-                              DateFormat.yMd(
-                                Localizations.localeOf(context).toLanguageTag(),
-                              ).format(session.date),
-                            ),
-                            _DetailChip(
+                            _DetailLine(
                               Icons.access_time_rounded,
-                              '${localizedTime(context, session.slot.startTime)}–${localizedTime(context, session.slot.endTime)}',
+                              '$start–$end',
+                              trailing: session.slot.number == null
+                                  ? null
+                                  : _LessonSlotBadge(
+                                      number: session.slot.number!,
+                                    ),
                             ),
-                            if (session.slot.number != null)
-                              _DetailChip(
-                                Icons.format_list_numbered,
-                                l10n.studentUiLessonSlot(
-                                  localizedNumber(
-                                    context,
-                                    session.slot.number!,
-                                  ),
-                                ),
+                            _DetailLine(
+                              Icons.place_outlined,
+                              ScheduleReferenceLabels.location(
+                                context,
+                                session,
+                                references,
                               ),
+                            ),
                           ],
                         ),
                       ),
@@ -201,46 +242,16 @@ class LessonDetailsSheet extends ConsumerWidget {
                         title: l10n.studentUiTeachers,
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
+                          spacing: 6,
                           children: [
+                            // Future rating actions belong below the matching
+                            // teacher, once the schedule exposes stable IDs.
                             for (final teacher in teachers)
-                              Padding(
-                                padding: const EdgeInsets.only(bottom: 7),
-                                child: Row(
-                                  children: [
-                                    const Icon(
-                                      Icons.person_outline_rounded,
-                                      size: 17,
-                                      color: AppColors.primary,
-                                    ),
-                                    const SizedBox(width: 8),
-                                    Expanded(
-                                      child: Text(
-                                        teacher,
-                                        style: const TextStyle(
-                                          fontSize: 13,
-                                          fontWeight: FontWeight.w600,
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
+                              _DetailLine(
+                                Icons.person_outline_rounded,
+                                teacher,
                               ),
                           ],
-                        ),
-                      ),
-                      _DetailCard(
-                        icon: Icons.place_outlined,
-                        title: l10n.studentUiRoom,
-                        child: Text(
-                          ScheduleReferenceLabels.room(
-                            context,
-                            session,
-                            references,
-                          ),
-                          style: const TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w700,
-                          ),
                         ),
                       ),
                       _DetailCard(
@@ -250,16 +261,14 @@ class LessonDetailsSheet extends ConsumerWidget {
                             ? Text(l10n.studentUiGroupsUnspecified)
                             : Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
+                                spacing: 4,
                                 children: [
                                   for (final group in groups)
-                                    Padding(
-                                      padding: const EdgeInsets.only(bottom: 6),
-                                      child: Text(
-                                        group,
-                                        style: const TextStyle(
-                                          fontSize: 13,
-                                          height: 1.4,
-                                        ),
+                                    Text(
+                                      group,
+                                      style: const TextStyle(
+                                        fontSize: 13,
+                                        height: 1.4,
                                       ),
                                     ),
                                 ],
@@ -271,8 +280,16 @@ class LessonDetailsSheet extends ConsumerWidget {
                       ),
                       _DetailCard(
                         icon: Icons.how_to_reg_outlined,
-                        title: l10n.attendanceLessonStatus,
-                        child: AttendancePanel(sessionId: session.idEnc),
+                        title: l10n.attendanceCheckinTitle,
+                        child: AttendancePanel(
+                          sessionId: session.idEnc,
+                          startsAt: startsAt,
+                          lesson: ScheduleReferenceLabels.checkinLesson(
+                            context,
+                            session,
+                            references,
+                          ),
+                        ),
                       ),
                     ],
                   ),
@@ -286,6 +303,13 @@ class LessonDetailsSheet extends ConsumerWidget {
   }
 }
 
+Color _detailAccent(BuildContext context) {
+  final theme = Theme.of(context);
+  return theme.brightness == Brightness.dark
+      ? Color.lerp(AppColors.primary, theme.colorScheme.onSurface, .60)!
+      : AppColors.primary;
+}
+
 class _DetailCard extends StatelessWidget {
   const _DetailCard({
     required this.icon,
@@ -297,69 +321,111 @@ class _DetailCard extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => StudentGlassCard(
-    margin: const EdgeInsets.only(bottom: 10),
-    child: Padding(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                width: 34,
-                height: 34,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: AppColors.primary.withValues(alpha: .10),
-                  borderRadius: BorderRadius.circular(11),
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final dark = theme.brightness == Brightness.dark;
+    final accent = _detailAccent(context);
+    return StudentGlassCard(
+      margin: const EdgeInsets.only(bottom: 7),
+      color: dark
+          ? theme.colorScheme.surfaceContainerHigh.withValues(alpha: .94)
+          : null,
+      borderColor: dark ? theme.colorScheme.outlineVariant : null,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Container(
+                  width: 28,
+                  height: 28,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: accent.withValues(alpha: .10),
+                    borderRadius: BorderRadius.circular(9),
+                  ),
+                  child: Icon(icon, size: 17, color: accent),
                 ),
-                child: Icon(icon, size: 19, color: AppColors.primary),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  title,
-                  style: const TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w800,
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    title,
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
                 ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 13),
-          child,
-        ],
+              ],
+            ),
+            const SizedBox(height: 7),
+            child,
+          ],
+        ),
       ),
-    ),
+    );
+  }
+}
+
+class _DetailLine extends StatelessWidget {
+  const _DetailLine(this.icon, this.text, {this.trailing});
+  final IconData icon;
+  final String text;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    crossAxisAlignment: trailing == null
+        ? CrossAxisAlignment.start
+        : CrossAxisAlignment.center,
+    children: [
+      Icon(icon, size: 17, color: _detailAccent(context)),
+      const SizedBox(width: 8),
+      Expanded(
+        flex: 2,
+        child: Text(
+          text,
+          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+        ),
+      ),
+      if (trailing case final badge?) ...[
+        const SizedBox(width: 8),
+        Flexible(
+          child: Align(alignment: AlignmentDirectional.centerEnd, child: badge),
+        ),
+      ],
+    ],
   );
 }
 
-class _DetailChip extends StatelessWidget {
-  const _DetailChip(this.icon, this.text);
-  final IconData icon;
-  final String text;
+class _LessonSlotBadge extends StatelessWidget {
+  const _LessonSlotBadge({required this.number});
+
+  final int number;
 
   @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-    decoration: BoxDecoration(
-      color: AppColors.primary.withValues(alpha: .08),
-      borderRadius: BorderRadius.circular(12),
-    ),
-    child: Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(icon, size: 15, color: AppColors.primary),
-        const SizedBox(width: 6),
-        Text(
-          text,
-          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+  Widget build(BuildContext context) {
+    final accent = _detailAccent(context);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: accent.withValues(alpha: .10),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+        child: Text(
+          context.l10n.studentUiLessonSlot(localizedNumber(context, number)),
+          style: TextStyle(
+            color: accent,
+            fontSize: 11,
+            fontWeight: FontWeight.w700,
+          ),
         ),
-      ],
-    ),
-  );
+      ),
+    );
+  }
 }
 
 class _SyllabusShortcut extends ConsumerWidget {
@@ -396,6 +462,8 @@ class _SyllabusShortcut extends ConsumerWidget {
     final versions =
         state.whenOrNull(data: _candidates) ?? const <SyllabusVersionRef>[];
     final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final accent = _detailAccent(context);
     final description = loading
         ? l10n.studentUiSyllabusSearching
         : hasError
@@ -419,8 +487,10 @@ class _SyllabusShortcut extends ConsumerWidget {
                 style: TextStyle(
                   fontSize: 13,
                   color: versions.isEmpty
-                      ? AppColors.textMuted
-                      : AppColors.primary,
+                      ? theme.brightness == Brightness.dark
+                            ? theme.colorScheme.onSurfaceVariant
+                            : AppColors.textMuted
+                      : accent,
                   fontWeight: versions.isEmpty
                       ? FontWeight.w500
                       : FontWeight.w700,
@@ -436,13 +506,10 @@ class _SyllabusShortcut extends ConsumerWidget {
               IconButton(
                 tooltip: l10n.studentUiRetry,
                 onPressed: () => ref.invalidate(syllabusListProvider),
-                icon: const Icon(
-                  Icons.refresh_rounded,
-                  color: AppColors.primary,
-                ),
+                icon: Icon(Icons.refresh_rounded, color: accent),
               )
             else if (versions.isNotEmpty)
-              const Icon(Icons.chevron_right_rounded, color: AppColors.primary),
+              Icon(Icons.chevron_right_rounded, color: accent),
           ],
         ),
       ),

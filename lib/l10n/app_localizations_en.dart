@@ -10,6 +10,101 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String studentLessonDetailsDate(String date, String weekday) {
+    return '$weekday, $date';
+  }
+
+  @override
+  String get attendanceLessonNotStarted => 'The lesson has not started yet';
+
+  @override
+  String get attendanceCheckinTitle => 'Attendance check-in';
+
+  @override
+  String get attendanceEnterPin => 'Enter your PIN';
+
+  @override
+  String get attendanceCheckedIn => 'You’re checked in!';
+
+  @override
+  String get attendanceDone => 'Done';
+
+  @override
+  String get attendanceVerifiedStatus => 'Current attendance status';
+
+  @override
+  String get attendanceVerifying => 'Checking attendance…';
+
+  @override
+  String get attendanceUnconfirmed => 'Could not confirm check-in';
+
+  @override
+  String get attendanceUnconfirmedBody =>
+      'The result is still unknown. Check your attendance status.';
+
+  @override
+  String get attendanceAuthorizationRefreshed =>
+      'Session refreshed. Try checking in again.';
+
+  @override
+  String get attendanceStatusCheckFailed =>
+      'Could not load the status. Check again.';
+
+  @override
+  String get attendanceRetryAfterCheck =>
+      'The server does not show a mark yet. You can retry manually.';
+
+  @override
+  String get attendanceCheckStatus => 'Check status';
+
+  @override
+  String get attendanceCheckinFailed => 'Check-in failed';
+
+  @override
+  String get attendanceScanAgain => 'Scan another QR code';
+
+  @override
+  String attendancePreviousStatus(String status) {
+    return 'Previous status: $status';
+  }
+
+  @override
+  String attendanceLastKnown(String status) {
+    return 'Last known status: $status';
+  }
+
+  @override
+  String attendanceCardNotUpdated(String status) {
+    return '$status · not updated';
+  }
+
+  @override
+  String get studentAllLessons => 'All lessons';
+
+  @override
+  String get studentUiLessonTimeAndPlace => 'Time and place';
+
+  @override
+  String studentUpcomingDate(String day, String date) {
+    return '$day, $date';
+  }
+
+  @override
+  String studentUpcomingRoom(String number) {
+    return 'Room $number';
+  }
+
+  @override
+  String studentUpcomingBuilding(String number) {
+    return 'Building $number';
+  }
+
+  @override
+  String studentUpcomingLocation(String building, String room) {
+    return '$building · $room';
+  }
+
+  @override
   String get maintenanceTitle => 'Maintenance in progress';
 
   @override
@@ -129,15 +224,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get attendanceLocationDecline => 'Do not share';
 
   @override
-  String get attendanceLocationRequesting =>
-      'Attendance recorded. Requesting location…';
+  String get attendanceLocationRequesting => 'Requesting location…';
 
   @override
   String get attendanceLocationSaved => 'Location submitted.';
 
   @override
   String get attendanceLocationNotSaved =>
-      'Attendance recorded. Location was not saved; no new check-in is needed.';
+      'Location was not saved. No new check-in is needed.';
 
   @override
   String get lockTitle => 'App protection';
@@ -515,6 +609,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get retry => 'Retry';
+
+  @override
+  String get appStateLoading => 'Loading';
 
   @override
   String get authCheckingSession => 'Checking the server session…';
@@ -2334,13 +2431,18 @@ class AppLocalizationsEn extends AppLocalizations {
       'Outline the topic and write down three main conclusions. Prepare one example for discussion in class.';
 
   @override
-  String get studentUiCurriculum => 'Curriculum';
+  String get studentUiCurriculum => 'Individual Study Plan';
 
   @override
-  String get studentUiCurriculumLoadFailed => 'Could not load the curriculum';
+  String get studentUiCurriculumShort => 'ISP';
 
   @override
-  String get studentUiCurriculumEmpty => 'No subjects in the curriculum';
+  String get studentUiCurriculumLoadFailed =>
+      'Could not load the individual study plan';
+
+  @override
+  String get studentUiCurriculumEmpty =>
+      'No subjects in the individual study plan';
 
   @override
   String get studentUiSemesterEmpty => 'No subjects in this semester';
@@ -2357,6 +2459,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get studentUiChooseSyllabus => 'Select a syllabus';
+
+  @override
+  String get studentUiOpenCurriculumSyllabus => 'Open syllabus';
 
   @override
   String get studentUiNavigation => 'Main navigation';
@@ -3664,4 +3769,111 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get webFeatureUnavailable =>
       'This feature is available only in the mobile app.';
+
+  @override
+  String get teacherRatingTitle => 'Teacher ratings';
+
+  @override
+  String get teacherRatingAction => 'Rate teacher';
+
+  @override
+  String get teacherRatingEdit => 'Edit rating';
+
+  @override
+  String get teacherRatingNoRound => 'There is no active rating period.';
+
+  @override
+  String get teacherRatingNoAvailablePairs =>
+      'No teacher and subject pairs are available to rate';
+
+  @override
+  String get teacherRatingAllSent =>
+      'All available ratings have been submitted';
+
+  @override
+  String teacherRatingOpensOn(String date) {
+    return 'Opens $date';
+  }
+
+  @override
+  String teacherRatingClosesOn(String date) {
+    return 'Closes $date';
+  }
+
+  @override
+  String teacherRatingProgress(String rated, String total) {
+    return 'Rated $rated of $total';
+  }
+
+  @override
+  String teacherRatingAttendance(String attended, String held) {
+    return 'Classes attended $attended of $held';
+  }
+
+  @override
+  String get teacherRatingAll => 'All';
+
+  @override
+  String get teacherRatingUnrated => 'Unrated';
+
+  @override
+  String get teacherRatingRated => 'Rated';
+
+  @override
+  String get teacherRatingPending => 'Unrated';
+
+  @override
+  String get teacherRatingUnavailable => 'Rating is unavailable.';
+
+  @override
+  String get teacherRatingNoPairs =>
+      'There are no teachers to rate in this period.';
+
+  @override
+  String get teacherRatingNoMatches => 'No results match this filter.';
+
+  @override
+  String get teacherRatingLoading => 'Loading teacher ratings';
+
+  @override
+  String get teacherRatingError => 'Could not load or save teacher ratings.';
+
+  @override
+  String get teacherRatingRoundEnded =>
+      'The rating period has ended or is no longer available.';
+
+  @override
+  String get teacherRatingCriteriaChanged =>
+      'The rating form changed. Review the criteria and scores.';
+
+  @override
+  String get teacherRatingSelectionChanged =>
+      'The rating data changed. Check the teacher list.';
+
+  @override
+  String get teacherRatingCommentRequired => 'Add a comment for the low score.';
+
+  @override
+  String get teacherRatingStudentOnly => 'Only students can rate teachers.';
+
+  @override
+  String get teacherRatingGateway =>
+      'Access to teacher ratings in the mobile app is currently restricted';
+
+  @override
+  String get teacherRatingComment => 'Comment';
+
+  @override
+  String get teacherRatingAllScores => 'Select a score for every criterion.';
+
+  @override
+  String get teacherRatingSaving => 'Saving…';
+
+  @override
+  String get teacherRatingSaved => 'Rating saved.';
+
+  @override
+  String teacherRatingScore(String criterion, int score) {
+    return '$criterion, score $score';
+  }
 }

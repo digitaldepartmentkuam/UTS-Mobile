@@ -164,7 +164,10 @@ class _ScheduleSettingsContent extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final controller = ref.read(scheduleProvider.notifier);
     final l10n = context.l10n;
-    final currentWeek = academicWeek(data.term, DateTime.now());
+    final currentWeek = academicWeek(
+      data.term,
+      ref.watch(scheduleCampusNowProvider)(),
+    );
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,

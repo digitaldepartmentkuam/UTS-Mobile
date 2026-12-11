@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/shared/widgets/app_state_view.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:flutter_application_1/core/config/app_config.dart';
@@ -94,20 +95,13 @@ class _UniversityCarouselState extends ConsumerState<UniversityCarousel>
     final language = Localizations.localeOf(context).languageCode;
     final slides = ref.watch(admissionCarouselProvider(language));
     return slides.when(
-      loading: () => const _CarouselStatus(child: CircularProgressIndicator()),
-      error: (_, _) => _CarouselStatus(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(applicantServerError(context), textAlign: TextAlign.center),
-            const SizedBox(height: 12),
-            FilledButton(
-              onPressed: () =>
-                  ref.invalidate(admissionCarouselProvider(language)),
-              child: Text(l.retry),
-            ),
-          ],
-        ),
+      loading: () => const AppStateView.loading(),
+      error: (_, _) => AppStateView(
+        icon: Icons.cloud_off_outlined,
+        tone: AppStateTone.error,
+        title: applicantServerError(context),
+        actionLabel: l.retry,
+        onAction: () => ref.invalidate(admissionCarouselProvider(language)),
       ),
       data: (items) {
         if (items.isEmpty) return const SizedBox.shrink();
@@ -219,25 +213,6 @@ class _Deck extends StatelessWidget {
   }
 }
 
-class _CarouselStatus extends StatelessWidget {
-  const _CarouselStatus({required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
-      child: DecoratedBox(
-        decoration: admissionPostDecoration,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 28),
-          child: Center(child: child),
-        ),
-      ),
-    );
-  }
-}
 
 class _CarouselCard extends StatelessWidget {
   const _CarouselCard({required this.item});

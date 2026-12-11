@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/shared/widgets/app_state_view.dart';
 import 'package:flutter_application_1/shared/widgets/universal_app_bar.dart';
 import 'package:flutter_application_1/core/constants/app_colors.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -99,7 +100,7 @@ class _TuitionScreenState extends ConsumerState<TuitionScreen> {
     final feesAsync = ref.watch(mockTuitionProvider);
 
     return feesAsync.when(
-      loading: () => const Center(child: CircularProgressIndicator()),
+      loading: () => const AppStateView.loading(compact: false),
       error: (error, stack) =>
           _message(Icons.error_outline, l10n.tuitionUnavailable),
       data: (fees) {
@@ -202,16 +203,6 @@ class _TuitionScreenState extends ConsumerState<TuitionScreen> {
     );
   }
 
-  Widget _message(IconData icon, String text) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 48),
-      child: Column(
-        children: [
-          Icon(icon, size: 56, color: AppColors.primary),
-          const SizedBox(height: 16),
-          Text(text, textAlign: TextAlign.center),
-        ],
-      ),
-    );
-  }
+  Widget _message(IconData icon, String text) =>
+      AppStateView(icon: icon, title: text);
 }

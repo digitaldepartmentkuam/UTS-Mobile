@@ -100,6 +100,156 @@ abstract class AppLocalizations {
     Locale('ru'),
   ];
 
+  /// No description provided for @studentLessonDetailsDate.
+  ///
+  /// In ru, this message translates to:
+  /// **'{date}, {weekday}'**
+  String studentLessonDetailsDate(String date, String weekday);
+
+  /// No description provided for @attendanceLessonNotStarted.
+  ///
+  /// In ru, this message translates to:
+  /// **'Занятие ещё не началось'**
+  String get attendanceLessonNotStarted;
+
+  /// No description provided for @attendanceCheckinTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отметка посещаемости'**
+  String get attendanceCheckinTitle;
+
+  /// No description provided for @attendanceEnterPin.
+  ///
+  /// In ru, this message translates to:
+  /// **'Введите PIN-код'**
+  String get attendanceEnterPin;
+
+  /// No description provided for @attendanceCheckedIn.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вы отметились!'**
+  String get attendanceCheckedIn;
+
+  /// No description provided for @attendanceDone.
+  ///
+  /// In ru, this message translates to:
+  /// **'Готово'**
+  String get attendanceDone;
+
+  /// No description provided for @attendanceVerifiedStatus.
+  ///
+  /// In ru, this message translates to:
+  /// **'Текущий статус посещения'**
+  String get attendanceVerifiedStatus;
+
+  /// No description provided for @attendanceVerifying.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверяем посещение…'**
+  String get attendanceVerifying;
+
+  /// No description provided for @attendanceUnconfirmed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось подтвердить отметку'**
+  String get attendanceUnconfirmed;
+
+  /// No description provided for @attendanceUnconfirmedBody.
+  ///
+  /// In ru, this message translates to:
+  /// **'Результат пока неизвестен. Проверьте статус посещения.'**
+  String get attendanceUnconfirmedBody;
+
+  /// No description provided for @attendanceAuthorizationRefreshed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сессия обновлена. Повторите отметку.'**
+  String get attendanceAuthorizationRefreshed;
+
+  /// No description provided for @attendanceStatusCheckFailed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось загрузить статус. Проверьте ещё раз.'**
+  String get attendanceStatusCheckFailed;
+
+  /// No description provided for @attendanceRetryAfterCheck.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сервер пока не показывает отметку. Можно повторить попытку вручную.'**
+  String get attendanceRetryAfterCheck;
+
+  /// No description provided for @attendanceCheckStatus.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверить статус'**
+  String get attendanceCheckStatus;
+
+  /// No description provided for @attendanceCheckinFailed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отметку не удалось отправить'**
+  String get attendanceCheckinFailed;
+
+  /// No description provided for @attendanceScanAgain.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отсканировать другой QR-код'**
+  String get attendanceScanAgain;
+
+  /// No description provided for @attendancePreviousStatus.
+  ///
+  /// In ru, this message translates to:
+  /// **'Предыдущий статус: {status}'**
+  String attendancePreviousStatus(String status);
+
+  /// No description provided for @attendanceLastKnown.
+  ///
+  /// In ru, this message translates to:
+  /// **'Последний известный статус: {status}'**
+  String attendanceLastKnown(String status);
+
+  /// No description provided for @attendanceCardNotUpdated.
+  ///
+  /// In ru, this message translates to:
+  /// **'{status} · не обновлено'**
+  String attendanceCardNotUpdated(String status);
+
+  /// No description provided for @studentAllLessons.
+  ///
+  /// In ru, this message translates to:
+  /// **'Все занятия'**
+  String get studentAllLessons;
+
+  /// No description provided for @studentUiLessonTimeAndPlace.
+  ///
+  /// In ru, this message translates to:
+  /// **'Время и место'**
+  String get studentUiLessonTimeAndPlace;
+
+  /// No description provided for @studentUpcomingDate.
+  ///
+  /// In ru, this message translates to:
+  /// **'{day}, {date}'**
+  String studentUpcomingDate(String day, String date);
+
+  /// No description provided for @studentUpcomingRoom.
+  ///
+  /// In ru, this message translates to:
+  /// **'ауд. {number}'**
+  String studentUpcomingRoom(String number);
+
+  /// No description provided for @studentUpcomingBuilding.
+  ///
+  /// In ru, this message translates to:
+  /// **'Корпус {number}'**
+  String studentUpcomingBuilding(String number);
+
+  /// No description provided for @studentUpcomingLocation.
+  ///
+  /// In ru, this message translates to:
+  /// **'{building} · {room}'**
+  String studentUpcomingLocation(String building, String room);
+
   /// No description provided for @maintenanceTitle.
   ///
   /// In ru, this message translates to:
@@ -295,7 +445,7 @@ abstract class AppLocalizations {
   /// No description provided for @attendanceLocationRequesting.
   ///
   /// In ru, this message translates to:
-  /// **'Посещение отмечено. Запрашивается местоположение…'**
+  /// **'Запрашивается местоположение…'**
   String get attendanceLocationRequesting;
 
   /// No description provided for @attendanceLocationSaved.
@@ -307,7 +457,7 @@ abstract class AppLocalizations {
   /// No description provided for @attendanceLocationNotSaved.
   ///
   /// In ru, this message translates to:
-  /// **'Посещение отмечено. Местоположение не сохранено; повторная отметка не требуется.'**
+  /// **'Местоположение не сохранено. Повторная отметка не требуется.'**
   String get attendanceLocationNotSaved;
 
   /// No description provided for @lockTitle.
@@ -1011,6 +1161,12 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Повторить'**
   String get retry;
+
+  /// No description provided for @appStateLoading.
+  ///
+  /// In ru, this message translates to:
+  /// **'Загрузка'**
+  String get appStateLoading;
 
   /// No description provided for @authCheckingSession.
   ///
@@ -4411,19 +4567,25 @@ abstract class AppLocalizations {
   /// No description provided for @studentUiCurriculum.
   ///
   /// In ru, this message translates to:
-  /// **'Учебный план'**
+  /// **'Индивидуальный учебный план'**
   String get studentUiCurriculum;
+
+  /// No description provided for @studentUiCurriculumShort.
+  ///
+  /// In ru, this message translates to:
+  /// **'ИУП'**
+  String get studentUiCurriculumShort;
 
   /// No description provided for @studentUiCurriculumLoadFailed.
   ///
   /// In ru, this message translates to:
-  /// **'Не удалось загрузить учебный план'**
+  /// **'Не удалось загрузить индивидуальный учебный план'**
   String get studentUiCurriculumLoadFailed;
 
   /// No description provided for @studentUiCurriculumEmpty.
   ///
   /// In ru, this message translates to:
-  /// **'В учебном плане нет дисциплин'**
+  /// **'В индивидуальном учебном плане нет дисциплин'**
   String get studentUiCurriculumEmpty;
 
   /// No description provided for @studentUiSemesterEmpty.
@@ -4455,6 +4617,12 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Выберите силлабус'**
   String get studentUiChooseSyllabus;
+
+  /// No description provided for @studentUiOpenCurriculumSyllabus.
+  ///
+  /// In ru, this message translates to:
+  /// **'Открыть силлабус'**
+  String get studentUiOpenCurriculumSyllabus;
 
   /// No description provided for @studentUiNavigation.
   ///
@@ -6687,6 +6855,186 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Эта функция доступна только в мобильном приложении.'**
   String get webFeatureUnavailable;
+
+  /// No description provided for @teacherRatingTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Оценивание преподавателей'**
+  String get teacherRatingTitle;
+
+  /// No description provided for @teacherRatingAction.
+  ///
+  /// In ru, this message translates to:
+  /// **'Оценить преподавателя'**
+  String get teacherRatingAction;
+
+  /// No description provided for @teacherRatingEdit.
+  ///
+  /// In ru, this message translates to:
+  /// **'Изменить оценку'**
+  String get teacherRatingEdit;
+
+  /// No description provided for @teacherRatingNoRound.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет активного раунда'**
+  String get teacherRatingNoRound;
+
+  /// No description provided for @teacherRatingNoAvailablePairs.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет доступных пар для оценивания'**
+  String get teacherRatingNoAvailablePairs;
+
+  /// No description provided for @teacherRatingAllSent.
+  ///
+  /// In ru, this message translates to:
+  /// **'Все доступные оценки отправлены'**
+  String get teacherRatingAllSent;
+
+  /// No description provided for @teacherRatingOpensOn.
+  ///
+  /// In ru, this message translates to:
+  /// **'Начало {date}'**
+  String teacherRatingOpensOn(String date);
+
+  /// No description provided for @teacherRatingClosesOn.
+  ///
+  /// In ru, this message translates to:
+  /// **'Окончание {date}'**
+  String teacherRatingClosesOn(String date);
+
+  /// No description provided for @teacherRatingProgress.
+  ///
+  /// In ru, this message translates to:
+  /// **'Оценено {rated} из {total}'**
+  String teacherRatingProgress(String rated, String total);
+
+  /// No description provided for @teacherRatingAttendance.
+  ///
+  /// In ru, this message translates to:
+  /// **'Посещено занятий {attended} из {held}'**
+  String teacherRatingAttendance(String attended, String held);
+
+  /// No description provided for @teacherRatingAll.
+  ///
+  /// In ru, this message translates to:
+  /// **'Все'**
+  String get teacherRatingAll;
+
+  /// No description provided for @teacherRatingUnrated.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не оценены'**
+  String get teacherRatingUnrated;
+
+  /// No description provided for @teacherRatingRated.
+  ///
+  /// In ru, this message translates to:
+  /// **'Оценены'**
+  String get teacherRatingRated;
+
+  /// No description provided for @teacherRatingPending.
+  ///
+  /// In ru, this message translates to:
+  /// **'Оценка не выставлена'**
+  String get teacherRatingPending;
+
+  /// No description provided for @teacherRatingUnavailable.
+  ///
+  /// In ru, this message translates to:
+  /// **'Оценивание недоступно.'**
+  String get teacherRatingUnavailable;
+
+  /// No description provided for @teacherRatingNoPairs.
+  ///
+  /// In ru, this message translates to:
+  /// **'В этом периоде нет преподавателей для оценивания.'**
+  String get teacherRatingNoPairs;
+
+  /// No description provided for @teacherRatingNoMatches.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет результатов для выбранного фильтра.'**
+  String get teacherRatingNoMatches;
+
+  /// No description provided for @teacherRatingLoading.
+  ///
+  /// In ru, this message translates to:
+  /// **'Загрузка оценивания'**
+  String get teacherRatingLoading;
+
+  /// No description provided for @teacherRatingError.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось загрузить или сохранить данные оценивания.'**
+  String get teacherRatingError;
+
+  /// No description provided for @teacherRatingRoundEnded.
+  ///
+  /// In ru, this message translates to:
+  /// **'Период оценивания завершён или больше недоступен.'**
+  String get teacherRatingRoundEnded;
+
+  /// No description provided for @teacherRatingCriteriaChanged.
+  ///
+  /// In ru, this message translates to:
+  /// **'Форма оценивания изменилась. Проверьте критерии и баллы.'**
+  String get teacherRatingCriteriaChanged;
+
+  /// No description provided for @teacherRatingSelectionChanged.
+  ///
+  /// In ru, this message translates to:
+  /// **'Данные для оценивания изменились. Проверьте список преподавателей.'**
+  String get teacherRatingSelectionChanged;
+
+  /// No description provided for @teacherRatingCommentRequired.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавьте комментарий к низкой оценке.'**
+  String get teacherRatingCommentRequired;
+
+  /// No description provided for @teacherRatingStudentOnly.
+  ///
+  /// In ru, this message translates to:
+  /// **'Оценивание доступно только студентам.'**
+  String get teacherRatingStudentOnly;
+
+  /// No description provided for @teacherRatingGateway.
+  ///
+  /// In ru, this message translates to:
+  /// **'Доступ к оцениванию преподавателей в мобильном приложении пока ограничен'**
+  String get teacherRatingGateway;
+
+  /// No description provided for @teacherRatingComment.
+  ///
+  /// In ru, this message translates to:
+  /// **'Комментарий'**
+  String get teacherRatingComment;
+
+  /// No description provided for @teacherRatingAllScores.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выберите балл для каждого критерия.'**
+  String get teacherRatingAllScores;
+
+  /// No description provided for @teacherRatingSaving.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сохранение…'**
+  String get teacherRatingSaving;
+
+  /// No description provided for @teacherRatingSaved.
+  ///
+  /// In ru, this message translates to:
+  /// **'Оценка сохранена.'**
+  String get teacherRatingSaved;
+
+  /// No description provided for @teacherRatingScore.
+  ///
+  /// In ru, this message translates to:
+  /// **'{criterion}, балл {score}'**
+  String teacherRatingScore(String criterion, int score);
 }
 
 class _AppLocalizationsDelegate
