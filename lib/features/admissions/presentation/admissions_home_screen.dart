@@ -9,6 +9,7 @@ import 'package:flutter_application_1/features/admissions/calendar/presentation/
 import 'package:flutter_application_1/features/admissions/contacts/presentation/contacts_screen.dart';
 import 'package:flutter_application_1/features/admissions/faq/presentation/faq_screen.dart';
 import 'package:flutter_application_1/features/admissions/programs/presentation/programs_screen.dart';
+import 'package:flutter_application_1/features/support/presentation/support_hub_screen.dart';
 import 'package:flutter_application_1/l10n/app_localizations.dart';
 import 'package:flutter_application_1/shared/widgets/floating_glass_dock.dart';
 import 'package:flutter_application_1/shared/widgets/student_glass_card.dart';
@@ -21,6 +22,7 @@ enum AdmissionsSection {
   dormitory,
   contacts,
   faq,
+  support,
 }
 
 class AdmissionsHomeScreen extends StatefulWidget {
@@ -98,6 +100,12 @@ class _AdmissionsHomeScreenState extends State<AdmissionsHomeScreen> {
           _ => 'Ответы о поступлении',
         },
         icon: Icons.help_outline_rounded,
+      ),
+      _Section(
+        section: AdmissionsSection.support,
+        title: l10n.supportTitle,
+        subtitle: l10n.supportHubApplicantSubtitle,
+        icon: Icons.chat_bubble_outline_rounded,
       ),
     ];
 
@@ -265,6 +273,7 @@ class _AdmissionsHomeScreenState extends State<AdmissionsHomeScreen> {
       AdmissionsSection.documents => const DocumentsScreen(),
       AdmissionsSection.calendar => const AdmissionCalendarScreen(),
       AdmissionsSection.faq => const FaqScreen(),
+      AdmissionsSection.support => const SupportHubScreen(),
       AdmissionsSection.dormitory => null,
     };
     if (screen != null) {

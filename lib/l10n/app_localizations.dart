@@ -6987,6 +6987,198 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'{criterion}, балл {score}'**
   String teacherRatingScore(String criterion, int score);
+
+  /// No description provided for @notificationCategorySupport.
+  ///
+  /// In ru, this message translates to:
+  /// **'Служба поддержки'**
+  String get notificationCategorySupport;
+
+  /// No description provided for @supportTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Служба поддержки'**
+  String get supportTitle;
+
+  /// No description provided for @supportHubApplicantSubtitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Частые вопросы и чат с колл-центром'**
+  String get supportHubApplicantSubtitle;
+
+  /// No description provided for @supportHubFaqTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Частые вопросы'**
+  String get supportHubFaqTitle;
+
+  /// No description provided for @supportHubFaqSubtitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ответы на популярные вопросы'**
+  String get supportHubFaqSubtitle;
+
+  /// No description provided for @supportHubChatTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Написать в поддержку'**
+  String get supportHubChatTitle;
+
+  /// No description provided for @supportHubChatSubtitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ответит сотрудник колл-центра'**
+  String get supportHubChatSubtitle;
+
+  /// No description provided for @supportHubChatSignIn.
+  ///
+  /// In ru, this message translates to:
+  /// **'Войдите в аккаунт, чтобы написать в поддержку'**
+  String get supportHubChatSignIn;
+
+  /// No description provided for @supportHubChatOff.
+  ///
+  /// In ru, this message translates to:
+  /// **'Чат временно недоступен'**
+  String get supportHubChatOff;
+
+  /// No description provided for @supportHubCallTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Позвонить в колл-центр'**
+  String get supportHubCallTitle;
+
+  /// No description provided for @supportHubHours.
+  ///
+  /// In ru, this message translates to:
+  /// **'Часы работы: {hours}'**
+  String supportHubHours(String hours);
+
+  /// No description provided for @supportHubLoadFailed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось загрузить данные поддержки'**
+  String get supportHubLoadFailed;
+
+  /// No description provided for @supportUnreadSemantics.
+  ///
+  /// In ru, this message translates to:
+  /// **'Непрочитанных ответов: {count}'**
+  String supportUnreadSemantics(int count);
+
+  /// No description provided for @supportChatEmpty.
+  ///
+  /// In ru, this message translates to:
+  /// **'Напишите нам — сотрудник ответит в рабочее время'**
+  String get supportChatEmpty;
+
+  /// No description provided for @supportChatHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сообщение…'**
+  String get supportChatHint;
+
+  /// No description provided for @supportChatSend.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отправить'**
+  String get supportChatSend;
+
+  /// No description provided for @supportChatSending.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отправляется…'**
+  String get supportChatSending;
+
+  /// No description provided for @supportChatFailed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не отправлено'**
+  String get supportChatFailed;
+
+  /// No description provided for @supportChatSupportLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Поддержка'**
+  String get supportChatSupportLabel;
+
+  /// No description provided for @supportChatAutoReply.
+  ///
+  /// In ru, this message translates to:
+  /// **'Автоответ'**
+  String get supportChatAutoReply;
+
+  /// No description provided for @supportChatClosedNote.
+  ///
+  /// In ru, this message translates to:
+  /// **'Обращение завершено. Новое сообщение начнёт новое обращение.'**
+  String get supportChatClosedNote;
+
+  /// No description provided for @supportChatEnd.
+  ///
+  /// In ru, this message translates to:
+  /// **'Завершить обращение'**
+  String get supportChatEnd;
+
+  /// No description provided for @supportChatEndConfirm.
+  ///
+  /// In ru, this message translates to:
+  /// **'Завершить обращение? Вы сможете написать снова — начнётся новое.'**
+  String get supportChatEndConfirm;
+
+  /// No description provided for @supportChatEndYes.
+  ///
+  /// In ru, this message translates to:
+  /// **'Завершить'**
+  String get supportChatEndYes;
+
+  /// No description provided for @supportCancel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отмена'**
+  String get supportCancel;
+
+  /// No description provided for @supportChatLoadFailed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось загрузить переписку'**
+  String get supportChatLoadFailed;
+
+  /// No description provided for @supportChatOffNote.
+  ///
+  /// In ru, this message translates to:
+  /// **'Чат поддержки сейчас выключен. Позвоните в колл-центр.'**
+  String get supportChatOffNote;
+
+  /// No description provided for @supportChatRateLimited.
+  ///
+  /// In ru, this message translates to:
+  /// **'Слишком часто. Подождите немного и повторите.'**
+  String get supportChatRateLimited;
+
+  /// No description provided for @supportChatInvalidText.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверьте сообщение: оно пустое или слишком длинное.'**
+  String get supportChatInvalidText;
+
+  /// No description provided for @supportChatSendError.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сообщение не отправлено. Проверьте соединение и повторите.'**
+  String get supportChatSendError;
+
+  /// No description provided for @supportChatSessionError.
+  ///
+  /// In ru, this message translates to:
+  /// **'Войдите в аккаунт заново.'**
+  String get supportChatSessionError;
+
+  /// No description provided for @supportChatOlder.
+  ///
+  /// In ru, this message translates to:
+  /// **'Показаны последние сообщения'**
+  String get supportChatOlder;
 }
 
 class _AppLocalizationsDelegate

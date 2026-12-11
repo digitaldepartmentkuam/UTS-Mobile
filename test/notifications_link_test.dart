@@ -22,6 +22,18 @@ void main() {
       expect(_resolve('/home/timetable'), isA<ScheduleTarget>());
     });
 
+    test(
+      'the support path leads to the support screen — only that exact path',
+      () {
+        expect(_resolve('/home/support'), isA<SupportTarget>());
+        expect(_resolve('/home/support?x=1'), isA<SupportTarget>());
+        // The call center's desk is a web page; the app has no use for it.
+        expect(_resolve('/home/support/desk'), isA<InboxTarget>());
+        expect(_resolve('/home/support/desk?c=abc'), isA<InboxTarget>());
+        expect(_resolve('/home/supportive'), isA<InboxTarget>());
+      },
+    );
+
     test('other /home paths have no screen yet and stay in the inbox', () {
       for (final link in [
         '/home/tasks/my',

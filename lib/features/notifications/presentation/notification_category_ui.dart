@@ -20,6 +20,7 @@ String notificationCategoryLabel(AppLocalizations l10n, int categoryId) =>
       NotificationCategory.banners => l10n.notificationCategoryBanners,
       NotificationCategory.students => l10n.notificationCategoryStudents,
       NotificationCategory.activity => l10n.notificationCategoryActivity,
+      NotificationCategory.support => l10n.notificationCategorySupport,
       null => l10n.notificationsTitle,
     };
 
@@ -38,5 +39,6 @@ IconData notificationCategoryIcon(int categoryId) =>
       NotificationCategory.banners => Icons.image_outlined,
       NotificationCategory.students => Icons.emoji_events_outlined,
       NotificationCategory.activity => Icons.star_outline,
+      NotificationCategory.support => Icons.support_agent_outlined,
       null => Icons.notifications_outlined,
     };

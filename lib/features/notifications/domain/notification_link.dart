@@ -18,6 +18,12 @@ final class ScheduleTarget extends NotificationTarget {
   const ScheduleTarget();
 }
 
+/// Открыть службу поддержки (ответ колл-центра). Это только переход: переписка
+/// читается с сервера, содержимое push ей не доверяется.
+final class SupportTarget extends NotificationTarget {
+  const SupportTarget();
+}
+
 /// Открыть адрес в браузере. Только адреса университета (`trustedHost`).
 final class ExternalTarget extends NotificationTarget {
   const ExternalTarget(this.uri);
@@ -28,6 +34,8 @@ final class ExternalTarget extends NotificationTarget {
 ///
 /// * пустая ссылка и `/home/notifications` → входящие;
 /// * `/home/timetable/...` → расписание;
+/// * `/home/support` → служба поддержки (рабочее место оператора
+///   `/home/support/desk` — страница сайта, приложению не нужна);
 /// * прочие `/home/...` (задачи, тесты, клубы…): экранов в приложении пока нет,
 ///   остаёмся во входящих;
 /// * абсолютный `https`-адрес открывается в браузере только если хост равен
@@ -46,6 +54,7 @@ NotificationTarget resolveNotificationLink(
     if (path == '/home/timetable' || path.startsWith('/home/timetable/')) {
       return const ScheduleTarget();
     }
+    if (path == '/home/support') return const SupportTarget();
     if (path == '/home' || path.startsWith('/home/')) {
       return const InboxTarget();
     }

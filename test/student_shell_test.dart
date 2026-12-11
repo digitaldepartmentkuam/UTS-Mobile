@@ -802,11 +802,19 @@ void main() {
       find.byKey(const Key('profile-language')).hitTestable(),
       findsNothing,
     );
+    expect(find.byKey(const Key('profile-support')), findsOneWidget);
     await _openProfileSection(tester, 'profile-section-settings');
-    expect(
-      find.byKey(const Key('profile-language')).hitTestable(),
-      findsOneWidget,
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('profile-language')),
+      300,
+      scrollable: find
+          .descendant(
+            of: find.byType(StudentProfileScreen),
+            matching: find.byType(Scrollable),
+          )
+          .first,
     );
+    expect(find.byKey(const Key('profile-language')), findsOneWidget);
   });
 
   testWidgets('changes language in profile and hides global settings button', (

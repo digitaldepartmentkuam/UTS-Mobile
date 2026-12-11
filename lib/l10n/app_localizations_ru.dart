@@ -3854,4 +3854,113 @@ class AppLocalizationsRu extends AppLocalizations {
   String teacherRatingScore(String criterion, int score) {
     return '$criterion, балл $score';
   }
+
+  @override
+  String get notificationCategorySupport => 'Служба поддержки';
+
+  @override
+  String get supportTitle => 'Служба поддержки';
+
+  @override
+  String get supportHubApplicantSubtitle =>
+      'Частые вопросы и чат с колл-центром';
+
+  @override
+  String get supportHubFaqTitle => 'Частые вопросы';
+
+  @override
+  String get supportHubFaqSubtitle => 'Ответы на популярные вопросы';
+
+  @override
+  String get supportHubChatTitle => 'Написать в поддержку';
+
+  @override
+  String get supportHubChatSubtitle => 'Ответит сотрудник колл-центра';
+
+  @override
+  String get supportHubChatSignIn =>
+      'Войдите в аккаунт, чтобы написать в поддержку';
+
+  @override
+  String get supportHubChatOff => 'Чат временно недоступен';
+
+  @override
+  String get supportHubCallTitle => 'Позвонить в колл-центр';
+
+  @override
+  String supportHubHours(String hours) {
+    return 'Часы работы: $hours';
+  }
+
+  @override
+  String get supportHubLoadFailed => 'Не удалось загрузить данные поддержки';
+
+  @override
+  String supportUnreadSemantics(int count) {
+    return 'Непрочитанных ответов: $count';
+  }
+
+  @override
+  String get supportChatEmpty =>
+      'Напишите нам — сотрудник ответит в рабочее время';
+
+  @override
+  String get supportChatHint => 'Сообщение…';
+
+  @override
+  String get supportChatSend => 'Отправить';
+
+  @override
+  String get supportChatSending => 'Отправляется…';
+
+  @override
+  String get supportChatFailed => 'Не отправлено';
+
+  @override
+  String get supportChatSupportLabel => 'Поддержка';
+
+  @override
+  String get supportChatAutoReply => 'Автоответ';
+
+  @override
+  String get supportChatClosedNote =>
+      'Обращение завершено. Новое сообщение начнёт новое обращение.';
+
+  @override
+  String get supportChatEnd => 'Завершить обращение';
+
+  @override
+  String get supportChatEndConfirm =>
+      'Завершить обращение? Вы сможете написать снова — начнётся новое.';
+
+  @override
+  String get supportChatEndYes => 'Завершить';
+
+  @override
+  String get supportCancel => 'Отмена';
+
+  @override
+  String get supportChatLoadFailed => 'Не удалось загрузить переписку';
+
+  @override
+  String get supportChatOffNote =>
+      'Чат поддержки сейчас выключен. Позвоните в колл-центр.';
+
+  @override
+  String get supportChatRateLimited =>
+      'Слишком часто. Подождите немного и повторите.';
+
+  @override
+  String get supportChatInvalidText =>
+      'Проверьте сообщение: оно пустое или слишком длинное.';
+
+  @override
+  String get supportChatSendError =>
+      'Сообщение не отправлено. Проверьте соединение и повторите.';
+
+  @override
+  String get supportChatSessionError => 'Войдите в аккаунт заново.';
+
+  @override
+  String get supportChatOlder => 'Показаны последние сообщения';
 }

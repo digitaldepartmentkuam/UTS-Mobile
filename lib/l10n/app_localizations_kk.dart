@@ -3815,4 +3815,112 @@ class AppLocalizationsKk extends AppLocalizations {
   String teacherRatingScore(String criterion, int score) {
     return '$criterion, $score балл';
   }
+
+  @override
+  String get notificationCategorySupport => 'Қолдау қызметі';
+
+  @override
+  String get supportTitle => 'Қолдау қызметі';
+
+  @override
+  String get supportHubApplicantSubtitle =>
+      'Жиі қойылатын сұрақтар және колл-орталықпен чат';
+
+  @override
+  String get supportHubFaqTitle => 'Жиі қойылатын сұрақтар';
+
+  @override
+  String get supportHubFaqSubtitle => 'Танымал сұрақтарға жауаптар';
+
+  @override
+  String get supportHubChatTitle => 'Қолдау қызметіне жазу';
+
+  @override
+  String get supportHubChatSubtitle => 'Колл-орталық қызметкері жауап береді';
+
+  @override
+  String get supportHubChatSignIn =>
+      'Қолдау қызметіне жазу үшін аккаунтқа кіріңіз';
+
+  @override
+  String get supportHubChatOff => 'Чат уақытша қолжетімсіз';
+
+  @override
+  String get supportHubCallTitle => 'Колл-орталыққа қоңырау шалу';
+
+  @override
+  String supportHubHours(String hours) {
+    return 'Жұмыс уақыты: $hours';
+  }
+
+  @override
+  String get supportHubLoadFailed => 'Қолдау деректерін жүктеу мүмкін болмады';
+
+  @override
+  String supportUnreadSemantics(int count) {
+    return 'Оқылмаған жауаптар: $count';
+  }
+
+  @override
+  String get supportChatEmpty =>
+      'Бізге жазыңыз — қызметкер жұмыс уақытында жауап береді';
+
+  @override
+  String get supportChatHint => 'Хабарлама…';
+
+  @override
+  String get supportChatSend => 'Жіберу';
+
+  @override
+  String get supportChatSending => 'Жіберілуде…';
+
+  @override
+  String get supportChatFailed => 'Жіберілмеді';
+
+  @override
+  String get supportChatSupportLabel => 'Қолдау';
+
+  @override
+  String get supportChatAutoReply => 'Автожауап';
+
+  @override
+  String get supportChatClosedNote =>
+      'Өтініш аяқталды. Жаңа хабарлама жаңа өтінішті бастайды.';
+
+  @override
+  String get supportChatEnd => 'Өтінішті аяқтау';
+
+  @override
+  String get supportChatEndConfirm =>
+      'Өтінішті аяқтайсыз ба? Қайта жаза аласыз — жаңасы басталады.';
+
+  @override
+  String get supportChatEndYes => 'Аяқтау';
+
+  @override
+  String get supportCancel => 'Бас тарту';
+
+  @override
+  String get supportChatLoadFailed => 'Хат алмасуды жүктеу мүмкін болмады';
+
+  @override
+  String get supportChatOffNote =>
+      'Қолдау чаты қазір өшірулі. Колл-орталыққа қоңырау шалыңыз.';
+
+  @override
+  String get supportChatRateLimited => 'Тым жиі. Аздап күтіп, қайталаңыз.';
+
+  @override
+  String get supportChatInvalidText =>
+      'Хабарламаны тексеріңіз: ол бос немесе тым ұзын.';
+
+  @override
+  String get supportChatSendError =>
+      'Хабарлама жіберілмеді. Байланысты тексеріп, қайталаңыз.';
+
+  @override
+  String get supportChatSessionError => 'Аккаунтқа қайта кіріңіз.';
+
+  @override
+  String get supportChatOlder => 'Соңғы хабарламалар көрсетілген';
 }

@@ -19,6 +19,7 @@ import 'package:flutter_application_1/shared/widgets/universal_app_bar.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:flutter_application_1/features/student/profile/presentation/mobile_sessions_screen.dart';
+import 'package:flutter_application_1/features/support/presentation/support_entry_button.dart';
 
 const _profileSegmentBorder = Color(0x18111111);
 
@@ -118,6 +119,10 @@ class StudentProfileScreen extends ConsumerWidget {
                 ],
               ),
             ),
+          ),
+          const Padding(
+            padding: EdgeInsets.only(top: 14),
+            child: StudentGlassCard(child: SupportProfileTile()),
           ),
           _Section(
             key: const Key('profile-section-personal'),

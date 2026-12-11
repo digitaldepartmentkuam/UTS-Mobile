@@ -17,6 +17,8 @@ import 'package:flutter_application_1/features/student/shell/presentation/studen
 import 'package:flutter_application_1/features/student/syllabus/presentation/curriculum_screen.dart';
 import 'package:flutter_application_1/features/student/syllabus/presentation/syllabus_screen.dart';
 import 'package:flutter_application_1/features/student/teacher_rating/presentation/teacher_rating_screen.dart';
+import 'package:flutter_application_1/features/support/application/support_providers.dart';
+import 'package:flutter_application_1/features/support/presentation/support_hub_screen.dart';
 import 'package:flutter_application_1/l10n/localization_extensions.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -226,6 +228,17 @@ class _StudentShellState extends ConsumerState<StudentShell> {
           return route.isFirst;
         });
         if (!alreadyOpen) module.push(notificationsRoute());
+      case SupportTarget():
+        if (module == null) return;
+        var alreadyOpen = false;
+        module.popUntil((route) {
+          if (route.settings.name == kSupportRouteName) {
+            alreadyOpen = true;
+            return true;
+          }
+          return route.isFirst;
+        });
+        if (!alreadyOpen) module.push(supportRoute());
       case ExternalTarget(:final uri):
         launchUrl(uri, mode: LaunchMode.externalApplication);
     }
@@ -283,7 +296,10 @@ class _StudentShellState extends ConsumerState<StudentShell> {
       }
     });
     ref.listen<PushMessage?>(incomingPushProvider, (previous, next) {
-      if (next != null) _showIncomingPush(next);
+      if (next == null) return;
+      // A reply from support may be what arrived: the badge on its button asks again.
+      ref.invalidate(supportStateProvider);
+      _showIncomingPush(next);
     });
     ref.listen<AuthState>(authStateProvider, (previous, next) {
       if (next.status == AuthStatus.unauthenticated ||

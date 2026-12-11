@@ -32,12 +32,18 @@ import 'package:flutter_application_1/features/student/schedule/domain/schedule_
 import 'package:flutter_application_1/features/student/profile/presentation/student_profile_screen.dart';
 import 'package:flutter_application_1/features/student/shell/presentation/floating_glass_dock.dart';
 import 'package:flutter_application_1/features/student/shell/presentation/student_shell.dart';
+import 'package:flutter_application_1/features/support/application/support_providers.dart';
+import 'package:flutter_application_1/features/support/presentation/support_hub_screen.dart';
 import 'package:flutter_application_1/l10n/app_localizations.dart';
 
 import 'support/notifications_fakes.dart';
+import 'support/support_fakes.dart';
 
 /// Order of the calls that matter for logout.
 final _events = <String>[];
+
+/// The support chat's server for the shell under test (replaced by every `_pumpShell`).
+var _support = FakeSupportRepository();
 
 class _Auth implements AuthRepository {
   int logoutCalls = 0;
@@ -180,8 +186,10 @@ Future<(ProviderContainer, _Auth, _OrderedRepo, FakePushGateway)> _pumpShell(
   WidgetTester tester, {
   FakePushGateway? gateway,
   _OrderedRepo? repo,
+  FakeSupportRepository? support,
 }) async {
   _events.clear();
+  _support = support ?? FakeSupportRepository();
   final auth = _Auth();
   final notifications = repo ?? _OrderedRepo(items: [sampleNotification('a')]);
   final push = gateway ?? FakePushGateway();
@@ -192,6 +200,7 @@ Future<(ProviderContainer, _Auth, _OrderedRepo, FakePushGateway)> _pumpShell(
       attendanceSummaryRepositoryProvider.overrideWithValue(_Summary()),
       profilePhotoRepositoryProvider.overrideWithValue(_Photo()),
       notificationsRepositoryProvider.overrideWithValue(notifications),
+      supportRepositoryProvider.overrideWithValue(_support),
       pushGatewayProvider.overrideWithValue(push),
       deviceIdentityProvider.overrideWithValue(FakeDeviceIdentity()),
       mobileDeviceInfoProvider.overrideWithValue(FakeDeviceInfo()),
@@ -303,6 +312,78 @@ void main() {
       expect(_tab(tester), 1);
     },
   );
+
+  testWidgets('the dashboard shows support next to the bell, with the unread replies', (
+    tester,
+  ) async {
+    await _pumpShell(
+      tester,
+      support: FakeSupportRepository(
+        conversation: supportConversation(unread: 2),
+      ),
+    );
+
+    expect(find.byKey(const Key('support-entry')), findsOneWidget);
+    expect(find.byKey(const Key('notification-bell')), findsOneWidget);
+    expect(find.text('2'), findsWidgets);
+
+    await tester.tap(find.byKey(const Key('support-entry')));
+    await tester.pumpAndSettle();
+    expect(find.byType(SupportHubScreen), findsOneWidget);
+    // The hub lives in the shell's navigator, so the dock stays.
+    expect(find.byKey(const Key('student-navigation-bar')), findsOneWidget);
+  });
+
+  testWidgets('tapping a push from support opens the support screen, and only once', (
+    tester,
+  ) async {
+    final (_, _, _, gateway) = await _pumpShell(tester);
+
+    gateway.opened.add(
+      const PushMessage(title: 'T', body: 'B', link: '/home/support'),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(SupportHubScreen), findsOneWidget);
+
+    gateway.opened.add(
+      const PushMessage(title: 'T', body: 'B', link: '/home/support'),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(SupportHubScreen), findsOneWidget);
+
+    Navigator.of(tester.element(find.byType(SupportHubScreen))).pop();
+    await tester.pumpAndSettle();
+    expect(find.byType(SupportHubScreen), findsNothing);
+    expect(find.byKey(const Key('student-navigation-bar')), findsOneWidget);
+  });
+
+  testWidgets('the desk\'s own web page in a link opens the inbox, not the chat', (
+    tester,
+  ) async {
+    final (_, _, _, gateway) = await _pumpShell(tester);
+
+    gateway.opened.add(
+      const PushMessage(title: 'T', body: 'B', link: '/home/support/desk?c=abc'),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(NotificationsScreen), findsOneWidget);
+    expect(find.byType(SupportHubScreen), findsNothing);
+  });
+
+  testWidgets('a push while the app is open makes the support badge ask again', (
+    tester,
+  ) async {
+    final (_, _, _, gateway) = await _pumpShell(tester);
+    final before = _support.stateCalls;
+
+    gateway.foreground.add(
+      const PushMessage(title: 'Support', body: 'Reply', link: '/home/support'),
+    );
+    await tester.pumpAndSettle();
+
+    expect(_support.stateCalls, greaterThan(before));
+  });
 
   testWidgets(
     'tapping a push without a screen opens the inbox, and only once',

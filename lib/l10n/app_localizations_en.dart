@@ -3848,4 +3848,110 @@ class AppLocalizationsEn extends AppLocalizations {
   String teacherRatingScore(String criterion, int score) {
     return '$criterion, score $score';
   }
+
+  @override
+  String get notificationCategorySupport => 'Support';
+
+  @override
+  String get supportTitle => 'Support';
+
+  @override
+  String get supportHubApplicantSubtitle => 'FAQ and chat with the call center';
+
+  @override
+  String get supportHubFaqTitle => 'Frequently asked questions';
+
+  @override
+  String get supportHubFaqSubtitle => 'Answers to common questions';
+
+  @override
+  String get supportHubChatTitle => 'Message support';
+
+  @override
+  String get supportHubChatSubtitle => 'A call center agent will reply';
+
+  @override
+  String get supportHubChatSignIn => 'Sign in to message support';
+
+  @override
+  String get supportHubChatOff => 'The chat is temporarily unavailable';
+
+  @override
+  String get supportHubCallTitle => 'Call the call center';
+
+  @override
+  String supportHubHours(String hours) {
+    return 'Working hours: $hours';
+  }
+
+  @override
+  String get supportHubLoadFailed => 'Could not load support information';
+
+  @override
+  String supportUnreadSemantics(int count) {
+    return 'Unread replies: $count';
+  }
+
+  @override
+  String get supportChatEmpty =>
+      'Write to us — an agent will reply during working hours';
+
+  @override
+  String get supportChatHint => 'Message…';
+
+  @override
+  String get supportChatSend => 'Send';
+
+  @override
+  String get supportChatSending => 'Sending…';
+
+  @override
+  String get supportChatFailed => 'Not sent';
+
+  @override
+  String get supportChatSupportLabel => 'Support';
+
+  @override
+  String get supportChatAutoReply => 'Auto-reply';
+
+  @override
+  String get supportChatClosedNote =>
+      'This conversation has ended. A new message starts a new one.';
+
+  @override
+  String get supportChatEnd => 'End conversation';
+
+  @override
+  String get supportChatEndConfirm =>
+      'End this conversation? You can write again — a new one will start.';
+
+  @override
+  String get supportChatEndYes => 'End';
+
+  @override
+  String get supportCancel => 'Cancel';
+
+  @override
+  String get supportChatLoadFailed => 'Could not load the conversation';
+
+  @override
+  String get supportChatOffNote =>
+      'The support chat is off right now. Please call the call center.';
+
+  @override
+  String get supportChatRateLimited => 'Too fast. Wait a moment and try again.';
+
+  @override
+  String get supportChatInvalidText =>
+      'Check the message: it is empty or too long.';
+
+  @override
+  String get supportChatSendError =>
+      'The message was not sent. Check your connection and try again.';
+
+  @override
+  String get supportChatSessionError => 'Please sign in again.';
+
+  @override
+  String get supportChatOlder => 'Showing the latest messages';
 }

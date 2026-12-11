@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_application_1/core/constants/app_colors.dart';
 import 'package:flutter_application_1/features/auth/application/auth_controller.dart';
 import 'package:flutter_application_1/features/notifications/presentation/notification_bell.dart';
+import 'package:flutter_application_1/features/support/presentation/support_entry_button.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Shared page header. Student actions follow the confirmed session, not the route.
@@ -13,6 +14,7 @@ class UniversalAppBar extends ConsumerWidget implements PreferredSizeWidget {
     this.actions = const [],
     this.toolbarHeight = kToolbarHeight,
     this.showNotifications = true,
+    this.showSupport = true,
   });
 
   final Widget title;
@@ -21,6 +23,9 @@ class UniversalAppBar extends ConsumerWidget implements PreferredSizeWidget {
   final double toolbarHeight;
   final bool showNotifications;
 
+  /// The headset button next to the bell; the support screens turn it off.
+  final bool showSupport;
+
   @override
   Size get preferredSize => Size.fromHeight(toolbarHeight);
 
@@ -28,7 +33,8 @@ class UniversalAppBar extends ConsumerWidget implements PreferredSizeWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final auth = showNotifications ? ref.watch(authStateProvider) : null;
     final isStudent =
-        auth?.status == AuthStatus.authenticated && auth?.user?.isStudent == true;
+        auth?.status == AuthStatus.authenticated &&
+        auth?.user?.isStudent == true;
     final locale = Localizations.localeOf(context).languageCode;
     final backLabel = switch (locale) {
       'kk' => 'Артқа',
@@ -87,9 +93,15 @@ class UniversalAppBar extends ConsumerWidget implements PreferredSizeWidget {
       actions: [
         ...actions,
         if (isStudent)
-          const Padding(
-            padding: EdgeInsetsDirectional.only(end: 8),
-            child: NotificationBell(),
+          Padding(
+            padding: const EdgeInsetsDirectional.only(end: 8),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (showSupport) const SupportEntryButton(),
+                const NotificationBell(),
+              ],
+            ),
           )
         else if (actions.isEmpty)
           const SizedBox(width: 56),
