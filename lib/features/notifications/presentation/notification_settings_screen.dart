@@ -277,7 +277,7 @@ class _DeviceSwitchState extends ConsumerState<_DeviceSwitch>
     try {
       final delivered = await ref
           .read(notificationsRepositoryProvider)
-          .sendTestPush(lang: ref.read(notificationsLangProvider));
+          .sendTestPush();
       message = delivered
           ? l10n.notificationSettingsTestSent
           : l10n.notificationSettingsTestFailed;

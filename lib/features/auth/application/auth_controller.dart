@@ -600,6 +600,15 @@ class AuthController extends Notifier<AuthState> {
         await ref.read(pushControllerProvider.notifier).prepareForLogout();
         await repository.logout();
       } else {
+        // The session is already gone (expired / revoked elsewhere): the server cannot be told, but this
+        // phone can stop receiving this account's pushes by dropping its own token. Best effort, in the
+        // background: it must never delay ending the session.
+        unawaited(
+          ref
+              .read(pushControllerProvider.notifier)
+              .discardLocalToken()
+              .catchError((_) {}),
+        );
         await repository.clearLocalSession();
       }
     } catch (_) {
