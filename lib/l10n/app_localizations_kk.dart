@@ -3629,4 +3629,8 @@ class AppLocalizationsKk extends AppLocalizations {
   @override
   String get updateOpenStoreFailed =>
       'Дүкенді ашу мүмкін болмады. Қолданбалар дүкенін ашып, UTS Mobile-ды сол жерде жаңартыңыз.';
+
+  @override
+  String get webFeatureUnavailable =>
+      'Бұл функция тек мобильді қосымшада қолжетімді.';
 }

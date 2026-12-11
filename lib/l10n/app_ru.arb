@@ -1207,5 +1207,6 @@
   "updateAvailableMessage": "Доступна новая версия UTS Mobile. Обновите приложение, чтобы получить последние улучшения.",
   "updateAction": "Обновить",
   "updateLater": "Позже",
-  "updateOpenStoreFailed": "Не удалось открыть магазин. Откройте магазин приложений и обновите UTS Mobile там."
+  "updateOpenStoreFailed": "Не удалось открыть магазин. Откройте магазин приложений и обновите UTS Mobile там.",
+  "webFeatureUnavailable": "Эта функция доступна только в мобильном приложении."
 }

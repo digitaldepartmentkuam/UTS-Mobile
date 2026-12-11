@@ -4,6 +4,7 @@ import 'package:flutter_application_1/shared/widgets/student_glass_card.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_application_1/core/constants/app_colors.dart';
+import 'package:flutter_application_1/core/platform/web_support.dart';
 import 'package:flutter_application_1/features/student/schedule/domain/schedule_models.dart';
 import 'package:flutter_application_1/features/student/schedule/domain/schedule_references.dart';
 import 'package:flutter_application_1/features/student/attendance/presentation/attendance_qr_scanner.dart';
@@ -189,7 +190,10 @@ class LessonTile extends ConsumerWidget {
             ),
         ],
       ),
-      trailing: IconButton(
+      // Check-in needs the phone's location and a registered device: not available in a browser.
+      trailing: isWebApp
+          ? null
+          : IconButton(
         key: Key('lesson-qr-${session.idEnc}'),
         onPressed: scanQr,
         tooltip: l10n.attendanceScanQr,

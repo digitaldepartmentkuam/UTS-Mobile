@@ -84,3 +84,4 @@ class _StudentDockIconPainter extends CustomPainter {
       color != oldDelegate.color ||
       stroke != oldDelegate.stroke;
 }
+

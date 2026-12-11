@@ -3664,4 +3664,8 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get updateOpenStoreFailed =>
       'Не удалось открыть магазин. Откройте магазин приложений и обновите UTS Mobile там.';
+
+  @override
+  String get webFeatureUnavailable =>
+      'Эта функция доступна только в мобильном приложении.';
 }

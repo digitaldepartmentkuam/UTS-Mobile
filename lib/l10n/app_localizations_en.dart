@@ -3660,4 +3660,8 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get updateOpenStoreFailed =>
       'Could not open the store. Open the app store and update UTS Mobile there.';
+
+  @override
+  String get webFeatureUnavailable =>
+      'This feature is available only in the mobile app.';
 }

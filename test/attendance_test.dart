@@ -5,6 +5,7 @@ import 'package:flutter_application_1/features/student/schedule/domain/schedule_
 import 'package:flutter_application_1/features/student/attendance/application/attendance_action_controller.dart';
 
 import 'dart:async';
+import 'package:flutter_application_1/core/platform/web_support.dart';
 import 'helpers/attendance_device.dart';
 
 import 'package:flutter/material.dart';
@@ -429,5 +430,34 @@ void main() {
     await lease.close();
     expect(stops, 1);
     expect(disposes, 1);
+  });
+
+  testWidgets('web build shows a notice instead of the PIN check-in', (
+    tester,
+  ) async {
+    debugSetWebApp(true);
+    addTearDown(() => debugSetWebApp(null));
+    final container = ProviderContainer(
+      overrides: [
+        attendanceCheckinRepositoryProvider.overrideWithValue(
+          _PendingAttendanceRepo(),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(body: AttendancePanel(sessionId: 'session')),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('attendance-web-unavailable')), findsOneWidget);
+    expect(find.byKey(const Key('attendance-pin-field')), findsNothing);
+    expect(find.byKey(const Key('attendance-pin-submit')), findsNothing);
   });
 }

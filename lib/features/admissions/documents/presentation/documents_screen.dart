@@ -9,6 +9,7 @@ import '../data/document_template_store.dart';
 
 import 'package:share_plus/share_plus.dart';
 
+import '../../../../core/platform/web_support.dart';
 import '../../../../core/providers/api_providers.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -67,6 +68,13 @@ class _DocumentsScreenState extends ConsumerState<DocumentsScreen> {
   String errorText(Object error) => applicantServerError(context);
 
   Future<void> download(PublicDocument document) async {
+    // Templates are saved as local files and opened in a native viewer: mobile only.
+    if (isWebApp) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppLocalizations.of(context)!.webFeatureUnavailable)),
+      );
+      return;
+    }
     if (_downloading.contains(document.id) || waiting(_failures[document.id])) {
       return;
     }

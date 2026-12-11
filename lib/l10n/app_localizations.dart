@@ -6681,6 +6681,12 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Не удалось открыть магазин. Откройте магазин приложений и обновите UTS Mobile там.'**
   String get updateOpenStoreFailed;
+
+  /// No description provided for @webFeatureUnavailable.
+  ///
+  /// In ru, this message translates to:
+  /// **'Эта функция доступна только в мобильном приложении.'**
+  String get webFeatureUnavailable;
 }
 
 class _AppLocalizationsDelegate
