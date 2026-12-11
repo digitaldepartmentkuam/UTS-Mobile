@@ -2423,14 +2423,18 @@ class AppLocalizationsRu extends AppLocalizations {
       'Составьте краткий план темы и запишите три главных вывода. Подготовьте один пример для обсуждения на занятии.';
 
   @override
-  String get studentUiCurriculum => 'Учебный план';
+  String get studentUiCurriculum => 'Индивидуальный учебный план';
+
+  @override
+  String get studentUiCurriculumShort => 'ИУП';
 
   @override
   String get studentUiCurriculumLoadFailed =>
-      'Не удалось загрузить учебный план';
+      'Не удалось загрузить индивидуальный учебный план';
 
   @override
-  String get studentUiCurriculumEmpty => 'В учебном плане нет дисциплин';
+  String get studentUiCurriculumEmpty =>
+      'В индивидуальном учебном плане нет дисциплин';
 
   @override
   String get studentUiSemesterEmpty => 'В этом семестре нет дисциплин';
@@ -2447,6 +2451,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get studentUiChooseSyllabus => 'Выберите силлабус';
+
+  @override
+  String get studentUiOpenCurriculumSyllabus => 'Открыть силлабус';
 
   @override
   String get studentUiNavigation => 'Основная навигация';

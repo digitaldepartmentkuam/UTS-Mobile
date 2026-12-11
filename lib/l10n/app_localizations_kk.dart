@@ -2423,14 +2423,17 @@ class AppLocalizationsKk extends AppLocalizations {
       'Тақырыптың қысқаша жоспарын құрып, негізгі үш қорытындыны жазыңыз. Сабақта талқылау үшін бір мысал дайындаңыз.';
 
   @override
-  String get studentUiCurriculum => 'Оқу жоспары';
+  String get studentUiCurriculum => 'Жеке оқу жоспары';
+
+  @override
+  String get studentUiCurriculumShort => 'ЖОЖ';
 
   @override
   String get studentUiCurriculumLoadFailed =>
-      'Оқу жоспарын жүктеу мүмкін болмады';
+      'Жеке оқу жоспарын жүктеу мүмкін болмады';
 
   @override
-  String get studentUiCurriculumEmpty => 'Оқу жоспарында пәндер жоқ';
+  String get studentUiCurriculumEmpty => 'Жеке оқу жоспарында пәндер жоқ';
 
   @override
   String get studentUiSemesterEmpty => 'Бұл семестрде пәндер жоқ';
@@ -2447,6 +2450,9 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get studentUiChooseSyllabus => 'Силлабусты таңдаңыз';
+
+  @override
+  String get studentUiOpenCurriculumSyllabus => 'Силлабусты ашу';
 
   @override
   String get studentUiNavigation => 'Негізгі навигация';

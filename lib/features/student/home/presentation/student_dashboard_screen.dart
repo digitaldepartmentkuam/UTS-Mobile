@@ -231,7 +231,7 @@ class _StudentDashboardScreenState extends ConsumerState<StudentDashboardScreen>
                             widget.openSyllabus,
                           ),
                           DashboardModule(
-                            l10n.studentUiCurriculum,
+                            l10n.studentUiCurriculumShort,
                             Icons.account_tree_outlined,
                             widget.openCurriculum,
                           ),

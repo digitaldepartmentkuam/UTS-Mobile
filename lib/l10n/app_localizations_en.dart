@@ -2431,13 +2431,18 @@ class AppLocalizationsEn extends AppLocalizations {
       'Outline the topic and write down three main conclusions. Prepare one example for discussion in class.';
 
   @override
-  String get studentUiCurriculum => 'Curriculum';
+  String get studentUiCurriculum => 'Individual Study Plan';
 
   @override
-  String get studentUiCurriculumLoadFailed => 'Could not load the curriculum';
+  String get studentUiCurriculumShort => 'ISP';
 
   @override
-  String get studentUiCurriculumEmpty => 'No subjects in the curriculum';
+  String get studentUiCurriculumLoadFailed =>
+      'Could not load the individual study plan';
+
+  @override
+  String get studentUiCurriculumEmpty =>
+      'No subjects in the individual study plan';
 
   @override
   String get studentUiSemesterEmpty => 'No subjects in this semester';
@@ -2454,6 +2459,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get studentUiChooseSyllabus => 'Select a syllabus';
+
+  @override
+  String get studentUiOpenCurriculumSyllabus => 'Open syllabus';
 
   @override
   String get studentUiNavigation => 'Main navigation';

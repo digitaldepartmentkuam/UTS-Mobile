@@ -4567,19 +4567,25 @@ abstract class AppLocalizations {
   /// No description provided for @studentUiCurriculum.
   ///
   /// In ru, this message translates to:
-  /// **'Учебный план'**
+  /// **'Индивидуальный учебный план'**
   String get studentUiCurriculum;
+
+  /// No description provided for @studentUiCurriculumShort.
+  ///
+  /// In ru, this message translates to:
+  /// **'ИУП'**
+  String get studentUiCurriculumShort;
 
   /// No description provided for @studentUiCurriculumLoadFailed.
   ///
   /// In ru, this message translates to:
-  /// **'Не удалось загрузить учебный план'**
+  /// **'Не удалось загрузить индивидуальный учебный план'**
   String get studentUiCurriculumLoadFailed;
 
   /// No description provided for @studentUiCurriculumEmpty.
   ///
   /// In ru, this message translates to:
-  /// **'В учебном плане нет дисциплин'**
+  /// **'В индивидуальном учебном плане нет дисциплин'**
   String get studentUiCurriculumEmpty;
 
   /// No description provided for @studentUiSemesterEmpty.
@@ -4611,6 +4617,12 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Выберите силлабус'**
   String get studentUiChooseSyllabus;
+
+  /// No description provided for @studentUiOpenCurriculumSyllabus.
+  ///
+  /// In ru, this message translates to:
+  /// **'Открыть силлабус'**
+  String get studentUiOpenCurriculumSyllabus;
 
   /// No description provided for @studentUiNavigation.
   ///
