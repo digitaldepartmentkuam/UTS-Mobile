@@ -79,7 +79,8 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegates.
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -87,7 +88,9 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        ...GlobalMaterialLocalizations.delegates,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -108,6 +111,108 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Занятие ещё не началось'**
   String get attendanceLessonNotStarted;
+
+  /// No description provided for @attendanceCheckinTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отметка посещаемости'**
+  String get attendanceCheckinTitle;
+
+  /// No description provided for @attendanceEnterPin.
+  ///
+  /// In ru, this message translates to:
+  /// **'Введите PIN-код'**
+  String get attendanceEnterPin;
+
+  /// No description provided for @attendanceCheckedIn.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вы отметились!'**
+  String get attendanceCheckedIn;
+
+  /// No description provided for @attendanceDone.
+  ///
+  /// In ru, this message translates to:
+  /// **'Готово'**
+  String get attendanceDone;
+
+  /// No description provided for @attendanceVerifiedStatus.
+  ///
+  /// In ru, this message translates to:
+  /// **'Текущий статус посещения'**
+  String get attendanceVerifiedStatus;
+
+  /// No description provided for @attendanceVerifying.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверяем посещение…'**
+  String get attendanceVerifying;
+
+  /// No description provided for @attendanceUnconfirmed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось подтвердить отметку'**
+  String get attendanceUnconfirmed;
+
+  /// No description provided for @attendanceUnconfirmedBody.
+  ///
+  /// In ru, this message translates to:
+  /// **'Результат пока неизвестен. Проверьте статус посещения.'**
+  String get attendanceUnconfirmedBody;
+
+  /// No description provided for @attendanceAuthorizationRefreshed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сессия обновлена. Повторите отметку.'**
+  String get attendanceAuthorizationRefreshed;
+
+  /// No description provided for @attendanceStatusCheckFailed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось загрузить статус. Проверьте ещё раз.'**
+  String get attendanceStatusCheckFailed;
+
+  /// No description provided for @attendanceRetryAfterCheck.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сервер пока не показывает отметку. Можно повторить попытку вручную.'**
+  String get attendanceRetryAfterCheck;
+
+  /// No description provided for @attendanceCheckStatus.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверить статус'**
+  String get attendanceCheckStatus;
+
+  /// No description provided for @attendanceCheckinFailed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отметку не удалось отправить'**
+  String get attendanceCheckinFailed;
+
+  /// No description provided for @attendanceScanAgain.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отсканировать другой QR-код'**
+  String get attendanceScanAgain;
+
+  /// No description provided for @attendancePreviousStatus.
+  ///
+  /// In ru, this message translates to:
+  /// **'Предыдущий статус: {status}'**
+  String attendancePreviousStatus(String status);
+
+  /// No description provided for @attendanceLastKnown.
+  ///
+  /// In ru, this message translates to:
+  /// **'Последний известный статус: {status}'**
+  String attendanceLastKnown(String status);
+
+  /// No description provided for @attendanceCardNotUpdated.
+  ///
+  /// In ru, this message translates to:
+  /// **'{status} · не обновлено'**
+  String attendanceCardNotUpdated(String status);
 
   /// No description provided for @studentAllLessons.
   ///
@@ -340,7 +445,7 @@ abstract class AppLocalizations {
   /// No description provided for @attendanceLocationRequesting.
   ///
   /// In ru, this message translates to:
-  /// **'Посещение отмечено. Запрашивается местоположение…'**
+  /// **'Запрашивается местоположение…'**
   String get attendanceLocationRequesting;
 
   /// No description provided for @attendanceLocationSaved.
@@ -352,7 +457,7 @@ abstract class AppLocalizations {
   /// No description provided for @attendanceLocationNotSaved.
   ///
   /// In ru, this message translates to:
-  /// **'Посещение отмечено. Местоположение не сохранено; повторная отметка не требуется.'**
+  /// **'Местоположение не сохранено. Повторная отметка не требуется.'**
   String get attendanceLocationNotSaved;
 
   /// No description provided for @lockTitle.

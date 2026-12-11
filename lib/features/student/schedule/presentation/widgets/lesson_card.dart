@@ -12,8 +12,21 @@ import 'package:flutter_application_1/l10n/localized_formatters.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../attendance/domain/attendance_models.dart';
+import '../../../attendance/presentation/attendance_checkin_result.dart';
 import '../../../attendance/presentation/attendance_labels.dart';
-import '../../../attendance/presentation/attendance_qr_feedback.dart';
+
+enum LessonCardMode { dashboard, schedule }
+
+bool _hasConfirmedLessonCheckin(ConfirmedAttendance? attendance) =>
+    (attendance?.status == AttendanceCheckinStatus.present ||
+    attendance?.status == AttendanceCheckinStatus.late);
+
+Color _lessonAccent(BuildContext context) {
+  final theme = Theme.of(context);
+  return theme.brightness == Brightness.dark
+      ? Color.lerp(AppColors.primary, theme.colorScheme.onSurface, .60)!
+      : AppColors.primary;
+}
 
 class LessonCard extends StatelessWidget {
   const LessonCard({
@@ -21,14 +34,23 @@ class LessonCard extends StatelessWidget {
     required this.session,
     required this.references,
     required this.onTap,
+    this.mode = LessonCardMode.dashboard,
   });
 
   final TimetableSession session;
   final AsyncValue<ScheduleReferences> references;
   final VoidCallback onTap;
+  final LessonCardMode mode;
 
   @override
   Widget build(BuildContext context) {
+    final tile = LessonTile(
+      session: session,
+      references: references,
+      onTap: onTap,
+      mode: mode,
+    );
+    if (mode == LessonCardMode.schedule) return tile;
     final theme = Theme.of(context);
     final dark = theme.brightness == Brightness.dark;
     return Padding(
@@ -38,11 +60,7 @@ class LessonCard extends StatelessWidget {
             ? theme.colorScheme.surfaceContainerHigh.withValues(alpha: .94)
             : null,
         borderColor: dark ? theme.colorScheme.outlineVariant : null,
-        child: LessonTile._upcoming(
-          session: session,
-          references: references,
-          onTap: onTap,
-        ),
+        child: tile,
       ),
     );
   }
@@ -88,29 +106,25 @@ class LessonRows extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListTileTheme.merge(
-      dense: true,
-      minVerticalPadding: 6,
-      horizontalTitleGap: 12,
-      child: Column(
-        children: [
-          for (var i = 0; i < sessions.length; i++) ...[
-            if (i > 0)
-              const Divider(
-                height: 1,
-                indent: 54,
-                endIndent: 16,
-                color: AppColors.divider,
-              ),
-            LessonTile(
-              session: sessions[i],
-              references: references,
-              onTap: () => onLessonTap(sessions[i]),
+    return Column(
+      children: [
+        for (var i = 0; i < sessions.length; i++) ...[
+          if (i > 0)
+            const Divider(
+              height: 1,
+              indent: 54,
+              endIndent: 16,
+              color: AppColors.divider,
             ),
-          ],
-          const SizedBox(height: 6),
+          LessonCard(
+            mode: LessonCardMode.schedule,
+            session: sessions[i],
+            references: references,
+            onTap: () => onLessonTap(sessions[i]),
+          ),
         ],
-      ),
+        const SizedBox(height: 6),
+      ],
     );
   }
 }
@@ -121,139 +135,105 @@ class LessonTile extends ConsumerWidget {
     required this.session,
     required this.references,
     required this.onTap,
-  }) : _upcomingLayout = false;
-
-  const LessonTile._upcoming({
-    required this.session,
-    required this.references,
-    required this.onTap,
-  }) : _upcomingLayout = true;
+    this.mode = LessonCardMode.dashboard,
+  });
 
   final TimetableSession session;
   final AsyncValue<ScheduleReferences> references;
   final VoidCallback onTap;
-  final bool _upcomingLayout;
+  final LessonCardMode mode;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final cancelled = session.state == TimetableSessionState.cancelled;
     final moved = session.state == TimetableSessionState.moved;
-    final l10n = context.l10n;
-    final checkin = ref.watch(attendanceActionProvider)[session.idEnc]?.value;
+    final showAttendance = mode == LessonCardMode.dashboard;
+    final attendance = showAttendance
+        ? ref.watch(
+            confirmedAttendanceProvider.select((map) => map[session.idEnc]),
+          )
+        : null;
+    final checkedIn = _hasConfirmedLessonCheckin(attendance);
+    final visible = attendance?.status == AttendanceCheckinStatus.unknown
+        ? null
+        : attendance;
     final subject = ScheduleReferenceLabels.subject(
       context,
       session,
       references,
     );
-    final start = _upcomingLayout
-        ? formatClockTime(session.slot.startTime)
-        : localizedTime(context, session.slot.startTime);
-    final end = _upcomingLayout
-        ? formatClockTime(session.slot.endTime)
-        : localizedTime(context, session.slot.endTime);
-
-    Future<void> scanQr() async {
-      final controller = ref.read(attendanceActionProvider.notifier);
-      CheckinResult? accepted;
-      await Navigator.of(context, rootNavigator: true).push<void>(
-        MaterialPageRoute(
-          builder: (_) => AttendanceQrScanner(
-            sessionId: session.idEnc,
-            onToken: (token) async {
-              accepted = await controller.submitQr(session.idEnc, token);
-              if (accepted == null && context.mounted) {
-                final error = ref
-                    .read(attendanceActionProvider)[session.idEnc]
-                    ?.error;
-                showAttendanceQrError(context, error);
-              }
-              return accepted != null;
-            },
-          ),
-        ),
-      );
-      if (!context.mounted || accepted == null) return;
-      await showAttendanceQrSuccess(
-        context,
-        controller,
-        session.idEnc,
-        accepted!,
-      );
-    }
+    final start = formatClockTime(session.slot.startTime);
+    final end = formatClockTime(session.slot.endTime);
 
     final theme = Theme.of(context);
-    final accent = theme.brightness == Brightness.dark
-        ? Color.lerp(AppColors.primary, theme.colorScheme.onSurface, .60)!
-        : AppColors.primary;
+    final l10n = context.l10n;
+    final accent = _lessonAccent(context);
     final statuses = [
-      if (cancelled || moved) ...[
+      if (showAttendance && (cancelled || moved)) ...[
         const SizedBox(height: 4),
-        _StatusBadge(cancelled: cancelled),
+        LessonScheduleStatusBadge(cancelled: cancelled),
       ],
-      if (checkin != null)
+      if (visible != null) ...[
+        const SizedBox(height: 4),
         Text(
-          attendanceVerdictText(checkin.verdict, l10n),
-          style: TextStyle(
-            color: _upcomingLayout ? accent : AppColors.primary,
+          visible.stale
+              ? l10n.attendanceCardNotUpdated(
+                  attendanceStatusText(visible.status, l10n),
+                )
+              : attendanceStatusText(visible.status, l10n),
+          maxLines: visible.stale ? 2 : 1,
+          overflow: TextOverflow.ellipsis,
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: attendanceStatusColor(
+              context,
+              visible.status,
+              stale: visible.stale,
+            ),
             fontWeight: FontWeight.w600,
           ),
         ),
+      ],
     ];
 
-    if (_upcomingLayout) {
-      return _UpcomingLessonRow(
-        sessionId: session.idEnc,
-        subject: subject,
-        cancelled: cancelled,
-        start: start,
-        end: end,
-        location: ScheduleReferenceLabels.location(
-          context,
-          session,
-          references,
-        ),
-        accent: accent,
-        statuses: statuses,
-        onTap: onTap,
-        onScan: scanQr,
-      );
-    }
-
-    final room = ScheduleReferenceLabels.room(context, session, references);
-    return ListTile(
-      key: Key('lesson-card-${session.idEnc}'),
-      leading: const Icon(Icons.schedule_outlined),
-      title: Text(
-        subject,
-        maxLines: 2,
-        overflow: TextOverflow.ellipsis,
-        style: TextStyle(
-          decoration: cancelled ? TextDecoration.lineThrough : null,
-        ),
-      ),
-      subtitle: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            '$room · $start–$end',
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-          ...statuses,
-        ],
-      ),
-      trailing: _LessonQrButton(
-        sessionId: session.idEnc,
-        accent: accent,
-        onPressed: scanQr,
-      ),
+    return _LessonRow(
+      sessionId: session.idEnc,
+      subject: subject,
+      cancelled: showAttendance && cancelled,
+      start: start,
+      end: end,
+      location: ScheduleReferenceLabels.location(context, session, references),
+      accent: accent,
+      statuses: statuses,
       onTap: onTap,
+      trailing: switch (mode) {
+        LessonCardMode.schedule => ExcludeSemantics(
+          child: Icon(
+            Icons.chevron_right,
+            size: 18,
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+        ),
+        LessonCardMode.dashboard =>
+          checkedIn && visible != null
+              ? ExcludeSemantics(
+                  child: Icon(
+                    attendanceStatusIcon(visible.status),
+                    color: attendanceStatusColor(
+                      context,
+                      visible.status,
+                      stale: visible.stale,
+                    ),
+                    size: 25,
+                  ),
+                )
+              : _LessonQrButton(session: session, references: references),
+      },
     );
   }
 }
 
-class _UpcomingLessonRow extends StatelessWidget {
-  const _UpcomingLessonRow({
+class _LessonRow extends StatelessWidget {
+  const _LessonRow({
     required this.sessionId,
     required this.subject,
     required this.cancelled,
@@ -263,7 +243,7 @@ class _UpcomingLessonRow extends StatelessWidget {
     required this.accent,
     required this.statuses,
     required this.onTap,
-    required this.onScan,
+    required this.trailing,
   });
 
   final String sessionId;
@@ -275,7 +255,7 @@ class _UpcomingLessonRow extends StatelessWidget {
   final Color accent;
   final List<Widget> statuses;
   final VoidCallback onTap;
-  final VoidCallback onScan;
+  final Widget trailing;
 
   @override
   Widget build(BuildContext context) {
@@ -332,7 +312,7 @@ class _UpcomingLessonRow extends StatelessWidget {
                   children: [
                     Text(
                       subject,
-                      maxLines: 3,
+                      maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.titleSmall?.copyWith(
                         color: dark
@@ -369,13 +349,7 @@ class _UpcomingLessonRow extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              Align(
-                child: _LessonQrButton(
-                  sessionId: sessionId,
-                  accent: accent,
-                  onPressed: onScan,
-                ),
-              ),
+              SizedBox(width: 48, child: Center(child: trailing)),
             ],
           ),
         ),
@@ -385,38 +359,50 @@ class _UpcomingLessonRow extends StatelessWidget {
 }
 
 class _LessonQrButton extends StatelessWidget {
-  const _LessonQrButton({
-    required this.sessionId,
-    required this.accent,
-    required this.onPressed,
-  });
+  const _LessonQrButton({required this.session, required this.references});
 
-  final String sessionId;
-  final Color accent;
-  final VoidCallback onPressed;
+  final TimetableSession session;
+  final AsyncValue<ScheduleReferences> references;
+
+  Future<void> _scan(BuildContext context) async {
+    final lesson = ScheduleReferenceLabels.checkinLesson(
+      context,
+      session,
+      references,
+    );
+    await Navigator.of(context, rootNavigator: true).push<void>(
+      MaterialPageRoute(
+        builder: (_) =>
+            AttendanceQrScanner(sessionId: session.idEnc, lesson: lesson),
+      ),
+    );
+  }
 
   @override
-  Widget build(BuildContext context) => IconButton(
-    key: Key('lesson-qr-$sessionId'),
-    onPressed: onPressed,
-    tooltip: context.l10n.attendanceScanQr,
-    visualDensity: VisualDensity.standard,
-    constraints: const BoxConstraints.tightFor(width: 48, height: 48),
-    padding: EdgeInsets.zero,
-    iconSize: 25,
-    color: accent,
-    style: IconButton.styleFrom(
-      backgroundColor: Colors.transparent,
-      elevation: 0,
-      side: BorderSide.none,
-      overlayColor: accent,
-    ),
-    icon: const Icon(Icons.qr_code_2),
-  );
+  Widget build(BuildContext context) {
+    final accent = _lessonAccent(context);
+    return IconButton(
+      key: Key('lesson-qr-${session.idEnc}'),
+      onPressed: () => _scan(context),
+      tooltip: context.l10n.attendanceScanQr,
+      visualDensity: VisualDensity.standard,
+      constraints: const BoxConstraints.tightFor(width: 48, height: 48),
+      padding: EdgeInsets.zero,
+      iconSize: 25,
+      color: accent,
+      style: IconButton.styleFrom(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        side: BorderSide.none,
+        overlayColor: accent,
+      ),
+      icon: const Icon(Icons.qr_code_2),
+    );
+  }
 }
 
-class _StatusBadge extends StatelessWidget {
-  const _StatusBadge({required this.cancelled});
+class LessonScheduleStatusBadge extends StatelessWidget {
+  const LessonScheduleStatusBadge({super.key, required this.cancelled});
 
   final bool cancelled;
 
@@ -446,6 +432,31 @@ class _StatusBadge extends StatelessWidget {
 }
 
 class ScheduleReferenceLabels {
+  static AttendanceLessonInfo checkinLesson(
+    BuildContext context,
+    TimetableSession session,
+    AsyncValue<ScheduleReferences> references,
+  ) {
+    final date = localizedDate(context, session.date.toIso8601String());
+    final start = formatClockTime(session.slot.startTime);
+    final end = formatClockTime(session.slot.endTime);
+    final subject = session.subjectName?.trim();
+    final room = session.roomName?.trim();
+    final knownRoom =
+        room?.isNotEmpty == true ||
+        references.value?.rooms[session.roomIdEnc]?.trim().isNotEmpty == true;
+    return (
+      subject: subject?.isNotEmpty == true
+          ? subject
+          : references.value?.subjects[session.subjectIdEnc],
+      dateTime: [
+        ?date,
+        if (start.isNotEmpty && end.isNotEmpty) '$start–$end',
+      ].join(' · '),
+      location: knownRoom ? location(context, session, references) : null,
+    );
+  }
+
   static String subject(
     BuildContext context,
     TimetableSession session,

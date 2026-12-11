@@ -18,6 +18,67 @@ class AppLocalizationsRu extends AppLocalizations {
   String get attendanceLessonNotStarted => 'Занятие ещё не началось';
 
   @override
+  String get attendanceCheckinTitle => 'Отметка посещаемости';
+
+  @override
+  String get attendanceEnterPin => 'Введите PIN-код';
+
+  @override
+  String get attendanceCheckedIn => 'Вы отметились!';
+
+  @override
+  String get attendanceDone => 'Готово';
+
+  @override
+  String get attendanceVerifiedStatus => 'Текущий статус посещения';
+
+  @override
+  String get attendanceVerifying => 'Проверяем посещение…';
+
+  @override
+  String get attendanceUnconfirmed => 'Не удалось подтвердить отметку';
+
+  @override
+  String get attendanceUnconfirmedBody =>
+      'Результат пока неизвестен. Проверьте статус посещения.';
+
+  @override
+  String get attendanceAuthorizationRefreshed =>
+      'Сессия обновлена. Повторите отметку.';
+
+  @override
+  String get attendanceStatusCheckFailed =>
+      'Не удалось загрузить статус. Проверьте ещё раз.';
+
+  @override
+  String get attendanceRetryAfterCheck =>
+      'Сервер пока не показывает отметку. Можно повторить попытку вручную.';
+
+  @override
+  String get attendanceCheckStatus => 'Проверить статус';
+
+  @override
+  String get attendanceCheckinFailed => 'Отметку не удалось отправить';
+
+  @override
+  String get attendanceScanAgain => 'Отсканировать другой QR-код';
+
+  @override
+  String attendancePreviousStatus(String status) {
+    return 'Предыдущий статус: $status';
+  }
+
+  @override
+  String attendanceLastKnown(String status) {
+    return 'Последний известный статус: $status';
+  }
+
+  @override
+  String attendanceCardNotUpdated(String status) {
+    return '$status · не обновлено';
+  }
+
+  @override
   String get studentAllLessons => 'Все занятия';
 
   @override
@@ -164,15 +225,14 @@ class AppLocalizationsRu extends AppLocalizations {
   String get attendanceLocationDecline => 'Не передавать';
 
   @override
-  String get attendanceLocationRequesting =>
-      'Посещение отмечено. Запрашивается местоположение…';
+  String get attendanceLocationRequesting => 'Запрашивается местоположение…';
 
   @override
   String get attendanceLocationSaved => 'Местоположение передано.';
 
   @override
   String get attendanceLocationNotSaved =>
-      'Посещение отмечено. Местоположение не сохранено; повторная отметка не требуется.';
+      'Местоположение не сохранено. Повторная отметка не требуется.';
 
   @override
   String get lockTitle => 'Защита приложения';

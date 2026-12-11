@@ -24,6 +24,8 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../../shared/widgets/student_glass_card.dart';
 import '../../../../shared/widgets/universal_app_bar.dart';
 import '../../academic_calendar/presentation/academic_calendar_screen.dart';
+import '../../attendance/application/attendance_action_controller.dart';
+import '../../attendance/application/attendance_summary_provider.dart';
 
 class StudentShell extends ConsumerStatefulWidget {
   const StudentShell({super.key});
@@ -36,7 +38,13 @@ class _StudentShellState extends ConsumerState<StudentShell> {
       GlobalKey<NavigatorState>();
   final ValueNotifier<int> _moduleVersion = ValueNotifier<int>(0);
 
-  void _refreshModule() => _moduleVersion.value++;
+  void _refreshModule() {
+    _moduleVersion.value++;
+    if (_index == 6) ref.invalidate(myAttendanceSummaryProvider);
+    if (_index == 6) {
+      ref.read(confirmedAttendanceProvider.notifier).refreshRecent();
+    }
+  }
 
   @override
   void dispose() {
@@ -153,7 +161,10 @@ class _StudentShellState extends ConsumerState<StudentShell> {
         children: [
           StudentGlassCard(
             child: ListTile(
-              leading: const Icon(Icons.home_outlined, color: AppColors.primary),
+              leading: const Icon(
+                Icons.home_outlined,
+                color: AppColors.primary,
+              ),
               title: Text(
                 l.studentHomeTab,
                 style: const TextStyle(fontWeight: FontWeight.w600),
@@ -313,6 +324,7 @@ class _StudentShellState extends ConsumerState<StudentShell> {
                           index: _index,
                           children: [
                             StudentDashboardScreen(
+                              isActive: _index == 0,
                               openSchedule: _openSchedule,
                               openSyllabus: _openSyllabus,
                               openCurriculum: _openCurriculum,

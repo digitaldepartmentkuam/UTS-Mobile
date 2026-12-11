@@ -6,6 +6,7 @@ import 'package:flutter_application_1/features/student/schedule/domain/schedule_
 import 'package:flutter_application_1/features/student/schedule/domain/schedule_references.dart';
 import 'package:flutter_application_1/features/student/schedule/presentation/widgets/lesson_card.dart';
 import 'package:flutter_application_1/l10n/localization_extensions.dart';
+import 'package:flutter_application_1/l10n/localized_formatters.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
@@ -28,7 +29,8 @@ List<ScheduleDayGroup> groupSessionsByServerDates(
             .toList(growable: false)
           ..sort(
             (left, right) =>
-                left.slot.startTime.compareTo(right.slot.startTime),
+                formatClockTime(left.slot.startTime)
+                    .compareTo(formatClockTime(right.slot.startTime)),
           );
     if (lessons.isNotEmpty) {
       groups.add(ScheduleDayGroup(date: date, sessions: lessons));
@@ -62,7 +64,7 @@ class ScheduleWeekListSliver extends StatelessWidget {
     itemCount: groups.length,
     itemBuilder: (context, index) => _DayCard(
       key: ValueKey(
-        'schedule-day-card-${groups[index].date.toIso8601String()}',
+        'schedule-day-card-${groups[index].date.toIso8601String().replaceFirst('Z', '')}',
       ),
       group: groups[index],
       references: references,

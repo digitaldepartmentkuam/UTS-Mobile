@@ -1,9 +1,15 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_application_1/features/student/attendance/application/attendance_action_controller.dart';
+import 'package:flutter_application_1/features/student/attendance/data/attendance_dto.dart';
+import 'package:flutter_application_1/features/student/attendance/domain/attendance_checkin_repository.dart';
 import 'package:flutter_application_1/features/student/attendance/domain/attendance_models.dart';
+import 'package:flutter_application_1/features/maintenance/application/maintenance_controller.dart';
 import 'package:flutter_application_1/features/student/home/presentation/student_dashboard_screen.dart';
 import 'package:flutter_application_1/features/student/schedule/application/schedule_controller.dart';
 import 'package:flutter_application_1/features/student/schedule/application/schedule_references_controller.dart';
+import 'package:flutter_application_1/features/student/schedule/application/schedule_repository_providers.dart';
 import 'package:flutter_application_1/features/student/schedule/data/schedule_dto.dart';
 import 'package:flutter_application_1/features/student/schedule/domain/schedule_models.dart';
 import 'package:flutter_application_1/features/student/schedule/domain/schedule_references.dart';
@@ -26,12 +32,14 @@ TimetableSession _lesson(
   String? room,
   String? roomId,
   bool cancelled = false,
+  String start = '9:05',
+  String end = '11:00',
 }) => TimetableSessionDto.tryFromJson({
   'sessionID_Enc': id,
   'date': date,
   'subjectName': _longSubject,
-  'timeStart': '9:05',
-  'timeEnd': '11:00',
+  'timeStart': start,
+  'timeEnd': end,
   'slotNo': 2,
   'roomName': room,
   'roomID_Enc': roomId,
@@ -46,12 +54,30 @@ TimetableSession _lesson(
 })!;
 
 class _CurrentSchedule extends CurrentScheduleController {
-  _CurrentSchedule(this.sessions);
+  _CurrentSchedule(this.sessions, {this.following});
 
   final List<TimetableSession> sessions;
+  final Map<int, List<TimetableSession>>? following;
+  final requestedWeeks = <int>[];
+
+  void publishWeek(int week, List<TimetableSession> rows) {
+    state = AsyncData(_week(week, rows));
+  }
 
   @override
-  Future<ScheduleState> build() async {
+  Future<ScheduleState> build() async => _week(15, sessions);
+
+  @override
+  Future<ScheduleState> loadFollowingWeek(
+    ScheduleState current,
+    AcademicTerm term,
+    int week,
+  ) async {
+    requestedWeeks.add(week);
+    return _week(week, following?[week] ?? const []);
+  }
+
+  ScheduleState _week(int week, List<TimetableSession> rows) {
     final term = AcademicTerm(
       idEnc: 'term',
       name: '1',
@@ -70,19 +96,58 @@ class _CurrentSchedule extends CurrentScheduleController {
       ),
       terms: [term],
       term: term,
-      week: 15,
-      sessions: sessions,
-      dates: [],
+      week: week,
+      sessions: rows,
+      dates: following == null ? [] : [DateTime(2026, 12, 11)],
       invalidDateCount: 0,
       undeterminedCount: 0,
     );
   }
 }
 
+class _CampusClock extends MaintenanceController {
+  @override
+  MaintenanceState build() => const MaintenanceState();
+
+  @override
+  int get campusOffsetMinutes => 120;
+
+  @override
+  DateTime get estimatedServerTime => DateTime.utc(2026, 12, 11, 23);
+}
+
 class _References extends ScheduleReferencesController {
   @override
   Future<ScheduleReferences> build() async =>
       const ScheduleReferences(rooms: {'science': 'Science / Library'});
+}
+
+class _DashboardAttendance implements AttendanceCheckinRepository {
+  final reads = <String>[];
+  final marks = <String, int?>{};
+  final pending = <String, Completer<MyAttendanceStatus>>{};
+
+  static MyAttendanceStatus status(int? mark) => MyAttendanceStatusDto.fromJson({
+    'marked': mark != null,
+    'status': mark,
+    'codeState': 'open',
+  });
+
+  @override
+  Future<MyAttendanceStatus> getAttendanceStatus(String sessionIdEnc) async {
+    reads.add(sessionIdEnc);
+    final reply = pending[sessionIdEnc];
+    if (reply != null) return reply.future;
+    return status(marks[sessionIdEnc]);
+  }
+
+  @override
+  Future<CheckinResult> checkinWithPin({required String sessionIdEnc, required String code}) =>
+      throw UnsupportedError('This test only reads attendance');
+
+  @override
+  Future<CheckinResult> checkinWithQr({required String sessionIdEnc, required String token}) =>
+      throw UnsupportedError('This test only reads attendance');
 }
 
 Future<void> _pump(
@@ -92,14 +157,24 @@ Future<void> _pump(
   Brightness brightness = Brightness.light,
   double scale = 1,
   ValueChanged<ScheduleSection>? onSchedule,
+  DateTime Function()? now,
+  _CurrentSchedule? currentSchedule,
+  bool useCampusClock = false,
+  _DashboardAttendance? attendance,
 }) async {
   SharedPreferences.setMockInitialValues({});
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
-        currentScheduleProvider.overrideWith(() => _CurrentSchedule(sessions)),
+        currentScheduleProvider.overrideWith(
+          () => currentSchedule ?? _CurrentSchedule(sessions),
+        ),
         scheduleReferencesProvider.overrideWith(_References.new),
-        scheduleNowProvider.overrideWithValue(() => _friday),
+        attendanceCheckinRepositoryProvider.overrideWithValue(
+          attendance ?? _DashboardAttendance(),
+        ),
+        scheduleNowProvider.overrideWithValue(now ?? () => _friday),
+        if (useCampusClock) maintenanceProvider.overrideWith(_CampusClock.new),
         syllabusListProvider.overrideWith((_) async => []),
         attendanceStatusProvider.overrideWith(
           (_, _) async => MyAttendanceStatus(
@@ -138,6 +213,201 @@ Future<void> _pump(
 }
 
 void main() {
+  testWidgets('cold dashboard restores only the three displayed marks without waiting', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(420, 1300));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final attendance = _DashboardAttendance();
+    final first = attendance.pending['first'] = Completer<MyAttendanceStatus>();
+    await _pump(tester, locale: const Locale('en'), attendance: attendance, sessions: [
+      _lesson('old', '2026-12-10'),
+      _lesson('first', '2026-12-11'),
+      _lesson('second', '2026-12-12'),
+      _lesson('third', '2026-12-13'),
+      _lesson('fourth', '2026-12-14'),
+    ]);
+    expect(attendance.reads, ['first', 'second', 'third']);
+    final card = find.byKey(const Key('lesson-card-first'));
+    expect(card, findsOneWidget);
+    expect(find.text('Absent'), findsNothing);
+    expect(find.text('Present'), findsNothing);
+
+    // A pull-to-refresh while the first lookup is pending joins that lookup.
+    final refresh = tester.widget<RefreshIndicator>(find.byType(RefreshIndicator)).onRefresh();
+    await tester.pumpAndSettle();
+    await refresh;
+    expect(attendance.reads.where((id) => id == 'first'), hasLength(1));
+    first.complete(_DashboardAttendance.status(0));
+    await tester.pumpAndSettle();
+    expect(find.descendant(of: card, matching: find.text('Present')), findsOneWidget);
+    await tester.binding.setSurfaceSize(const Size(440, 1300));
+    await tester.pumpAndSettle();
+    expect(attendance.reads, ['first', 'second', 'third', 'second', 'third']);
+  });
+
+  testWidgets('manual dashboard refresh applies teacher edits and removal', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(420, 1300));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final attendance = _DashboardAttendance()..marks['lesson'] = 0;
+    await _pump(tester, locale: const Locale('en'), attendance: attendance, sessions: [
+      _lesson('lesson', '2026-12-11'),
+    ]);
+    expect(find.text('Present'), findsOneWidget);
+    final indicator = tester.widget<RefreshIndicator>(find.byType(RefreshIndicator));
+    attendance.marks['lesson'] = 1;
+    final refresh = indicator.onRefresh();
+    await tester.pumpAndSettle();
+    await refresh;
+    expect(find.text('Absent'), findsOneWidget);
+    expect(find.text('Present'), findsNothing);
+
+    attendance.marks['lesson'] = null;
+    final afterRemoval = indicator.onRefresh();
+    await tester.pumpAndSettle();
+    await afterRemoval;
+    expect(find.text('Absent'), findsNothing);
+    expect(find.byKey(const Key('lesson-qr-lesson')), findsOneWidget);
+    expect(attendance.reads, ['lesson', 'lesson', 'lesson']);
+  });
+  testWidgets(
+    'keeps an ongoing lesson when midnight changes the schedule week',
+    (tester) async {
+      await tester.binding.setSurfaceSize(const Size(420, 1300));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      var now = DateTime(2026, 12, 13, 23, 59, 59);
+      final schedule = _CurrentSchedule([
+        _lesson('overnight', '2026-12-13', start: '23:30', end: '00:05'),
+      ]);
+      await _pump(
+        tester,
+        locale: const Locale('en'),
+        sessions: const [],
+        currentSchedule: schedule,
+        now: () => now,
+      );
+      final ongoing = find.byKey(const Key('lesson-card-overnight'));
+      expect(ongoing, findsOneWidget);
+
+      now = DateTime(2026, 12, 14);
+      schedule.publishWeek(16, [_lesson('monday', '2026-12-14')]);
+      await tester.pump(const Duration(seconds: 1));
+      expect(ongoing, findsOneWidget);
+      expect(find.text('Today, December 14'), findsOneWidget);
+
+      now = DateTime(2026, 12, 14, 0, 5);
+      await tester.pump(const Duration(minutes: 5));
+      expect(ongoing, findsNothing);
+    },
+  );
+  testWidgets('uses the configured campus date instead of the device date', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(420, 1300));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await _pump(
+      tester,
+      locale: const Locale('en'),
+      useCampusClock: true,
+      sessions: [
+        _lesson('previous-day', '2026-12-11'),
+        _lesson('today', '2026-12-12'),
+      ],
+    );
+    expect(find.byKey(const Key('lesson-card-previous-day')), findsNothing);
+    expect(find.text('Today, December 12'), findsOneWidget);
+  });
+
+  testWidgets(
+    'loads the next available week when the current week is exhausted',
+    (tester) async {
+      await tester.binding.setSurfaceSize(const Size(420, 1300));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      final schedule = _CurrentSchedule(
+        [_lesson('finished', '2026-12-11')],
+        following: {
+          16: [],
+          17: [_lesson('next-published', '2026-12-21')],
+        },
+      );
+      await _pump(
+        tester,
+        locale: const Locale('en'),
+        sessions: const [],
+        now: () => DateTime(2026, 12, 11, 12),
+        currentSchedule: schedule,
+      );
+      expect(find.byKey(const Key('lesson-card-finished')), findsNothing);
+      expect(
+        find.byKey(const Key('lesson-card-next-published')),
+        findsOneWidget,
+      );
+      expect(schedule.requestedWeeks, [16, 17]);
+    },
+  );
+  testWidgets(
+    'replaces an ended lesson at its boundary on the open dashboard',
+    (tester) async {
+      await tester.binding.setSurfaceSize(const Size(420, 1300));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      var now = DateTime(2026, 12, 11, 10, 59, 50);
+      final attendance = _DashboardAttendance();
+      await _pump(
+        tester,
+        locale: const Locale('en'),
+        attendance: attendance,
+        now: () => now,
+        sessions: [
+          _lesson('current', '2026-12-11'),
+          _lesson('next', '2026-12-12'),
+          _lesson('third', '2026-12-13'),
+          _lesson('fourth', '2026-12-14'),
+        ],
+      );
+      expect(find.byKey(const Key('lesson-card-current')), findsOneWidget);
+      expect(find.byKey(const Key('lesson-card-fourth')), findsNothing);
+      expect(attendance.reads, ['current', 'next', 'third']);
+      now = DateTime(2026, 12, 11, 11);
+      await tester.pump(const Duration(seconds: 10));
+      expect(find.byKey(const Key('lesson-card-current')), findsNothing);
+      expect(find.byKey(const Key('lesson-card-fourth')), findsOneWidget);
+      expect(attendance.reads, ['current', 'next', 'third', 'next', 'third', 'fourth']);
+    },
+  );
+
+  testWidgets(
+    'recalculates ended lessons after returning from the background',
+    (tester) async {
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.binding.setSurfaceSize(const Size(420, 1300));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      var now = DateTime(2026, 12, 11, 10, 45);
+      final attendance = _DashboardAttendance()..marks['tomorrow'] = 0;
+      await _pump(
+        tester,
+        locale: const Locale('en'),
+        attendance: attendance,
+        now: () => now,
+        sessions: [
+          _lesson('current', '2026-12-11'),
+          _lesson('tomorrow', '2026-12-12'),
+        ],
+      );
+      expect(find.byKey(const Key('lesson-card-current')), findsOneWidget);
+      expect(find.text('Present'), findsOneWidget);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      now = DateTime(2026, 12, 11, 11, 1);
+      attendance.marks['tomorrow'] = 2;
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('lesson-card-current')), findsNothing);
+      expect(find.byKey(const Key('lesson-card-tomorrow')), findsOneWidget);
+      expect(find.text('Late'), findsOneWidget);
+      expect(attendance.reads, ['current', 'tomorrow', 'tomorrow']);
+    },
+  );
   for (final (language, today, monday, location, roomOnly) in [
     (
       'ru',
@@ -219,7 +489,7 @@ void main() {
           of: firstCard,
           matching: find.text(_longSubject),
         );
-        expect(tester.widget<Text>(subject).maxLines, 3);
+        expect(tester.widget<Text>(subject).maxLines, 2);
         expect(tester.widget<Text>(subject).overflow, TextOverflow.ellipsis);
         final qr = find.byKey(const Key('lesson-qr-first'));
         final button = tester.widget<IconButton>(qr);
@@ -233,6 +503,26 @@ void main() {
           button.style?.overlayColor?.resolve({WidgetState.pressed})?.a,
           greaterThan(0),
         );
+
+        ProviderScope.containerOf(tester.element(firstCard))
+            .read(confirmedAttendanceProvider.notifier)
+            .accept('first', 0);
+        await tester.pumpAndSettle();
+        expect(
+          find.descendant(
+            of: firstCard,
+            matching: find.text(l10n.attendanceStatusPresent),
+          ),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(
+            of: firstCard,
+            matching: find.byIcon(Icons.check_circle_outline),
+          ),
+          findsOneWidget,
+        );
+        expect(qr, findsNothing);
 
         await tester.scrollUntilVisible(
           secondCard,

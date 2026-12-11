@@ -18,6 +18,67 @@ class AppLocalizationsKk extends AppLocalizations {
   String get attendanceLessonNotStarted => 'Сабақ әлі басталған жоқ';
 
   @override
+  String get attendanceCheckinTitle => 'Қатысуды белгілеу';
+
+  @override
+  String get attendanceEnterPin => 'PIN кодын енгізіңіз';
+
+  @override
+  String get attendanceCheckedIn => 'Қатысуыңыз тіркелді!';
+
+  @override
+  String get attendanceDone => 'Дайын';
+
+  @override
+  String get attendanceVerifiedStatus => 'Қатысудың ағымдағы мәртебесі';
+
+  @override
+  String get attendanceVerifying => 'Қатысуды тексеріп жатырмыз…';
+
+  @override
+  String get attendanceUnconfirmed => 'Қатысуды растау мүмкін болмады';
+
+  @override
+  String get attendanceUnconfirmedBody =>
+      'Нәтиже әзірге белгісіз. Қатысу мәртебесін тексеріңіз.';
+
+  @override
+  String get attendanceAuthorizationRefreshed =>
+      'Сеанс жаңартылды. Белгілеуді қайталаңыз.';
+
+  @override
+  String get attendanceStatusCheckFailed =>
+      'Мәртебе жүктелмеді. Қайта тексеріңіз.';
+
+  @override
+  String get attendanceRetryAfterCheck =>
+      'Серверде әзірге белгі жоқ. Қолмен қайталап көріңіз.';
+
+  @override
+  String get attendanceCheckStatus => 'Мәртебені тексеру';
+
+  @override
+  String get attendanceCheckinFailed => 'Қатысу белгісін жіберу мүмкін болмады';
+
+  @override
+  String get attendanceScanAgain => 'Басқа QR кодын сканерлеу';
+
+  @override
+  String attendancePreviousStatus(String status) {
+    return 'Алдыңғы мәртебе: $status';
+  }
+
+  @override
+  String attendanceLastKnown(String status) {
+    return 'Соңғы белгілі мәртебе: $status';
+  }
+
+  @override
+  String attendanceCardNotUpdated(String status) {
+    return '$status · жаңартылмаған';
+  }
+
+  @override
   String get studentAllLessons => 'Барлық сабақтар';
 
   @override
@@ -164,15 +225,14 @@ class AppLocalizationsKk extends AppLocalizations {
   String get attendanceLocationDecline => 'Жібермеу';
 
   @override
-  String get attendanceLocationRequesting =>
-      'Қатысу белгіленді. Орналасқан жер сұралуда…';
+  String get attendanceLocationRequesting => 'Орналасқан жер сұралуда…';
 
   @override
   String get attendanceLocationSaved => 'Орналасқан жер жіберілді.';
 
   @override
   String get attendanceLocationNotSaved =>
-      'Қатысу белгіленді. Орналасқан жер сақталмады; қайта белгілеу қажет емес.';
+      'Орналасқан жер сақталмады. Қайта белгілеу қажет емес.';
 
   @override
   String get lockTitle => 'Қолданбаны қорғау';

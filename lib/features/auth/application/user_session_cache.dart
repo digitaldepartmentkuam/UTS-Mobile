@@ -26,6 +26,7 @@ void invalidateUserSessionCache(Ref ref) {
   ref.invalidate(currentScheduleProvider);
   ref.invalidate(scheduleReferencesProvider);
   ref.invalidate(attendanceStatusProvider);
+  ref.invalidate(confirmedAttendanceProvider);
   ref.invalidate(attendanceActionProvider);
   ref.invalidate(attendanceLocationProgressProvider);
   ref.invalidate(myAttendanceSummaryProvider);

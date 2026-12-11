@@ -1,8 +1,48 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/constants/app_colors.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../l10n/localization_extensions.dart';
 import '../domain/attendance_models.dart';
+
+String attendanceStatusText(
+  AttendanceCheckinStatus status,
+  AppLocalizations l10n,
+) => switch (status) {
+  AttendanceCheckinStatus.present => l10n.attendanceStatusPresent,
+  AttendanceCheckinStatus.absent => l10n.attendanceStatusAbsent,
+  AttendanceCheckinStatus.late => l10n.attendanceStatusLate,
+  AttendanceCheckinStatus.excused => l10n.attendanceStatusExcused,
+  AttendanceCheckinStatus.unknown => l10n.attendanceStatusUnknown,
+};
+
+Color attendanceStatusColor(
+  BuildContext context,
+  AttendanceCheckinStatus status, {
+  bool stale = false,
+}) {
+  final theme = Theme.of(context);
+  final colors = theme.colorScheme;
+  final dark = theme.brightness == Brightness.dark;
+  if (stale) return colors.onSurfaceVariant;
+  return switch (status) {
+    AttendanceCheckinStatus.present =>
+      dark ? AppColors.successContainer : AppColors.success,
+    AttendanceCheckinStatus.late =>
+      dark ? AppColors.warningContainer : AppColors.warningText,
+    AttendanceCheckinStatus.absent => colors.error,
+    _ => colors.onSurfaceVariant,
+  };
+}
+
+IconData attendanceStatusIcon(AttendanceCheckinStatus status) =>
+    switch (status) {
+      AttendanceCheckinStatus.present => Icons.check_circle_outline,
+      AttendanceCheckinStatus.late => Icons.schedule_outlined,
+      AttendanceCheckinStatus.absent => Icons.cancel_outlined,
+      AttendanceCheckinStatus.excused => Icons.event_available_outlined,
+      AttendanceCheckinStatus.unknown => Icons.help_outline,
+    };
 
 String attendanceVerdictText(CheckinVerdict verdict, AppLocalizations l10n) =>
     switch (verdict) {
@@ -16,6 +56,11 @@ String attendanceVerdictText(CheckinVerdict verdict, AppLocalizations l10n) =>
 
 String attendanceErrorText(Object? error, AppLocalizations l10n) {
   if (error is! AttendanceFailure) return l10n.attendanceGeneralError;
+  if (error.authorizationRefreshed) {
+    return l10n.attendanceAuthorizationRefreshed;
+  }
+  if (error.statusCode == 429) return l10n.attendanceRateLimited;
+  if (error.statusCode == 401) return l10n.attendanceUnauthorized;
   final text = switch (error.code) {
     AttendanceFailureCode.deviceUnavailable => l10n.attendanceDeviceUnavailable,
     AttendanceFailureCode.sharedPhone => l10n.attendanceSharedPhone,
@@ -63,22 +108,24 @@ String attendanceErrorText(Object? error, AppLocalizations l10n) {
 
 Future<bool> explainAttendanceLocation(BuildContext context) async {
   final l10n = context.l10n;
-  return await showDialog<bool>(
-        context: context,
-        builder: (context) => AlertDialog(
-          title: Text(l10n.attendanceLocationTitle),
-          content: Text(l10n.attendanceLocationExplanation),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: Text(l10n.attendanceLocationDecline),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.pop(context, true),
-              child: Text(l10n.attendanceLocationAllow),
-            ),
-          ],
+  final route = DialogRoute<bool>(
+    context: context,
+    builder: (context) => AlertDialog(
+      scrollable: true,
+      title: Text(l10n.attendanceLocationTitle),
+      content: Text(l10n.attendanceLocationExplanation),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context, false),
+          child: Text(l10n.attendanceLocationDecline),
         ),
-      ) ??
-      false;
+        FilledButton(
+          onPressed: () => Navigator.pop(context, true),
+          child: Text(l10n.attendanceLocationAllow),
+        ),
+      ],
+    ),
+  );
+  Navigator.of(context, rootNavigator: true).push(route);
+  return await route.completed ?? false;
 }

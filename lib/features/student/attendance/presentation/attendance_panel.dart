@@ -10,20 +10,26 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../../l10n/localization_extensions.dart';
 import '../../schedule/application/schedule_controller.dart';
 import '../application/attendance_action_controller.dart';
-import '../domain/attendance_location.dart';
 import '../domain/attendance_models.dart';
-import 'attendance_labels.dart';
+import 'attendance_checkin_result.dart';
 
 class AttendancePanel extends ConsumerStatefulWidget {
-  const AttendancePanel({super.key, required this.sessionId, this.startsAt});
+  const AttendancePanel({
+    super.key,
+    required this.sessionId,
+    this.startsAt,
+    this.lesson,
+  });
   final String sessionId;
   final DateTime? startsAt;
+  final AttendanceLessonInfo? lesson;
   @override
   ConsumerState<AttendancePanel> createState() => _AttendancePanelState();
 }
 
 class _AttendancePanelState extends ConsumerState<AttendancePanel> {
   final _pin = TextEditingController();
+  bool _hasResultRoute = false;
   Timer? _lessonStartTimer;
 
   @override
@@ -35,6 +41,9 @@ class _AttendancePanelState extends ConsumerState<AttendancePanel> {
   @override
   void didUpdateWidget(covariant AttendancePanel oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (oldWidget.sessionId != widget.sessionId) {
+      _pin.clear();
+    }
     if (widget.startsAt != oldWidget.startsAt) _scheduleLessonStart();
   }
 
@@ -55,19 +64,52 @@ class _AttendancePanelState extends ConsumerState<AttendancePanel> {
     super.dispose();
   }
 
-  Future<void> _submitPin() async {
+  Future<void> _submitPin({bool verifyOnly = false}) async {
     final code = _pin.text;
-    if (!isValidAttendancePin(code)) return;
+    if (_hasResultRoute || (!verifyOnly && !isValidAttendancePin(code))) return;
+    _hasResultRoute = true;
+    final sessionId = widget.sessionId;
+    FocusScope.of(context).unfocus();
     final controller = ref.read(attendanceActionProvider.notifier);
-    final result = await controller.submitPin(widget.sessionId, code);
-    if (!mounted) return;
-    _pin.clear();
-    if (result?.askLocation == true) {
-      await controller.sendRequestedLocation(
-        widget.sessionId,
-        explain: () =>
-            mounted ? explainAttendanceLocation(context) : Future.value(false),
-      );
+    final locationContext = Navigator.of(
+      context,
+      rootNavigator: true,
+    ).overlay!.context;
+    final request = verifyOnly ? null : controller.submitPin(sessionId, code);
+    late final MaterialPageRoute<void> route;
+    route = openAttendanceCheckinScreen(
+      context,
+      sessionId,
+      lesson: widget.lesson,
+      canReplaceCode: true,
+      onRetry: () => route.navigator?.pop(),
+    );
+    try {
+      if (request != null) {
+        final result = await request;
+        if (mounted && widget.sessionId == sessionId) {
+          final failure = ref.read(attendanceActionProvider)[sessionId]?.error;
+          if (result != null ||
+              failure is AttendanceFailure &&
+                  failure.code == AttendanceFailureCode.wrong) {
+            _pin.clear();
+          }
+        }
+        if (route.isCurrent && locationContext.mounted) {
+          await requestAttendanceLocation(
+            locationContext,
+            controller,
+            sessionId,
+            result,
+          );
+        }
+      }
+      await route.completed;
+      if (mounted && widget.sessionId == sessionId) {
+        controller.dismissResult(sessionId);
+      }
+    } finally {
+      _hasResultRoute = false;
     }
   }
 
@@ -85,16 +127,36 @@ class _AttendancePanelState extends ConsumerState<AttendancePanel> {
     final isUpcoming =
         widget.startsAt?.isAfter(ref.watch(scheduleNowProvider)()) ?? false;
     final status = ref.watch(attendanceStatusProvider(widget.sessionId));
-    final action = ref.watch(attendanceActionProvider)[widget.sessionId];
-    final sending = action?.isLoading == true;
+    final latestAction = ref.watch(
+      attendanceActionProvider.select((map) => map[widget.sessionId]),
+    );
+    final confirmed = ref.watch(
+      confirmedAttendanceProvider.select((map) => map[widget.sessionId]),
+    );
     final current = status.value;
-    final location = ref.watch(
-      attendanceLocationProgressProvider,
-    )[widget.sessionId];
+    final sending = latestAction?.isLoading == true;
+    final awaitingStatus = latestAction?.value?.verification != null;
+    final actual = confirmed?.stale == false
+        ? confirmed?.status
+        : current?.marked == true
+        ? AttendanceCheckinStatus.fromServer(current?.status)
+        : null;
+    final alreadyAttended =
+        actual == AttendanceCheckinStatus.present ||
+        actual == AttendanceCheckinStatus.late;
+    final showUpcoming =
+        isUpcoming &&
+        !(alreadyAttended && !status.hasError && confirmed?.stale != true);
+    final showPin =
+        !awaitingStatus &&
+        !alreadyAttended &&
+        !status.isLoading &&
+        !status.hasError &&
+        current?.codeState == AttendanceCodeState.open;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (isUpcoming) ...[
+        if (showUpcoming) ...[
           Text(
             l10n.attendanceLessonNotStarted,
             style: TextStyle(
@@ -106,8 +168,35 @@ class _AttendancePanelState extends ConsumerState<AttendancePanel> {
           const SizedBox(height: 5),
         ],
         status.when(
-          loading: () => const LinearProgressIndicator(),
-          error: (_, _) => Text(l10n.attendanceEntryUnavailable),
+          loading: () => confirmed == null
+              ? const LinearProgressIndicator()
+              : AttendanceStatusLabel(
+                  status: confirmed.status,
+                  stale: confirmed.stale,
+                ),
+          error: (_, _) => Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (confirmed != null)
+                AttendanceStatusLabel(
+                  status: confirmed.status,
+                  stale: confirmed.stale,
+                ),
+              Text(l10n.attendanceEntryUnavailable),
+              TextButton(
+                onPressed: () async {
+                  try {
+                    await ref
+                        .read(confirmedAttendanceProvider.notifier)
+                        .refreshStatus(widget.sessionId);
+                  } catch (_) {
+                    // The status provider renders the request error.
+                  }
+                },
+                child: Text(l10n.retry),
+              ),
+            ],
+          ),
           data: (value) {
             final recordedStatus = AttendanceCheckinStatus.fromServer(
               value.status,
@@ -116,27 +205,13 @@ class _AttendancePanelState extends ConsumerState<AttendancePanel> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 if (value.marked || !isUpcoming)
-                  Text(
-                    value.marked
-                        ? switch (recordedStatus) {
-                            AttendanceCheckinStatus.present =>
-                              l10n.attendanceStatusPresent,
-                            AttendanceCheckinStatus.absent =>
-                              l10n.attendanceStatusAbsent,
-                            AttendanceCheckinStatus.late =>
-                              l10n.attendanceStatusLate,
-                            AttendanceCheckinStatus.excused =>
-                              l10n.attendanceStatusExcused,
-                            AttendanceCheckinStatus.unknown =>
-                              l10n.attendanceStatusUnknown,
-                          }
-                        : l10n.attendanceNotMarked,
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w800,
-                      color: accent,
-                    ),
-                  ),
+                  if (value.marked)
+                    AttendanceStatusLabel(
+                      status: confirmed?.status ?? recordedStatus,
+                      stale: confirmed?.stale ?? false,
+                    )
+                  else
+                    Text(l10n.attendanceNotMarked),
                 if (value.marked && value.markedAt != null)
                   Text(
                     DateFormat.yMd(
@@ -144,23 +219,29 @@ class _AttendancePanelState extends ConsumerState<AttendancePanel> {
                     ).add_jm().format(value.markedAt!.toLocal()),
                   ),
                 if (value.marked || !isUpcoming) const SizedBox(height: 5),
-                Text(
-                  _codeStateText(value, l10n),
-                  style: TextStyle(fontSize: 12, color: secondary),
-                ),
+                if (!alreadyAttended)
+                  Text(
+                    _codeStateText(value, l10n),
+                    style: TextStyle(fontSize: 12, color: secondary),
+                  ),
               ],
             );
           },
         ),
-        if (!status.isLoading &&
-            !status.hasError &&
-            current?.codeState == AttendanceCodeState.open) ...[
+        if (showPin) ...[
           const SizedBox(height: 12),
+          ...[
+            Text(l10n.attendanceEnterPin, style: theme.textTheme.titleSmall),
+            const SizedBox(height: 4),
+            Text(l10n.attendancePinDigits),
+            const SizedBox(height: 8),
+          ],
           TextField(
             key: const Key('attendance-pin-field'),
             controller: _pin,
             enabled: !sending,
             keyboardType: TextInputType.number,
+            textInputAction: TextInputAction.done,
             inputFormatters: [
               FilteringTextInputFormatter.digitsOnly,
               LengthLimitingTextInputFormatter(attendancePinLength),
@@ -177,36 +258,23 @@ class _AttendancePanelState extends ConsumerState<AttendancePanel> {
               ),
             ),
             onChanged: (_) => setState(() {}),
+            onSubmitted: (_) => _submitPin(),
           ),
           const SizedBox(height: 8),
-          FilledButton(
-            key: const Key('attendance-pin-submit'),
-            onPressed: !sending && isValidAttendancePin(_pin.text)
-                ? _submitPin
-                : null,
-            child: sending
-                ? const SizedBox.square(
-                    dimension: 18,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
-                : Text(l10n.attendanceCheckin),
-          ),
+          if (!sending)
+            FilledButton(
+              key: const Key('attendance-pin-submit'),
+              onPressed: isValidAttendancePin(_pin.text)
+                  ? () => _submitPin()
+                  : null,
+              child: Text(l10n.attendanceCheckin),
+            ),
         ],
-        if (action case AsyncData(value: final result?))
-          Text(attendanceVerdictText(result.verdict, l10n)),
-        if (action case AsyncError(error: final error))
-          Text(
-            attendanceErrorText(error, l10n),
-            style: TextStyle(color: Theme.of(context).colorScheme.error),
+        if (awaitingStatus)
+          TextButton(
+            onPressed: () => _submitPin(verifyOnly: true),
+            child: Text(l10n.attendanceCheckStatus),
           ),
-        if (location != null)
-          Text(switch (location) {
-            AttendanceLocationProgress.requesting =>
-              l10n.attendanceLocationRequesting,
-            AttendanceLocationProgress.saved => l10n.attendanceLocationSaved,
-            AttendanceLocationProgress.notSaved =>
-              l10n.attendanceLocationNotSaved,
-          }),
       ],
     );
   }

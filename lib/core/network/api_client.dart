@@ -245,6 +245,22 @@ class ApiClient {
         handler.reject(_staleRequest(request));
         return;
       }
+      if (request.extra[sessionNoAuthReplayExtraKey] == true) {
+        // Preserve the refresh result, while recording that the operation
+        // itself received a definitive 401 and was never replayed.
+        handler.next(
+          DioException(
+            requestOptions: request,
+            type: result.error?.type ?? error.type,
+            response:
+                result.isSuccess || result.status == RefreshStatus.noSession
+                ? error.response
+                : result.error?.response,
+            error: result,
+          ),
+        );
+        return;
+      }
       if (!result.isSuccess || !hasAccessToken) {
         handler.next(
           DioException(

@@ -205,7 +205,8 @@ void main() {
           attendanceLocationRepositoryProvider.overrideWithValue(repository),
           attendanceLocationServiceProvider.overrideWithValue(service),
           attendanceStatusProvider.overrideWith(
-            (ref, id) async => MyAttendanceStatusDto.fromJson({'marked': true}),
+            (ref, id) async =>
+                MyAttendanceStatusDto.fromJson({'marked': true, 'status': 0}),
           ),
         ],
       );

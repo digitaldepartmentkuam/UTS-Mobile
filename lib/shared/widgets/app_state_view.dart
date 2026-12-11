@@ -23,6 +23,7 @@ class AppStateView extends StatelessWidget {
     this.compact = true,
     this.scrollable = true,
     this.tone = AppStateTone.neutral,
+    this.iconColor,
   }) : loading = false;
 
   const AppStateView.loading({super.key, this.title, this.compact = true})
@@ -36,6 +37,7 @@ class AppStateView extends StatelessWidget {
       busy = false,
       scrollable = true,
       tone = AppStateTone.neutral,
+      iconColor = null,
       loading = true;
 
   final IconData? icon;
@@ -49,6 +51,7 @@ class AppStateView extends StatelessWidget {
   final bool busy;
   final bool compact;
   final AppStateTone tone;
+  final Color? iconColor;
   final bool loading;
   final bool scrollable;
 
@@ -56,7 +59,7 @@ class AppStateView extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
-    final accent = switch (tone) {
+    final accent = iconColor ?? switch (tone) {
       AppStateTone.neutral => colors.primary,
       AppStateTone.error => colors.error,
       AppStateTone.success =>

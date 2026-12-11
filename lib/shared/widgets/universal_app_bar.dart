@@ -12,21 +12,23 @@ class UniversalAppBar extends ConsumerWidget implements PreferredSizeWidget {
     this.onBack,
     this.actions = const [],
     this.toolbarHeight = kToolbarHeight,
+    this.showNotifications = true,
   });
 
   final Widget title;
   final VoidCallback? onBack;
   final List<Widget> actions;
   final double toolbarHeight;
+  final bool showNotifications;
 
   @override
   Size get preferredSize => Size.fromHeight(toolbarHeight);
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final auth = ref.watch(authStateProvider);
+    final auth = showNotifications ? ref.watch(authStateProvider) : null;
     final isStudent =
-        auth.status == AuthStatus.authenticated && auth.user?.isStudent == true;
+        auth?.status == AuthStatus.authenticated && auth?.user?.isStudent == true;
     final locale = Localizations.localeOf(context).languageCode;
     final backLabel = switch (locale) {
       'kk' => 'Артқа',
