@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/shared/widgets/floating_glass_dock.dart';
 import 'package:flutter_application_1/shared/widgets/app_state_view.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -59,7 +60,9 @@ class _Body extends ConsumerWidget {
     ];
 
     return ListView(
-      padding: const EdgeInsets.only(bottom: 32),
+      padding: EdgeInsets.only(
+        bottom: FloatingGlassDock.clearance(context, spacing: 32),
+      ),
       children: [
         _Header(l10n.notificationSettingsSections, theme),
         _Hint(l10n.notificationSettingsSectionsHint),

@@ -27,7 +27,12 @@ class _PlanBody extends StatelessWidget {
     ];
     final l10n = context.l10n;
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 110),
+      padding: EdgeInsets.fromLTRB(
+        16,
+        8,
+        16,
+        FloatingGlassDock.clearance(context),
+      ),
       children: [
         _SemesterSwitcher(
           list: list,

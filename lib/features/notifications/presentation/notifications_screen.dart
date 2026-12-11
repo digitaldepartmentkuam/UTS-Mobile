@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/shared/widgets/floating_glass_dock.dart';
 import 'package:flutter_application_1/shared/widgets/app_state_view.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -136,16 +137,22 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
               slivers: [
                 SliverFillRemaining(
                   hasScrollBody: false,
-                  child: AppStateView(
-                    compact: false,
-                    scrollable: false,
-                    icon: Icons.notifications_none,
-                    title: switch (state.scope) {
-                      NotificationScope.all => l10n.notificationsEmpty,
-                      NotificationScope.unread => l10n.notificationsEmptyUnread,
-                      NotificationScope.confirm =>
-                        l10n.notificationsEmptyConfirm,
-                    },
+                  child: Padding(
+                    padding: EdgeInsets.only(
+                      bottom: FloatingGlassDock.clearance(context, spacing: 0),
+                    ),
+                    child: AppStateView(
+                      compact: false,
+                      scrollable: false,
+                      icon: Icons.notifications_none,
+                      title: switch (state.scope) {
+                        NotificationScope.all => l10n.notificationsEmpty,
+                        NotificationScope.unread =>
+                          l10n.notificationsEmptyUnread,
+                        NotificationScope.confirm =>
+                          l10n.notificationsEmptyConfirm,
+                      },
+                    ),
                   ),
                 ),
               ],
@@ -153,7 +160,12 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
           : ListView.separated(
               controller: _scroll,
               physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.fromLTRB(12, 4, 12, 24),
+              padding: EdgeInsets.fromLTRB(
+                12,
+                4,
+                12,
+                FloatingGlassDock.clearance(context, spacing: 24),
+              ),
               itemCount: state.items.length + (state.loadingMore ? 1 : 0),
               separatorBuilder: (_, _) => const SizedBox(height: 8),
               itemBuilder: (context, index) {

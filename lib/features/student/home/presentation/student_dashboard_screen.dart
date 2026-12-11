@@ -169,6 +169,7 @@ class _StudentDashboardScreenState extends ConsumerState<StudentDashboardScreen>
       backgroundColor: AppColors.background,
       appBar: UniversalAppBar(title: Text(l10n.studentHomeTab)),
       body: SafeArea(
+        bottom: false,
         child: RefreshIndicator(
           onRefresh: () async {
             _refreshingSchedule = true;

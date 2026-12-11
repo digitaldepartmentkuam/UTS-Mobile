@@ -105,10 +105,9 @@ class _AdmissionsHomeScreenState extends State<AdmissionsHomeScreen> {
       backgroundColor: AppColors.background,
       body: Builder(
         builder: (context) {
-          final bottomInset = MediaQuery.paddingOf(context).bottom;
           return Stack(
             children: [
-              Positioned.fill(
+              FloatingGlassDock.positionedContent(
                 child: NavigatorPopHandler<Object?>(
                   onPopWithResult: (_) => _navigatorKey.currentState?.pop(),
                   child: Navigator(
@@ -131,15 +130,16 @@ class _AdmissionsHomeScreenState extends State<AdmissionsHomeScreen> {
                             index: index,
                             children: [
                               SafeArea(
+                                bottom: false,
                                 child: ListView(
                                   key: const PageStorageKey(
                                     'admissions-home-scroll',
                                   ),
-                                  padding: const EdgeInsets.fromLTRB(
+                                  padding: EdgeInsets.fromLTRB(
                                     20,
                                     4,
                                     20,
-                                    28 + FloatingGlassDock.barHeight + 10,
+                                    FloatingGlassDock.clearance(context),
                                   ),
                                   children: [
                                     Text(
@@ -217,7 +217,7 @@ class _AdmissionsHomeScreenState extends State<AdmissionsHomeScreen> {
                 ),
               ),
               Positioned(
-                bottom: bottomInset + 10,
+                bottom: FloatingGlassDock.bottomOffset(context),
                 left: 24,
                 right: 24,
                 child: Center(

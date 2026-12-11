@@ -3,6 +3,7 @@ import 'dart:async';
 import '../data/api_faq_repository.dart';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/shared/widgets/floating_glass_dock.dart';
 import 'package:flutter_application_1/shared/widgets/app_state_view.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -72,7 +73,7 @@ class _FaqScreenState extends ConsumerState<FaqScreen> {
       ),
     };
     return Padding(
-      padding: const EdgeInsets.only(bottom: 120),
+      padding: EdgeInsets.only(bottom: FloatingGlassDock.clearance(context, spacing: 0)),
       child: AppStateView(
         compact: false,
         icon: failure.code == 'not_for_app'
@@ -120,7 +121,12 @@ class _FaqScreenState extends ConsumerState<FaqScreen> {
                 keyboardDismissBehavior:
                     ScrollViewKeyboardDismissBehavior.onDrag,
                 physics: const AlwaysScrollableScrollPhysics(),
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 120),
+                padding: EdgeInsets.fromLTRB(
+                  16,
+                  12,
+                  16,
+                  FloatingGlassDock.clearance(context),
+                ),
                 children: [
                   Center(
                     child: ConstrainedBox(

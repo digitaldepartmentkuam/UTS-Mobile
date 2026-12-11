@@ -68,7 +68,12 @@ class _ProfileDetailScaffold extends StatelessWidget {
       title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
     ),
     body: ListView(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 110),
+      padding: EdgeInsets.fromLTRB(
+        16,
+        8,
+        16,
+        FloatingGlassDock.clearance(context),
+      ),
       children: children,
     ),
   );

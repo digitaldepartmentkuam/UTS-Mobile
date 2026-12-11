@@ -469,6 +469,41 @@ void main() {
       expect(tester.getBottomLeft(last).dy, lessThan(tester.getTopLeft(dock).dy));
       expect(last.hitTestable(), findsOneWidget);
     });
+
+    testWidgets('last profile card clears the dock ($orientation)', (
+      tester,
+    ) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = size;
+      tester.view.padding = padding;
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetPadding);
+      final (container, _, _, _) = await _pumpShell(tester);
+      addTearDown(container.dispose);
+      final dock = find.byKey(const Key('student-navigation-bar'));
+
+      await tester.tap(find.byKey(const Key('student-tab-profile')));
+      await tester.pumpAndSettle();
+
+      final scrollable = find
+          .descendant(
+            of: find.byType(StudentProfileScreen),
+            matching: find.byType(Scrollable),
+          )
+          .first;
+      final position = tester.state<ScrollableState>(scrollable).position;
+      expect(position.maxScrollExtent, greaterThan(0));
+      position.jumpTo(position.maxScrollExtent);
+      await tester.pumpAndSettle();
+
+      final last = find.byKey(const Key('profile-section-security'));
+      expect(
+        tester.getTopLeft(dock).dy - tester.getBottomLeft(last).dy,
+        closeTo(16, 1),
+      );
+      expect(last.hitTestable(), findsOneWidget);
+    });
   }
 
   for (final action in ['current', 'all', 'others']) {

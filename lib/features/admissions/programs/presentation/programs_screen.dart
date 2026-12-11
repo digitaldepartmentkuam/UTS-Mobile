@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/shared/widgets/floating_glass_dock.dart';
 import 'package:flutter_application_1/shared/widgets/app_state_view.dart';
 import 'package:flutter_application_1/shared/widgets/universal_app_bar.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -75,6 +76,7 @@ class _ProgramsScreenState extends ConsumerState<ProgramsScreen> {
         ],
       ),
       body: SafeArea(
+        bottom: false,
         child: ref
             .watch(_pageProvider)
             .when(
@@ -134,7 +136,12 @@ class _ProgramsScreenState extends ConsumerState<ProgramsScreen> {
       child: ListView(
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 120),
+        padding: EdgeInsets.fromLTRB(
+          20,
+          8,
+          20,
+          FloatingGlassDock.clearance(context),
+        ),
         children: [
           Center(
             child: ConstrainedBox(

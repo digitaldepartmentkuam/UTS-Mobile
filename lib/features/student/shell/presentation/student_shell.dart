@@ -157,7 +157,12 @@ class _StudentShellState extends ConsumerState<StudentShell> {
         onBack: () => _selectTab(0),
       ),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 110),
+        padding: EdgeInsets.fromLTRB(
+          16,
+          16,
+          16,
+          FloatingGlassDock.clearance(context),
+        ),
         children: [
           StudentGlassCard(
             child: ListTile(
@@ -311,10 +316,9 @@ class _StudentShellState extends ConsumerState<StudentShell> {
         backgroundColor: AppColors.background,
         body: LayoutBuilder(
           builder: (context, constraints) {
-            final bottomInset = MediaQuery.paddingOf(context).bottom;
             return Stack(
               children: [
-                Positioned.fill(
+                FloatingGlassDock.positionedContent(
                   child: Navigator(
                     key: _moduleNavigatorKey,
                     onGenerateRoute: (_) => MaterialPageRoute<void>(
@@ -366,7 +370,7 @@ class _StudentShellState extends ConsumerState<StudentShell> {
                 ),
                 // Stays above every student tab and nested module. Scrolling must not hide it.
                 Positioned(
-                  bottom: bottomInset + 10,
+                  bottom: FloatingGlassDock.bottomOffset(context),
                   left: 24,
                   right: 24,
                   child: Center(

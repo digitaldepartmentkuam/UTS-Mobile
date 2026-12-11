@@ -4,6 +4,7 @@ import '../../../../shared/widgets/student_glass_card.dart';
 import '../application/public_calendar_providers.dart';
 import '../data/api_admission_calendar_repository.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/shared/widgets/floating_glass_dock.dart';
 import 'package:flutter_application_1/shared/widgets/app_state_view.dart';
 import 'package:flutter_application_1/shared/widgets/universal_app_bar.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -84,7 +85,12 @@ class _AdmissionCalendarScreenState
         onRefresh: waiting ? () async {} : _refresh,
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 120),
+          padding: EdgeInsets.fromLTRB(
+            16,
+            12,
+            16,
+            FloatingGlassDock.clearance(context),
+          ),
           children: [
             if (years.isNotEmpty) ...[
               DropdownButtonFormField<String>(

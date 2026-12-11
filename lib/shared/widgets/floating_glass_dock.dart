@@ -30,12 +30,31 @@ class GlassDockTab {
 /// Colors can be changed through [primary].
 class FloatingGlassDock extends StatefulWidget {
   static const barHeight = 76.0;
+  static const _bottomGap = 10.0;
+  static const _contentGap = 16.0;
+
+  static double bottomOffset(BuildContext context) =>
+      _bottomGap + MediaQuery.paddingOf(context).bottom;
+
+  /// Fills the stack with the route content that sits behind the dock.
+  static Widget positionedContent({required Widget child}) =>
+      Positioned.fill(child: _DockScope(child: child));
 
   /// Bottom inset that keeps the last scroll item above this dock.
   ///
-  /// The bar is [barHeight] tall and floats 10px above the system inset.
-  static double clearance(BuildContext context) =>
-      barHeight + 10 + 16 + MediaQuery.paddingOf(context).bottom;
+  /// Use the scroll view's context so any inset consumed by an enclosing
+  /// SafeArea is excluded. Both the content and dock resize with the shell
+  /// when the keyboard opens.
+  static double clearance(
+    BuildContext context, {
+    double spacing = _contentGap,
+  }) {
+    final safeBottom = MediaQuery.paddingOf(context).bottom;
+    final hasDock =
+        context.dependOnInheritedWidgetOfExactType<_DockScope>() != null;
+    return safeBottom +
+        (hasDock ? barHeight + _bottomGap + _contentGap : spacing);
+  }
 
   const FloatingGlassDock({
     super.key,
@@ -52,6 +71,13 @@ class FloatingGlassDock extends StatefulWidget {
 
   @override
   State<FloatingGlassDock> createState() => _FloatingGlassDockState();
+}
+
+class _DockScope extends InheritedWidget {
+  const _DockScope({required super.child});
+
+  @override
+  bool updateShouldNotify(_DockScope oldWidget) => false;
 }
 
 class _FloatingGlassDockState extends State<FloatingGlassDock> {
