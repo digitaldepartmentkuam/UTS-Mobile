@@ -376,67 +376,100 @@ Future<(ProviderContainer, _AuthRepo, _ScheduleRepo, _SummaryRepo)> _pumpShell(
 }
 
 void main() {
-  testWidgets('last schedule lesson scrolls completely above the dock', (
-    tester,
-  ) async {
-    tester.view.devicePixelRatio = 1;
-    tester.view.physicalSize = const Size(390, 680);
-    tester.view.padding = const FakeViewPadding(bottom: 34);
-    addTearDown(tester.view.resetDevicePixelRatio);
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetPadding);
-    final (container, _, repository, _) = await _pumpShell(
+  for (final (orientation, size, padding) in [
+    ('portrait', const Size(390, 680), const FakeViewPadding(bottom: 34)),
+    (
+      'landscape',
+      const Size(680, 390),
+      const FakeViewPadding(left: 36, top: 20, right: 28, bottom: 26),
+    ),
+  ]) {
+    testWidgets('last schedule lesson scrolls above the dock ($orientation)', (
       tester,
-      scheduleRows: [
-        for (var hour = 8; hour <= 17; hour++)
-          {
-            'sessionID_Enc': 'lesson-$hour',
-            'date': '2026-10-26',
-            'subjectName': 'Lesson $hour',
-            'timeStart': '$hour:00',
-            'timeEnd': '$hour:50',
-            'groups': [
-              {'groupID_Enc': 'group', 'isAllActive': true},
-            ],
-          },
-      ],
-    );
-    addTearDown(container.dispose);
-    container.read(confirmedAttendanceProvider.notifier).accept('lesson-17', 0);
-    await _openScheduleFromMore(tester);
-    expect(repository.attendanceCalls, 0);
-    final refresh = find.descendant(
-      of: find.byType(ScheduleScreen),
-      matching: find.byType(RefreshIndicator),
-    );
-    final refreshing = tester.widget<RefreshIndicator>(refresh).onRefresh();
-    await tester.pumpAndSettle();
-    await refreshing;
-    expect(repository.attendanceCalls, 0);
-    final day = find.byKey(
-      const ValueKey('schedule-day-card-2026-10-26T00:00:00.000'),
-    );
-    await tester.ensureVisible(day);
-    await tester.tap(
-      find.descendant(of: day, matching: find.byType(InkWell)).first,
-    );
-    await tester.pumpAndSettle();
+    ) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = size;
+      tester.view.padding = padding;
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetPadding);
+      final (container, _, repository, _) = await _pumpShell(
+        tester,
+        scheduleRows: [
+          for (var hour = 8; hour <= 17; hour++)
+            {
+              'sessionID_Enc': 'lesson-$hour',
+              'date': '2026-10-26',
+              'subjectName': 'Lesson $hour',
+              'timeStart': '$hour:00',
+              'timeEnd': '$hour:50',
+              'groups': [
+                {'groupID_Enc': 'group', 'isAllActive': true},
+              ],
+            },
+        ],
+      );
+      addTearDown(container.dispose);
+      container.read(confirmedAttendanceProvider.notifier).accept('lesson-17', 0);
+      await _openScheduleFromMore(tester);
+      expect(repository.attendanceCalls, 0);
+      final refresh = find.descendant(
+        of: find.byType(ScheduleScreen),
+        matching: find.byType(RefreshIndicator),
+      );
+      final refreshing = tester.widget<RefreshIndicator>(refresh).onRefresh();
+      await tester.pumpAndSettle();
+      await refreshing;
+      expect(repository.attendanceCalls, 0);
+      final content = find.byKey(const ValueKey('schedule-content'));
+      final appBar = find.descendant(
+        of: find.byType(ScheduleScreen),
+        matching: find.byType(AppBar),
+      );
+      final viewport = tester.getRect(content);
+      expect(viewport.top, tester.getBottomLeft(appBar).dy);
+      expect(viewport.left, greaterThanOrEqualTo(padding.left));
+      expect(viewport.right, lessThanOrEqualTo(size.width - padding.right));
 
-    final scrollable = find
-        .descendant(
-          of: find.byKey(const ValueKey('schedule-content')),
-          matching: find.byType(Scrollable),
-        )
-        .first;
-    final position = tester.state<ScrollableState>(scrollable).position;
-    position.jumpTo(position.maxScrollExtent);
-    await tester.pumpAndSettle();
+      final day = find.byKey(
+        const ValueKey('schedule-day-card-2026-10-26T00:00:00.000'),
+      );
+      await tester.ensureVisible(day);
+      await tester.pumpAndSettle();
+      final dayHeader = find
+          .descendant(of: day, matching: find.byType(InkWell))
+          .first;
+      final arrow = find.descendant(
+        of: dayHeader,
+        matching: find.byIcon(Icons.keyboard_arrow_down_rounded),
+      );
+      final l10n = AppLocalizations.of(tester.element(dayHeader))!;
+      final count = find.descendant(
+        of: dayHeader,
+        matching: find.text(l10n.scheduleLessonCount(10)),
+      );
+      final headerRect = tester.getRect(dayHeader);
+      expect(tester.getTopRight(arrow).dx, closeTo(headerRect.right - 16, 1));
+      expect(tester.getTopRight(count).dx, closeTo(tester.getTopLeft(arrow).dx, 1));
+      await tester.tap(dayHeader);
+      await tester.pumpAndSettle();
 
-    final last = find.byKey(const Key('lesson-card-lesson-17'));
-    final dock = find.byKey(const Key('student-navigation-bar'));
-    expect(tester.getBottomLeft(last).dy, lessThan(tester.getTopLeft(dock).dy));
-    expect(last.hitTestable(), findsOneWidget);
-  });
+      final scrollable = find
+          .descendant(
+            of: find.byKey(const ValueKey('schedule-content')),
+            matching: find.byType(Scrollable),
+          )
+          .first;
+      final position = tester.state<ScrollableState>(scrollable).position;
+      position.jumpTo(position.maxScrollExtent);
+      await tester.pumpAndSettle();
+
+      final last = find.byKey(const Key('lesson-card-lesson-17'));
+      final dock = find.byKey(const Key('student-navigation-bar'));
+      expect(tester.getBottomLeft(last).dy, lessThan(tester.getTopLeft(dock).dy));
+      expect(last.hitTestable(), findsOneWidget);
+    });
+  }
 
   for (final action in ['current', 'all', 'others']) {
     for (final dismissal in [
