@@ -33,19 +33,28 @@ abstract interface class NotificationsRepository {
     int? quietTo,
   });
 
-  /// Регистрирует Firebase-токен этого телефона для текущей учётной записи.
+  /// Регистрирует Firebase-токен этого телефона для текущей сессии.
+  ///
+  /// [deviceKey] — ключ установки, тот же, что при входе. [version] растёт с каждой
+  /// регистрацией и снятием: сервер отбрасывает устаревшие (меньший номер).
   Future<void> registerDevice({
     required String token,
     required String platform,
-    String? deviceKey,
+    required String deviceKey,
+    required int version,
+    required String locale,
     String? appVersion,
   });
 
-  /// Снимает токен этого телефона (выход или выключение push).
-  Future<void> removeDevice(String token);
+  /// Снимает регистрацию этого телефона (выход или выключение push).
+  Future<void> removeDevice(
+    String token, {
+    required String deviceKey,
+    required int version,
+  });
 
-  /// Тестовый push на все устройства учётной записи. `false`, если ни одно не приняло.
-  Future<bool> sendTestPush({required String lang});
+  /// Тестовый push на этот телефон. `false`, если сервер не нашёл регистрацию.
+  Future<bool> sendTestPush();
 }
 
 enum NotificationsFailureKind { network, unauthorized, forbidden, invalid }

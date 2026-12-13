@@ -118,7 +118,9 @@ class ApiNotificationsRepository implements NotificationsRepository {
   Future<void> registerDevice({
     required String token,
     required String platform,
-    String? deviceKey,
+    required String deviceKey,
+    required int version,
+    required String locale,
     String? appVersion,
   }) => _guard(() async {
     await _handler.postData<Object?>(
@@ -126,7 +128,9 @@ class ApiNotificationsRepository implements NotificationsRepository {
       data: {
         'token': token,
         'platform': platform,
-        'deviceKey': ?deviceKey,
+        'deviceKey': deviceKey,
+        'version': version,
+        'locale': locale,
         'appVersion': ?appVersion,
       },
       options: protectedSessionOptions,
@@ -136,10 +140,14 @@ class ApiNotificationsRepository implements NotificationsRepository {
   });
 
   @override
-  Future<void> removeDevice(String token) => _guard(() async {
+  Future<void> removeDevice(
+    String token, {
+    required String deviceKey,
+    required int version,
+  }) => _guard(() async {
     await _handler.postData<Object?>(
       '$_base/push/device/remove',
-      data: {'token': token},
+      data: {'token': token, 'deviceKey': deviceKey, 'version': version},
       options: protectedSessionOptions,
       decode: (data) => data,
       allowNullData: true,
@@ -147,11 +155,10 @@ class ApiNotificationsRepository implements NotificationsRepository {
   });
 
   @override
-  Future<bool> sendTestPush({required String lang}) async {
+  Future<bool> sendTestPush() async {
     try {
       await _handler.postData<Object?>(
-        '$_base/push/test',
-        queryParameters: {'lang': lang},
+        '$_base/push/device/test',
         options: protectedSessionOptions,
         decode: (data) => data,
         allowNullData: true,

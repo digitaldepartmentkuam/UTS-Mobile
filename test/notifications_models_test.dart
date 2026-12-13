@@ -127,10 +127,24 @@ void main() {
     });
 
     test('every server category id has an app counterpart', () {
-      for (var id = 0; id <= 12; id++) {
+      for (var id = 0; id <= 13; id++) {
         expect(NotificationCategory.fromId(id), isNotNull, reason: '$id');
       }
-      expect(NotificationCategory.values.length, 13);
+      expect(NotificationCategory.values.length, 14);
+      expect(NotificationCategory.fromId(13), NotificationCategory.support);
+      // A section the server adds later is not a crash: it simply has no counterpart yet.
+      expect(NotificationCategory.fromId(14), isNull);
+    });
+
+    test('the Support section cannot be switched off, as the server says', () {
+      final p = NotificationPrefs.fromJson({
+        ...json,
+        'categories': [for (var i = 0; i <= 13; i++) i],
+        'unmutable': [9, 13],
+      });
+      expect(p.categories.length, 14);
+      expect(p.canMute(13), isFalse);
+      expect(p.canMute(7), isTrue);
     });
 
     test('copyWith keeps the rest', () {

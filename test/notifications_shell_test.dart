@@ -12,7 +12,9 @@ import 'package:flutter_application_1/features/auth/domain/auth_user.dart';
 import 'package:flutter_application_1/features/auth/domain/mobile_session.dart';
 import 'package:flutter_application_1/features/notifications/application/notifications_providers.dart';
 import 'package:flutter_application_1/features/notifications/application/push_controller.dart';
+import 'package:flutter_application_1/features/notifications/domain/notification_link.dart';
 import 'package:flutter_application_1/features/notifications/domain/push_gateway.dart';
+import 'package:flutter_application_1/features/notifications/presentation/notification_settings_screen.dart';
 import 'package:flutter_application_1/features/notifications/presentation/notifications_screen.dart';
 import 'package:flutter_application_1/features/student/attendance/application/attendance_summary_provider.dart';
 import 'package:flutter_application_1/features/student/attendance/data/attendance_dto.dart';
@@ -32,12 +34,18 @@ import 'package:flutter_application_1/features/student/schedule/domain/schedule_
 import 'package:flutter_application_1/features/student/profile/presentation/student_profile_screen.dart';
 import 'package:flutter_application_1/features/student/shell/presentation/floating_glass_dock.dart';
 import 'package:flutter_application_1/features/student/shell/presentation/student_shell.dart';
+import 'package:flutter_application_1/features/support/application/support_providers.dart';
+import 'package:flutter_application_1/features/support/presentation/support_hub_screen.dart';
 import 'package:flutter_application_1/l10n/app_localizations.dart';
 
 import 'support/notifications_fakes.dart';
+import 'support/support_fakes.dart';
 
 /// Order of the calls that matter for logout.
 final _events = <String>[];
+
+/// The support chat's server for the shell under test (replaced by every `_pumpShell`).
+var _support = FakeSupportRepository();
 
 class _Auth implements AuthRepository {
   int logoutCalls = 0;
@@ -170,9 +178,13 @@ class _Photo implements ProfilePhotoRepository {
 class _OrderedRepo extends FakeNotificationsRepository {
   _OrderedRepo({super.items});
   @override
-  Future<void> removeDevice(String token) {
+  Future<void> removeDevice(
+    String token, {
+    required String deviceKey,
+    required int version,
+  }) {
     _events.add('removeDevice');
-    return super.removeDevice(token);
+    return super.removeDevice(token, deviceKey: deviceKey, version: version);
   }
 }
 
@@ -180,8 +192,11 @@ Future<(ProviderContainer, _Auth, _OrderedRepo, FakePushGateway)> _pumpShell(
   WidgetTester tester, {
   FakePushGateway? gateway,
   _OrderedRepo? repo,
+  FakeSupportRepository? support,
+  NotificationTarget? pendingTarget,
 }) async {
   _events.clear();
+  _support = support ?? FakeSupportRepository();
   final auth = _Auth();
   final notifications = repo ?? _OrderedRepo(items: [sampleNotification('a')]);
   final push = gateway ?? FakePushGateway();
@@ -192,6 +207,7 @@ Future<(ProviderContainer, _Auth, _OrderedRepo, FakePushGateway)> _pumpShell(
       attendanceSummaryRepositoryProvider.overrideWithValue(_Summary()),
       profilePhotoRepositoryProvider.overrideWithValue(_Photo()),
       notificationsRepositoryProvider.overrideWithValue(notifications),
+      supportRepositoryProvider.overrideWithValue(_support),
       pushGatewayProvider.overrideWithValue(push),
       deviceIdentityProvider.overrideWithValue(FakeDeviceIdentity()),
       mobileDeviceInfoProvider.overrideWithValue(FakeDeviceInfo()),
@@ -199,6 +215,12 @@ Future<(ProviderContainer, _Auth, _OrderedRepo, FakePushGateway)> _pumpShell(
   );
   addTearDown(container.dispose);
   await container.read(authStateProvider.notifier).checkSession();
+  // A push tapped while the app lock hid the shell leaves its target here before the shell exists.
+  if (pendingTarget != null) {
+    container
+        .read(notificationNavigationProvider.notifier)
+        .request(pendingTarget);
+  }
   await tester.pumpWidget(
     UncontrolledProviderScope(
       container: container,
@@ -233,6 +255,66 @@ void main() {
     expect(repo.registered.single.token, 'fcm-token-1');
     expect(container.read(pushControllerProvider), PushStatus.on);
   });
+
+  testWidgets(
+    'a push tapped while the shell was absent (app lock) is acted on once the shell appears',
+    (tester) async {
+      await _pumpShell(tester, pendingTarget: const ScheduleTarget());
+
+      expect(_tab(tester), 1);
+    },
+  );
+
+  testWidgets('an inbox target waiting for the shell opens the inbox', (
+    tester,
+  ) async {
+    await _pumpShell(tester, pendingTarget: const InboxTarget());
+
+    expect(find.byType(NotificationsScreen), findsOneWidget);
+  });
+
+  testWidgets('the profile has an entry to the notification settings', (
+    tester,
+  ) async {
+    await _pumpShell(tester);
+    await tester.tap(find.byKey(const Key('student-tab-profile')));
+    await tester.pumpAndSettle();
+    final tile = find.byKey(const Key('profile-notification-settings'));
+    await tester.scrollUntilVisible(
+      tile,
+      250,
+      scrollable: find
+          .descendant(
+            of: find.byType(ListView).last,
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    // The tile sits under the floating dock in the small test viewport: invoke its handler directly.
+    tester.widget<ListTile>(tile).onTap!();
+    await tester.pumpAndSettle();
+
+    expect(find.byType(NotificationSettingsScreen), findsOneWidget);
+  });
+
+  testWidgets(
+    'a session that expired (no server call) removes this phone\'s token locally',
+    (tester) async {
+      final (container, auth, repo, gateway) = await _pumpShell(tester);
+      expect(container.read(pushControllerProvider), PushStatus.on);
+
+      final generation = container.read(sessionCoordinatorProvider).generation;
+      await container
+          .read(authStateProvider.notifier)
+          .endLocalSession(generation);
+      await tester.pumpAndSettle();
+
+      expect(gateway.deleteTokenCalls, 1);
+      expect(repo.removed, isEmpty); // nothing could be sent without a session
+      expect(auth.logoutCalls, 0);
+      expect(container.read(pushControllerProvider), PushStatus.off);
+    },
+  );
 
   testWidgets(
     'without Firebase the shell works normally and registers nothing',
@@ -304,38 +386,105 @@ void main() {
     },
   );
 
-  testWidgets(
-    'tapping a push without a screen opens the inbox, and only once',
-    (tester) async {
-      final (_, _, _, gateway) = await _pumpShell(tester);
+  testWidgets('the dashboard shows support next to the bell, with the unread replies', (
+    tester,
+  ) async {
+    await _pumpShell(
+      tester,
+      support: FakeSupportRepository(
+        conversation: supportConversation(unread: 2),
+      ),
+    );
 
-      gateway.opened.add(
-        const PushMessage(title: 'T', body: 'B', link: '/home/tasks/my'),
-      );
-      await tester.pumpAndSettle();
-      expect(find.byType(NotificationsScreen), findsOneWidget);
+    expect(find.byKey(const Key('support-entry')), findsOneWidget);
+    expect(find.byKey(const Key('notification-bell')), findsOneWidget);
+    expect(find.text('2'), findsWidgets);
 
-      gateway.opened.add(
-        const PushMessage(
-          title: 'T',
-          body: 'B',
-          link: '/home/events/event?e=1',
-        ),
-      );
-      await tester.pumpAndSettle();
-      expect(find.byType(NotificationsScreen), findsOneWidget);
+    await tester.tap(find.byKey(const Key('support-entry')));
+    await tester.pumpAndSettle();
+    expect(find.byType(SupportHubScreen), findsOneWidget);
+    // The hub lives in the shell's navigator, so the dock stays.
+    expect(find.byKey(const Key('student-navigation-bar')), findsOneWidget);
+  });
 
-      // Back returns to the shell, not to another inbox. The inbox lives in the
-      // shell's module navigator (so the dock stays), i.e. the nearest navigator.
-      final navigator = Navigator.of(
-        tester.element(find.byType(NotificationsScreen)),
-      );
-      navigator.pop();
-      await tester.pumpAndSettle();
-      expect(find.byType(NotificationsScreen), findsNothing);
-      expect(find.byKey(const Key('student-navigation-bar')), findsOneWidget);
-    },
-  );
+  testWidgets('tapping a push from support opens the support screen, and only once', (
+    tester,
+  ) async {
+    final (_, _, _, gateway) = await _pumpShell(tester);
+
+    gateway.opened.add(
+      const PushMessage(title: 'T', body: 'B', link: '/home/support'),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(SupportHubScreen), findsOneWidget);
+
+    gateway.opened.add(
+      const PushMessage(title: 'T', body: 'B', link: '/home/support'),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(SupportHubScreen), findsOneWidget);
+
+    Navigator.of(tester.element(find.byType(SupportHubScreen))).pop();
+    await tester.pumpAndSettle();
+    expect(find.byType(SupportHubScreen), findsNothing);
+    expect(find.byKey(const Key('student-navigation-bar')), findsOneWidget);
+  });
+
+  testWidgets('the desk\'s own web page in a link opens the inbox, not the chat', (
+    tester,
+  ) async {
+    final (_, _, _, gateway) = await _pumpShell(tester);
+
+    gateway.opened.add(
+      const PushMessage(title: 'T', body: 'B', link: '/home/support/desk?c=abc'),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(NotificationsScreen), findsOneWidget);
+    expect(find.byType(SupportHubScreen), findsNothing);
+  });
+
+  testWidgets('a push while the app is open makes the support badge ask again', (
+    tester,
+  ) async {
+    final (_, _, _, gateway) = await _pumpShell(tester);
+    final before = _support.stateCalls;
+
+    gateway.foreground.add(
+      const PushMessage(title: 'Support', body: 'Reply', link: '/home/support'),
+    );
+    await tester.pumpAndSettle();
+
+    expect(_support.stateCalls, greaterThan(before));
+  });
+
+  testWidgets('tapping a push without a screen opens the inbox, and only once', (
+    tester,
+  ) async {
+    final (_, _, _, gateway) = await _pumpShell(tester);
+
+    gateway.opened.add(
+      const PushMessage(title: 'T', body: 'B', link: '/home/tasks/my'),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(NotificationsScreen), findsOneWidget);
+
+    gateway.opened.add(
+      const PushMessage(title: 'T', body: 'B', link: '/home/events/event?e=1'),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(NotificationsScreen), findsOneWidget);
+
+    // Back returns to the shell, not to another inbox. The inbox lives in the
+    // shell's module navigator (so the dock stays), i.e. the nearest navigator.
+    final navigator = Navigator.of(
+      tester.element(find.byType(NotificationsScreen)),
+    );
+    navigator.pop();
+    await tester.pumpAndSettle();
+    expect(find.byType(NotificationsScreen), findsNothing);
+    expect(find.byKey(const Key('student-navigation-bar')), findsOneWidget);
+  });
 
   testWidgets(
     'a push that launched the app opens the schedule once the shell is up',

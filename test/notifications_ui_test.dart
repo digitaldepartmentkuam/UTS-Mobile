@@ -354,6 +354,42 @@ void main() {
       },
     );
 
+    testWidgets(
+      'the Support section is listed, named, and cannot be switched off',
+      (tester) async {
+        final repo = FakeNotificationsRepository(
+          prefs: NotificationPrefs(
+            muted: const {},
+            categories: [for (var i = 0; i <= 13; i++) i],
+            unmutable: const {9, 13},
+            pushMode: PushMode.instant,
+            quietEnabled: true,
+            quietFrom: 22 * 60,
+            quietTo: 8 * 60,
+            digestHour: 19,
+            pushDevices: 0,
+          ),
+        );
+        await _pump(tester, const NotificationSettingsScreen(), repo: repo);
+
+        // The last section is below the first screen: the list builds it when it is scrolled to.
+        final support = find.byKey(const Key('notification-section-13'));
+        await tester.scrollUntilVisible(
+          support,
+          200,
+          scrollable: find.byType(Scrollable).first,
+        );
+        expect(support, findsOneWidget);
+        final tile = tester.widget<SwitchListTile>(support);
+        expect(tile.value, isTrue);
+        expect(tile.onChanged, isNull);
+        expect(
+          find.descendant(of: support, matching: find.text('Служба поддержки')),
+          findsOneWidget,
+        );
+      },
+    );
+
     testWidgets('switching a section off saves it on the server', (
       tester,
     ) async {

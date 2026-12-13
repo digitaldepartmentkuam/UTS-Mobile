@@ -72,6 +72,7 @@ class PushController extends Notifier<PushStatus> {
   StreamSubscription<PushMessage>? _openedSub;
   bool _started = false;
   String? _registeredToken;
+  int _lastVersion = 0;
 
   PushGateway get _gateway => ref.read(pushGatewayProvider);
 
@@ -186,6 +187,25 @@ class PushController extends Notifier<PushStatus> {
     }
   }
 
+  /// Сессия закончилась без обращения к серверу (истекла, отозвана с другого устройства).
+  ///
+  /// Снять токен на сервере уже нельзя (нужна сессия), поэтому удаляем токен на самом
+  /// телефоне: сервер получит от FCM отказ и сам забудет его, а телефон перестанет
+  /// получать уведомления прежней учётной записи. Без сети и без ожидания.
+  Future<void> discardLocalToken() async {
+    _cancelListeners();
+    _started = false;
+    _registeredToken = null;
+    try {
+      if (state == PushStatus.unavailable) return;
+      await _gateway.deleteToken();
+      await _clearStoredEnabled();
+      state = PushStatus.off;
+    } catch (_) {
+      // Ending the session must always proceed.
+    }
+  }
+
   Future<void> _activate() async {
     await _register();
     state = PushStatus.on;
@@ -232,6 +252,13 @@ class PushController extends Notifier<PushStatus> {
         );
   }
 
+  /// Номер регистрации: строго растёт (время в мс), сервер отбрасывает устаревшие.
+  int _nextVersion() {
+    final now = DateTime.now().millisecondsSinceEpoch;
+    _lastVersion = now > _lastVersion ? now : _lastVersion + 1;
+    return _lastVersion;
+  }
+
   Future<void> _register([String? refreshed]) async {
     try {
       final token = refreshed ?? await _gateway.token();
@@ -252,6 +279,8 @@ class PushController extends Notifier<PushStatus> {
             token: token,
             platform: _gateway.platform,
             deviceKey: deviceKey,
+            version: _nextVersion(),
+            locale: ref.read(notificationsLangProvider),
             appVersion: appVersion,
           );
       _registeredToken = token;
@@ -265,9 +294,12 @@ class PushController extends Notifier<PushStatus> {
     final token = _registeredToken ?? (lookup ? await _gateway.token() : null);
     if (token != null && token.isNotEmpty) {
       try {
+        final deviceKey = await ref
+            .read(deviceIdentityProvider)
+            .getOrCreateDeviceKey();
         await ref
             .read(notificationsRepositoryProvider)
-            .removeDevice(token)
+            .removeDevice(token, deviceKey: deviceKey, version: _nextVersion())
             .timeout(const Duration(seconds: 4));
       } catch (_) {
         // Best effort — see prepareForLogout.

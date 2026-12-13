@@ -28,6 +28,7 @@ import 'package:flutter_application_1/features/admissions/content/domain/public_
 import 'package:flutter_application_1/features/app_lock/application/app_lock_providers.dart';
 import 'package:flutter_application_1/features/auth/application/auth_controller.dart';
 import 'package:flutter_application_1/features/auth/presentation/login_screen.dart';
+import 'package:flutter_application_1/features/support/presentation/support_hub_screen.dart';
 import 'package:flutter_application_1/l10n/app_localizations.dart';
 import 'package:flutter_application_1/shared/widgets/student_glass_card.dart';
 
@@ -253,8 +254,8 @@ void main() {
       of: find.byKey(const PageStorageKey<String>('admissions-home-scroll')),
       matching: find.byType(StudentGlassCard),
     );
-    expect(homeCards, findsNWidgets(6));
-    for (var i = 0; i < 6; i++) {
+    expect(homeCards, findsNWidgets(7));
+    for (var i = 0; i < 7; i++) {
       expect(tester.getSize(homeCards.at(i)).height, kApplicantCardHeight);
     }
 
@@ -293,6 +294,20 @@ void main() {
 
     await open('Контакты', ContactsScreen);
     await open('Частые вопросы', FaqScreen);
+    // An applicant who is not signed in gets the questions and the contacts; the chat needs an account.
+    await open('Служба поддержки', SupportHubScreen);
+    await tester.scrollUntilVisible(
+      find.text('Служба поддержки'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.text('Служба поддержки').hitTestable());
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('support-hub-faq')), findsOneWidget);
+    expect(find.byKey(const Key('support-hub-contacts')), findsOneWidget);
+    expect(find.byKey(const Key('support-hub-chat')), findsNothing);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
 
     await tester.tap(find.byKey(const Key('universal-header-back')));
     await tester.pumpAndSettle();

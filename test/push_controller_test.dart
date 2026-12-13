@@ -56,6 +56,8 @@ void main() {
       expect(repo.registered.single.platform, 'android');
       expect(repo.registered.single.deviceKey, hasLength(43));
       expect(repo.registered.single.appVersion, '1.0.0+1');
+      expect(repo.registered.single.version, greaterThan(0));
+      expect(repo.registered.single.locale, isNotEmpty);
       expect(gateway.requestPermissionCalls, 0);
     },
   );
@@ -435,6 +437,52 @@ void main() {
       },
     );
   });
+
+  test(
+    'a session that ended without the server drops only the local token',
+    () async {
+      final gateway = FakePushGateway();
+      final repo = FakeNotificationsRepository();
+      final c = _container(gateway, repo);
+      final push = c.read(pushControllerProvider.notifier);
+      await push.start();
+      expect(c.read(pushControllerProvider), PushStatus.on);
+
+      await push.discardLocalToken();
+
+      // No call to the server (there is no session any more); the phone's own token is gone.
+      expect(repo.removed, isEmpty);
+      expect(gateway.deleteTokenCalls, 1);
+      expect(c.read(pushControllerProvider), PushStatus.off);
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.containsKey(AppStorageKeys.pushEnabled), isFalse);
+
+      // Listeners are gone: a late message of the old account is not surfaced.
+      gateway.foreground.add(const PushMessage(title: 'T', body: 'B'));
+      await Future<void>.delayed(Duration.zero);
+      expect(c.read(incomingPushProvider), isNull);
+
+      // The next person to sign in gets a clean registration.
+      gateway.currentToken = 'fcm-token-for-next-user';
+      await push.start();
+      expect(repo.registered.last.token, 'fcm-token-for-next-user');
+      expect(c.read(pushControllerProvider), PushStatus.on);
+    },
+  );
+
+  test(
+    'dropping the local token does nothing when push is unavailable',
+    () async {
+      final gateway = FakePushGateway(available: false);
+      final c = _container(gateway, FakeNotificationsRepository());
+      final push = c.read(pushControllerProvider.notifier);
+      await push.start();
+
+      await push.discardLocalToken();
+
+      expect(gateway.deleteTokenCalls, 0);
+    },
+  );
 
   test('logout does nothing when push is unavailable', () async {
     final gateway = FakePushGateway(available: false);

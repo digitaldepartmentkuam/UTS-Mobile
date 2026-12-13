@@ -173,18 +173,26 @@ void main() {
       token: 'tok',
       platform: 'android',
       deviceKey: 'dk',
+      version: 11,
+      locale: 'kz',
       appVersion: '1.0.0+1',
     );
-    await repo.removeDevice('tok');
+    await repo.removeDevice('tok', deviceKey: 'dk', version: 12);
     expect(adapter.requests[0].path, '/api/notifications/push/device');
     expect(adapter.requests[0].data, {
       'token': 'tok',
       'platform': 'android',
       'deviceKey': 'dk',
+      'version': 11,
+      'locale': 'kz',
       'appVersion': '1.0.0+1',
     });
     expect(adapter.requests[1].path, '/api/notifications/push/device/remove');
-    expect(adapter.requests[1].data, {'token': 'tok'});
+    expect(adapter.requests[1].data, {
+      'token': 'tok',
+      'deviceKey': 'dk',
+      'version': 12,
+    });
   });
 
   test('test push reports whether a device accepted it', () async {
@@ -192,8 +200,8 @@ void main() {
       _Reply(200, _ok(true)),
       _Reply(409, {'success': false, 'status': 409, 'message': 'no device'}),
     ]);
-    expect(await repo.sendTestPush(lang: 'en'), isTrue);
-    expect(await repo.sendTestPush(lang: 'en'), isFalse);
+    expect(await repo.sendTestPush(), isTrue);
+    expect(await repo.sendTestPush(), isFalse);
   });
 
   test(
