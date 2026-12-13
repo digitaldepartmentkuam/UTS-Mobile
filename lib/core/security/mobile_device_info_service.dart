@@ -1,4 +1,4 @@
-import 'package:flutter/services.dart';
+import '../platform/mobile_host_channel.dart';
 
 class MobileDeviceInfo {
   const MobileDeviceInfo({
@@ -18,11 +18,11 @@ abstract interface class MobileDeviceInfoService {
 }
 
 class PlatformMobileDeviceInfoService implements MobileDeviceInfoService {
-  static const _channel = MethodChannel('uts.mobile/device_info');
-
   @override
   Future<MobileDeviceInfo> read() async {
-    final value = await _channel.invokeMapMethod<String, dynamic>('read');
+    final value = await mobileHostChannel.invokeMapMethod<String, dynamic>(
+      'read',
+    );
     if (value == null) {
       throw const FormatException('Device information unavailable.');
     }

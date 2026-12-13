@@ -1,11 +1,15 @@
 import 'package:flutter/widgets.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_application_1/features/admissions/application/application/admissions_draft_providers.dart';
+
 import 'admissions/draft_fixture.dart';
+
 import 'package:flutter_application_1/features/admissions/faq/application/faq_providers.dart';
 import 'package:flutter_application_1/features/admissions/faq/presentation/faq_screen.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_application_1/app/app.dart';
+import 'package:flutter_application_1/core/platform/mobile_host_channel.dart';
 import 'package:flutter_application_1/core/providers/locale_provider.dart';
 import 'package:flutter_application_1/features/auth/application/auth_controller.dart';
 import 'package:flutter_application_1/features/auth/presentation/login_screen.dart';
@@ -52,8 +56,11 @@ Widget _testApp() => ProviderScope(
   overrides: [
     localeProvider.overrideWith(_RussianLocaleNotifier.new),
     faqProvider.overrideWith((ref) async => []),
-    admissionsDraftRepositoryProvider.overrideWithValue(MemoryAdmissionsDraftRepository()),
-    admissionsDraftProgramsProvider(1).overrideWith((ref) async => draftCatalogPage()),
+    admissionsDraftRepositoryProvider.overrideWithValue(
+      MemoryAdmissionsDraftRepository(),
+    ),
+    admissionsDraftProgramsProvider(1)
+        .overrideWith((ref) async => draftCatalogPage()),
     authStateProvider.overrideWith(_UnauthenticatedAuth.new),
     applicantAccountProvider.overrideWith(_NoApplicantAccount.new),
     publicContentRepositoryProvider.overrideWithValue(_HomeCarousel()),
@@ -74,6 +81,69 @@ void main() {
     expect(find.text('Абитуриент'), findsNothing);
     expect(find.text('Студент'), findsNothing);
   });
+
+  testWidgets('system Back at the root login asks before exiting', (
+    tester,
+  ) async {
+    final platformCalls = <MethodCall>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      mobileHostChannel,
+      (call) async {
+        platformCalls.add(call);
+        return null;
+      },
+    );
+    await tester.pumpWidget(_testApp());
+    await tester.pumpAndSettle();
+
+    final dialog = find.byKey(const Key('app-exit-dialog'));
+    await tester.enterText(
+      find.byKey(const Key('auth-username-field')),
+      'student',
+    );
+    expect(await tester.binding.handlePopRoute(), isTrue);
+    await tester.pumpAndSettle();
+    expect(dialog, findsOneWidget);
+    expect(find.text('Закрыть приложение?'), findsOneWidget);
+    expect(
+      find.text('Вы уверены, что хотите закрыть приложение?'),
+      findsOneWidget,
+    );
+    await tester.tap(
+      find.descendant(of: dialog, matching: find.text('Отмена')),
+    );
+    await tester.pumpAndSettle();
+    expect(dialog, findsNothing);
+    expect(find.text('student'), findsOneWidget);
+    expect(
+      platformCalls.where((call) => call.method == 'finishAndRemoveTask'),
+      isEmpty,
+    );
+
+    expect(await tester.binding.handlePopRoute(), isTrue);
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.descendant(of: dialog, matching: find.text('Закрыть')),
+    );
+    await tester.pumpAndSettle();
+    expect(dialog, findsNothing);
+    expect(
+      platformCalls.where((call) => call.method == 'finishAndRemoveTask'),
+      hasLength(1),
+    );
+    expect(find.byType(LoginScreen), findsOneWidget);
+  });
+
+  testWidgets('iOS root login does not show the Android exit dialog', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_testApp());
+    await tester.pumpAndSettle();
+    expect(await appNavigatorKey.currentState!.maybePop(), isFalse);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('app-exit-dialog')), findsNothing);
+    expect(find.byType(LoginScreen), findsOneWidget);
+  }, variant: const TargetPlatformVariant({TargetPlatform.iOS}));
 
   testWidgets(
     'admissions nested Back preserves shell; home Back exits to login',
@@ -131,7 +201,10 @@ void main() {
     expect(find.byKey(const Key('admission-personal-card')), findsOneWidget);
     expect(find.byKey(const Key('admission-contract-card')), findsOneWidget);
     expect(find.byKey(const Key('admission-send-card')), findsOneWidget);
-    expect(find.byKey(const Key('admissions-navigation-bar')).hitTestable(), findsOneWidget);
+    expect(
+      find.byKey(const Key('admissions-navigation-bar')).hitTestable(),
+      findsOneWidget,
+    );
     await tester.tap(find.text('Главная'));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('admissions-navigation-bar')), findsOneWidget);

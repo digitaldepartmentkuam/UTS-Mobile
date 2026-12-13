@@ -3415,6 +3415,18 @@ abstract class AppLocalizations {
   /// **'Закрыть'**
   String get studentUiClose;
 
+  /// No description provided for @appExitTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Закрыть приложение?'**
+  String get appExitTitle;
+
+  /// No description provided for @appExitDescription.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вы уверены, что хотите закрыть приложение?'**
+  String get appExitDescription;
+
   /// No description provided for @studentUiEdit.
   ///
   /// In ru, this message translates to:

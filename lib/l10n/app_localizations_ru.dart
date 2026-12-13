@@ -1851,6 +1851,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get studentUiClose => 'Закрыть';
 
   @override
+  String get appExitTitle => 'Закрыть приложение?';
+
+  @override
+  String get appExitDescription => 'Вы уверены, что хотите закрыть приложение?';
+
+  @override
   String get studentUiEdit => 'Редактировать';
 
   @override

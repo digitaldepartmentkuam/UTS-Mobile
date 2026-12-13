@@ -427,6 +427,8 @@
   "studentUiCancel": "Отмена",
   "studentUiSave": "Сохранить",
   "studentUiClose": "Закрыть",
+  "appExitTitle": "Закрыть приложение?",
+  "appExitDescription": "Вы уверены, что хотите закрыть приложение?",
   "studentUiEdit": "Редактировать",
   "studentUiShow": "Показать",
   "studentUiHide": "Скрыть",

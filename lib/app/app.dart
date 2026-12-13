@@ -29,6 +29,7 @@ import '../features/student/attendance/application/attendance_action_controller.
 import '../features/student/attendance/application/attendance_summary_provider.dart';
 import '../features/student/attendance/domain/attendance_models.dart';
 import '../features/student/attendance/presentation/attendance_checkin_result.dart';
+import '../shared/widgets/app_exit_scope.dart';
 
 final GlobalKey<NavigatorState> appNavigatorKey = GlobalKey<NavigatorState>();
 
@@ -181,14 +182,20 @@ class _UtsAppState extends ConsumerState<UtsApp> with WidgetsBindingObserver {
   Hash _attendanceFingerprint(AttendanceQrPayload payload) => const DartSha256()
       .hashSync(utf8.encode('${payload.token}${payload.sessionIdEnc}'));
 
-  Widget _loginRoute({bool restoreSession = true}) => PopScope<void>(
-    canPop: _pendingLinks.isEmpty,
-    onPopInvokedWithResult: (didPop, _) {
-      if (!didPop) setState(_clearAttendance);
-    },
-    child: LoginScreen(
-      restoreSession: restoreSession,
-      onOpenApplicant: () => setState(_clearAttendance),
+  Widget _loginRoute({bool restoreSession = true}) => Builder(
+    builder: (context) => AppExitScope(
+      canPop: _pendingLinks.isEmpty || AppExitScope.isAndroidRoot(context),
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop || _pendingLinks.isEmpty) return;
+        setState(_clearAttendance);
+      },
+      onExitConfirmed: () {
+        if (_pendingLinks.isNotEmpty) setState(_clearAttendance);
+      },
+      child: LoginScreen(
+        restoreSession: restoreSession,
+        onOpenApplicant: () => setState(_clearAttendance),
+      ),
     ),
   );
 

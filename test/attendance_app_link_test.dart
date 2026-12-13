@@ -1,9 +1,11 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_application_1/app/app.dart';
 import 'package:flutter_application_1/core/config/app_config.dart';
 import 'package:flutter_application_1/core/network/session_coordinator.dart';
+import 'package:flutter_application_1/core/platform/mobile_host_channel.dart';
 import 'package:flutter_application_1/core/providers/api_providers.dart';
 import 'package:flutter_application_1/features/app_lock/application/app_lock_controller.dart';
 import 'package:flutter_application_1/features/app_lock/application/app_lock_providers.dart';
@@ -100,26 +102,58 @@ void main() {
     expect(app.checkin.calls, isEmpty);
   });
 
-  testWidgets('Back cancels a signed-out check-in before login', (
+  testWidgets('confirming exit from login discards a pending check-in', (
     tester,
   ) async {
     final app = _TestApp()..auth.session = false;
     await app.mount(tester, initial: _environmentLink);
+    final platformCalls = <MethodCall>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      mobileHostChannel,
+      (call) async {
+        platformCalls.add(call);
+        return null;
+      },
+    );
     await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    final dialog = find.byKey(const Key('app-exit-dialog'));
+    expect(dialog, findsOneWidget);
+    expect(
+      platformCalls.where((call) => call.method == 'finishAndRemoveTask'),
+      isEmpty,
+    );
+    await tester.tap(
+      find.descendant(of: dialog, matching: find.text(_english.studentUiClose)),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      platformCalls.where((call) => call.method == 'finishAndRemoveTask'),
+      hasLength(1),
+    );
     await app.login(tester);
     expect(app.checkin.calls, isEmpty);
   });
 
-  testWidgets(
-    'Navigator Back can cancel a pending check-in at the root login',
-    (tester) async {
-      final app = _TestApp()..auth.session = false;
-      await app.mount(tester, initial: _environmentLink);
-      expect(await appNavigatorKey.currentState!.maybePop(), isTrue);
-      await app.login(tester);
-      expect(app.checkin.calls, isEmpty);
-    },
-  );
+  testWidgets('canceling exit from login preserves a pending check-in', (
+    tester,
+  ) async {
+    final app = _TestApp()..auth.session = false;
+    await app.mount(tester, initial: _environmentLink);
+    expect(await appNavigatorKey.currentState!.maybePop(), isTrue);
+    await tester.pumpAndSettle();
+    final dialog = find.byKey(const Key('app-exit-dialog'));
+    await tester.tap(
+      find.descendant(
+        of: dialog,
+        matching: find.text(_english.studentUiCancel),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(dialog, findsNothing);
+    await app.login(tester);
+    expect(app.checkin.calls, [('class', _token)]);
+  });
 
   testWidgets('native subscription respects the compile-time API environment', (
     tester,

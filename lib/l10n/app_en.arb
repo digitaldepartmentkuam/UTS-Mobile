@@ -386,6 +386,8 @@
   "studentUiCancel": "Cancel",
   "studentUiSave": "Save",
   "studentUiClose": "Close",
+  "appExitTitle": "Close the app?",
+  "appExitDescription": "Are you sure you want to close the app?",
   "studentUiEdit": "Edit",
   "studentUiShow": "Show",
   "studentUiHide": "Hide",

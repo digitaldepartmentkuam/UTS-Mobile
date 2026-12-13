@@ -1847,6 +1847,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get studentUiClose => 'Close';
 
   @override
+  String get appExitTitle => 'Close the app?';
+
+  @override
+  String get appExitDescription => 'Are you sure you want to close the app?';
+
+  @override
   String get studentUiEdit => 'Edit';
 
   @override

@@ -3,8 +3,6 @@ import 'package:flutter_application_1/features/student/schedule/data/schedule_dt
 import 'package:flutter_application_1/features/student/attendance/domain/attendance_checkin_repository.dart';
 import 'package:flutter_application_1/features/student/schedule/domain/schedule_reference_repository.dart';
 
-import 'dart:typed_data';
-
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:flutter_application_1/features/student/academic_calendar/application/academic_calendar_controller.dart';
@@ -14,10 +12,12 @@ import 'package:flutter_application_1/features/student/academic_calendar/present
 import 'academic_calendar/calendar_fixture.dart';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:flutter_application_1/core/providers/locale_provider.dart';
+import 'package:flutter_application_1/core/platform/mobile_host_channel.dart';
 import 'package:flutter_application_1/app/app_navigator_observer.dart';
 import 'package:flutter_application_1/features/auth/application/auth_controller.dart';
 import 'package:flutter_application_1/features/auth/domain/auth_repository.dart';
@@ -384,6 +384,186 @@ Future<(ProviderContainer, _AuthRepo, _ScheduleRepo, _SummaryRepo)> _pumpShell(
 }
 
 void main() {
+  testWidgets('system Back returns from root tabs and confirms exit at Home', (
+    tester,
+  ) async {
+    final platformCalls = <MethodCall>[];
+    final taskRemovals = <MethodCall>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      mobileHostChannel,
+      (call) async {
+        if (call.method == 'finishAndRemoveTask') taskRemovals.add(call);
+        return null;
+      },
+    );
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        platformCalls.add(call);
+        return null;
+      },
+    );
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    final (container, auth, _, _) = await _pumpShell(tester);
+    addTearDown(container.dispose);
+    final authBefore = container.read(authStateProvider);
+    final dock = find.byType(FloatingGlassDock);
+    final dialog = find.byKey(const Key('app-exit-dialog'));
+
+    for (final (tab, index) in [('more', 1), ('profile', 2)]) {
+      await tester.tap(find.byKey(Key('student-tab-$tab')));
+      await tester.pumpAndSettle();
+      expect(tester.widget<FloatingGlassDock>(dock).selectedIndex, index);
+      expect(await tester.binding.handlePopRoute(), isTrue);
+      await tester.pumpAndSettle();
+      expect(tester.widget<FloatingGlassDock>(dock).selectedIndex, 0);
+      expect(dialog, findsNothing);
+    }
+
+    expect(taskRemovals, isEmpty);
+    expect(
+      platformCalls
+          .lastWhere(
+            (call) => call.method == 'SystemNavigator.setFrameworkHandlesBack',
+          )
+          .arguments,
+      isTrue,
+    );
+    expect(await tester.binding.handlePopRoute(), isTrue);
+    await tester.pumpAndSettle();
+    expect(dialog, findsOneWidget);
+    expect(await tester.binding.handlePopRoute(), isTrue);
+    await tester.pumpAndSettle();
+    expect(dialog, findsNothing);
+    expect(taskRemovals, isEmpty);
+
+    expect(await tester.binding.handlePopRoute(), isTrue);
+    await tester.pumpAndSettle();
+    final l10n = AppLocalizations.of(tester.element(dialog))!;
+    await tester.tap(
+      find.descendant(of: dialog, matching: find.text(l10n.studentUiClose)),
+    );
+    await tester.pumpAndSettle();
+    expect(dialog, findsNothing);
+    expect(taskRemovals, hasLength(1));
+    expect(container.read(authStateProvider), same(authBefore));
+    expect([
+      auth.logoutCalls,
+      auth.logoutAllCalls,
+      auth.logoutOthersCalls,
+      auth.clearCalls,
+    ], everyElement(0));
+  });
+
+  testWidgets('system Back closes modals before the Home inbox', (
+    tester,
+  ) async {
+    final (container, _, _, _) = await _pumpShell(tester);
+    addTearDown(container.dispose);
+    await tester.tap(find.byKey(const Key('notification-bell')));
+    await tester.pumpAndSettle();
+    final inbox = find.byType(NotificationsScreen);
+    final inboxContext = tester.element(inbox);
+
+    final dialog = showDialog<void>(
+      context: inboxContext,
+      useRootNavigator: false,
+      builder: (_) => const AlertDialog(title: Text('Module dialog')),
+    );
+    await tester.pumpAndSettle();
+    final sheet = showModalBottomSheet<void>(
+      context: inboxContext,
+      useRootNavigator: true,
+      builder: (_) => const Text('Root sheet'),
+    );
+    await tester.pumpAndSettle();
+
+    expect(await tester.binding.handlePopRoute(), isTrue);
+    await tester.pumpAndSettle();
+    await sheet;
+    expect(find.text('Root sheet'), findsNothing);
+    expect(find.byType(AlertDialog), findsOneWidget);
+    expect(await tester.binding.handlePopRoute(), isTrue);
+    await tester.pumpAndSettle();
+    await dialog;
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(inbox, findsOneWidget);
+    expect(await tester.binding.handlePopRoute(), isTrue);
+    await tester.pumpAndSettle();
+    expect(inbox, findsNothing);
+    expect(
+      tester
+          .widget<FloatingGlassDock>(find.byType(FloatingGlassDock))
+          .selectedIndex,
+      0,
+    );
+  });
+
+  testWidgets(
+    'Android predictive Back gives the root sheet priority over the module route',
+    (tester) async {
+      final (container, _, _, _) = await _pumpShell(tester);
+      addTearDown(container.dispose);
+      await tester.tap(find.byKey(const Key('notification-bell')));
+      await tester.pumpAndSettle();
+      final inbox = find.byType(NotificationsScreen);
+      final inboxContext = tester.element(inbox);
+      final route = ModalRoute.of(inboxContext)!;
+
+      Future<void> gesture(MethodCall call) =>
+          tester.binding.defaultBinaryMessenger.handlePlatformMessage(
+            SystemChannels.backGesture.name,
+            SystemChannels.backGesture.codec.encodeMethodCall(call),
+            (_) {},
+          );
+      const start = MethodCall('startBackGesture', {
+        'touchOffset': [5.0, 300.0],
+        'progress': 0.0,
+        'swipeEdge': 0,
+      });
+
+      await gesture(start);
+      expect(route.popGestureInProgress, isTrue);
+      await gesture(const MethodCall('cancelBackGesture'));
+      await tester.pumpAndSettle();
+      expect(inbox, findsOneWidget);
+
+      final sheet = showModalBottomSheet<void>(
+        context: inboxContext,
+        useRootNavigator: true,
+        builder: (_) => const Text('Root sheet'),
+      );
+      await tester.pumpAndSettle();
+      await gesture(start);
+      expect(route.popGestureInProgress, isFalse);
+      await gesture(const MethodCall('commitBackGesture'));
+      await tester.pumpAndSettle();
+      expect(find.text('Root sheet'), findsNothing);
+      await sheet;
+      expect(inbox, findsOneWidget);
+
+      await gesture(start);
+      expect(route.popGestureInProgress, isTrue);
+      await gesture(const MethodCall('commitBackGesture'));
+      await tester.pumpAndSettle();
+      expect(inbox, findsNothing);
+    },
+  );
+  testWidgets('iOS edge swipe still returns from a nested route', (
+    tester,
+  ) async {
+    final (container, _, _, _) = await _pumpShell(tester);
+    addTearDown(container.dispose);
+    await tester.tap(find.byKey(const Key('notification-bell')));
+    await tester.pumpAndSettle();
+    expect(find.byType(NotificationsScreen), findsOneWidget);
+
+    await tester.dragFrom(const Offset(5, 300), const Offset(500, 0));
+    await tester.pumpAndSettle();
+    expect(find.byType(NotificationsScreen), findsNothing);
+    expect(find.byType(FloatingGlassDock), findsOneWidget);
+  }, variant: const TargetPlatformVariant({TargetPlatform.iOS}));
+
   for (final (orientation, size, padding) in [
     ('portrait', const Size(390, 680), const FakeViewPadding(bottom: 34)),
     (
@@ -418,7 +598,9 @@ void main() {
         ],
       );
       addTearDown(container.dispose);
-      container.read(confirmedAttendanceProvider.notifier).accept('lesson-17', 0);
+      container
+          .read(confirmedAttendanceProvider.notifier)
+          .accept('lesson-17', 0);
       await _openScheduleFromMore(tester);
       expect(repository.attendanceCalls, 0);
       final refresh = find.descendant(
@@ -458,7 +640,10 @@ void main() {
       );
       final headerRect = tester.getRect(dayHeader);
       expect(tester.getTopRight(arrow).dx, closeTo(headerRect.right - 16, 1));
-      expect(tester.getTopRight(count).dx, closeTo(tester.getTopLeft(arrow).dx, 1));
+      expect(
+        tester.getTopRight(count).dx,
+        closeTo(tester.getTopLeft(arrow).dx, 1),
+      );
       await tester.tap(dayHeader);
       await tester.pumpAndSettle();
 
@@ -474,7 +659,10 @@ void main() {
 
       final last = find.byKey(const Key('lesson-card-lesson-17'));
       final dock = find.byKey(const Key('student-navigation-bar'));
-      expect(tester.getBottomLeft(last).dy, lessThan(tester.getTopLeft(dock).dy));
+      expect(
+        tester.getBottomLeft(last).dy,
+        lessThan(tester.getTopLeft(dock).dy),
+      );
       expect(last.hitTestable(), findsOneWidget);
     });
 

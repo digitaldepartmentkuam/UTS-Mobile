@@ -387,6 +387,8 @@
   "studentUiCancel": "Бас тарту",
   "studentUiSave": "Сақтау",
   "studentUiClose": "Жабу",
+  "appExitTitle": "Қолданбаны жабу керек пе?",
+  "appExitDescription": "Қолданбаны жапқыңыз келе ме?",
   "studentUiEdit": "Өзгерту",
   "studentUiShow": "Көрсету",
   "studentUiHide": "Жасыру",

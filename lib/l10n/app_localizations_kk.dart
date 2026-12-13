@@ -1839,6 +1839,12 @@ class AppLocalizationsKk extends AppLocalizations {
   String get studentUiClose => 'Жабу';
 
   @override
+  String get appExitTitle => 'Қолданбаны жабу керек пе?';
+
+  @override
+  String get appExitDescription => 'Қолданбаны жапқыңыз келе ме?';
+
+  @override
   String get studentUiEdit => 'Өзгерту';
 
   @override
