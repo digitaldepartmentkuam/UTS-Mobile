@@ -345,6 +345,59 @@ void main() {
   });
 
   testWidgets(
+    'inbox keeps the dock and both back actions restore the originating tab',
+    (tester) async {
+      await tester.binding.setSurfaceSize(const Size(320, 600));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await _pumpShell(
+        tester,
+        repo: _OrderedRepo(
+          items: [
+            for (var i = 0; i < 12; i++)
+              sampleNotification('item$i', link: null),
+          ],
+        ),
+      );
+      await tester.tap(find.byKey(const Key('student-tab-profile')));
+      await tester.pumpAndSettle();
+      final origin = _tab(tester);
+      final bell = find.byKey(const Key('notification-bell'));
+      await tester.tap(bell);
+      await tester.pumpAndSettle();
+      expect(_tab(tester), origin);
+
+      final feed = find.descendant(
+        of: find.byType(NotificationsScreen),
+        matching: find.byType(ListView),
+      );
+      final scrollable = find.descendant(
+        of: feed,
+        matching: find.byType(Scrollable),
+      );
+      final last = find.byKey(const ValueKey('item11'));
+      await tester.scrollUntilVisible(last, 300, scrollable: scrollable);
+      final position = tester.state<ScrollableState>(scrollable).position;
+      position.jumpTo(position.maxScrollExtent);
+      await tester.pumpAndSettle();
+      final dock = find.byKey(const Key('student-navigation-bar'));
+      expect(tester.getRect(last).bottom, lessThan(tester.getRect(dock).top));
+
+      await tester.tap(find.byKey(const Key('universal-header-back')));
+      await tester.pumpAndSettle();
+      expect(find.byType(StudentProfileScreen), findsOneWidget);
+      expect(_tab(tester), origin);
+
+      await tester.tap(bell);
+      await tester.pumpAndSettle();
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byType(NotificationsScreen), findsNothing);
+      expect(find.byType(StudentProfileScreen), findsOneWidget);
+      expect(_tab(tester), origin);
+    },
+  );
+
+  testWidgets(
     'a push while the app is open shows a banner whose action opens the schedule',
     (tester) async {
       final (_, _, _, gateway) = await _pumpShell(tester);
@@ -386,77 +439,89 @@ void main() {
     },
   );
 
-  testWidgets('the dashboard shows support next to the bell, with the unread replies', (
-    tester,
-  ) async {
-    await _pumpShell(
-      tester,
-      support: FakeSupportRepository(
-        conversation: supportConversation(unread: 2),
-      ),
-    );
+  testWidgets(
+    'the dashboard shows support next to the bell, with the unread replies',
+    (tester) async {
+      await _pumpShell(
+        tester,
+        support: FakeSupportRepository(
+          conversation: supportConversation(unread: 2),
+        ),
+      );
 
-    expect(find.byKey(const Key('support-entry')), findsOneWidget);
-    expect(find.byKey(const Key('notification-bell')), findsOneWidget);
-    expect(find.text('2'), findsWidgets);
+      expect(find.byKey(const Key('support-entry')), findsOneWidget);
+      expect(find.byKey(const Key('notification-bell')), findsOneWidget);
+      expect(find.text('2'), findsWidgets);
 
-    await tester.tap(find.byKey(const Key('support-entry')));
-    await tester.pumpAndSettle();
-    expect(find.byType(SupportHubScreen), findsOneWidget);
-    // The hub lives in the shell's navigator, so the dock stays.
-    expect(find.byKey(const Key('student-navigation-bar')), findsOneWidget);
-  });
+      await tester.tap(find.byKey(const Key('support-entry')));
+      await tester.pumpAndSettle();
+      expect(find.byType(SupportHubScreen), findsOneWidget);
+      // The hub lives in the shell's navigator, so the dock stays.
+      expect(find.byKey(const Key('student-navigation-bar')), findsOneWidget);
+    },
+  );
 
-  testWidgets('tapping a push from support opens the support screen, and only once', (
-    tester,
-  ) async {
-    final (_, _, _, gateway) = await _pumpShell(tester);
+  testWidgets(
+    'tapping a push from support opens the support screen, and only once',
+    (tester) async {
+      final (_, _, _, gateway) = await _pumpShell(tester);
 
-    gateway.opened.add(
-      const PushMessage(title: 'T', body: 'B', link: '/home/support'),
-    );
-    await tester.pumpAndSettle();
-    expect(find.byType(SupportHubScreen), findsOneWidget);
+      gateway.opened.add(
+        const PushMessage(title: 'T', body: 'B', link: '/home/support'),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(SupportHubScreen), findsOneWidget);
 
-    gateway.opened.add(
-      const PushMessage(title: 'T', body: 'B', link: '/home/support'),
-    );
-    await tester.pumpAndSettle();
-    expect(find.byType(SupportHubScreen), findsOneWidget);
+      gateway.opened.add(
+        const PushMessage(title: 'T', body: 'B', link: '/home/support'),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(SupportHubScreen), findsOneWidget);
 
-    Navigator.of(tester.element(find.byType(SupportHubScreen))).pop();
-    await tester.pumpAndSettle();
-    expect(find.byType(SupportHubScreen), findsNothing);
-    expect(find.byKey(const Key('student-navigation-bar')), findsOneWidget);
-  });
+      Navigator.of(tester.element(find.byType(SupportHubScreen))).pop();
+      await tester.pumpAndSettle();
+      expect(find.byType(SupportHubScreen), findsNothing);
+      expect(find.byKey(const Key('student-navigation-bar')), findsOneWidget);
+    },
+  );
 
-  testWidgets('the desk\'s own web page in a link opens the inbox, not the chat', (
-    tester,
-  ) async {
-    final (_, _, _, gateway) = await _pumpShell(tester);
+  testWidgets(
+    'the desk\'s own web page in a link opens the inbox, not the chat',
+    (tester) async {
+      final (_, _, _, gateway) = await _pumpShell(tester);
 
-    gateway.opened.add(
-      const PushMessage(title: 'T', body: 'B', link: '/home/support/desk?c=abc'),
-    );
-    await tester.pumpAndSettle();
+      gateway.opened.add(
+        const PushMessage(
+          title: 'T',
+          body: 'B',
+          link: '/home/support/desk?c=abc',
+        ),
+      );
+      await tester.pumpAndSettle();
 
-    expect(find.byType(NotificationsScreen), findsOneWidget);
-    expect(find.byType(SupportHubScreen), findsNothing);
-  });
+      expect(find.byType(NotificationsScreen), findsOneWidget);
+      expect(find.byType(SupportHubScreen), findsNothing);
+    },
+  );
 
-  testWidgets('a push while the app is open makes the support badge ask again', (
-    tester,
-  ) async {
-    final (_, _, _, gateway) = await _pumpShell(tester);
-    final before = _support.stateCalls;
+  testWidgets(
+    'a push while the app is open makes the support badge ask again',
+    (tester) async {
+      final (_, _, _, gateway) = await _pumpShell(tester);
+      final before = _support.stateCalls;
 
-    gateway.foreground.add(
-      const PushMessage(title: 'Support', body: 'Reply', link: '/home/support'),
-    );
-    await tester.pumpAndSettle();
+      gateway.foreground.add(
+        const PushMessage(
+          title: 'Support',
+          body: 'Reply',
+          link: '/home/support',
+        ),
+      );
+      await tester.pumpAndSettle();
 
-    expect(_support.stateCalls, greaterThan(before));
-  });
+      expect(_support.stateCalls, greaterThan(before));
+    },
+  );
 
   testWidgets('tapping a push without a screen opens the inbox, and only once', (
     tester,

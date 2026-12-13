@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_application_1/core/constants/app_colors.dart';
 import 'package:flutter_application_1/features/auth/application/auth_controller.dart';
 import 'package:flutter_application_1/features/notifications/presentation/notification_bell.dart';
@@ -15,6 +16,8 @@ class UniversalAppBar extends ConsumerWidget implements PreferredSizeWidget {
     this.toolbarHeight = kToolbarHeight,
     this.showNotifications = true,
     this.showSupport = true,
+    this.centeredActionsWidth,
+    this.transparentOverlay = false,
   });
 
   final Widget title;
@@ -22,6 +25,8 @@ class UniversalAppBar extends ConsumerWidget implements PreferredSizeWidget {
   final List<Widget> actions;
   final double toolbarHeight;
   final bool showNotifications;
+  final double? centeredActionsWidth;
+  final bool transparentOverlay;
 
   /// The headset button next to the bell; the support screens turn it off.
   final bool showSupport;
@@ -32,57 +37,72 @@ class UniversalAppBar extends ConsumerWidget implements PreferredSizeWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final auth = showNotifications ? ref.watch(authStateProvider) : null;
+    final theme = Theme.of(context);
+    final dark = theme.brightness == Brightness.dark;
+    final background = dark ? theme.colorScheme.surface : AppColors.background;
+    final foreground = transparentOverlay
+        ? Colors.white
+        : dark
+        ? theme.colorScheme.onSurface
+        : AppColors.text;
     final isStudent =
         auth?.status == AuthStatus.authenticated &&
         auth?.user?.isStudent == true;
-    final locale = Localizations.localeOf(context).languageCode;
-    final backLabel = switch (locale) {
-      'kk' => 'Артқа',
-      'en' => 'Back',
-      _ => 'Назад',
-    };
-
     return AppBar(
       automaticallyImplyLeading: false,
       centerTitle: true,
       titleSpacing: 0,
       toolbarHeight: toolbarHeight,
+      leadingWidth: centeredActionsWidth ?? 60,
+      actionsPadding: EdgeInsets.zero,
       title: DefaultTextStyle.merge(
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         child: title,
       ),
-      titleTextStyle: Theme.of(context).textTheme.titleMedium
-          ?.copyWith(color: AppColors.text, fontWeight: FontWeight.w800),
-      backgroundColor: AppColors.background.withValues(alpha: .80),
+      titleTextStyle: theme.textTheme.titleMedium?.copyWith(
+        color: foreground,
+        fontWeight: FontWeight.w800,
+      ),
+      foregroundColor: foreground,
+      systemOverlayStyle: dark || transparentOverlay
+          ? SystemUiOverlayStyle.light
+          : null,
+      backgroundColor: transparentOverlay
+          ? Colors.transparent
+          : background.withValues(alpha: .80),
       surfaceTintColor: Colors.transparent,
       elevation: 0,
       scrolledUnderElevation: 0,
-      flexibleSpace: DecoratedBox(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              AppColors.primary.withValues(alpha: .13),
-              AppColors.primary.withValues(alpha: .05),
-              AppColors.background.withValues(alpha: .05),
-            ],
-          ),
-        ),
-      ),
+      flexibleSpace: transparentOverlay
+          ? null
+          : DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    AppColors.primary.withValues(alpha: .13),
+                    AppColors.primary.withValues(alpha: .05),
+                    background.withValues(alpha: .05),
+                  ],
+                ),
+              ),
+            ),
       leading: Builder(
         builder: (buttonContext) {
-          if (onBack == null && !Navigator.of(buttonContext).canPop()) {
+          if (onBack == null && ModalRoute.canPopOf(buttonContext) != true) {
             return const SizedBox.shrink();
           }
           return Padding(
-            padding: const EdgeInsets.only(left: 12),
-            child: Center(
+            padding: const EdgeInsetsDirectional.only(start: 12),
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
               child: _HeaderAction(
                 key: const Key('universal-header-back'),
-                icon: Icons.arrow_back_ios_new_rounded,
-                tooltip: backLabel,
+                icon: Icons.chevron_left_rounded,
+                tooltip: MaterialLocalizations.of(buttonContext)
+                    .backButtonTooltip,
                 onPressed:
                     onBack ?? () => Navigator.of(buttonContext).maybePop(),
               ),
@@ -104,7 +124,7 @@ class UniversalAppBar extends ConsumerWidget implements PreferredSizeWidget {
             ),
           )
         else if (actions.isEmpty)
-          const SizedBox(width: 56),
+          SizedBox(width: centeredActionsWidth ?? 60),
       ],
     );
   }
@@ -137,7 +157,7 @@ class _HeaderAction extends StatelessWidget {
         height: 48,
         child: Tooltip(
           message: tooltip,
-          child: Icon(icon, color: AppColors.primary, size: 20),
+          child: Icon(icon, color: AppColors.primary, size: 24),
         ),
       ),
     ),

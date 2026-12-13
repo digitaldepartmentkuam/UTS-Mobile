@@ -1271,6 +1271,8 @@
 
   "notificationsTitle": "Уведомления",
   "notificationsEmpty": "Уведомлений пока нет",
+  "notificationsEmptyCategory": "В этом разделе нет уведомлений",
+  "notificationsYesterday": "Вчера",
   "notificationsEmptyUnread": "Непрочитанных уведомлений нет",
   "notificationsEmptyConfirm": "Нет уведомлений, требующих ознакомления",
   "notificationsLoadError": "Не удалось загрузить уведомления",
@@ -1279,6 +1281,8 @@
   "notificationsFilterUnread": "Непрочитанные",
   "notificationsFilterConfirm": "Нужно ознакомиться",
   "notificationsAllSections": "Все разделы",
+  "notificationsSections": "Разделы уведомлений",
+  "notificationsClearSection": "Сбросить фильтр по разделу",
   "notificationsMarkAllRead": "Прочитать все",
   "notificationsConfirm": "Ознакомлен(а)",
   "notificationsConfirmed": "Вы ознакомлены",

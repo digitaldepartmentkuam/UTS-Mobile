@@ -1230,6 +1230,8 @@
 
   "notificationsTitle": "Notifications",
   "notificationsEmpty": "No notifications yet",
+  "notificationsEmptyCategory": "No notifications in this section",
+  "notificationsYesterday": "Yesterday",
   "notificationsEmptyUnread": "No unread notifications",
   "notificationsEmptyConfirm": "Nothing needs your acknowledgement",
   "notificationsLoadError": "Could not load notifications",
@@ -1238,6 +1240,8 @@
   "notificationsFilterUnread": "Unread",
   "notificationsFilterConfirm": "To acknowledge",
   "notificationsAllSections": "All sections",
+  "notificationsSections": "Notification sections",
+  "notificationsClearSection": "Clear section filter",
   "notificationsMarkAllRead": "Mark all read",
   "notificationsConfirm": "Acknowledge",
   "notificationsConfirmed": "You acknowledged this",

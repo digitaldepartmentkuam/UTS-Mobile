@@ -6973,6 +6973,18 @@ abstract class AppLocalizations {
   /// **'Уведомлений пока нет'**
   String get notificationsEmpty;
 
+  /// No description provided for @notificationsEmptyCategory.
+  ///
+  /// In ru, this message translates to:
+  /// **'В этом разделе нет уведомлений'**
+  String get notificationsEmptyCategory;
+
+  /// No description provided for @notificationsYesterday.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вчера'**
+  String get notificationsYesterday;
+
   /// No description provided for @notificationsEmptyUnread.
   ///
   /// In ru, this message translates to:
@@ -7020,6 +7032,18 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Все разделы'**
   String get notificationsAllSections;
+
+  /// No description provided for @notificationsSections.
+  ///
+  /// In ru, this message translates to:
+  /// **'Разделы уведомлений'**
+  String get notificationsSections;
+
+  /// No description provided for @notificationsClearSection.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сбросить фильтр по разделу'**
+  String get notificationsClearSection;
 
   /// No description provided for @notificationsMarkAllRead.
   ///

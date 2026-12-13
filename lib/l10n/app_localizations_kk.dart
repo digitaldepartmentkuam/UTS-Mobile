@@ -3808,6 +3808,12 @@ class AppLocalizationsKk extends AppLocalizations {
   String get notificationsEmpty => 'Әзірге хабарламалар жоқ';
 
   @override
+  String get notificationsEmptyCategory => 'Бұл бөлімде хабарламалар жоқ';
+
+  @override
+  String get notificationsYesterday => 'Кеше';
+
+  @override
   String get notificationsEmptyUnread => 'Оқылмаған хабарламалар жоқ';
 
   @override
@@ -3831,6 +3837,12 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get notificationsAllSections => 'Барлық бөлімдер';
+
+  @override
+  String get notificationsSections => 'Хабарламалар бөлімдері';
+
+  @override
+  String get notificationsClearSection => 'Бөлім сүзгісін алып тастау';
 
   @override
   String get notificationsMarkAllRead => 'Барлығын оқу';

@@ -55,6 +55,21 @@ void main() {
     expect(find.byType(NotificationsScreen), findsOneWidget);
   });
 
+  testWidgets('the iOS back swipe returns from the inbox to its source', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_app(_StudentAuth.new));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('notification-bell')));
+    await tester.pumpAndSettle();
+    expect(find.byType(NotificationsScreen), findsOneWidget);
+
+    await tester.dragFrom(const Offset(5, 300), const Offset(500, 0));
+    await tester.pumpAndSettle();
+    expect(find.byType(NotificationsScreen), findsNothing);
+    expect(find.text('Page'), findsOneWidget);
+  }, variant: const TargetPlatformVariant({TargetPlatform.iOS}));
+
   testWidgets('back is shown only when the page can close', (tester) async {
     await tester.pumpWidget(
       ProviderScope(
@@ -84,10 +99,51 @@ void main() {
     await tester.tap(find.text('Open'));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('universal-header-back')), findsOneWidget);
+    final back = find.byKey(const Key('universal-header-back'));
+    expect(tester.getSize(back), const Size.square(48));
+    final chevron = find.descendant(
+      of: back,
+      matching: find.byIcon(Icons.chevron_left_rounded),
+    );
+    expect(chevron, findsOneWidget);
+    expect(tester.widget<Icon>(chevron).size, 24);
+    expect(find.byType(BackButton), findsNothing);
 
     await tester.tap(find.byKey(const Key('universal-header-back')));
     await tester.pumpAndSettle();
     expect(find.text('Open'), findsOneWidget);
     expect(find.byKey(const Key('universal-header-back')), findsNothing);
+  });
+
+  testWidgets('explicit back and custom actions work on a root page', (
+    tester,
+  ) async {
+    var backs = 0;
+    var searches = 0;
+    await tester.pumpWidget(
+      ProviderScope(
+        child: MaterialApp(
+          home: Scaffold(
+            appBar: UniversalAppBar(
+              title: const Text('Module'),
+              showNotifications: false,
+              onBack: () => backs++,
+              actions: [
+                IconButton(
+                  onPressed: () => searches++,
+                  icon: const Icon(Icons.search),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    final back = find.byKey(const Key('universal-header-back'));
+    expect(back, findsOneWidget);
+    await tester.tap(back);
+    await tester.tap(find.byIcon(Icons.search));
+    expect(backs, 1);
+    expect(searches, 1);
   });
 }

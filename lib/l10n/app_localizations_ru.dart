@@ -3849,6 +3849,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get notificationsEmpty => 'Уведомлений пока нет';
 
   @override
+  String get notificationsEmptyCategory => 'В этом разделе нет уведомлений';
+
+  @override
+  String get notificationsYesterday => 'Вчера';
+
+  @override
   String get notificationsEmptyUnread => 'Непрочитанных уведомлений нет';
 
   @override
@@ -3872,6 +3878,12 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get notificationsAllSections => 'Все разделы';
+
+  @override
+  String get notificationsSections => 'Разделы уведомлений';
+
+  @override
+  String get notificationsClearSection => 'Сбросить фильтр по разделу';
 
   @override
   String get notificationsMarkAllRead => 'Прочитать все';

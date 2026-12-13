@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_application_1/shared/widgets/floating_glass_dock.dart';
 import 'package:flutter_application_1/shared/widgets/app_state_view.dart';
+import 'package:flutter_application_1/shared/widgets/universal_app_bar.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../l10n/app_localizations.dart';
@@ -20,7 +21,10 @@ class NotificationSettingsScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context)!;
     final prefs = ref.watch(notificationPrefsProvider);
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.notificationsSettings)),
+      appBar: UniversalAppBar(
+        title: Text(l10n.notificationsSettings),
+        showNotifications: false,
+      ),
       body: prefs.when(
         loading: () => const AppStateView.loading(compact: false),
         error: (_, _) => AppStateView(

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_application_1/shared/widgets/app_state_view.dart';
+import 'package:flutter_application_1/shared/widgets/universal_app_bar.dart';
 
 import '../../../../shared/widgets/floating_glass_dock.dart';
 
@@ -70,7 +71,8 @@ class _DocumentViewerScreenState extends State<DocumentViewerScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: AppColors.background,
-    appBar: AppBar(
+    appBar: UniversalAppBar(
+      showNotifications: false,
       title: Text(
         widget.path.split(RegExp(r'[/\\]')).last,
         maxLines: 1,

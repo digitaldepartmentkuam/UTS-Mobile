@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:flutter_application_1/core/constants/app_colors.dart';
 import 'package:flutter_application_1/core/providers/api_providers.dart';
 import 'package:flutter_application_1/features/notifications/application/notifications_providers.dart';
 import 'package:flutter_application_1/features/notifications/application/push_controller.dart';
@@ -14,6 +15,7 @@ import 'package:flutter_application_1/features/notifications/presentation/notifi
 import 'package:flutter_application_1/features/notifications/presentation/notification_settings_screen.dart';
 import 'package:flutter_application_1/features/notifications/presentation/notifications_screen.dart';
 import 'package:flutter_application_1/l10n/app_localizations.dart';
+import 'package:flutter_application_1/shared/widgets/student_glass_card.dart';
 
 import 'support/notifications_fakes.dart';
 
@@ -24,6 +26,9 @@ Future<ProviderContainer> _pump(
   FakePushGateway? gateway,
   bool startPush = false,
   Locale locale = const Locale('ru'),
+  Brightness brightness = Brightness.light,
+  double textScale = 1,
+  bool disableAnimations = false,
 }) async {
   final container = ProviderContainer(
     overrides: [
@@ -40,6 +45,14 @@ Future<ProviderContainer> _pump(
       container: container,
       child: MaterialApp(
         locale: locale,
+        theme: ThemeData(brightness: brightness),
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(
+            textScaler: TextScaler.linear(textScale),
+            disableAnimations: disableAnimations,
+          ),
+          child: child!,
+        ),
         supportedLocales: const [Locale('ru'), Locale('kk'), Locale('en')],
         localizationsDelegates: const [
           AppLocalizations.delegate,
@@ -190,7 +203,7 @@ void main() {
     });
 
     testWidgets(
-      'filters ask the server with the chosen scope and section, in the server language',
+      'section selection, dismissal and clearing preserve the unread scope',
       (tester) async {
         final repo = FakeNotificationsRepository(
           items: [sampleNotification('a'), sampleNotification('b', read: true)],
@@ -207,13 +220,87 @@ void main() {
         await tester.pumpAndSettle();
         expect(repo.listQueries.last.scope, NotificationScope.unread);
 
-        await tester.tap(
-          find.byKey(const Key('notifications-category-filter')),
+        final sections = find.byKey(const Key('notifications-category-filter'));
+        final clear = find.byKey(const Key('notifications-clear-category'));
+        final sheet = find.byKey(const Key('notification-category-list'));
+        final timetable = find.byKey(const Key('notification-category-7'));
+        final allSections = find.byKey(const Key('notification-category--1'));
+        final sheetScroll = find.descendant(
+          of: sheet,
+          matching: find.byType(Scrollable),
         );
+
+        final queriesBeforeDismiss = repo.listQueries.length;
+        await tester.tap(sections);
         await tester.pumpAndSettle();
-        await tester.tap(find.text('Сабақ кестесі').last);
+        expect(tester.widget<ListTile>(allSections).selected, isTrue);
+        expect(tester.getSize(allSections).height, kMinInteractiveDimension);
+        await tester.binding.handlePopRoute();
         await tester.pumpAndSettle();
+        expect(sheet, findsNothing);
+        expect(clear, findsNothing);
+        expect(repo.listQueries, hasLength(queriesBeforeDismiss));
+
+        await tester.tap(sections);
+        await tester.pumpAndSettle();
+        await tester.scrollUntilVisible(
+          timetable.hitTestable(),
+          100,
+          scrollable: sheetScroll,
+        );
+        await tester.tap(timetable);
+        await tester.pumpAndSettle();
+        expect(sheet, findsNothing);
+        expect(clear, findsOneWidget);
+        expect(find.text('Сабақ кестесі'), findsOneWidget);
         expect(repo.listQueries.last.category, NotificationCategory.timetable);
+        expect(repo.listQueries.last.scope, NotificationScope.unread);
+
+        await tester.tap(sections);
+        await tester.pumpAndSettle();
+        await tester.scrollUntilVisible(
+          timetable.hitTestable(),
+          100,
+          scrollable: sheetScroll,
+        );
+        expect(tester.widget<ListTile>(timetable).selected, isTrue);
+        expect(
+          find.descendant(of: timetable, matching: find.byIcon(Icons.check)),
+          findsOneWidget,
+        );
+        await tester.scrollUntilVisible(
+          allSections.hitTestable(),
+          -100,
+          scrollable: sheetScroll,
+        );
+        await tester.tap(allSections);
+        await tester.pumpAndSettle();
+        expect(sheet, findsNothing);
+        expect(clear, findsNothing);
+        expect(repo.listQueries.last.category, isNull);
+        expect(repo.listQueries.last.scope, NotificationScope.unread);
+
+        await tester.tap(sections);
+        await tester.pumpAndSettle();
+        final lastSection = find.byKey(const Key('notification-category-13'));
+        await tester.scrollUntilVisible(
+          lastSection.hitTestable(),
+          100,
+          scrollable: sheetScroll,
+        );
+        await tester.tap(lastSection);
+        await tester.pumpAndSettle();
+        expect(sheet, findsNothing);
+        expect(repo.listQueries.last.category, NotificationCategory.support);
+        expect(
+          tester.getTopLeft(clear).dy,
+          greaterThan(tester.getBottomLeft(sections).dy),
+        );
+        await tester.tap(clear);
+        await tester.pumpAndSettle();
+        expect(clear, findsNothing);
+        expect(repo.listQueries.last.category, isNull);
+        expect(repo.listQueries.last.scope, NotificationScope.unread);
       },
     );
 
@@ -248,32 +335,261 @@ void main() {
       expect(find.text('Уведомлений пока нет'), findsOneWidget);
     });
 
+    testWidgets('empty results distinguish unread and section filters', (
+      tester,
+    ) async {
+      final repo = FakeNotificationsRepository(
+        items: [sampleNotification('a', read: true)],
+      );
+      final container = await _pump(
+        tester,
+        const NotificationsScreen(),
+        repo: repo,
+      );
+      await tester.tap(find.byKey(const Key('notifications-filter-unread')));
+      await tester.pumpAndSettle();
+      expect(find.text('Непрочитанных уведомлений нет'), findsOneWidget);
+      expect(find.byType(NotificationTile), findsNothing);
+
+      await container
+          .read(inboxProvider.notifier)
+          .setCategory(NotificationCategory.events);
+      await tester.pumpAndSettle();
+      expect(find.text('В этом разделе нет уведомлений'), findsOneWidget);
+      expect(find.byType(NotificationTile), findsNothing);
+    });
+
     testWidgets('loads the next page when scrolled to the end', (tester) async {
+      final today = DateTime.now();
       final repo = FakeNotificationsRepository(
         items: [
           for (var i = 0; i < 45; i++)
-            sampleNotification('n$i', title: 'Уведомление $i'),
+            sampleNotification('n$i', title: 'Уведомление $i', at: today),
         ],
       );
       await _pump(tester, const NotificationsScreen(), repo: repo);
       expect(repo.listQueries.map((q) => q.page), [1]);
+      expect(find.text('Сегодня'), findsOneWidget);
 
-      await tester.drag(find.byType(ListView).last, const Offset(0, -6000));
+      final scrollable = find.descendant(
+        of: find.byType(ListView),
+        matching: find.byType(Scrollable),
+      );
+      final position = tester.state<ScrollableState>(scrollable).position;
+      position.jumpTo(position.maxScrollExtent);
       await tester.pumpAndSettle();
-
       expect(repo.listQueries.map((q) => q.page), contains(2));
+      await tester.scrollUntilVisible(
+        find.text('Уведомление 30'),
+        140,
+        scrollable: scrollable,
+      );
+      expect(find.text('Сегодня'), findsNothing);
       // The second page is really appended: its last item can be scrolled to.
       await tester.scrollUntilVisible(
         find.text('Уведомление 44'),
         500,
         // The list itself (the filter row above it also scrolls, horizontally).
-        scrollable: find.descendant(
-          of: find.byType(ListView),
-          matching: find.byType(Scrollable),
-        ),
+        scrollable: scrollable,
       );
       expect(find.text('Уведомление 44'), findsOneWidget);
     });
+
+    testWidgets('groups local dates and includes the year for older notices', (
+      tester,
+    ) async {
+      final now = DateTime.now();
+      final yesterday = DateUtils.addDaysToDate(now, -1);
+      final repo = FakeNotificationsRepository(
+        items: [
+          sampleNotification('today', title: 'Today notice', at: now.toUtc()),
+          sampleNotification(
+            'yesterday',
+            title: 'Earlier notice',
+            at: yesterday.toUtc(),
+          ),
+          sampleNotification(
+            'old',
+            title: 'Old notice',
+            at: DateTime(now.year - 1, 8, 11, 12),
+          ),
+        ],
+      );
+      await _pump(
+        tester,
+        const NotificationsScreen(),
+        repo: repo,
+        locale: const Locale('en'),
+      );
+      expect(find.text('Today'), findsOneWidget);
+      expect(find.text('Yesterday'), findsOneWidget);
+      expect(find.text('August 11, ${now.year - 1}'), findsOneWidget);
+      expect(
+        tester.getTopLeft(find.text('Today')).dy,
+        lessThan(tester.getTopLeft(find.text('Today notice')).dy),
+      );
+      expect(
+        tester.getTopLeft(find.text('Yesterday')).dy,
+        lessThan(tester.getTopLeft(find.text('Earlier notice')).dy),
+      );
+    });
+
+    for (final (language, size, brightness) in [
+      for (final language in ['ru', 'kk', 'en'])
+        for (final brightness in Brightness.values)
+          (language, const Size(320, 680), brightness),
+      ('en', const Size(640, 320), Brightness.dark),
+    ]) {
+      testWidgets(
+        'fits $language filters and full content at 200% on $size ($brightness)',
+        (tester) async {
+          await tester.binding.setSurfaceSize(size);
+          addTearDown(() => tester.binding.setSurfaceSize(null));
+          final l10n = lookupAppLocalizations(Locale(language));
+          final title = List.filled(4, l10n.notificationsTitle).join(' ');
+          const messageDate = '11.12.2026';
+          final message =
+              '$messageDate ${List.filled(24, l10n.notificationsMarkAllRead).join(' ')}';
+          final repo = FakeNotificationsRepository(
+            items: [
+              sampleNotification(
+                'long',
+                title: title,
+                text: message,
+                from: title,
+                emergency: true,
+                at: DateTime(2026, 12, 11, 14, 23),
+              ),
+            ],
+          );
+          await _pump(
+            tester,
+            Builder(
+              builder: (context) => Scaffold(
+                body: TextButton(
+                  onPressed: () =>
+                      Navigator.of(context).push(notificationsRoute()),
+                  child: const Text('Open'),
+                ),
+              ),
+            ),
+            repo: repo,
+            locale: Locale(language),
+            brightness: brightness,
+            textScale: 2,
+            disableAnimations: true,
+          );
+          await tester.tap(find.text('Open'));
+          await tester.pumpAndSettle();
+          final heading = find.text(l10n.notificationsTitle);
+          expect(tester.getCenter(heading).dx, closeTo(size.width / 2, 1));
+          final back = find.byKey(const Key('universal-header-back'));
+          final markRead = find.byKey(const Key('notifications-mark-all-read'));
+          expect(
+            tester.getRect(heading).overlaps(tester.getRect(back)),
+            isFalse,
+          );
+          expect(
+            tester.getRect(heading).overlaps(tester.getRect(markRead)),
+            isFalse,
+          );
+          expect(find.byType(StudentGlassCard), findsOneWidget);
+          expect(tester.widget<Text>(find.text(message)).maxLines, isNull);
+          expect(find.text('14:23'), findsOneWidget);
+          expect(find.text('$messageDate 14:23'), findsNothing);
+
+          final category = find.byKey(
+            const Key('notifications-category-filter'),
+          );
+          final all = find.byKey(const Key('notifications-filter-all'));
+          final unread = find.byKey(const Key('notifications-filter-unread'));
+          for (final scope in [all, unread]) {
+            expect(
+              tester.getCenter(scope).dy,
+              closeTo(tester.getCenter(category).dy, 1),
+            );
+          }
+          expect(find.byType(SingleChildScrollView), findsNothing);
+          expect(tester.getRect(all).overlaps(tester.getRect(unread)), isFalse);
+          expect(
+            tester.getRect(unread).overlaps(tester.getRect(category)),
+            isFalse,
+          );
+          expect(
+            tester.getRect(category).right,
+            lessThanOrEqualTo(size.width - 16),
+          );
+          await tester.tap(category);
+          await tester.pumpAndSettle();
+          expect(
+            tester.takeException(),
+            isNull,
+            reason: 'opening the sections sheet',
+          );
+          expect(find.text(l10n.notificationsSections), findsOneWidget);
+          expect(find.text(l10n.notificationsAllSections), findsOneWidget);
+          final sheet = find.byKey(const Key('notification-category-list'));
+          final scheme = Theme.of(tester.element(sheet)).colorScheme;
+          final dark = brightness == Brightness.dark;
+          final surface = tester.widget<StudentGlassCard>(
+            find.ancestor(of: sheet, matching: find.byType(StudentGlassCard)),
+          );
+          expect(
+            surface.color,
+            dark ? scheme.surfaceContainerHigh : AppColors.background,
+          );
+          final handle = find.byKey(
+            const Key('notification-sections-drag-handle'),
+          );
+          expect(tester.getSize(handle), const Size(40, 4));
+          final decoration =
+              tester.widget<Container>(handle).decoration as BoxDecoration;
+          expect(
+            decoration.color,
+            dark ? scheme.outline : AppColors.dragHandle,
+          );
+          expect(
+            tester.getBottomLeft(handle).dy,
+            lessThan(
+              tester.getTopLeft(find.text(l10n.notificationsSections)).dy,
+            ),
+          );
+          expect(
+            tester
+                .getSize(find.byKey(const Key('notification-category--1')))
+                .height,
+            greaterThanOrEqualTo(kMinInteractiveDimension),
+          );
+          final lastSection = find.byKey(const Key('notification-category-13'));
+          await tester.scrollUntilVisible(
+            lastSection.hitTestable(),
+            150,
+            scrollable: find.descendant(
+              of: sheet,
+              matching: find.byType(Scrollable),
+            ),
+          );
+          await tester.pumpAndSettle();
+          expect(
+            tester.takeException(),
+            isNull,
+            reason: 'scrolling the sections sheet',
+          );
+          await tester.tap(lastSection);
+          await tester.pumpAndSettle();
+          expect(sheet, findsNothing);
+          expect(
+            find.byKey(const Key('notifications-clear-category')),
+            findsOneWidget,
+          );
+          expect(
+            tester.takeException(),
+            isNull,
+            reason: 'applying the section filter',
+          );
+        },
+      );
+    }
 
     testWidgets('opens the settings screen', (tester) async {
       await _pump(

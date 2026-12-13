@@ -1231,6 +1231,8 @@
 
   "notificationsTitle": "Хабарламалар",
   "notificationsEmpty": "Әзірге хабарламалар жоқ",
+  "notificationsEmptyCategory": "Бұл бөлімде хабарламалар жоқ",
+  "notificationsYesterday": "Кеше",
   "notificationsEmptyUnread": "Оқылмаған хабарламалар жоқ",
   "notificationsEmptyConfirm": "Танысуды қажет ететін хабарламалар жоқ",
   "notificationsLoadError": "Хабарламаларды жүктеу мүмкін болмады",
@@ -1239,6 +1241,8 @@
   "notificationsFilterUnread": "Оқылмаған",
   "notificationsFilterConfirm": "Танысу керек",
   "notificationsAllSections": "Барлық бөлімдер",
+  "notificationsSections": "Хабарламалар бөлімдері",
+  "notificationsClearSection": "Бөлім сүзгісін алып тастау",
   "notificationsMarkAllRead": "Барлығын оқу",
   "notificationsConfirm": "Таныстым",
   "notificationsConfirmed": "Сіз таныстыңыз",

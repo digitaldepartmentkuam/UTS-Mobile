@@ -3848,6 +3848,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notificationsEmpty => 'No notifications yet';
 
   @override
+  String get notificationsEmptyCategory => 'No notifications in this section';
+
+  @override
+  String get notificationsYesterday => 'Yesterday';
+
+  @override
   String get notificationsEmptyUnread => 'No unread notifications';
 
   @override
@@ -3870,6 +3876,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notificationsAllSections => 'All sections';
+
+  @override
+  String get notificationsSections => 'Notification sections';
+
+  @override
+  String get notificationsClearSection => 'Clear section filter';
 
   @override
   String get notificationsMarkAllRead => 'Mark all read';
