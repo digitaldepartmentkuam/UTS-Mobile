@@ -10,6 +10,287 @@ class AppLocalizationsRu extends AppLocalizations {
   AppLocalizationsRu([String locale = 'ru']) : super(locale);
 
   @override
+  String get remoteOpenOutside => 'Открыть через другое приложение';
+
+  @override
+  String get remotePause => 'Пауза';
+
+  @override
+  String get remotePlay => 'Воспроизвести';
+
+  @override
+  String get remoteCourses => 'Дистанционные курсы';
+
+  @override
+  String get remoteCourse => 'Дистанционный курс';
+
+  @override
+  String get remoteWork => 'Задание';
+
+  @override
+  String get remoteUnknownSubject => 'Дисциплина не указана';
+
+  @override
+  String get remoteMissingSubjects => 'Часть названий дисциплин недоступна.';
+
+  @override
+  String get remoteEmpty => 'У вас пока нет дистанционных курсов.';
+
+  @override
+  String get remoteEmptyWork => 'Нет заданий';
+
+  @override
+  String get remoteComplete => 'Все задания приняты';
+
+  @override
+  String remoteProgress(String accepted, String total, String percent) {
+    return 'Принято $accepted из $total · $percent%';
+  }
+
+  @override
+  String remoteSemester(String number) {
+    return 'Семестр $number';
+  }
+
+  @override
+  String remoteWeek(String number) {
+    return 'Неделя $number';
+  }
+
+  @override
+  String remoteWindow(String start, String end) {
+    return 'Период выполнения $start — $end';
+  }
+
+  @override
+  String remoteDue(String date) {
+    return 'Срок сдачи $date';
+  }
+
+  @override
+  String remoteOpens(String date) {
+    return 'Откроется $date';
+  }
+
+  @override
+  String remotePoints(String number) {
+    return 'Балл $number';
+  }
+
+  @override
+  String remotePassing(String number) {
+    return 'Проходной балл $number';
+  }
+
+  @override
+  String get remoteClosed => 'Ещё не открыто';
+
+  @override
+  String get remoteOverdue => 'Просрочено';
+
+  @override
+  String get remoteLate => 'Сдано после срока';
+
+  @override
+  String get remoteAssigned => 'Назначено';
+
+  @override
+  String get remoteSubmitted => 'На проверке';
+
+  @override
+  String get remoteReturned => 'На доработке';
+
+  @override
+  String get remoteAwaiting => 'Ожидает принятия';
+
+  @override
+  String get remoteAccepted => 'Принято';
+
+  @override
+  String get remoteSuperseded => 'Заменено';
+
+  @override
+  String get remoteCancelled => 'Отменено';
+
+  @override
+  String get remoteUnknownStatus => 'Статус неизвестен';
+
+  @override
+  String get remoteInstructions => 'Условие';
+
+  @override
+  String get remoteMaterials => 'Материалы преподавателя';
+
+  @override
+  String get remoteAnswer => 'Ответ';
+
+  @override
+  String get remoteAnswerText => 'Текст ответа';
+
+  @override
+  String get remoteAnswerFormat => 'Формат ответа';
+
+  @override
+  String get remotePreview => 'Предпросмотр ответа';
+
+  @override
+  String get remotePlain => 'Обычный текст';
+
+  @override
+  String get remoteMath => 'Математика';
+
+  @override
+  String get remoteChemistry => 'Химия';
+
+  @override
+  String get remotePhysics => 'Физика';
+
+  @override
+  String get remoteCode => 'Код';
+
+  @override
+  String get remoteNeedsFile => 'Прикрепите файл';
+
+  @override
+  String get remoteNeedsText => 'Введите ответ';
+
+  @override
+  String get remoteNeedsEither =>
+      'Введите ответ, прикрепите файл или сделайте и то и другое';
+
+  @override
+  String get remoteChooseFiles => 'Выбрать файлы';
+
+  @override
+  String get remoteRemoveFile => 'Убрать файл';
+
+  @override
+  String remoteUploadRules(String count, String megabytes, String types) {
+    return 'До $count файлов, до $megabytes МБ на файл. Форматы $types.';
+  }
+
+  @override
+  String remoteFileSize(String number) {
+    return '$number МБ';
+  }
+
+  @override
+  String get remoteFileRejected =>
+      'Проверьте доступность, формат и размер выбранных файлов.';
+
+  @override
+  String get remoteHistory => 'История попыток';
+
+  @override
+  String remoteAttempt(String number) {
+    return 'Попытка $number';
+  }
+
+  @override
+  String get remoteComment => 'Комментарий преподавателя';
+
+  @override
+  String get remoteDownload => 'Скачать';
+
+  @override
+  String get remoteOpen => 'Открыть';
+
+  @override
+  String get remoteFileUnavailable => 'Файл недоступен';
+
+  @override
+  String get remoteStorage =>
+      'Не удалось записать файл. Проверьте свободное место.';
+
+  @override
+  String get remoteIncomplete =>
+      'Файл не скачался полностью. Повторите скачивание.';
+
+  @override
+  String get remoteSend => 'Отправить на проверку';
+
+  @override
+  String get remoteResend => 'Отправить доработку';
+
+  @override
+  String get remoteSending => 'Передаём ответ…';
+
+  @override
+  String get remoteWaiting => 'Ожидаем ответ сервера…';
+
+  @override
+  String get remoteChecking => 'Проверяем статус отправки…';
+
+  @override
+  String get remoteCheckStatus => 'Проверить статус';
+
+  @override
+  String get remoteUncertain =>
+      'Результат операции не подтверждён. Черновик сохранён.';
+
+  @override
+  String get remoteObserved =>
+      'На сервере видна новая попытка с совпадающими данными. Сверьте историю перед следующей отправкой.';
+
+  @override
+  String get remoteServerAdvanced =>
+      'Состояние задания на сервере изменилось. Исход прежней отправки не подтверждён. Черновик сохранён.';
+
+  @override
+  String get remoteRetryTitle => 'Повторить действие?';
+
+  @override
+  String get remoteRetryWarning =>
+      'Последние проверки не показали изменения. Предыдущее действие всё ещё может сохраниться.';
+
+  @override
+  String get remoteSent => 'Ответ отправлен на проверку.';
+
+  @override
+  String get remoteAccept => 'Принять работу';
+
+  @override
+  String get remoteAcceptPrompt => 'Подтвердите принятие проверенной работы.';
+
+  @override
+  String get remoteWorkAccepted => 'Проверенная работа принята.';
+
+  @override
+  String get remoteUnavailable =>
+      'Дистанционные курсы недоступны в мобильном приложении.';
+
+  @override
+  String get remoteUnauthorized =>
+      'Не удалось подтвердить сессию. Обновите данные.';
+
+  @override
+  String get remoteForbidden =>
+      'У вас нет доступа к этому ресурсу или действию.';
+
+  @override
+  String get remoteNotFound => 'Курс, задание или файл больше недоступны.';
+
+  @override
+  String get remoteInvalid =>
+      'Сервер отклонил действие или не удалось прочитать данные. Обновите задание и проверьте ответ.';
+
+  @override
+  String get remoteTooLarge =>
+      'Размер вложений превышает лимит запроса. Уменьшите объём файлов.';
+
+  @override
+  String get remoteMaintenance =>
+      'Идут технические работы. Проверьте статус после восстановления доступа.';
+
+  @override
+  String get remoteNetwork =>
+      'Не удалось подключиться. Проверьте соединение и повторите.';
+
+  @override
+  String get remoteError =>
+      'Не удалось загрузить данные или выполнить действие.';
+
+  @override
   String studentLessonDetailsDate(String date, String weekday) {
     return '$date, $weekday';
   }

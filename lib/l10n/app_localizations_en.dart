@@ -10,6 +10,286 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get remoteOpenOutside => 'Open using another app';
+
+  @override
+  String get remotePause => 'Pause';
+
+  @override
+  String get remotePlay => 'Play';
+
+  @override
+  String get remoteCourses => 'Distance courses';
+
+  @override
+  String get remoteCourse => 'Distance course';
+
+  @override
+  String get remoteWork => 'Assignment';
+
+  @override
+  String get remoteUnknownSubject => 'Subject unavailable';
+
+  @override
+  String get remoteMissingSubjects => 'Some subject names are unavailable.';
+
+  @override
+  String get remoteEmpty => 'You have no distance courses yet.';
+
+  @override
+  String get remoteEmptyWork => 'No assignments';
+
+  @override
+  String get remoteComplete => 'All assignments accepted';
+
+  @override
+  String remoteProgress(String accepted, String total, String percent) {
+    return '$accepted of $total accepted · $percent%';
+  }
+
+  @override
+  String remoteSemester(String number) {
+    return 'Semester $number';
+  }
+
+  @override
+  String remoteWeek(String number) {
+    return 'Week $number';
+  }
+
+  @override
+  String remoteWindow(String start, String end) {
+    return 'Assignment window $start–$end';
+  }
+
+  @override
+  String remoteDue(String date) {
+    return 'Due $date';
+  }
+
+  @override
+  String remoteOpens(String date) {
+    return 'Opens $date';
+  }
+
+  @override
+  String remotePoints(String number) {
+    return 'Score $number';
+  }
+
+  @override
+  String remotePassing(String number) {
+    return 'Passing score $number';
+  }
+
+  @override
+  String get remoteClosed => 'Not open yet';
+
+  @override
+  String get remoteOverdue => 'Overdue';
+
+  @override
+  String get remoteLate => 'Submitted late';
+
+  @override
+  String get remoteAssigned => 'Assigned';
+
+  @override
+  String get remoteSubmitted => 'Awaiting review';
+
+  @override
+  String get remoteReturned => 'Needs revision';
+
+  @override
+  String get remoteAwaiting => 'Awaiting acceptance';
+
+  @override
+  String get remoteAccepted => 'Accepted';
+
+  @override
+  String get remoteSuperseded => 'Superseded';
+
+  @override
+  String get remoteCancelled => 'Cancelled';
+
+  @override
+  String get remoteUnknownStatus => 'Unknown status';
+
+  @override
+  String get remoteInstructions => 'Instructions';
+
+  @override
+  String get remoteMaterials => 'Teacher materials';
+
+  @override
+  String get remoteAnswer => 'Answer';
+
+  @override
+  String get remoteAnswerText => 'Written answer';
+
+  @override
+  String get remoteAnswerFormat => 'Answer format';
+
+  @override
+  String get remotePreview => 'Preview answer';
+
+  @override
+  String get remotePlain => 'Plain text';
+
+  @override
+  String get remoteMath => 'Math';
+
+  @override
+  String get remoteChemistry => 'Chemistry';
+
+  @override
+  String get remotePhysics => 'Physics';
+
+  @override
+  String get remoteCode => 'Code';
+
+  @override
+  String get remoteNeedsFile => 'Attach a file';
+
+  @override
+  String get remoteNeedsText => 'Enter an answer';
+
+  @override
+  String get remoteNeedsEither => 'Write an answer, attach a file, or do both';
+
+  @override
+  String get remoteChooseFiles => 'Choose files';
+
+  @override
+  String get remoteRemoveFile => 'Remove file';
+
+  @override
+  String remoteUploadRules(String count, String megabytes, String types) {
+    return 'Up to $count files, $megabytes MB per file. Formats $types.';
+  }
+
+  @override
+  String remoteFileSize(String number) {
+    return '$number MB';
+  }
+
+  @override
+  String get remoteFileRejected =>
+      'Check the selected files’ availability, format and size.';
+
+  @override
+  String get remoteHistory => 'Submission history';
+
+  @override
+  String remoteAttempt(String number) {
+    return 'Attempt $number';
+  }
+
+  @override
+  String get remoteComment => 'Teacher feedback';
+
+  @override
+  String get remoteDownload => 'Download';
+
+  @override
+  String get remoteOpen => 'Open';
+
+  @override
+  String get remoteFileUnavailable => 'File unavailable';
+
+  @override
+  String get remoteStorage =>
+      'The file could not be saved. Check available storage.';
+
+  @override
+  String get remoteIncomplete =>
+      'The download is incomplete. Try downloading again.';
+
+  @override
+  String get remoteSend => 'Submit for review';
+
+  @override
+  String get remoteResend => 'Resubmit for review';
+
+  @override
+  String get remoteSending => 'Uploading answer…';
+
+  @override
+  String get remoteWaiting => 'Waiting for the server…';
+
+  @override
+  String get remoteChecking => 'Checking submission status…';
+
+  @override
+  String get remoteCheckStatus => 'Check status';
+
+  @override
+  String get remoteUncertain =>
+      'The result is unconfirmed. Your draft is still available.';
+
+  @override
+  String get remoteObserved =>
+      'The server shows a new attempt with matching details. Check the history before sending again.';
+
+  @override
+  String get remoteServerAdvanced =>
+      'The assignment status changed on the server. The earlier submission is unconfirmed. Your draft was kept.';
+
+  @override
+  String get remoteRetryTitle => 'Retry the action?';
+
+  @override
+  String get remoteRetryWarning =>
+      'The latest checks found no change. The earlier action could still be saved.';
+
+  @override
+  String get remoteSent => 'Answer submitted for review.';
+
+  @override
+  String get remoteAccept => 'Accept work';
+
+  @override
+  String get remoteAcceptPrompt => 'Confirm that you accept the reviewed work.';
+
+  @override
+  String get remoteWorkAccepted => 'Reviewed work accepted.';
+
+  @override
+  String get remoteUnavailable =>
+      'Distance courses are unavailable in the mobile app.';
+
+  @override
+  String get remoteUnauthorized =>
+      'The session could not be verified. Refresh the data.';
+
+  @override
+  String get remoteForbidden =>
+      'You do not have access to this resource or action.';
+
+  @override
+  String get remoteNotFound =>
+      'The course, assignment or file is no longer available.';
+
+  @override
+  String get remoteInvalid =>
+      'The action was rejected or the data could not be read. Refresh the assignment and check your answer.';
+
+  @override
+  String get remoteTooLarge =>
+      'The attachments exceed the request size limit. Reduce the total file size.';
+
+  @override
+  String get remoteMaintenance =>
+      'Maintenance is in progress. Check the status when access returns.';
+
+  @override
+  String get remoteNetwork =>
+      'Could not connect. Check your connection and try again.';
+
+  @override
+  String get remoteError => 'Could not load the data or complete the action.';
+
+  @override
   String studentLessonDetailsDate(String date, String weekday) {
     return '$weekday, $date';
   }

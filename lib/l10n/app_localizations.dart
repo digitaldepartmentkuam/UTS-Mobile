@@ -79,8 +79,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -88,9 +87,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -99,6 +96,492 @@ abstract class AppLocalizations {
     Locale('kk'),
     Locale('ru'),
   ];
+
+  /// No description provided for @remoteOpenOutside.
+  ///
+  /// In ru, this message translates to:
+  /// **'Открыть через другое приложение'**
+  String get remoteOpenOutside;
+
+  /// No description provided for @remotePause.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пауза'**
+  String get remotePause;
+
+  /// No description provided for @remotePlay.
+  ///
+  /// In ru, this message translates to:
+  /// **'Воспроизвести'**
+  String get remotePlay;
+
+  /// No description provided for @remoteCourses.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дистанционные курсы'**
+  String get remoteCourses;
+
+  /// No description provided for @remoteCourse.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дистанционный курс'**
+  String get remoteCourse;
+
+  /// No description provided for @remoteWork.
+  ///
+  /// In ru, this message translates to:
+  /// **'Задание'**
+  String get remoteWork;
+
+  /// No description provided for @remoteUnknownSubject.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дисциплина не указана'**
+  String get remoteUnknownSubject;
+
+  /// No description provided for @remoteMissingSubjects.
+  ///
+  /// In ru, this message translates to:
+  /// **'Часть названий дисциплин недоступна.'**
+  String get remoteMissingSubjects;
+
+  /// No description provided for @remoteEmpty.
+  ///
+  /// In ru, this message translates to:
+  /// **'У вас пока нет дистанционных курсов.'**
+  String get remoteEmpty;
+
+  /// No description provided for @remoteEmptyWork.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет заданий'**
+  String get remoteEmptyWork;
+
+  /// No description provided for @remoteComplete.
+  ///
+  /// In ru, this message translates to:
+  /// **'Все задания приняты'**
+  String get remoteComplete;
+
+  /// No description provided for @remoteProgress.
+  ///
+  /// In ru, this message translates to:
+  /// **'Принято {accepted} из {total} · {percent}%'**
+  String remoteProgress(String accepted, String total, String percent);
+
+  /// No description provided for @remoteSemester.
+  ///
+  /// In ru, this message translates to:
+  /// **'Семестр {number}'**
+  String remoteSemester(String number);
+
+  /// No description provided for @remoteWeek.
+  ///
+  /// In ru, this message translates to:
+  /// **'Неделя {number}'**
+  String remoteWeek(String number);
+
+  /// No description provided for @remoteWindow.
+  ///
+  /// In ru, this message translates to:
+  /// **'Период выполнения {start} — {end}'**
+  String remoteWindow(String start, String end);
+
+  /// No description provided for @remoteDue.
+  ///
+  /// In ru, this message translates to:
+  /// **'Срок сдачи {date}'**
+  String remoteDue(String date);
+
+  /// No description provided for @remoteOpens.
+  ///
+  /// In ru, this message translates to:
+  /// **'Откроется {date}'**
+  String remoteOpens(String date);
+
+  /// No description provided for @remotePoints.
+  ///
+  /// In ru, this message translates to:
+  /// **'Балл {number}'**
+  String remotePoints(String number);
+
+  /// No description provided for @remotePassing.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проходной балл {number}'**
+  String remotePassing(String number);
+
+  /// No description provided for @remoteClosed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ещё не открыто'**
+  String get remoteClosed;
+
+  /// No description provided for @remoteOverdue.
+  ///
+  /// In ru, this message translates to:
+  /// **'Просрочено'**
+  String get remoteOverdue;
+
+  /// No description provided for @remoteLate.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сдано после срока'**
+  String get remoteLate;
+
+  /// No description provided for @remoteAssigned.
+  ///
+  /// In ru, this message translates to:
+  /// **'Назначено'**
+  String get remoteAssigned;
+
+  /// No description provided for @remoteSubmitted.
+  ///
+  /// In ru, this message translates to:
+  /// **'На проверке'**
+  String get remoteSubmitted;
+
+  /// No description provided for @remoteReturned.
+  ///
+  /// In ru, this message translates to:
+  /// **'На доработке'**
+  String get remoteReturned;
+
+  /// No description provided for @remoteAwaiting.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ожидает принятия'**
+  String get remoteAwaiting;
+
+  /// No description provided for @remoteAccepted.
+  ///
+  /// In ru, this message translates to:
+  /// **'Принято'**
+  String get remoteAccepted;
+
+  /// No description provided for @remoteSuperseded.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заменено'**
+  String get remoteSuperseded;
+
+  /// No description provided for @remoteCancelled.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отменено'**
+  String get remoteCancelled;
+
+  /// No description provided for @remoteUnknownStatus.
+  ///
+  /// In ru, this message translates to:
+  /// **'Статус неизвестен'**
+  String get remoteUnknownStatus;
+
+  /// No description provided for @remoteInstructions.
+  ///
+  /// In ru, this message translates to:
+  /// **'Условие'**
+  String get remoteInstructions;
+
+  /// No description provided for @remoteMaterials.
+  ///
+  /// In ru, this message translates to:
+  /// **'Материалы преподавателя'**
+  String get remoteMaterials;
+
+  /// No description provided for @remoteAnswer.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ответ'**
+  String get remoteAnswer;
+
+  /// No description provided for @remoteAnswerText.
+  ///
+  /// In ru, this message translates to:
+  /// **'Текст ответа'**
+  String get remoteAnswerText;
+
+  /// No description provided for @remoteAnswerFormat.
+  ///
+  /// In ru, this message translates to:
+  /// **'Формат ответа'**
+  String get remoteAnswerFormat;
+
+  /// No description provided for @remotePreview.
+  ///
+  /// In ru, this message translates to:
+  /// **'Предпросмотр ответа'**
+  String get remotePreview;
+
+  /// No description provided for @remotePlain.
+  ///
+  /// In ru, this message translates to:
+  /// **'Обычный текст'**
+  String get remotePlain;
+
+  /// No description provided for @remoteMath.
+  ///
+  /// In ru, this message translates to:
+  /// **'Математика'**
+  String get remoteMath;
+
+  /// No description provided for @remoteChemistry.
+  ///
+  /// In ru, this message translates to:
+  /// **'Химия'**
+  String get remoteChemistry;
+
+  /// No description provided for @remotePhysics.
+  ///
+  /// In ru, this message translates to:
+  /// **'Физика'**
+  String get remotePhysics;
+
+  /// No description provided for @remoteCode.
+  ///
+  /// In ru, this message translates to:
+  /// **'Код'**
+  String get remoteCode;
+
+  /// No description provided for @remoteNeedsFile.
+  ///
+  /// In ru, this message translates to:
+  /// **'Прикрепите файл'**
+  String get remoteNeedsFile;
+
+  /// No description provided for @remoteNeedsText.
+  ///
+  /// In ru, this message translates to:
+  /// **'Введите ответ'**
+  String get remoteNeedsText;
+
+  /// No description provided for @remoteNeedsEither.
+  ///
+  /// In ru, this message translates to:
+  /// **'Введите ответ, прикрепите файл или сделайте и то и другое'**
+  String get remoteNeedsEither;
+
+  /// No description provided for @remoteChooseFiles.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выбрать файлы'**
+  String get remoteChooseFiles;
+
+  /// No description provided for @remoteRemoveFile.
+  ///
+  /// In ru, this message translates to:
+  /// **'Убрать файл'**
+  String get remoteRemoveFile;
+
+  /// No description provided for @remoteUploadRules.
+  ///
+  /// In ru, this message translates to:
+  /// **'До {count} файлов, до {megabytes} МБ на файл. Форматы {types}.'**
+  String remoteUploadRules(String count, String megabytes, String types);
+
+  /// No description provided for @remoteFileSize.
+  ///
+  /// In ru, this message translates to:
+  /// **'{number} МБ'**
+  String remoteFileSize(String number);
+
+  /// No description provided for @remoteFileRejected.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверьте доступность, формат и размер выбранных файлов.'**
+  String get remoteFileRejected;
+
+  /// No description provided for @remoteHistory.
+  ///
+  /// In ru, this message translates to:
+  /// **'История попыток'**
+  String get remoteHistory;
+
+  /// No description provided for @remoteAttempt.
+  ///
+  /// In ru, this message translates to:
+  /// **'Попытка {number}'**
+  String remoteAttempt(String number);
+
+  /// No description provided for @remoteComment.
+  ///
+  /// In ru, this message translates to:
+  /// **'Комментарий преподавателя'**
+  String get remoteComment;
+
+  /// No description provided for @remoteDownload.
+  ///
+  /// In ru, this message translates to:
+  /// **'Скачать'**
+  String get remoteDownload;
+
+  /// No description provided for @remoteOpen.
+  ///
+  /// In ru, this message translates to:
+  /// **'Открыть'**
+  String get remoteOpen;
+
+  /// No description provided for @remoteFileUnavailable.
+  ///
+  /// In ru, this message translates to:
+  /// **'Файл недоступен'**
+  String get remoteFileUnavailable;
+
+  /// No description provided for @remoteStorage.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось записать файл. Проверьте свободное место.'**
+  String get remoteStorage;
+
+  /// No description provided for @remoteIncomplete.
+  ///
+  /// In ru, this message translates to:
+  /// **'Файл не скачался полностью. Повторите скачивание.'**
+  String get remoteIncomplete;
+
+  /// No description provided for @remoteSend.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отправить на проверку'**
+  String get remoteSend;
+
+  /// No description provided for @remoteResend.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отправить доработку'**
+  String get remoteResend;
+
+  /// No description provided for @remoteSending.
+  ///
+  /// In ru, this message translates to:
+  /// **'Передаём ответ…'**
+  String get remoteSending;
+
+  /// No description provided for @remoteWaiting.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ожидаем ответ сервера…'**
+  String get remoteWaiting;
+
+  /// No description provided for @remoteChecking.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверяем статус отправки…'**
+  String get remoteChecking;
+
+  /// No description provided for @remoteCheckStatus.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверить статус'**
+  String get remoteCheckStatus;
+
+  /// No description provided for @remoteUncertain.
+  ///
+  /// In ru, this message translates to:
+  /// **'Результат операции не подтверждён. Черновик сохранён.'**
+  String get remoteUncertain;
+
+  /// No description provided for @remoteObserved.
+  ///
+  /// In ru, this message translates to:
+  /// **'На сервере видна новая попытка с совпадающими данными. Сверьте историю перед следующей отправкой.'**
+  String get remoteObserved;
+
+  /// No description provided for @remoteServerAdvanced.
+  ///
+  /// In ru, this message translates to:
+  /// **'Состояние задания на сервере изменилось. Исход прежней отправки не подтверждён. Черновик сохранён.'**
+  String get remoteServerAdvanced;
+
+  /// No description provided for @remoteRetryTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Повторить действие?'**
+  String get remoteRetryTitle;
+
+  /// No description provided for @remoteRetryWarning.
+  ///
+  /// In ru, this message translates to:
+  /// **'Последние проверки не показали изменения. Предыдущее действие всё ещё может сохраниться.'**
+  String get remoteRetryWarning;
+
+  /// No description provided for @remoteSent.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ответ отправлен на проверку.'**
+  String get remoteSent;
+
+  /// No description provided for @remoteAccept.
+  ///
+  /// In ru, this message translates to:
+  /// **'Принять работу'**
+  String get remoteAccept;
+
+  /// No description provided for @remoteAcceptPrompt.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подтвердите принятие проверенной работы.'**
+  String get remoteAcceptPrompt;
+
+  /// No description provided for @remoteWorkAccepted.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверенная работа принята.'**
+  String get remoteWorkAccepted;
+
+  /// No description provided for @remoteUnavailable.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дистанционные курсы недоступны в мобильном приложении.'**
+  String get remoteUnavailable;
+
+  /// No description provided for @remoteUnauthorized.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось подтвердить сессию. Обновите данные.'**
+  String get remoteUnauthorized;
+
+  /// No description provided for @remoteForbidden.
+  ///
+  /// In ru, this message translates to:
+  /// **'У вас нет доступа к этому ресурсу или действию.'**
+  String get remoteForbidden;
+
+  /// No description provided for @remoteNotFound.
+  ///
+  /// In ru, this message translates to:
+  /// **'Курс, задание или файл больше недоступны.'**
+  String get remoteNotFound;
+
+  /// No description provided for @remoteInvalid.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сервер отклонил действие или не удалось прочитать данные. Обновите задание и проверьте ответ.'**
+  String get remoteInvalid;
+
+  /// No description provided for @remoteTooLarge.
+  ///
+  /// In ru, this message translates to:
+  /// **'Размер вложений превышает лимит запроса. Уменьшите объём файлов.'**
+  String get remoteTooLarge;
+
+  /// No description provided for @remoteMaintenance.
+  ///
+  /// In ru, this message translates to:
+  /// **'Идут технические работы. Проверьте статус после восстановления доступа.'**
+  String get remoteMaintenance;
+
+  /// No description provided for @remoteNetwork.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось подключиться. Проверьте соединение и повторите.'**
+  String get remoteNetwork;
+
+  /// No description provided for @remoteError.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось загрузить данные или выполнить действие.'**
+  String get remoteError;
 
   /// No description provided for @studentLessonDetailsDate.
   ///

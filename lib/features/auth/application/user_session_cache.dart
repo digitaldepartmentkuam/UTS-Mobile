@@ -10,6 +10,8 @@ import '../../student/academic_calendar/application/academic_calendar_repository
 import '../../student/attendance/application/attendance_summary_provider.dart';
 import '../../student/profile/application/person_card_controller.dart';
 import '../../student/profile/application/profile_photo_controller.dart';
+import '../../student/remote_courses/application/remote_courses_providers.dart';
+import '../../student/remote_courses/application/remote_work_controller.dart';
 import '../../student/schedule/application/schedule_controller.dart';
 import '../../student/schedule/application/schedule_references_controller.dart';
 import '../../student/syllabus/application/syllabus_providers.dart';
@@ -44,4 +46,10 @@ void invalidateUserSessionCache(Ref ref) {
   ref.invalidate(curriculumProvider);
   ref.invalidate(syllabusDetailsProvider);
   ref.invalidate(teacherRatingsProvider);
+  ref.invalidate(remoteCoursesProvider);
+  ref.invalidate(remoteSubjectNamesProvider);
+  ref.invalidate(remoteWorkProvider);
+  ref.invalidate(remoteWorkControllerProvider);
+  ref.invalidate(remoteUploadRulesProvider);
+  ref.invalidate(remoteCoursesRepositoryProvider);
 }

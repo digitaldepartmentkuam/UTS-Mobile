@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_application_1/core/constants/app_colors.dart';
 
 import 'package:flutter/material.dart';
@@ -25,9 +27,11 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../shared/widgets/student_glass_card.dart';
 import '../../../../shared/widgets/universal_app_bar.dart';
+import '../../../../core/providers/api_providers.dart';
 import '../../academic_calendar/presentation/academic_calendar_screen.dart';
 import '../../attendance/application/attendance_action_controller.dart';
 import '../../attendance/application/attendance_summary_provider.dart';
+import '../../remote_courses/presentation/remote_courses_screen.dart';
 
 class StudentShell extends ConsumerStatefulWidget {
   const StudentShell({super.key});
@@ -39,6 +43,7 @@ class _StudentShellState extends ConsumerState<StudentShell> {
   final GlobalKey<NavigatorState> _moduleNavigatorKey =
       GlobalKey<NavigatorState>();
   final ValueNotifier<int> _moduleVersion = ValueNotifier<int>(0);
+  late final StreamSubscription<int> _sessionChanges;
 
   void _refreshModule() {
     _moduleVersion.value++;
@@ -51,6 +56,16 @@ class _StudentShellState extends ConsumerState<StudentShell> {
   @override
   void initState() {
     super.initState();
+    _sessionChanges = ref.read(sessionCoordinatorProvider).generations.listen((
+      _,
+    ) {
+      if (!_remoteCoursesOpen) return;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _remoteCoursesOpen) {
+          _moduleNavigatorKey.currentState?.popUntil((route) => route.isFirst);
+        }
+      });
+    });
     // While the app lock is closed this shell does not exist, so a push tapped meanwhile
     // left its target in the provider with nobody listening: act on it once we are built.
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -62,6 +77,7 @@ class _StudentShellState extends ConsumerState<StudentShell> {
 
   @override
   void dispose() {
+    unawaited(_sessionChanges.cancel());
     _moduleVersion.dispose();
     super.dispose();
   }
@@ -71,6 +87,7 @@ class _StudentShellState extends ConsumerState<StudentShell> {
   bool _redirecting = false;
   bool _pushStarted = false;
   bool _calendarOpen = false;
+  bool _remoteCoursesOpen = false;
 
   void _openSchedule(ScheduleSection section) {
     _moduleNavigatorKey.currentState?.popUntil((route) => route.isFirst);
@@ -140,6 +157,19 @@ class _StudentShellState extends ConsumerState<StudentShell> {
     );
   }
 
+  Future<void> _openRemoteCourses() async {
+    final navigator = _moduleNavigatorKey.currentState;
+    if (navigator == null || _remoteCoursesOpen) return;
+    setState(() => _remoteCoursesOpen = true);
+    try {
+      await navigator.push<void>(
+        MaterialPageRoute(builder: (_) => const RemoteCoursesScreen()),
+      );
+    } finally {
+      if (mounted) setState(() => _remoteCoursesOpen = false);
+    }
+  }
+
   String _moreLabel(BuildContext context) =>
       switch (Localizations.localeOf(context).languageCode) {
         'kk' => 'Оқу',
@@ -161,6 +191,7 @@ class _StudentShellState extends ConsumerState<StudentShell> {
         () => _openSchedule(ScheduleSection.attendance),
       ),
       (l.studentUiSyllabusModule, Icons.menu_book_outlined, _openSyllabus),
+      (l.remoteCourses, Icons.school_outlined, _openRemoteCourses),
       (l.studentUiCurriculum, Icons.account_tree_outlined, _openCurriculum),
       (l.acTitle, Icons.date_range_outlined, _openAcademicCalendar),
       (l.teacherRatingTitle, Icons.star_border, _openTeacherRating),
@@ -336,7 +367,7 @@ class _StudentShellState extends ConsumerState<StudentShell> {
       });
     }
     final l10n = context.l10n;
-    final handlesBack = _calendarOpen || _index != 0;
+    final handlesBack = _calendarOpen || _remoteCoursesOpen || _index != 0;
     return PopScope<Object?>(
       canPop: !handlesBack,
       onPopInvokedWithResult: _handleBack,

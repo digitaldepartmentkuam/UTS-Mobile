@@ -10,6 +10,282 @@ class AppLocalizationsKk extends AppLocalizations {
   AppLocalizationsKk([String locale = 'kk']) : super(locale);
 
   @override
+  String get remoteOpenOutside => 'Басқа қолданба арқылы ашу';
+
+  @override
+  String get remotePause => 'Кідірту';
+
+  @override
+  String get remotePlay => 'Ойнату';
+
+  @override
+  String get remoteCourses => 'Қашықтан оқыту курстары';
+
+  @override
+  String get remoteCourse => 'Қашықтан оқыту курсы';
+
+  @override
+  String get remoteWork => 'Тапсырма';
+
+  @override
+  String get remoteUnknownSubject => 'Пән көрсетілмеген';
+
+  @override
+  String get remoteMissingSubjects => 'Кейбір пән атаулары қолжетімсіз.';
+
+  @override
+  String get remoteEmpty => 'Сізде әзірге қашықтан оқыту курстары жоқ.';
+
+  @override
+  String get remoteEmptyWork => 'Тапсырмалар жоқ';
+
+  @override
+  String get remoteComplete => 'Барлық тапсырма қабылданды';
+
+  @override
+  String remoteProgress(String accepted, String total, String percent) {
+    return '$total тапсырманың $accepted қабылданды · $percent%';
+  }
+
+  @override
+  String remoteSemester(String number) {
+    return '$number-семестр';
+  }
+
+  @override
+  String remoteWeek(String number) {
+    return '$number-апта';
+  }
+
+  @override
+  String remoteWindow(String start, String end) {
+    return 'Орындау кезеңі $start — $end';
+  }
+
+  @override
+  String remoteDue(String date) {
+    return 'Тапсыру мерзімі $date';
+  }
+
+  @override
+  String remoteOpens(String date) {
+    return '$date ашылады';
+  }
+
+  @override
+  String remotePoints(String number) {
+    return 'Балл $number';
+  }
+
+  @override
+  String remotePassing(String number) {
+    return 'Өту балы $number';
+  }
+
+  @override
+  String get remoteClosed => 'Әлі ашылған жоқ';
+
+  @override
+  String get remoteOverdue => 'Мерзімі өткен';
+
+  @override
+  String get remoteLate => 'Мерзімнен кейін тапсырылды';
+
+  @override
+  String get remoteAssigned => 'Тағайындалды';
+
+  @override
+  String get remoteSubmitted => 'Тексерілуде';
+
+  @override
+  String get remoteReturned => 'Толықтыру қажет';
+
+  @override
+  String get remoteAwaiting => 'Қабылдауды күтуде';
+
+  @override
+  String get remoteAccepted => 'Қабылданды';
+
+  @override
+  String get remoteSuperseded => 'Ауыстырылды';
+
+  @override
+  String get remoteCancelled => 'Күші жойылды';
+
+  @override
+  String get remoteUnknownStatus => 'Күйі белгісіз';
+
+  @override
+  String get remoteInstructions => 'Шарт';
+
+  @override
+  String get remoteMaterials => 'Оқытушы материалдары';
+
+  @override
+  String get remoteAnswer => 'Жауап';
+
+  @override
+  String get remoteAnswerText => 'Жауап мәтіні';
+
+  @override
+  String get remoteAnswerFormat => 'Жауап пішімі';
+
+  @override
+  String get remotePreview => 'Жауапты алдын ала қарау';
+
+  @override
+  String get remotePlain => 'Кәдімгі мәтін';
+
+  @override
+  String get remoteMath => 'Математика';
+
+  @override
+  String get remoteChemistry => 'Химия';
+
+  @override
+  String get remotePhysics => 'Физика';
+
+  @override
+  String get remoteCode => 'Код';
+
+  @override
+  String get remoteNeedsFile => 'Файл тіркеңіз';
+
+  @override
+  String get remoteNeedsText => 'Жауап жазыңыз';
+
+  @override
+  String get remoteNeedsEither =>
+      'Жауап жазыңыз, файл тіркеңіз немесе екеуін де орындаңыз';
+
+  @override
+  String get remoteChooseFiles => 'Файлдарды таңдау';
+
+  @override
+  String get remoteRemoveFile => 'Файлды алып тастау';
+
+  @override
+  String remoteUploadRules(String count, String megabytes, String types) {
+    return '$count файлға дейін, бір файлға $megabytes МБ дейін. Пішімдер $types.';
+  }
+
+  @override
+  String remoteFileSize(String number) {
+    return '$number МБ';
+  }
+
+  @override
+  String get remoteFileRejected =>
+      'Таңдалған файлдардың қолжетімділігін, пішімі мен өлшемін тексеріңіз.';
+
+  @override
+  String get remoteHistory => 'Тапсыру тарихы';
+
+  @override
+  String remoteAttempt(String number) {
+    return '$number-әрекет';
+  }
+
+  @override
+  String get remoteComment => 'Оқытушы пікірі';
+
+  @override
+  String get remoteDownload => 'Жүктеп алу';
+
+  @override
+  String get remoteOpen => 'Ашу';
+
+  @override
+  String get remoteFileUnavailable => 'Файл қолжетімсіз';
+
+  @override
+  String get remoteStorage => 'Файл жазылмады. Бос орынды тексеріңіз.';
+
+  @override
+  String get remoteIncomplete => 'Файл толық жүктелмеді. Қайта жүктеп алыңыз.';
+
+  @override
+  String get remoteSend => 'Тексеруге жіберу';
+
+  @override
+  String get remoteResend => 'Толықтырылған жауапты жіберу';
+
+  @override
+  String get remoteSending => 'Жауап жіберіліп жатыр…';
+
+  @override
+  String get remoteWaiting => 'Сервер жауабын күтіп жатырмыз…';
+
+  @override
+  String get remoteChecking => 'Жіберу күйін тексеріп жатырмыз…';
+
+  @override
+  String get remoteCheckStatus => 'Күйін тексеру';
+
+  @override
+  String get remoteUncertain => 'Әрекет нәтижесі расталмады. Нобай сақталды.';
+
+  @override
+  String get remoteObserved =>
+      'Серверде деректері сәйкес келетін жаңа әрекет бар. Келесі жіберуден бұрын тарихты тексеріңіз.';
+
+  @override
+  String get remoteServerAdvanced =>
+      'Сервердегі тапсырманың күйі өзгерді. Алдыңғы жіберілімнің нәтижесі расталмады. Нобай сақталды.';
+
+  @override
+  String get remoteRetryTitle => 'Әрекетті қайталау керек пе?';
+
+  @override
+  String get remoteRetryWarning =>
+      'Соңғы тексерістер өзгерісті көрсетпеді. Алдыңғы әрекет әлі сақталуы мүмкін.';
+
+  @override
+  String get remoteSent => 'Жауап тексеруге жіберілді.';
+
+  @override
+  String get remoteAccept => 'Жұмысты қабылдау';
+
+  @override
+  String get remoteAcceptPrompt => 'Тексерілген жұмысты қабылдауды растаңыз.';
+
+  @override
+  String get remoteWorkAccepted => 'Тексерілген жұмыс қабылданды.';
+
+  @override
+  String get remoteUnavailable =>
+      'Қашықтан оқыту курстары мобильді қолданбада қолжетімсіз.';
+
+  @override
+  String get remoteUnauthorized => 'Сессия расталмады. Деректерді жаңартыңыз.';
+
+  @override
+  String get remoteForbidden => 'Бұл ресурсқа немесе әрекетке рұқсатыңыз жоқ.';
+
+  @override
+  String get remoteNotFound => 'Курс, тапсырма немесе файл енді қолжетімсіз.';
+
+  @override
+  String get remoteInvalid =>
+      'Сервер әрекетті қабылдамады немесе деректер оқылмады. Тапсырманы жаңартып, жауапты тексеріңіз.';
+
+  @override
+  String get remoteTooLarge =>
+      'Тіркемелердің өлшемі сұрау шегінен асады. Файлдардың көлемін азайтыңыз.';
+
+  @override
+  String get remoteMaintenance =>
+      'Техникалық жұмыстар жүріп жатыр. Қолжетімділік қалпына келгенде күйді тексеріңіз.';
+
+  @override
+  String get remoteNetwork =>
+      'Қосылу мүмкін болмады. Байланысты тексеріп, қайталаңыз.';
+
+  @override
+  String get remoteError =>
+      'Деректерді жүктеу немесе әрекетті орындау мүмкін болмады.';
+
+  @override
   String studentLessonDetailsDate(String date, String weekday) {
     return '$date, $weekday';
   }

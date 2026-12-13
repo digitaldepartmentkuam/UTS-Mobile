@@ -47,11 +47,16 @@ import 'package:flutter_application_1/features/student/schedule/domain/schedule_
 import 'package:flutter_application_1/features/student/schedule/presentation/schedule_screen.dart';
 import 'package:flutter_application_1/features/student/attendance/presentation/attendance_summary_screen.dart';
 import 'package:flutter_application_1/features/student/shell/presentation/student_shell.dart';
+import 'package:flutter_application_1/features/student/remote_courses/application/remote_courses_providers.dart';
+import 'package:flutter_application_1/features/student/remote_courses/presentation/remote_courses_screen.dart';
+import 'package:flutter_application_1/features/student/remote_courses/presentation/remote_course_screen.dart';
+import 'package:flutter_application_1/features/student/remote_courses/presentation/remote_work_screen.dart';
 import 'package:flutter_application_1/l10n/app_localizations.dart';
 import 'package:flutter_application_1/shared/widgets/global_settings_button.dart';
 import 'package:flutter_application_1/shared/widgets/global_settings_overlay.dart';
 
 import 'support/notifications_fakes.dart';
+import 'remote_courses/remote_courses_fake.dart';
 
 /// The dock stays on screen. This only settles animations before a tap.
 Future<void> _revealDock(WidgetTester tester) async {
@@ -303,6 +308,7 @@ Future<(ProviderContainer, _AuthRepo, _ScheduleRepo, _SummaryRepo)> _pumpShell(
   bool calendar = false,
   bool globalSettings = false,
   List<Map<String, Object?>> scheduleRows = const [],
+  FakeRemoteCoursesRepository? remoteCourses,
 }) async {
   SharedPreferences.setMockInitialValues({});
   final auth = _AuthRepo();
@@ -329,6 +335,8 @@ Future<(ProviderContainer, _AuthRepo, _ScheduleRepo, _SummaryRepo)> _pumpShell(
         scheduleReferenceRepositoryProvider.overrideWithValue(schedule),
       attendanceSummaryRepositoryProvider.overrideWithValue(summary),
       profilePhotoRepositoryProvider.overrideWithValue(_PhotoRepo()),
+      if (remoteCourses != null)
+        remoteCoursesRepositoryProvider.overrideWithValue(remoteCourses),
     ],
   );
   await container.read(authStateProvider.notifier).checkSession();
@@ -660,6 +668,41 @@ void main() {
       expect(find.byType(ScheduleScreen), findsOneWidget);
     },
   );
+  testWidgets('distance courses use the nested navigator and close on logout', (
+    tester,
+  ) async {
+    final (container, _, _, _) = await _pumpShell(
+      tester,
+      remoteCourses: FakeRemoteCoursesRepository(),
+    );
+    addTearDown(container.dispose);
+    await tester.tap(find.byKey(const Key('student-tab-more')));
+    await tester.pumpAndSettle();
+    final l = AppLocalizations.of(tester.element(find.byType(StudentShell)))!;
+    final entry = find.text(l.remoteCourses);
+    await tester.ensureVisible(entry);
+    await tester.tap(entry);
+    await tester.pumpAndSettle();
+    expect(find.byType(RemoteCoursesScreen), findsOneWidget);
+    await tester.tap(find.text('Математика'));
+    await tester.pumpAndSettle();
+    expect(find.byType(RemoteCourseScreen), findsOneWidget);
+    final open = find.text('Упражнение A').hitTestable().first;
+    await tester.tap(open);
+    await tester.pumpAndSettle();
+    expect(find.byType(RemoteWorkScreen), findsOneWidget);
+    _expectDockReachable();
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.byType(RemoteWorkScreen), findsNothing);
+    expect(find.byType(RemoteCourseScreen), findsOneWidget);
+    await container.read(authStateProvider.notifier).logout();
+    await tester.pumpAndSettle();
+    expect(find.byType(RemoteCourseScreen), findsNothing);
+    expect(find.byType(RemoteCoursesScreen), findsNothing);
+    expect(find.byKey(const Key('login-screen')), findsOneWidget);
+  });
+
   testWidgets('dock stays reachable on every tab while the content scrolls', (
     tester,
   ) async {
