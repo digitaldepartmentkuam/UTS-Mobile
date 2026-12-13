@@ -95,12 +95,14 @@ class _StudentDashboardScreenState extends ConsumerState<StudentDashboardScreen>
       final attendance = ref.read(confirmedAttendanceProvider.notifier);
       for (final id in ids) {
         unawaited(
-          attendance.load(id, updateRecent: false).then<void>(
-            (_) {},
-            onError: (Object _, StackTrace _) {
-              // The schedule stays available and cached marks remain last known.
-            },
-          ),
+          attendance
+              .load(id, updateRecent: false)
+              .then<void>(
+                (_) {},
+                onError: (Object _, StackTrace _) {
+                  // The schedule stays available and cached marks remain last known.
+                },
+              ),
         );
       }
     });
@@ -305,11 +307,15 @@ class _StudentDashboardScreenState extends ConsumerState<StudentDashboardScreen>
                 data: (data) {
                   final now = ref.watch(scheduleCampusNowProvider)();
                   var upcoming = _fromCurrentSchedule(data, now);
-                  if (upcoming.isEmpty && data.dates.isNotEmpty) {
-                    final following = ref.watch(
-                      followingUpcomingSessionsProvider,
-                    );
+                  for (final next in followingScheduleWeeks(data)) {
+                    if (upcomingSessionDates(upcoming).length >=
+                        upcomingDayLimit) {
+                      break;
+                    }
+                    final provider = followingUpcomingWeekProvider(next);
+                    final following = ref.watch(provider);
                     if (following.isLoading && !following.hasValue) {
+                      if (upcoming.isNotEmpty) break;
                       return SliverToBoxAdapter(
                         child: AppStateView.loading(
                           title: l10n.scheduleLoading,
@@ -317,21 +323,21 @@ class _StudentDashboardScreenState extends ConsumerState<StudentDashboardScreen>
                       );
                     }
                     if (following.hasError) {
+                      if (upcoming.isNotEmpty) break;
                       return SliverToBoxAdapter(
                         child: AppStateView(
                           icon: Icons.cloud_off_outlined,
                           tone: AppStateTone.error,
                           title: l10n.studentScheduleUnavailable,
                           actionLabel: l10n.studentUiRetry,
-                          onAction: () =>
-                              ref.invalidate(followingUpcomingSessionsProvider),
+                          onAction: () => ref.invalidate(provider),
                         ),
                       );
                     }
-                    upcoming = upcomingSessions(
-                      following.value ?? const [],
-                      now,
-                    );
+                    upcoming = upcomingSessions([
+                      ...upcoming,
+                      ...following.requireValue,
+                    ], now);
                   }
                   _syncUpcomingAttendance(upcoming);
                   if (upcoming.isEmpty) {
@@ -342,25 +348,14 @@ class _StudentDashboardScreenState extends ConsumerState<StudentDashboardScreen>
                       ),
                     );
                   }
-                  final lifecycle = WidgetsBinding.instance.lifecycleState;
-                  if (lifecycle == null ||
-                      lifecycle == AppLifecycleState.resumed) {
+                  if (widget.isActive && _isForeground) {
                     _boundary = Timer(
                       untilUpcomingBoundary(upcoming, now),
                       () => setState(() {}),
                     );
                   }
                   final groups = groupSessionsByServerDates(
-                    upcoming
-                        .map(
-                          (session) => DateTime.utc(
-                            session.date.year,
-                            session.date.month,
-                            session.date.day,
-                          ),
-                        )
-                        .toSet()
-                        .toList(),
+                    upcomingSessionDates(upcoming),
                     upcoming,
                   );
                   return SliverList.list(

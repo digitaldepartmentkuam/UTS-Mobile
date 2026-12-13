@@ -4,35 +4,39 @@ import '../../schedule/domain/schedule_models.dart';
 import '../../../../l10n/localized_formatters.dart';
 import '../../schedule/application/schedule_controller.dart';
 
-/// Look ahead by published weeks only when the dashboard has exhausted its snapshot.
-final followingUpcomingSessionsProvider =
-    FutureProvider.autoDispose<List<TimetableSession>>((ref) async {
-      final clock = ref.watch(scheduleCampusNowProvider);
+const upcomingDayLimit = 2;
+
+typedef UpcomingWeek = ({ScheduleState current, AcademicTerm term, int week});
+
+/// Keep each loaded week available as the dashboard advances its window.
+final followingUpcomingWeekProvider = FutureProvider.autoDispose
+    .family<List<TimetableSession>, UpcomingWeek>((ref, next) async {
       final controller = ref.watch(currentScheduleProvider.notifier);
-      final current = await ref.watch(currentScheduleProvider.future);
-      final followingTerms =
-          current.terms
-              .where(
-                (term) =>
-                    _wallTime(term.startDate)
-                        .isAfter(_wallTime(current.term.endDate)),
-              )
-              .toList()
-            ..sort((a, b) => a.startDate.compareTo(b.startDate));
-      for (final term in [current.term, ...followingTerms]) {
-        final firstWeek = term.idEnc == current.term.idEnc
-            ? current.week + 1
-            : 1;
-        for (var week = firstWeek; week <= term.weeksCount; week++) {
-          if (!ref.mounted) return const [];
-          final next = await controller.loadFollowingWeek(current, term, week);
-          if (upcomingSessions(next.sessions, clock()).isNotEmpty) {
-            return next.sessions;
-          }
-        }
-      }
-      return const [];
+      final schedule = await controller.loadFollowingWeek(
+        next.current,
+        next.term,
+        next.week,
+      );
+      return schedule.sessions;
     }, retry: (_, _) => null);
+
+Iterable<UpcomingWeek> followingScheduleWeeks(ScheduleState current) sync* {
+  final followingTerms =
+      current.terms
+          .where(
+            (term) =>
+                _wallTime(term.startDate)
+                    .isAfter(_wallTime(current.term.endDate)),
+          )
+          .toList()
+        ..sort((a, b) => a.startDate.compareTo(b.startDate));
+  for (final term in [current.term, ...followingTerms]) {
+    final firstWeek = term == current.term ? current.week + 1 : 1;
+    for (var week = firstWeek; week <= term.weeksCount; week++) {
+      yield (current: current, term: term, week: week);
+    }
+  }
+}
 
 DateTime _wallTime(DateTime date) => DateTime.utc(
   date.year,
@@ -68,7 +72,13 @@ DateTime _wallTime(DateTime date) => DateTime.utc(
   return (start: startAt, end: endAt);
 }
 
-/// Ближайшие три занятия, которые ещё не закончились; входной список не меняется.
+DateTime _sessionDate(TimetableSession session) =>
+    DateTime.utc(session.date.year, session.date.month, session.date.day);
+
+List<DateTime> upcomingSessionDates(List<TimetableSession> sessions) =>
+    sessions.map(_sessionDate).toSet().toList(growable: false);
+
+/// All unfinished lessons on the first two timetable dates.
 List<TimetableSession> upcomingSessions(
   List<TimetableSession> sessions,
   DateTime now,
@@ -80,7 +90,14 @@ List<TimetableSession> upcomingSessions(
           when times.end.isAfter(wallNow))
         (session: session, start: times.start),
   ]..sort((a, b) => a.start.compareTo(b.start));
-  return candidates.take(3).map((item) => item.session).toList(growable: false);
+  final dates = <DateTime>{};
+  final upcoming = <TimetableSession>[];
+  for (final item in candidates) {
+    dates.add(_sessionDate(item.session));
+    if (dates.length > upcomingDayLimit) break;
+    upcoming.add(item.session);
+  }
+  return upcoming;
 }
 
 /// The next visible end, or midnight when the date headers need updating.

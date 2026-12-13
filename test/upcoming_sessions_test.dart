@@ -65,20 +65,25 @@ void main() {
     },
   );
   test(
-    'orders by date then start, takes three, and preserves source order',
+    'keeps all lessons on the first two school dates across a year boundary',
     () {
       final input = [
-        lesson('d', '2026-12-04', '08:00', '09:00'),
-        lesson('c', '2026-12-03', '12:00', '13:00'),
-        lesson('b', '2026-12-03', '09:00', '10:00'),
-        lesson('a', '2026-12-02', '12:00', '13:00'),
+        lesson('third-day', '2027-01-05', '08:00', '09:00'),
+        lesson('second-late', '2027-01-04', '12:00', '13:00'),
+        lesson('first-late', '2026-12-31', '12:00', '13:00'),
+        lesson('second-early', '2027-01-04', '09:00', '10:00'),
+        lesson('first-early', '2026-12-31', '09:30', '10:30'),
+        lesson('finished', '2026-12-30', '12:00', '13:00'),
       ];
-      expect(upcomingSessions(input, now).map((item) => item.idEnc), [
-        'a',
-        'b',
-        'c',
+      final original = List.of(input);
+      final result = upcomingSessions(input, DateTime(2026, 12, 31, 10));
+      expect(result.map((item) => item.idEnc), [
+        'first-early',
+        'first-late',
+        'second-early',
+        'second-late',
       ]);
-      expect(input.map((item) => item.idEnc), ['d', 'c', 'b', 'a']);
+      expect(input, original);
     },
   );
   test('does not guess an end-of-day time for an invalid lesson end', () {
