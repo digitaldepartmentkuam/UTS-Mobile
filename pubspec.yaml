@@ -90,7 +90,7 @@ flutter:
 
 flutter_launcher_icons:
   android: true
-  ios: false
+  ios: true
   image_path: "assets/logos/uts_launcher.png"
   adaptive_icon_background: "#FFFFFF"
   adaptive_icon_foreground: "assets/logos/uts_launcher_foreground.png"
