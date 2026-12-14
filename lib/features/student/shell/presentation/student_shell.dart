@@ -400,6 +400,8 @@ class _StudentShellState extends ConsumerState<StudentShell> {
                                   openSyllabus: _openSyllabus,
                                   openCurriculum: _openCurriculum,
                                   openAcademicCalendar: _openAcademicCalendar,
+                                  openRemoteCourses: _openRemoteCourses,
+                                  openTeacherRating: _openTeacherRating,
                                 ),
                                 if (_visitedTabs.contains(1))
                                   ScheduleScreen(

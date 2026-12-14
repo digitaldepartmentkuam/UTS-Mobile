@@ -47,6 +47,7 @@ import 'package:flutter_application_1/features/student/schedule/domain/schedule_
 import 'package:flutter_application_1/features/student/schedule/presentation/schedule_screen.dart';
 import 'package:flutter_application_1/features/student/attendance/presentation/attendance_summary_screen.dart';
 import 'package:flutter_application_1/features/student/shell/presentation/student_shell.dart';
+import 'package:flutter_application_1/features/student/home/presentation/editable_dashboard_services.dart';
 import 'package:flutter_application_1/features/student/remote_courses/application/remote_courses_providers.dart';
 import 'package:flutter_application_1/features/student/remote_courses/presentation/remote_courses_screen.dart';
 import 'package:flutter_application_1/features/student/remote_courses/presentation/remote_course_screen.dart';
@@ -856,6 +857,53 @@ void main() {
       expect(find.byType(ScheduleScreen), findsOneWidget);
     },
   );
+  testWidgets(
+    'dashboard catalog appends missing Study modules in all locales',
+    (tester) async {
+      final (container, _, _, _) = await _pumpShell(
+        tester,
+        remoteCourses: FakeRemoteCoursesRepository(),
+      );
+      addTearDown(container.dispose);
+      for (final language in ['ru', 'kk', 'en']) {
+        await container
+            .read(localeProvider.notifier)
+            .changeLocale(Locale(language));
+        await tester.pumpAndSettle();
+        final catalog = tester.widget<EditableDashboardServices>(
+          find.byType(EditableDashboardServices),
+        );
+        final l = AppLocalizations.of(
+          tester.element(find.byType(StudentShell)),
+        )!;
+        expect(catalog.modules.map((m) => m.title), [
+          l.scheduleTitle,
+          l.studentMyAttendance,
+          l.studentUiSyllabusModule,
+          l.studentUiCurriculumShort,
+          l.acTitle,
+          l.remoteCourses,
+          l.teacherRatingTitle,
+        ]);
+        expect(catalog.modules[5].icon, Icons.school_outlined);
+        expect(catalog.modules[6].icon, Icons.star_border);
+      }
+      tester
+          .widget<EditableDashboardServices>(
+            find.byType(EditableDashboardServices),
+          )
+          .modules[5]
+          .open();
+      await tester.pumpAndSettle();
+      expect(find.byType(RemoteCoursesScreen), findsOneWidget);
+      _expectDockReachable();
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byType(RemoteCoursesScreen), findsNothing);
+      expect(find.byType(EditableDashboardServices), findsOneWidget);
+    },
+  );
+
   testWidgets('distance courses use the nested navigator and close on logout', (
     tester,
   ) async {

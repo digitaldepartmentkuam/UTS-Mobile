@@ -10,6 +10,8 @@ import 'package:flutter_application_1/shared/widgets/universal_app_bar.dart';
 
 import '../application/upcoming_sessions.dart';
 import '../../academic_calendar/presentation/academic_calendar_screen.dart';
+import '../../remote_courses/presentation/remote_courses_screen.dart';
+import '../../teacher_rating/presentation/teacher_rating_screen.dart';
 import '../../attendance/application/attendance_action_controller.dart';
 
 import 'package:flutter/material.dart';
@@ -33,12 +35,16 @@ class StudentDashboardScreen extends ConsumerStatefulWidget {
     required this.openSyllabus,
     required this.openCurriculum,
     this.openAcademicCalendar,
+    this.openRemoteCourses,
+    this.openTeacherRating,
     this.isActive = true,
   });
   final ValueChanged<ScheduleSection> openSchedule;
   final VoidCallback openSyllabus;
   final VoidCallback openCurriculum;
   final VoidCallback? openAcademicCalendar;
+  final VoidCallback? openRemoteCourses;
+  final VoidCallback? openTeacherRating;
   final bool isActive;
 
   @override
@@ -215,6 +221,7 @@ class _StudentDashboardScreenState extends ConsumerState<StudentDashboardScreen>
                       ),
                       const SizedBox(height: 12),
                       EditableDashboardServices(
+                        // Persisted slot indices: append new modules only.
                         modules: [
                           DashboardModule(
                             l10n.scheduleTitle,
@@ -245,6 +252,26 @@ class _StudentDashboardScreenState extends ConsumerState<StudentDashboardScreen>
                                   MaterialPageRoute<void>(
                                     builder: (_) =>
                                         const AcademicCalendarScreen(),
+                                  ),
+                                ),
+                          ),
+                          DashboardModule(
+                            l10n.remoteCourses,
+                            Icons.school_outlined,
+                            widget.openRemoteCourses ??
+                                () => Navigator.of(context).push(
+                                  MaterialPageRoute<void>(
+                                    builder: (_) => const RemoteCoursesScreen(),
+                                  ),
+                                ),
+                          ),
+                          DashboardModule(
+                            l10n.teacherRatingTitle,
+                            Icons.star_border,
+                            widget.openTeacherRating ??
+                                () => Navigator.of(context).push(
+                                  MaterialPageRoute<void>(
+                                    builder: (_) => const TeacherRatingScreen(),
                                   ),
                                 ),
                           ),
