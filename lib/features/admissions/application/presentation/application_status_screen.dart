@@ -14,6 +14,8 @@ import '../domain/admissions_draft.dart';
 import 'personal_card_labels.dart';
 import '../../account/presentation/activation_screen.dart';
 
+import 'package:flutter/services.dart';
+
 String admissionStatusLabel(AppLocalizations l, String status) =>
     switch (status) {
       'submitted' => l.admissionSubmitted,
@@ -134,6 +136,34 @@ class _ApplicationStatusScreenState
     }
   }
 
+  Future<void> _showLogin(String login) {
+    final l = context.l10n;
+
+    return showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(l.profileUsername),
+        content: SelectableText(
+          login,
+          style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w600),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: Text(l.admissionDraftClose),
+          ),
+          FilledButton.icon(
+            onPressed: () async {
+              await Clipboard.setData(ClipboardData(text: login));
+            },
+            icon: const Icon(Icons.copy_outlined),
+            label: Text(l.admissionCopyLogin),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
@@ -208,7 +238,8 @@ class _ApplicationStatusScreenState
                           _StatusCard(entry: entry),
                           if (!_loading &&
                               _failure == null &&
-                              entry.canActivate)
+                              entry.canActivate &&
+                              !entry.isActivated)
                             _ActionTile(
                               icon: Icons.lock_open_outlined,
                               title: lifecycleText(
@@ -225,6 +256,12 @@ class _ApplicationStatusScreenState
                                   ),
                                 ),
                               ),
+                            ),
+                          if (entry.isActivated)
+                            _ActionTile(
+                              icon: Icons.visibility_outlined,
+                              title: l.admissionShowLogin,
+                              onTap: () => _showLogin(entry.activatedLogin!),
                             ),
                           if (canRestart)
                             _ActionTile(

@@ -3509,6 +3509,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get admissionDraftCancel => 'Cancel';
 
   @override
+  String get admissionShowLogin => 'Show login';
+
+  @override
+  String get admissionCopyLogin => 'Copy login';
+
+  @override
   String get admissionLocalStatus => 'Application status';
 
   @override

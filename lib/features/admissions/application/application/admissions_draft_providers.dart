@@ -256,6 +256,7 @@ class AdmissionsDraftController extends AsyncNotifier<AdmissionsDraft> {
       response.data,
       applicationToken: old.applicationToken,
       expiresAt: old.expiresAt,
+      activatedLogin: old.activatedLogin,
     );
     await _save(
       draft.copy(
@@ -276,20 +277,25 @@ class AdmissionsDraftController extends AsyncNotifier<AdmissionsDraft> {
     if (ref.mounted) state = AsyncData(next);
   }
 
-  Future<void> consumeActivation(String number) => _exclusive((draft) async {
-    await _save(
-      draft.copy(
-        history: [
-          for (final entry in draft.history)
-            entry.number == number
-                ? ServerApplication(entry.secret, entry.data)
-                : entry,
-        ],
-        clearPush: true,
-        pushHandedOff: true,
-      ),
-    );
-  });
+  Future<void> consumeActivation(String number, {String? login}) =>
+      _exclusive((draft) async {
+        await _save(
+          draft.copy(
+            history: [
+              for (final entry in draft.history)
+                entry.number == number
+                    ? ServerApplication(
+                        entry.secret,
+                        entry.data,
+                        activatedLogin: login ?? entry.activatedLogin,
+                      )
+                    : entry,
+            ],
+            clearPush: true,
+            pushHandedOff: true,
+          ),
+        );
+      });
   Future<void> markActivationAttempt(String number, {bool uncertain = true}) =>
       _exclusive((draft) async {
         await _save(

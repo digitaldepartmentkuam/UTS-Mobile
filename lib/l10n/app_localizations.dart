@@ -6367,6 +6367,18 @@ abstract class AppLocalizations {
   /// **'Отмена'**
   String get admissionDraftCancel;
 
+  /// No description provided for @admissionShowLogin.
+  ///
+  /// In ru, this message translates to:
+  /// **'Показать логин'**
+  String get admissionShowLogin;
+
+  /// No description provided for @admissionCopyLogin.
+  ///
+  /// In ru, this message translates to:
+  /// **'Копировать логин'**
+  String get admissionCopyLogin;
+
   /// No description provided for @admissionLocalStatus.
   ///
   /// In ru, this message translates to:

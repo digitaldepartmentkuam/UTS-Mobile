@@ -1109,6 +1109,8 @@
   "admissionDraftClearQuestion": "Reset application form?",
   "admissionDraftClearBody": "All draft data will be deleted. Submitted applications will be preserved.",
   "admissionDraftCancel": "Cancel",
+  "admissionShowLogin": "Show login",
+  "admissionCopyLogin": "Copy login",
   "admissionLocalStatus": "Application status",
   "admissionAccepted": "Accepted",
   "admissionAwaitFeedback": "Your application was accepted. Please wait for the call centre to contact you.",

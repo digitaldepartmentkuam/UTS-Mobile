@@ -3508,6 +3508,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get admissionDraftCancel => 'Отмена';
 
   @override
+  String get admissionShowLogin => 'Показать логин';
+
+  @override
+  String get admissionCopyLogin => 'Копировать логин';
+
+  @override
   String get admissionLocalStatus => 'Статус заявки';
 
   @override

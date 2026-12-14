@@ -341,6 +341,7 @@ class ServerApplication {
     this.data, {
     this.applicationToken,
     this.expiresAt,
+    this.activatedLogin,
   }) : card = ApplicantPersonalCard.fromJson(data['card']) {
     if (number.isEmpty ||
         program.isEmpty ||
@@ -353,6 +354,8 @@ class ServerApplication {
   final String secret;
   final String? applicationToken;
   final DateTime? expiresAt;
+  final String? activatedLogin;
+  bool get isActivated => activatedLogin?.trim().isNotEmpty == true;
   bool get canActivate =>
       {'accepted', 'awaiting_contact', 'enrolled'}.contains(status);
   final Map<String, dynamic> data;
@@ -373,12 +376,14 @@ class ServerApplication {
     'data': data,
     'applicationToken': applicationToken,
     'expiresAt': expiresAt?.toUtc().toIso8601String(),
+    'activatedLogin': activatedLogin,
   };
   factory ServerApplication.fromJson(dynamic json) => ServerApplication(
     json['secret'] as String,
     json['data'] as Map<String, dynamic>,
     applicationToken: json['applicationToken'] as String?,
     expiresAt: DateTime.tryParse(json['expiresAt'] as String? ?? ''),
+    activatedLogin: json['activatedLogin'] as String?,
   );
 }
 

@@ -95,7 +95,7 @@ class _ActivationScreenState extends ConsumerState<ActivationScreen> {
         _password.clear();
         _confirmation.clear();
         _code.clear();
-        await drafts.consumeActivation(number);
+        await drafts.consumeActivation(number, login: activated.login);
         await drafts.markActivationAttempt(key, uncertain: false);
       }
     } catch (error) {

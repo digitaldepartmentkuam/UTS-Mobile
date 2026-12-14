@@ -1110,6 +1110,8 @@
   "admissionDraftClearQuestion": "Сауалнаманы тазарту керек пе?",
   "admissionDraftClearBody": "Сауалнамаға енгізілген барлық деректер жойылады. Жіберілген өтінімдер сақталады.",
   "admissionDraftCancel": "Бас тарту",
+  "admissionShowLogin": "Логинді көрсету",
+  "admissionCopyLogin": "Логинді көшіру",
   "admissionLocalStatus": "Өтінім мәртебесі",
   "admissionAccepted": "Қабылданды",
   "admissionAwaitFeedback": "Өтінім қабылданды. Байланыс орталығының хабарласуын күтіңіз.",

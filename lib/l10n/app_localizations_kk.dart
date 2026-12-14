@@ -3478,6 +3478,12 @@ class AppLocalizationsKk extends AppLocalizations {
   String get admissionDraftCancel => 'Бас тарту';
 
   @override
+  String get admissionShowLogin => 'Логинді көрсету';
+
+  @override
+  String get admissionCopyLogin => 'Логинді көшіру';
+
+  @override
   String get admissionLocalStatus => 'Өтінім мәртебесі';
 
   @override
