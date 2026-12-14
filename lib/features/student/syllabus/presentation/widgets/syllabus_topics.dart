@@ -45,7 +45,7 @@ class _TopicGroup extends StatelessWidget {
   Widget build(BuildContext context) => _GlassTile(
     color: Colors.transparent,
     borderRadius: BorderRadius.zero,
-    child: ExpansionTile(
+    child: AppExpansionTile(
       visualDensity: VisualDensity.compact,
       shape: _noTileBorder,
       collapsedShape: _noTileBorder,
@@ -81,7 +81,7 @@ class _TopicTile extends StatelessWidget {
     return _GlassTile(
       color: Colors.transparent,
       borderRadius: BorderRadius.zero,
-      child: ExpansionTile(
+      child: AppExpansionTile(
         shape: _noTileBorder,
         collapsedShape: _noTileBorder,
         tilePadding: const EdgeInsets.fromLTRB(16, 4, 8, 4),

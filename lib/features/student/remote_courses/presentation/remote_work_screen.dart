@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/shared/widgets/app_expansion_tile.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../l10n/localization_extensions.dart';
@@ -302,7 +303,7 @@ class _AttemptTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    return ExpansionTile(
+    return AppExpansionTile(
       key: PageStorageKey(attempt.attempt),
       tilePadding: EdgeInsets.zero,
       expansionAnimationStyle: MediaQuery.disableAnimationsOf(context)

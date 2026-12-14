@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:flutter_application_1/shared/widgets/app_expansion_tile.dart';
 
 import '../data/api_faq_repository.dart';
 
@@ -290,7 +291,7 @@ class _FaqScreenState extends ConsumerState<FaqScreen> {
                             StudentGlassCard(
                               key: ValueKey(item.id),
                               margin: const EdgeInsets.only(bottom: 10),
-                              child: ExpansionTile(
+                              child: AppExpansionTile(
                                 key: PageStorageKey('faq-${item.id}'),
                                 shape: const Border(),
                                 collapsedShape: const Border(),

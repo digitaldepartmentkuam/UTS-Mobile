@@ -100,7 +100,7 @@ class _PlanEntryTile extends StatelessWidget {
     return _GlassTile(
       color: Colors.transparent,
       borderRadius: BorderRadius.zero,
-      child: ExpansionTile(
+      child: AppExpansionTile(
         visualDensity: VisualDensity.compact,
         shape: _noTileBorder,
         collapsedShape: _noTileBorder,

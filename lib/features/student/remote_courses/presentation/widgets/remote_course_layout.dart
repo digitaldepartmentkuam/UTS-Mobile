@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/shared/widgets/app_expansion_tile.dart';
 
 import '../../../../../l10n/localization_extensions.dart';
 import '../../../../../shared/widgets/app_state_view.dart';
@@ -57,7 +58,7 @@ class RemoteSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => StudentGlassCard(
-    child: ExpansionTile(
+    child: AppExpansionTile(
       key: PageStorageKey(title),
       leading: Icon(icon, color: Theme.of(context).colorScheme.primary),
       title: Text(title),

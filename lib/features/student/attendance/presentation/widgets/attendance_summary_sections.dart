@@ -15,7 +15,7 @@ class _AttendanceSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => StudentGlassCard(
-    child: ExpansionTile(
+    child: AppExpansionTile(
       key: PageStorageKey('attendance-section-$title'),
       initiallyExpanded: false,
       tilePadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
