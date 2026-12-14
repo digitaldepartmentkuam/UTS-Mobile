@@ -28,8 +28,9 @@ class _RemoteCourseScreenState extends ConsumerState<RemoteCourseScreen> {
     final initial = widget.initialCourse;
     if (initial.id == null) {
       ref.listen(remoteCoursesProvider, (previous, next) {
-        if (previous?.isLoading != true || next.isLoading || next.hasError)
+        if (previous?.isLoading != true || next.isLoading || next.hasError) {
           return;
+        }
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (!context.mounted) return;
           final route = ModalRoute.of(context);

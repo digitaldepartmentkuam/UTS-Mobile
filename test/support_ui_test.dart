@@ -30,7 +30,7 @@ class _SignedOut extends AuthController {
   Future<void> checkSession() async {}
 }
 
-Future<ProviderContainer> _pump(
+Future<void> _pump(
   WidgetTester tester,
   Widget home, {
   required FakeSupportRepository repo,
@@ -38,23 +38,23 @@ Future<ProviderContainer> _pump(
   Locale locale = const Locale('ru'),
 }) async {
   var n = 0;
-  final container = ProviderContainer(
-    overrides: [
-      authStateProvider.overrideWith(signedIn ? _SignedIn.new : _SignedOut.new),
-      supportRepositoryProvider.overrideWithValue(repo),
-      supportPollIntervalProvider.overrideWithValue(const Duration(days: 1)),
-      supportClientIdProvider.overrideWithValue(
-        () => 'client${(++n).toString().padLeft(4, '0')}',
-      ),
-      notificationsLangProvider.overrideWithValue('ru'),
-    ],
-  );
-  addTearDown(container.dispose);
   await tester.pumpWidget(
-    localizedTestApp(container: container, locale: locale, home: home),
+    ProviderScope(
+      // Replacing the fixture must dispose the old chat and its polling timer.
+      key: UniqueKey(),
+      overrides: [
+        authStateProvider.overrideWith(signedIn ? _SignedIn.new : _SignedOut.new),
+        supportRepositoryProvider.overrideWithValue(repo),
+        supportPollIntervalProvider.overrideWithValue(const Duration(days: 1)),
+        supportClientIdProvider.overrideWithValue(
+          () => 'client${(++n).toString().padLeft(4, '0')}',
+        ),
+        notificationsLangProvider.overrideWithValue('ru'),
+      ],
+      child: localizedTestApp(locale: locale, home: home),
+    ),
   );
   await tester.pumpAndSettle();
-  return container;
 }
 
 FakeSupportRepository _chat({

@@ -167,8 +167,9 @@ class FakeSupportRepository implements SupportRepository {
     reads.add(upToIdEnc);
     if (readFailure != null) throw readFailure!;
     final c = conversation;
-    if (c != null)
+    if (c != null) {
       conversation = supportConversation(id: c.idEnc, status: c.status);
+    }
     return 0;
   }
 
