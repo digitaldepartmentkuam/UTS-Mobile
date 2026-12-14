@@ -823,8 +823,83 @@ void main() {
     );
   });
 
+  test('reset clears draft fields and persists empty state', () async {
+    final repo = MemoryAdmissionsDraftRepository(initial: readyDraft());
+
+    final session = await openController(repo, ScriptedAdapter([]));
+
+    expect(repo.draft.canResetDraft, isTrue);
+
+    await session.controller.resetDraft();
+
+    expect(repo.draft.card.values, isEmpty);
+    expect(repo.draft.card.socialStatuses, isEmpty);
+    expect(repo.draft.card.completedCount, 0);
+    expect(repo.draft.program, isNull);
+    expect(repo.draft.contractReviewed, isFalse);
+    expect(repo.draft.pending, isNull);
+    expect(repo.draft.savedAt, isNull);
+    expect(repo.draft.editable, isTrue);
+    expect(repo.draft.canResetDraft, isFalse);
+    expect(repo.draft.canSubmit, isFalse);
+    expect(session.adapter.requests, isEmpty);
+  });
+
+  test('reset cannot discard an unconfirmed submission', () async {
+    final repo = MemoryAdmissionsDraftRepository(initial: readyDraft());
+
+    final session = await openController(repo, ScriptedAdapter([hang]));
+
+    await expectLater(
+      session.controller.submit(),
+      throwsA(isA<SubmissionFailure>()),
+    );
+
+    final before = jsonEncode(repo.draft.toJson());
+
+    expect(repo.draft.canResetDraft, isFalse);
+
+    await expectLater(
+      session.controller.resetDraft(),
+      throwsA(isA<StateError>()),
+    );
+
+    expect(jsonEncode(repo.draft.toJson()), before);
+    expect(repo.draft.pending, isNotNull);
+    expect(repo.draft.card.isComplete, isTrue);
+  });
+
+  test('reset preserves application history and push subscription', () async {
+    final previous = storedApplication(
+      'APP-OLD',
+      'old-secret',
+      status: 'rejected',
+    );
+
+    final initial = readyDraft(history: [previous], reapplying: true).copy(
+      activationAttempts: ['APP-OLD'],
+      pushSubscription: {'version': 1, 'acknowledged': true},
+      pushHandedOff: true,
+    );
+
+    final repo = MemoryAdmissionsDraftRepository(initial: initial);
+
+    final session = await openController(repo, ScriptedAdapter([]));
+
+    await session.controller.resetDraft();
+
+    expect(repo.draft.card.values, isEmpty);
+    expect(repo.draft.program, isNull);
+    expect(repo.draft.history.single.number, 'APP-OLD');
+    expect(repo.draft.history.single.secret, 'old-secret');
+    expect(repo.draft.activationAttempts, initial.activationAttempts);
+    expect(repo.draft.pushSubscription, initial.pushSubscription);
+    expect(repo.draft.pushHandedOff, isTrue);
+    expect(repo.draft.reapplying, isTrue);
+  });
+
   testWidgets(
-    'submitted application marks send and blocks another programme with a dialog',
+    'submitted application hides draft form and blocks another programme',
     (tester) async {
       final repo = MemoryAdmissionsDraftRepository(
         initial: readyDraft(
@@ -832,25 +907,13 @@ void main() {
         ),
       );
       await pumpApplicant(tester, repo, ScriptedAdapter([]));
-      expect(find.text('Договор на оказание платных услуг'), findsOneWidget);
-      final send = find.byKey(const Key('admission-send-card'));
-      expect(
-        find.descendant(
-          of: send,
-          matching: find.byIcon(Icons.check_circle_outline_rounded),
-        ),
-        findsOneWidget,
-      );
-      await tester.ensureVisible(send);
-      await tester.tap(send);
-      await tester.pumpAndSettle();
-      expect(find.text('Заявка уже создана'), findsOneWidget);
-      expect(
-        find.text('Анкета уже создана. Дождитесь ответа по ней.'),
-        findsOneWidget,
-      );
-      expect(find.byType(FilledButton), findsNothing);
-
+      expect(find.byKey(const Key('admission-contract-card')), findsNothing);
+      expect(find.byKey(const Key('admission-program-card')), findsNothing);
+      expect(find.byKey(const Key('admission-personal-card')), findsNothing);
+      expect(find.byKey(const Key('admission-send-card')), findsNothing);
+      expect(find.byKey(const Key('admission-reset-draft')), findsNothing);
+      expect(find.byKey(const ValueKey('application-APP-1')), findsOneWidget);
+      expect(find.text('У меня есть код активации'), findsOneWidget);
       final program = draftCatalogProgram('one');
       await tester.pumpWidget(
         ProviderScope(

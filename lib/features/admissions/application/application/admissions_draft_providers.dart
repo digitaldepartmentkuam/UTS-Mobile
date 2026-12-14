@@ -113,7 +113,9 @@ class AdmissionsDraftController extends AsyncNotifier<AdmissionsDraft> {
   Future<void> setContractReviewed(bool reviewed) =>
       _edit((d) => d.copy(contractReviewed: reviewed));
   Future<void> reopen() => _exclusive((d) async {
-    if (d.pending == null && d.history.first.status == 'rejected') {
+    if (d.pending == null &&
+        d.history.isNotEmpty &&
+        d.history.first.status == 'rejected') {
       await _save(d.copy(reapplying: true));
     }
   });
@@ -305,6 +307,13 @@ class AdmissionsDraftController extends AsyncNotifier<AdmissionsDraft> {
       });
   Future<void> completePushHandoff() => _exclusive((draft) async {
     await _save(draft.copy(clearPush: true, pushHandedOff: true));
+  });
+  Future<void> resetDraft() => _exclusive((draft) async {
+    if (!draft.canResetDraft) {
+      throw StateError('Draft reset is not allowed');
+    }
+
+    await _save(draft.resetDraft());
   });
   Future<void> clear() async {
     await ref

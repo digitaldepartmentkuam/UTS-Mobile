@@ -3496,6 +3496,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get admissionDraftHeading => 'Online application';
 
   @override
+  String get admissionDraftClear => 'Clear data';
+
+  @override
+  String get admissionDraftClearQuestion => 'Clear application data?';
+
+  @override
+  String get admissionDraftClearBody =>
+      'The selected program and completed personal card will be deleted.';
+
+  @override
+  String get admissionDraftCancel => 'Cancel';
+
+  @override
   String get admissionLocalStatus => 'Application status';
 
   @override
@@ -3657,19 +3670,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get admissionDraftNotReady => 'Not ready yet';
-
-  @override
-  String get admissionDraftClear => 'Clear data';
-
-  @override
-  String get admissionDraftClearQuestion => 'Clear application data?';
-
-  @override
-  String get admissionDraftClearBody =>
-      'The selected program and completed personal card will be deleted.';
-
-  @override
-  String get admissionDraftCancel => 'Cancel';
 
   @override
   String get admissionDraftDelete => 'Delete';

@@ -79,8 +79,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -88,9 +87,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -6346,6 +6343,30 @@ abstract class AppLocalizations {
   /// **'Онлайн заявка'**
   String get admissionDraftHeading;
 
+  /// No description provided for @admissionDraftClear.
+  ///
+  /// In ru, this message translates to:
+  /// **'Очистить данные'**
+  String get admissionDraftClear;
+
+  /// No description provided for @admissionDraftClearQuestion.
+  ///
+  /// In ru, this message translates to:
+  /// **'Очистить данные заявки?'**
+  String get admissionDraftClearQuestion;
+
+  /// No description provided for @admissionDraftClearBody.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выбранная программа и заполненная личная карточка будут удалены.'**
+  String get admissionDraftClearBody;
+
+  /// No description provided for @admissionDraftCancel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отмена'**
+  String get admissionDraftCancel;
+
   /// No description provided for @admissionLocalStatus.
   ///
   /// In ru, this message translates to:
@@ -6627,30 +6648,6 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Ещё не готово'**
   String get admissionDraftNotReady;
-
-  /// No description provided for @admissionDraftClear.
-  ///
-  /// In ru, this message translates to:
-  /// **'Очистить данные'**
-  String get admissionDraftClear;
-
-  /// No description provided for @admissionDraftClearQuestion.
-  ///
-  /// In ru, this message translates to:
-  /// **'Очистить данные заявки?'**
-  String get admissionDraftClearQuestion;
-
-  /// No description provided for @admissionDraftClearBody.
-  ///
-  /// In ru, this message translates to:
-  /// **'Выбранная программа и заполненная личная карточка будут удалены.'**
-  String get admissionDraftClearBody;
-
-  /// No description provided for @admissionDraftCancel.
-  ///
-  /// In ru, this message translates to:
-  /// **'Отмена'**
-  String get admissionDraftCancel;
 
   /// No description provided for @admissionDraftDelete.
   ///

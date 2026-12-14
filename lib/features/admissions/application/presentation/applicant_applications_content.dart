@@ -40,6 +40,51 @@ class _ApplicantApplicationsContentState
   bool _statusArmed = false;
   bool _listVisible = false;
 
+  Future<void> _resetDraft() async {
+    if (_saving || _refreshing) return;
+
+    final draft = ref.read(admissionsDraftProvider).asData?.value;
+    if (draft == null || !draft.canResetDraft) return;
+
+    final l = context.l10n;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(l.admissionDraftClearQuestion),
+        content: Text(l.admissionDraftClearBody),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: Text(l.admissionDraftCancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: Text(l.admissionDraftClear),
+          ),
+        ],
+      ),
+    );
+
+    if (!mounted || confirmed != true || _saving || _refreshing) {
+      return;
+    }
+
+    setState(() => _saving = true);
+
+    try {
+      await ref.read(admissionsDraftProvider.notifier).resetDraft();
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(l.admissionDraftSaveError)));
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _saving = false);
+      }
+    }
+  }
+
   Future<void> _editCard(AdmissionsDraft draft) async {
     if (_saving) return;
     final saved = await showDialog<bool>(
@@ -470,16 +515,18 @@ class _ApplicantApplicationsContentState
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Text(
-                      l.admissionDraftHeading,
-                      textAlign: TextAlign.start,
-                      style: const TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.text,
+                    if (draft.showDraftForm) ...[
+                      Text(
+                        l.admissionDraftHeading,
+                        textAlign: TextAlign.start,
+                        style: const TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.text,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 12),
+                      const SizedBox(height: 12),
+                    ],
                     TextButton(
                       onPressed: () => Navigator.of(context).push(
                         MaterialPageRoute<void>(
@@ -497,77 +544,90 @@ class _ApplicantApplicationsContentState
                     ),
                     if (draft.legacy) Text(l.admissionLegacy),
                     if (_saving || _refreshing) const LinearProgressIndicator(),
-                    _DraftActionCard(
-                      key: const Key('admission-contract-card'),
-                      icon: draft.contractReviewed
-                          ? Icons.check_circle_outline_rounded
-                          : Icons.article_outlined,
-                      done: draft.contractReviewed,
-                      title: l.admissionPaidContract,
-                      subtitle: draft.contractReviewed
-                          ? l.admissionContractDone
-                          : l.admissionContractPrompt,
-                      highlightSubtitle: draft.contractReviewed,
-                      onTap: _saving || !draft.editable
-                          ? null
-                          : () => _previewContract(draft),
-                    ),
-                    const SizedBox(height: 8),
-                    _DraftActionCard(
-                      key: const Key('admission-program-card'),
-                      icon: draft.program?.admissionId == null
-                          ? Icons.school_outlined
-                          : Icons.check_circle_outline_rounded,
-                      done: draft.program?.admissionId != null,
-                      title: l.applicationProgram,
-                      subtitle: draft.program?.label,
-                      onTap: _saving || !draft.editable
-                          ? null
-                          : () => _chooseProgram(draft),
-                    ),
-                    const SizedBox(height: 8),
-                    _DraftActionCard(
-                      key: const Key('admission-personal-card'),
-                      icon: draft.card.isComplete
-                          ? Icons.check_circle_outline_rounded
-                          : Icons.badge_outlined,
-                      done: draft.card.isComplete,
-                      title: l.admissionPersonalCard,
-                      subtitle: draft.card.isComplete
-                          ? l.admissionFormFilled
-                          : l.admissionFieldsLeft(draft.card.remainingCount),
-                      highlightSubtitle: draft.card.isComplete,
-                      onTap: _saving || !draft.editable
-                          ? null
-                          : () => _editCard(draft),
-                      progress: draft.card.completionProgress,
-                    ),
-                    const SizedBox(height: 8),
-                    _DraftActionCard(
-                      key: const Key('admission-send-card'),
-                      icon: draft.hasSubmittedApplication
-                          ? Icons.check_circle_outline_rounded
-                          : Icons.send_outlined,
-                      done: draft.hasSubmittedApplication,
-                      title: l.admissionSendApplication,
-                      subtitle: draft.hasSubmittedApplication
-                          ? l.admissionApplicationSent
-                          : l.admissionStepsLeft(_stepsLeft(draft)),
-                      highlightSubtitle: draft.hasSubmittedApplication,
-                      onTap: _saving
-                          ? null
-                          : () {
-                              if (draft.hasSubmittedApplication) {
-                                showAdmissionNoticeDialog(
-                                  context,
-                                  title: l.admissionAlreadyCreatedTitle,
-                                  message: l.admissionAlreadyCreatedBody,
-                                );
-                                return;
-                              }
-                              _summary(draft);
-                            },
-                    ),
+                    if (draft.showDraftForm) ...[
+                      _DraftActionCard(
+                        key: const Key('admission-contract-card'),
+                        icon: draft.contractReviewed
+                            ? Icons.check_circle_outline_rounded
+                            : Icons.article_outlined,
+                        done: draft.contractReviewed,
+                        title: l.admissionPaidContract,
+                        subtitle: draft.contractReviewed
+                            ? l.admissionContractDone
+                            : l.admissionContractPrompt,
+                        highlightSubtitle: draft.contractReviewed,
+                        onTap: _saving || !draft.editable
+                            ? null
+                            : () => _previewContract(draft),
+                      ),
+                      const SizedBox(height: 8),
+                      _DraftActionCard(
+                        key: const Key('admission-program-card'),
+                        icon: draft.program?.admissionId == null
+                            ? Icons.school_outlined
+                            : Icons.check_circle_outline_rounded,
+                        done: draft.program?.admissionId != null,
+                        title: l.applicationProgram,
+                        subtitle: draft.program?.label,
+                        onTap: _saving || !draft.editable
+                            ? null
+                            : () => _chooseProgram(draft),
+                      ),
+                      const SizedBox(height: 8),
+                      _DraftActionCard(
+                        key: const Key('admission-personal-card'),
+                        icon: draft.card.isComplete
+                            ? Icons.check_circle_outline_rounded
+                            : Icons.badge_outlined,
+                        done: draft.card.isComplete,
+                        title: l.admissionPersonalCard,
+                        subtitle: draft.card.isComplete
+                            ? l.admissionFormFilled
+                            : l.admissionFieldsLeft(draft.card.remainingCount),
+                        highlightSubtitle: draft.card.isComplete,
+                        onTap: _saving || !draft.editable
+                            ? null
+                            : () => _editCard(draft),
+                        progress: draft.card.completionProgress,
+                      ),
+                      const SizedBox(height: 8),
+                      _DraftActionCard(
+                        key: const Key('admission-send-card'),
+                        icon: draft.hasSubmittedApplication
+                            ? Icons.check_circle_outline_rounded
+                            : Icons.send_outlined,
+                        done: draft.hasSubmittedApplication,
+                        title: l.admissionSendApplication,
+                        subtitle: draft.hasSubmittedApplication
+                            ? l.admissionApplicationSent
+                            : l.admissionStepsLeft(_stepsLeft(draft)),
+                        highlightSubtitle: draft.hasSubmittedApplication,
+                        onTap: _saving
+                            ? null
+                            : () {
+                                if (draft.hasSubmittedApplication) {
+                                  showAdmissionNoticeDialog(
+                                    context,
+                                    title: l.admissionAlreadyCreatedTitle,
+                                    message: l.admissionAlreadyCreatedBody,
+                                  );
+                                  return;
+                                }
+                                _summary(draft);
+                              },
+                      ),
+                      if (draft.canResetDraft) ...[
+                        const SizedBox(height: 12),
+                        OutlinedButton.icon(
+                          key: const Key('admission-reset-draft'),
+                          onPressed: _saving || _refreshing
+                              ? null
+                              : _resetDraft,
+                          icon: const Icon(Icons.restart_alt_rounded),
+                          label: Text(l.admissionDraftClear),
+                        ),
+                      ],
+                    ],
                     const SizedBox(height: 20),
                     Text(
                       l.admissionApplicationsHistory,

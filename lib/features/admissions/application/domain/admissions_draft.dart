@@ -416,6 +416,31 @@ class AdmissionsDraft {
           program?.admissionId != null &&
           card.isComplete &&
           contractReviewed);
+  bool get hasDraftData =>
+      card.values.values.any((value) => value.trim().isNotEmpty) ||
+      card.socialStatuses.isNotEmpty ||
+      card.noMiddleName ||
+      card.fatherUnknown ||
+      card.motherUnknown ||
+      program != null ||
+      contractReviewed;
+  bool get canResetDraft => editable && hasDraftData;
+  bool get showDraftForm => editable || pending != null;
+
+  AdmissionsDraft resetDraft() {
+    if (!editable) {
+      throw StateError('Submission locked');
+    }
+
+    return AdmissionsDraft(
+      history: history,
+      legacy: legacy,
+      reapplying: reapplying,
+      activationAttempts: activationAttempts,
+      pushSubscription: pushSubscription,
+      pushHandedOff: pushHandedOff,
+    );
+  }
 
   AdmissionsDraft copy({
     ApplicantPersonalCard? card,

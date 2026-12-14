@@ -3464,6 +3464,20 @@ class AppLocalizationsKk extends AppLocalizations {
   String get admissionDraftHeading => 'Онлайн өтінім';
 
   @override
+  String get admissionDraftClear => 'Деректерді тазарту';
+
+  @override
+  String get admissionDraftClearQuestion =>
+      'Өтінім деректерін тазарту керек пе?';
+
+  @override
+  String get admissionDraftClearBody =>
+      'Таңдалған бағдарлама мен толтырылған жеке карточка жойылады.';
+
+  @override
+  String get admissionDraftCancel => 'Бас тарту';
+
+  @override
   String get admissionLocalStatus => 'Өтінім мәртебесі';
 
   @override
@@ -3623,20 +3637,6 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get admissionDraftNotReady => 'Әлі дайын емес';
-
-  @override
-  String get admissionDraftClear => 'Деректерді тазарту';
-
-  @override
-  String get admissionDraftClearQuestion =>
-      'Өтінім деректерін тазарту керек пе?';
-
-  @override
-  String get admissionDraftClearBody =>
-      'Таңдалған бағдарлама мен толтырылған жеке карточка жойылады.';
-
-  @override
-  String get admissionDraftCancel => 'Бас тарту';
 
   @override
   String get admissionDraftDelete => 'Жою';

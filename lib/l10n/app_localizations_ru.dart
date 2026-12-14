@@ -3495,6 +3495,19 @@ class AppLocalizationsRu extends AppLocalizations {
   String get admissionDraftHeading => 'Онлайн заявка';
 
   @override
+  String get admissionDraftClear => 'Очистить данные';
+
+  @override
+  String get admissionDraftClearQuestion => 'Очистить данные заявки?';
+
+  @override
+  String get admissionDraftClearBody =>
+      'Выбранная программа и заполненная личная карточка будут удалены.';
+
+  @override
+  String get admissionDraftCancel => 'Отмена';
+
+  @override
   String get admissionLocalStatus => 'Статус заявки';
 
   @override
@@ -3656,19 +3669,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get admissionDraftNotReady => 'Ещё не готово';
-
-  @override
-  String get admissionDraftClear => 'Очистить данные';
-
-  @override
-  String get admissionDraftClearQuestion => 'Очистить данные заявки?';
-
-  @override
-  String get admissionDraftClearBody =>
-      'Выбранная программа и заполненная личная карточка будут удалены.';
-
-  @override
-  String get admissionDraftCancel => 'Отмена';
 
   @override
   String get admissionDraftDelete => 'Удалить';
