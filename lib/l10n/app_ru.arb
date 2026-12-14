@@ -339,7 +339,26 @@
   "calendarNoUpcoming": "Ближайших событий нет",
   "calendarLocation": "Место",
   "calendarClose": "Закрыть",
-  "mobileSessionsTitle": "Активные мобильные сеансы", "mobileSessionsRetry": "Повторить", "mobileSessionsEmpty": "Активных сеансов нет", "mobileSessionsLogoutOthers": "Выйти на других устройствах", "mobileSessionsLogoutAll": "Выйти на всех устройствах", "mobileSessionsPassword": "Текущий пароль", "mobileSessionsConfirm": "Подтвердить", "mobileSessionsCurrent": "Это устройство", "mobileSessionsRevoke": "Завершить сеанс", "mobileSessionsActionFailed": "Не удалось обновить сеансы",
+  "mobileSessionsTitle": "Активные сеансы", 
+  "mobileSessionsRetry": "Повторить", 
+  "mobileSessionsEmpty": "Активных сеансов нет", 
+  "mobileSessionsLogoutOthers": "Выйти на других устройствах", 
+  "mobileSessionsLogoutAll": "Выйти на всех устройствах", 
+  "mobileSessionsPassword": "Текущий пароль", 
+  "mobileSessionsConfirm": "Подтвердить", 
+  "mobileSessionsCurrent": "Это устройство", 
+  "mobileSessionsRevoke": "Завершить сеанс", 
+  "mobileSessionsActionFailed": "Не удалось обновить сеансы",
+  "mobileSessionsCurrentDevice": "Текущее устройство",
+  "mobileSessionsOtherDevices": "Другие устройства",
+  "mobileSessionsLastActivity": "Последняя активность: {date}",
+  "@mobileSessionsLastActivity": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "calendarTypeDocuments": "Приём документов",
   "calendarTypeExam": "Вступительные испытания",
   "calendarTypeConsultation": "Консультация",
@@ -408,7 +427,7 @@
   "scheduleInvalidWeekTitle": "Не удалось подтвердить пустую неделю", "scheduleInvalidWeekMessage": "Часть расписания содержит некорректные данные о датах или группах.",
   "studentHomeTab": "Главная", "studentProfile": "Профиль", "studentGreeting": "Здравствуйте", "studentUpcomingLessons": "Ближайшие занятия", "studentOpenSchedule": "Открыть расписание", "studentScheduleUnavailable": "Расписание временно недоступно", "studentNoUpcomingLessons": "Ближайших занятий нет", "studentLesson": "Занятие",
   "studentUniversityServices": "Сервисы университета", "studentScheduleServiceSubtitle": "Занятия и учебные недели", "studentMyAttendance": "Моя посещаемость", "studentAttendanceServiceSubtitle": "Статистика и история",
-  "studentPersonalInfo": "Личная информация", "studentFullName": "ФИО", "studentGroup": "Учебная группа", "studentSettings": "Настройки", "studentSecurity": "Безопасность", "studentServerSession": "Серверная авторизация", "studentServerSessionDescription": "Доступ подтверждается защищённой серверной сессией", "studentLogout": "Выйти", "studentLogoutConfirm": "Выйти из студенческого кабинета?",
+  "studentPersonalInfo": "Личная информация", "studentFullName": "ФИО", "studentGroup": "Учебная группа", "studentSettings": "Настройки", "studentSecurity": "Безопасность", "studentServerSession": "Серверная авторизация", "studentServerSessionDescription": "Управление подключёнными устройствами", "studentLogout": "Выйти", "studentLogoutConfirm": "Выйти из студенческого кабинета?",
   
   "profilePhotoChange": "Изменить фотографию", 
   "profilePhotoChooseGallery": "Выбрать из галереи", 

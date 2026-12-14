@@ -14,6 +14,7 @@ Widget ratingPage(
   required List<Widget> children,
   Future<void> Function()? onRefresh,
   bool centerContent = false,
+  bool showHeaderActions = true,
 }) {
   final dark = Theme.of(context).brightness == Brightness.dark;
   final Widget scroll = centerContent
@@ -43,15 +44,15 @@ Widget ratingPage(
       : ListView(
           physics: const AlwaysScrollableScrollPhysics(),
           padding: EdgeInsets.fromLTRB(
-            16,
+            20,
             12,
-            16,
-            FloatingGlassDock.clearance(context),
+            20,
+            FloatingGlassDock.clearance(context, spacing: 24),
           ),
           children: [
             for (final child in children)
               Padding(
-                padding: const EdgeInsets.only(bottom: 8),
+                padding: const EdgeInsets.only(bottom: 12),
                 child: Align(
                   alignment: Alignment.topCenter,
                   child: ConstrainedBox(
@@ -67,6 +68,8 @@ Widget ratingPage(
         ? Theme.of(context).colorScheme.surface
         : AppColors.background,
     appBar: UniversalAppBar(
+      showNotifications: showHeaderActions,
+      showSupport: showHeaderActions,
       title: Text(title, maxLines: 3, textAlign: TextAlign.center),
       toolbarHeight:
           kToolbarHeight +
@@ -91,7 +94,7 @@ Widget ratingSection(BuildContext context, Widget child) {
         ? theme.colorScheme.surfaceContainerHigh.withValues(alpha: .85)
         : null,
     borderColor: dark ? theme.colorScheme.outlineVariant : null,
-    child: Padding(padding: const EdgeInsets.all(14), child: child),
+    child: Padding(padding: const EdgeInsets.all(16), child: child),
   );
 }
 
@@ -117,4 +120,31 @@ String ratingErrorText(BuildContext context, Object error) {
     RatingFailureKind.invalidResponse => l10n.attendanceSummaryInvalid,
     _ => l10n.teacherRatingError,
   };
+}
+
+class RatingTeacherAvatar extends StatelessWidget {
+  const RatingTeacherAvatar({super.key, required this.name});
+
+  final String name;
+
+  @override
+  Widget build(BuildContext context) {
+    final parts = name.trim().split(RegExp(r'\s+'));
+
+    final initials = parts
+        .where((part) => part.isNotEmpty)
+        .take(2)
+        .map((part) => part.characters.first.toUpperCase())
+        .join();
+
+    return CircleAvatar(
+      radius: 22,
+      backgroundColor: AppColors.primaryContainer,
+      foregroundColor: AppColors.primary,
+      child: Text(
+        initials.isEmpty ? '?' : initials,
+        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+      ),
+    );
+  }
 }

@@ -99,7 +99,7 @@ class _RemoteCourseScreenState extends ConsumerState<RemoteCourseScreen> {
             if (data.hasError) RemoteLoadError(data.error, refresh),
             for (final week in weeks.entries)
               Padding(
-                padding: const EdgeInsets.only(top: 10),
+                padding: const EdgeInsets.only(top: 12),
                 child: RemoteSection(
                   key: ValueKey(week.key),
                   title: l.remoteWeek(localizedNumber(context, week.key)),
@@ -125,28 +125,73 @@ class _WorkRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final meta = <String>[
-      if (!work.opened) l.remoteClosed else remoteStatus(context, work.status),
-      if (!work.opened && work.opensAt != null)
-        l.remoteOpens(remoteDate(context, work.opensAt!)),
-      if (work.due != null) l.remoteDue(remoteDate(context, work.due!)),
-      if (work.points != null)
-        l.remotePoints(localizedNumber(context, work.points!)),
-      if (work.overdue) l.remoteOverdue,
-    ];
+    final theme = Theme.of(context);
+    final color = remoteStatusColor(
+      context,
+      work.status,
+      overdue: work.overdue,
+      opened: work.opened,
+    );
+    final statusStyle = theme.textTheme.bodySmall?.copyWith(
+      color: color,
+      fontWeight: FontWeight.w700,
+    );
+    final detailsStyle = theme.textTheme.bodySmall?.copyWith(
+      color: theme.colorScheme.onSurfaceVariant,
+    );
     return ListTile(
       enabled: work.canOpen,
       contentPadding: EdgeInsets.zero,
       leading: Icon(
         work.opened ? remoteStatusIcon(work.status) : Icons.lock_outline,
+        color: color,
       ),
       title: Text(
         work.title.isEmpty ? l.remoteWork : work.title,
         maxLines: 2,
         overflow: TextOverflow.ellipsis,
+        style: theme.textTheme.titleSmall?.copyWith(
+          fontWeight: FontWeight.w700,
+        ),
       ),
-      subtitle: Text(meta.join(' · ')),
-      trailing: work.canOpen ? const Icon(Icons.chevron_right) : null,
+      subtitle: Padding(
+        padding: const EdgeInsets.only(top: 4),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 2,
+          children: [
+            Text(
+              work.opened ? remoteStatus(context, work.status) : l.remoteClosed,
+              style: statusStyle,
+            ),
+            if (!work.opened && work.opensAt != null)
+              Text(
+                l.remoteOpens(remoteDate(context, work.opensAt!)),
+                style: detailsStyle,
+              ),
+            if (work.due != null)
+              Text(
+                l.remoteDue(remoteDate(context, work.due!)),
+                style: detailsStyle,
+              ),
+            if (work.points != null)
+              Text(
+                l.remotePoints(localizedNumber(context, work.points!)),
+                style: detailsStyle?.copyWith(fontWeight: FontWeight.w700),
+              ),
+            if (work.overdue)
+              Text(
+                l.remoteOverdue,
+                style: statusStyle?.copyWith(
+                  color: remoteStatusColor(context, work.status, overdue: true),
+                ),
+              ),
+          ],
+        ),
+      ),
+      trailing: work.canOpen
+          ? Icon(Icons.chevron_right, color: remoteAccent(context), size: 20)
+          : null,
       onTap: !work.canOpen
           ? null
           : () => Navigator.of(context).push<void>(

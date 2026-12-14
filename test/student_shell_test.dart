@@ -54,8 +54,8 @@ import 'package:flutter_application_1/features/student/remote_courses/presentati
 import 'package:flutter_application_1/features/student/remote_courses/presentation/remote_course_screen.dart';
 import 'package:flutter_application_1/features/student/remote_courses/presentation/remote_work_screen.dart';
 import 'package:flutter_application_1/l10n/app_localizations.dart';
-import 'package:flutter_application_1/shared/widgets/global_settings_button.dart';
-import 'package:flutter_application_1/shared/widgets/global_settings_overlay.dart';
+import 'package:flutter_application_1/shared/widgets/language_selector_button.dart';
+import 'package:flutter_application_1/shared/widgets/quick_settings_sheet.dart';
 
 import 'support/notifications_fakes.dart';
 import 'remote_courses/remote_courses_fake.dart';
@@ -311,7 +311,6 @@ class _PhotoRepo implements ProfilePhotoRepository {
 Future<(ProviderContainer, _AuthRepo, _ScheduleRepo, _SummaryRepo)> _pumpShell(
   WidgetTester tester, {
   bool calendar = false,
-  bool globalSettings = false,
   List<Map<String, Object?>> scheduleRows = const [],
   FakeRemoteCoursesRepository? remoteCourses,
 }) async {
@@ -345,22 +344,11 @@ Future<(ProviderContainer, _AuthRepo, _ScheduleRepo, _SummaryRepo)> _pumpShell(
     ],
   );
   await container.read(authStateProvider.notifier).checkSession();
-  final navigatorKey = GlobalKey<NavigatorState>();
-  final observer = AppNavigatorObserver();
-  if (globalSettings) {
-    addTearDown(() async {
-      await tester.pumpWidget(const SizedBox.shrink());
-      observer.dispose();
-    });
-  }
   await tester.pumpWidget(
     UncontrolledProviderScope(
       container: container,
       child: Consumer(
         builder: (context, ref, _) => MaterialApp(
-          navigatorKey: globalSettings ? navigatorKey : null,
-          navigatorObservers: globalSettings ? [observer] : [],
-          initialRoute: globalSettings ? studentShellRouteName : null,
           locale: ref.watch(localeProvider),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
@@ -369,17 +357,6 @@ Future<(ProviderContainer, _AuthRepo, _ScheduleRepo, _SummaryRepo)> _pumpShell(
             '/student-login': (_) => const Scaffold(key: Key('login-screen')),
           },
           home: const StudentShell(),
-          builder: globalSettings
-              ? (context, child) => Stack(
-                  children: [
-                    ?child,
-                    GlobalSettingsOverlay(
-                      navigatorKey: navigatorKey,
-                      navigatorObserver: observer,
-                    ),
-                  ],
-                )
-              : null,
         ),
       ),
     ),
@@ -719,10 +696,7 @@ void main() {
             ? 'cancel $action logout after screen disposal ignores stale context'
             : 'cancel $action logout via $dismissal preserves session and route',
         (tester) async {
-          final (container, auth, _, _) = await _pumpShell(
-            tester,
-            globalSettings: true,
-          );
+          final (container, auth, _, _) = await _pumpShell(tester);
           addTearDown(() async {
             await tester.pumpWidget(const SizedBox.shrink());
             container.dispose();
@@ -738,7 +712,15 @@ void main() {
           await tester.drag(find.byType(ListView).last, const Offset(0, -650));
           await tester.pumpAndSettle();
           if (action != 'current') {
-            await tester.tap(find.byIcon(Icons.verified_user_outlined));
+            final l10n = AppLocalizations.of(
+              tester.element(find.byType(StudentProfileScreen)),
+            )!;
+            final sessions = find.widgetWithText(
+              ListTile,
+              l10n.mobileSessionsTitle,
+            );
+            await tester.ensureVisible(sessions);
+            await tester.tap(sessions);
             await tester.pumpAndSettle();
           }
           final screen = action == 'current'
@@ -762,10 +744,12 @@ void main() {
             final button = action == 'current'
                 ? find.byKey(const Key('profile-logout-button'))
                 : find.widgetWithText(
-                    OutlinedButton,
+                    FilledButton,
                     action == 'all'
-                        ? 'Sign out on all devices'
-                        : 'Sign out on other devices',
+                        ? AppLocalizations.of(screenElement)!
+                              .mobileSessionsLogoutAll
+                        : AppLocalizations.of(screenElement)!
+                              .mobileSessionsLogoutOthers,
                   );
             if (action == 'current') {
               await tester.scrollUntilVisible(
@@ -1114,17 +1098,21 @@ void main() {
     expect(find.byKey(const Key('profile-language')), findsOneWidget);
   });
 
-  testWidgets('changes language in profile and hides global settings button', (
-    tester,
-  ) async {
+  testWidgets('changes language through shared language sheet', (tester) async {
     final (container, _, _, _) = await _pumpShell(tester);
     addTearDown(container.dispose);
-    expect(find.byType(GlobalSettingsButton), findsNothing);
+
+    expect(find.byType(LanguageSelectorButton), findsNothing);
+
     await tester.tap(find.byKey(const Key('student-tab-profile')));
     await tester.pumpAndSettle();
+
     await _openProfileSection(tester, 'profile-section-settings');
+
+    final language = find.byKey(const Key('profile-language'));
+
     await tester.scrollUntilVisible(
-      find.byKey(const Key('profile-language')),
+      language,
       300,
       scrollable: find
           .descendant(
@@ -1133,13 +1121,23 @@ void main() {
           )
           .first,
     );
+
     await tester.pumpAndSettle();
-    await tester.tap(find.text('ҚАЗ'));
+    await tester.tap(language);
     await tester.pumpAndSettle();
+
+    expect(find.byType(QuickSettingsSheet), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('language-kk')));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(QuickSettingsSheet), findsNothing);
     expect(container.read(localeProvider)?.languageCode, 'kk');
+
     await _revealDock(tester);
     await tester.tap(find.byKey(const Key('student-tab-home')));
     await tester.pumpAndSettle();
+
     expect(find.text('Университет сервистері'), findsOneWidget);
     expect(find.text('Менің қатысуым'), findsOneWidget);
   });
@@ -1307,7 +1305,7 @@ void main() {
   });
 
   testWidgets(
-    'destroying StudentShell updates global settings from the active route',
+    'destroying StudentShell preserves navigation to welcome and login',
     (tester) async {
       final auth = _AuthRepo();
       final container = ProviderContainer(
@@ -1321,13 +1319,11 @@ void main() {
       await container.read(authStateProvider.notifier).checkSession();
 
       final navigatorKey = GlobalKey<NavigatorState>();
-      final observer = AppNavigatorObserver();
       await tester.pumpWidget(
         UncontrolledProviderScope(
           container: container,
           child: MaterialApp(
             navigatorKey: navigatorKey,
-            navigatorObservers: [observer],
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             home: const Scaffold(key: Key('welcome-screen')),
@@ -1335,34 +1331,24 @@ void main() {
               studentShellRouteName: (_) => const StudentShell(),
               '/student-login': (_) => const Scaffold(key: Key('login-screen')),
             },
-            builder: (context, child) => Stack(
-              children: [
-                ?child,
-                GlobalSettingsOverlay(
-                  navigatorKey: navigatorKey,
-                  navigatorObserver: observer,
-                ),
-              ],
-            ),
           ),
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.byType(GlobalSettingsButton), findsOneWidget);
 
       navigatorKey.currentState!.pushNamed(studentShellRouteName);
       await tester.pumpAndSettle();
       expect(find.byType(StudentShell), findsOneWidget);
-      expect(find.byType(GlobalSettingsButton), findsNothing);
 
       navigatorKey.currentState!.pop();
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('welcome-screen')), findsOneWidget);
-      expect(find.byType(GlobalSettingsButton), findsOneWidget);
+      expect(find.byType(StudentShell), findsNothing);
 
       navigatorKey.currentState!.pushNamed(studentShellRouteName);
       await tester.pumpAndSettle();
-      expect(find.byType(GlobalSettingsButton), findsNothing);
+
+      expect(find.byType(StudentShell), findsOneWidget);
 
       navigatorKey.currentState!.pushNamedAndRemoveUntil(
         '/student-login',
@@ -1373,10 +1359,8 @@ void main() {
       expect(tester.takeException(), isNull);
       expect(find.byType(StudentShell), findsNothing);
       expect(find.byKey(const Key('login-screen')), findsOneWidget);
-      expect(find.byType(GlobalSettingsButton), findsOneWidget);
 
       await tester.pumpWidget(const SizedBox.shrink());
-      observer.dispose();
       container.dispose();
     },
   );

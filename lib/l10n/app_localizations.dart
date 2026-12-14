@@ -1948,7 +1948,7 @@ abstract class AppLocalizations {
   /// No description provided for @mobileSessionsTitle.
   ///
   /// In ru, this message translates to:
-  /// **'Активные мобильные сеансы'**
+  /// **'Активные сеансы'**
   String get mobileSessionsTitle;
 
   /// No description provided for @mobileSessionsRetry.
@@ -2004,6 +2004,24 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Не удалось обновить сеансы'**
   String get mobileSessionsActionFailed;
+
+  /// No description provided for @mobileSessionsCurrentDevice.
+  ///
+  /// In ru, this message translates to:
+  /// **'Текущее устройство'**
+  String get mobileSessionsCurrentDevice;
+
+  /// No description provided for @mobileSessionsOtherDevices.
+  ///
+  /// In ru, this message translates to:
+  /// **'Другие устройства'**
+  String get mobileSessionsOtherDevices;
+
+  /// No description provided for @mobileSessionsLastActivity.
+  ///
+  /// In ru, this message translates to:
+  /// **'Последняя активность: {date}'**
+  String mobileSessionsLastActivity(String date);
 
   /// No description provided for @calendarTypeDocuments.
   ///
@@ -2968,7 +2986,7 @@ abstract class AppLocalizations {
   /// No description provided for @studentServerSessionDescription.
   ///
   /// In ru, this message translates to:
-  /// **'Доступ подтверждается защищённой серверной сессией'**
+  /// **'Управление подключёнными устройствами'**
   String get studentServerSessionDescription;
 
   /// No description provided for @studentLogout.

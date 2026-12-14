@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/constants/app_colors.dart';
 import '../../../../l10n/localization_extensions.dart';
 import '../../../../l10n/localized_formatters.dart';
 import '../domain/remote_course.dart';
@@ -39,6 +40,32 @@ IconData remoteStatusIcon(AssignmentStatus status) => switch (status) {
   AssignmentStatus.superseded => Icons.block_outlined,
   AssignmentStatus.unknown => Icons.help_outline,
 };
+
+Color remoteAccent(BuildContext context) =>
+    Theme.of(context).brightness == Brightness.dark
+    ? AppColors.primaryContainer
+    : AppColors.primary;
+
+Color remoteStatusColor(
+  BuildContext context,
+  AssignmentStatus status, {
+  bool overdue = false,
+  bool opened = true,
+}) {
+  final theme = Theme.of(context);
+  final dark = theme.brightness == Brightness.dark;
+  if (!opened) return theme.colorScheme.onSurfaceVariant;
+  if (overdue) return dark ? theme.colorScheme.error : AppColors.error;
+  return switch (status) {
+    AssignmentStatus.accepted || AssignmentStatus.passedAwaitingStudent =>
+      dark ? AppColors.successContainer : AppColors.success,
+    AssignmentStatus.returnedForRevision =>
+      dark ? AppColors.warningContainer : AppColors.warningText,
+    AssignmentStatus.assigned ||
+    AssignmentStatus.submitted => remoteAccent(context),
+    _ => theme.colorScheme.onSurfaceVariant,
+  };
+}
 
 String remoteFailureText(BuildContext context, Object? error) {
   final l = context.l10n;

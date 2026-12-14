@@ -96,7 +96,7 @@ class _ApplicantPersonalCardEditorState
     final dark = theme.brightness == Brightness.dark;
     return InputDecoration(
       labelText: label,
-      floatingLabelBehavior: FloatingLabelBehavior.always,
+      floatingLabelBehavior: FloatingLabelBehavior.auto,
       filled: true,
       fillColor: dark
           ? colors.surfaceContainerHighest
@@ -120,7 +120,7 @@ class _ApplicantPersonalCardEditorState
         field == PersonalCardField.iin ||
         field == PersonalCardField.graduationYear;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 14),
+      padding: const EdgeInsets.only(bottom: 20),
       child: TextFormField(
         key: Key('personal-card-${field.name}'),
         controller: _fields[field],
@@ -186,7 +186,7 @@ class _ApplicantPersonalCardEditorState
   Widget _choice(PersonalCardField field, Map<String, String> choices) {
     final current = _fields[field]!.text;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 14),
+      padding: const EdgeInsets.only(bottom: 20),
       child: DropdownButtonFormField<String>(
         key: Key('personal-card-${field.name}'),
         initialValue: choices.containsKey(current) ? current : null,
@@ -212,7 +212,7 @@ class _ApplicantPersonalCardEditorState
     final date = cardDate(value);
     final label = personalCardFieldLabel(context.l10n, field);
     return Padding(
-      padding: const EdgeInsets.only(bottom: 14),
+      padding: const EdgeInsets.only(bottom: 20),
       child: FormField<String>(
         key: Key('personal-card-${field.name}'),
         initialValue: value,
@@ -262,7 +262,7 @@ class _ApplicantPersonalCardEditorState
   }
 
   Widget _heading(String label) => Padding(
-    padding: const EdgeInsets.only(bottom: 14),
+    padding: const EdgeInsets.only(bottom: 20),
     child: Text(
       label,
       style: TextStyle(
@@ -580,14 +580,6 @@ class _ApplicantPersonalCardEditorState
           onBack: _requestClose,
           showNotifications: false,
           showSupport: false,
-          actions: [
-            IconButton(
-              key: const Key('personal-card-close'),
-              tooltip: l.admissionDraftClose,
-              onPressed: _saving ? null : _requestClose,
-              icon: const Icon(Icons.close_rounded),
-            ),
-          ],
         ),
         body: SafeArea(
           top: false,
@@ -677,10 +669,6 @@ class _ApplicantPersonalCardEditorState
                               _heading(steps[_step]),
                               Text(
                                 l.admissionDraftProgress(_card.completedCount),
-                              ),
-                              const SizedBox(height: 8),
-                              LinearProgressIndicator(
-                                value: _card.completionProgress,
                               ),
                             ]),
                             ..._pageFields(),

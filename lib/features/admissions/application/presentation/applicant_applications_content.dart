@@ -87,7 +87,7 @@ class _ApplicantApplicationsContentState
 
   Future<void> _editCard(AdmissionsDraft draft) async {
     if (_saving) return;
-    final saved = await Navigator.of(context).push<bool>(
+    final saved = await Navigator.of(context, rootNavigator: true).push<bool>(
       MaterialPageRoute<bool>(
         builder: (_) => ApplicantPersonalCardEditor(
           initialCard: draft.card,
@@ -128,61 +128,255 @@ class _ApplicantApplicationsContentState
 
   Future<void> _previewContract(AdmissionsDraft draft) async {
     final l = context.l10n;
-    final sample = switch (Localizations.localeOf(context).languageCode) {
-      'kk' => 'Үлгі · № 000\n\nУниверситет білім беру қызметтерін көрсетеді. Оқу мерзімі мен төлем шарттары соңғы шартта көрсетіледі.',
-      'en' => 'Sample · No. 000\n\nThe university provides educational services. The final agreement will specify the study period and payment terms.',
-      _ => 'Образец · № 000\n\nУниверситет оказывает образовательные услуги. Срок обучения и условия оплаты будут указаны в итоговом договоре.',
-    };
+    final program = draft.program;
+    final fullName = draft.card.fullName;
+
+    final sample = lifecycleText(
+      context,
+      'Образец · № 000',
+      'Үлгі · № 000',
+      'Sample · No. 000',
+    );
+
+    final description = lifecycleText(
+      context,
+      'Университет оказывает образовательные услуги. '
+          'Срок обучения и условия оплаты будут указаны '
+          'в итоговом договоре.',
+      'Университет білім беру қызметтерін көрсетеді. '
+          'Оқу мерзімі мен төлем шарттары соңғы шартта көрсетіледі.',
+      'The university provides educational services. '
+          'The final agreement will specify the study period '
+          'and payment terms.',
+    );
+
     var reviewed = draft.contractReviewed;
-    final confirmed = await showDialog<bool>(
+
+    final confirmed = await showModalBottomSheet<bool>(
       context: context,
-      builder: (context) => StatefulBuilder(
-        builder: (context, refresh) => AlertDialog(
-          scrollable: true,
-          title: Text(l.admissionPaidContract),
-          content: ColoredBox(
-            color: Colors.white,
-            child: Padding(
-              padding: const EdgeInsets.all(20),
+      useRootNavigator: true,
+      useSafeArea: true,
+      isScrollControlled: true,
+      showDragHandle: true,
+      backgroundColor: Theme.of(context).brightness == Brightness.dark
+          ? Theme.of(context).colorScheme.surface
+          : AppColors.background,
+      constraints: const BoxConstraints(maxWidth: 700),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (sheetContext) => StatefulBuilder(
+        builder: (context, refresh) {
+          final theme = Theme.of(context);
+          final colors = theme.colorScheme;
+          final dark = theme.brightness == Brightness.dark;
+
+          return SafeArea(
+            top: false,
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text(sample),
-                  const Divider(height: 32),
-                  Text(
-                    '${l.applicationProgram}: ${draft.program?.label ?? '________'}',
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Container(
+                        width: 44,
+                        height: 44,
+                        decoration: BoxDecoration(
+                          color: colors.primary.withValues(alpha: .10),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Icon(
+                          Icons.description_outlined,
+                          color: colors.primary,
+                          size: 24,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          l.admissionPaidContract,
+                          style: theme.textTheme.titleLarge?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
+
+                  const SizedBox(height: 24),
+
+                  StudentGlassCard(
+                    color: dark ? colors.surfaceContainer : null,
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            sample,
+                            style: theme.textTheme.titleSmall?.copyWith(
+                              color: colors.primary,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+
+                          const SizedBox(height: 16),
+
+                          Text(
+                            description,
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              height: 1.6,
+                            ),
+                          ),
+
+                          const SizedBox(height: 16),
+                          const Divider(),
+                          const SizedBox(height: 16),
+
+                          Text(
+                            l.applicationProgram,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: colors.onSurfaceVariant,
+                            ),
+                          ),
+
+                          const SizedBox(height: 8),
+
+                          if (program != null) ...[
+                            if (program.code.isNotEmpty) ...[
+                              Text(
+                                program.code,
+                                style: TextStyle(
+                                  color: colors.primary,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                            ],
+
+                            Text(
+                              _programName(program),
+                              style: theme.textTheme.titleSmall?.copyWith(
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+
+                            if (_programLanguage(program).isNotEmpty) ...[
+                              const SizedBox(height: 6),
+                              Text(
+                                _programLanguage(program),
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: colors.onSurfaceVariant,
+                                ),
+                              ),
+                            ],
+                          ] else
+                            Text(
+                              l.studentUiNotSpecified,
+                              style: TextStyle(color: colors.onSurfaceVariant),
+                            ),
+
+                          const SizedBox(height: 16),
+                          const Divider(),
+                          const SizedBox(height: 16),
+
+                          Text(
+                            l.applicationApplicant,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: colors.onSurfaceVariant,
+                            ),
+                          ),
+
+                          const SizedBox(height: 8),
+
+                          Text(
+                            fullName.isEmpty
+                                ? l.studentUiNotSpecified
+                                : fullName,
+                            style: theme.textTheme.titleSmall?.copyWith(
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+
+                  const SizedBox(height: 16),
+
+                  StudentGlassCard(
+                    color: reviewed
+                        ? colors.primaryContainer
+                        : dark
+                        ? colors.surfaceContainer
+                        : null,
+                    child: CheckboxListTile(
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 8,
+                      ),
+                      controlAffinity: ListTileControlAffinity.leading,
+                      activeColor: colors.primary,
+                      title: Text(
+                        lifecycleText(
+                          context,
+                          'С договором ознакомлен(а)',
+                          'Шартпен таныстым',
+                          'I have read the agreement',
+                        ),
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          fontWeight: FontWeight.w600,
+                          color: reviewed
+                              ? colors.onPrimaryContainer
+                              : colors.onSurface,
+                        ),
+                      ),
+                      value: reviewed,
+                      onChanged: (value) {
+                        refresh(() => reviewed = value ?? false);
+                      },
+                    ),
+                  ),
+
+                  const SizedBox(height: 24),
+
+                  FilledButton(
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size.fromHeight(48),
+                    ),
+                    onPressed: reviewed != draft.contractReviewed
+                        ? () => Navigator.pop(sheetContext, reviewed)
+                        : null,
+                    child: Text(
+                      lifecycleText(context, 'Сохранить', 'Сақтау', 'Save'),
+                    ),
+                  ),
+
                   const SizedBox(height: 12),
-                  Text('${l.applicationApplicant}: ________'),
+
+                  TextButton(
+                    onPressed: () => Navigator.pop(sheetContext),
+                    child: Text(l.admissionDraftClose),
+                  ),
                 ],
               ),
             ),
-          ),
-          actions: [
-            CheckboxListTile(
-              contentPadding: EdgeInsets.zero,
-              controlAffinity: ListTileControlAffinity.leading,
-              title: Text(switch (Localizations.localeOf(context)
-                  .languageCode) {
-                'kk' => 'Шартпен таныстым',
-                'en' => 'I have read the agreement',
-                _ => 'С договором ознакомлен(а)',
-              }),
-              value: reviewed,
-              onChanged: (value) => refresh(() => reviewed = value!),
-            ),
-            TextButton(
-              onPressed: () => Navigator.pop(context, reviewed),
-              child: Text(l.admissionDraftClose),
-            ),
-          ],
-        ),
+          );
+        },
       ),
     );
+
     if (!mounted || confirmed == null || confirmed == draft.contractReviewed) {
       return;
     }
+
     setState(() => _saving = true);
+
     try {
       await ref
           .read(admissionsDraftProvider.notifier)
@@ -193,7 +387,9 @@ class _ApplicantApplicationsContentState
             .showSnackBar(SnackBar(content: Text(l.admissionDraftSaveError)));
       }
     } finally {
-      if (mounted) setState(() => _saving = false);
+      if (mounted) {
+        setState(() => _saving = false);
+      }
     }
   }
 
@@ -347,81 +543,146 @@ class _ApplicantApplicationsContentState
     }
   }
 
+  String _programLanguage(DraftProgram program) {
+    final l = context.l10n;
+
+    return switch (program.languageTrack?.trim().toLowerCase()) {
+      'kazakh' || 'kk' => l.admissionDraftKazakh,
+      'russian' || 'ru' => l.admissionDraftRussian,
+      'english' || 'en' => l.admissionDraftEnglish,
+      _ => program.languageTrack ?? '',
+    };
+  }
+
+  String _programName(DraftProgram program) {
+    return program.name
+        .replaceFirst(
+          RegExp(r'\s*\((Kazakh|Russian|English)\)\s*$', caseSensitive: false),
+          '',
+        )
+        .trim();
+  }
+
   Future<void> _chooseProgram(AdmissionsDraft draft) async {
     final l = context.l10n;
     var lastPage = 1;
-    final selected = await showDialog<DraftProgram>(
+
+    final selected = await showModalBottomSheet<DraftProgram>(
       context: context,
-      builder: (context) => StatefulBuilder(
-        builder: (context, refresh) => AlertDialog(
-          title: Text(l.applicationProgram),
-          content: SizedBox(
-            width: 440,
-            child: Consumer(
-              builder: (context, ref, _) {
-                final choices = <String, DraftProgram>{
-                  if (draft.program != null) draft.program!.key: draft.program!,
-                };
-                AsyncValue<ProgramsPage>? latest;
-                for (var page = 1; page <= lastPage; page++) {
-                  latest = ref.watch(admissionsDraftProgramsProvider(page));
-                  for (final program
-                      in latest?.value?.items ?? <EducationProgram>[]) {
-                    if (program.admissionId == null ||
-                        program.admissionId!.isEmpty) {
-                      continue;
-                    }
-                    final item = DraftProgram.fromProgram(program);
-                    choices[item.key] = item;
-                  }
-                }
-                return ListView(
-                  shrinkWrap: true,
-                  children: [
-                    for (final item in choices.values)
-                      ListTile(
-                        title: Text(item.label),
-                        trailing: item.key == draft.program?.key
-                            ? const Icon(
-                                Icons.check_rounded,
-                                color: AppColors.success,
+      useRootNavigator: true,
+      useSafeArea: true,
+      isScrollControlled: true,
+      showDragHandle: true,
+      backgroundColor: AppColors.background,
+      constraints: const BoxConstraints(maxWidth: 700),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (sheetContext) => StatefulBuilder(
+        builder: (context, refresh) => SafeArea(
+          top: false,
+          child: SizedBox(
+            height: MediaQuery.sizeOf(context).height * .72,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    l.applicationProgram,
+                    style: Theme.of(context).textTheme.titleLarge
+                        ?.copyWith(fontWeight: FontWeight.w700),
+                  ),
+                  const SizedBox(height: 20),
+                  Expanded(
+                    child: Consumer(
+                      builder: (context, ref, _) {
+                        final choices = <String, DraftProgram>{
+                          if (draft.program != null)
+                            draft.program!.key: draft.program!,
+                        };
+
+                        AsyncValue<ProgramsPage>? latest;
+
+                        for (var page = 1; page <= lastPage; page++) {
+                          latest = ref.watch(
+                            admissionsDraftProgramsProvider(page),
+                          );
+
+                          for (final program
+                              in latest?.value?.items ?? <EducationProgram>[]) {
+                            if (program.admissionId == null ||
+                                program.admissionId!.isEmpty) {
+                              continue;
+                            }
+
+                            final item = DraftProgram.fromProgram(program);
+
+                            choices[item.key] = item;
+                          }
+                        }
+
+                        return ListView(
+                          padding: const EdgeInsets.only(bottom: 12),
+                          children: [
+                            for (final item in choices.values) ...[
+                              _ProgramSelectionCard(
+                                code: item.code,
+                                name: _programName(item),
+                                language: _programLanguage(item),
+                                selected: item.key == draft.program?.key,
+                                onTap: () => Navigator.pop(sheetContext, item),
+                              ),
+                              const SizedBox(height: 12),
+                            ],
+                            if (latest?.isLoading == true)
+                              const Padding(
+                                padding: EdgeInsets.symmetric(vertical: 24),
+                                child: Center(
+                                  child: CircularProgressIndicator(
+                                    color: AppColors.primary,
+                                    strokeWidth: 2.5,
+                                  ),
+                                ),
                               )
-                            : null,
-                        onTap: () => Navigator.pop(context, item),
-                      ),
-                    if (latest?.isLoading == true)
-                      const LinearProgressIndicator()
-                    else if (latest?.hasError == true) ...[
-                      Text(l.admissionDraftProgramsError),
-                      TextButton(
-                        onPressed: () => ref.invalidate(
-                          admissionsDraftProgramsProvider(lastPage),
-                        ),
-                        child: Text(l.retry),
-                      ),
-                    ] else if (latest?.value?.hasMore == true)
-                      TextButton(
-                        key: const Key('admission-draft-more-programs'),
-                        onPressed: () => refresh(() => lastPage++),
-                        child: Text(l.admissionDraftMorePrograms),
-                      )
-                    else if (choices.isEmpty)
-                      Text(l.admissionDraftProgramsEmpty),
-                  ],
-                );
-              },
+                            else if (latest?.hasError == true) ...[
+                              Text(l.admissionDraftProgramsError),
+                              const SizedBox(height: 12),
+                              TextButton(
+                                onPressed: () => ref.invalidate(
+                                  admissionsDraftProgramsProvider(lastPage),
+                                ),
+                                child: Text(l.retry),
+                              ),
+                            ] else if (latest?.value?.hasMore == true)
+                              OutlinedButton(
+                                key: const Key('admission-draft-more-programs'),
+                                onPressed: () => refresh(() => lastPage++),
+                                child: Text(l.admissionDraftMorePrograms),
+                              )
+                            else if (choices.isEmpty)
+                              Text(l.admissionDraftProgramsEmpty),
+                          ],
+                        );
+                      },
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  TextButton(
+                    onPressed: () => Navigator.pop(sheetContext),
+                    child: Text(l.admissionDraftClose),
+                  ),
+                ],
+              ),
             ),
           ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: Text(l.admissionDraftClose),
-            ),
-          ],
         ),
       ),
     );
-    if (mounted && selected != null) await _selectProgram(selected);
+
+    if (mounted && selected != null) {
+      await _selectProgram(selected);
+    }
   }
 
   Future<void> _refreshStoredApplications({bool reportError = true}) async {
@@ -837,4 +1098,106 @@ class _ReadinessRow extends StatelessWidget {
       ],
     ),
   );
+}
+
+class _ProgramSelectionCard extends StatelessWidget {
+  const _ProgramSelectionCard({
+    required this.code,
+    required this.name,
+    required this.language,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String code;
+  final String name;
+  final String language;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final dark = theme.brightness == Brightness.dark;
+
+    return StudentGlassCard(
+      color: selected
+          ? colors.primaryContainer
+          : dark
+          ? colors.surfaceContainer
+          : null,
+      borderColor: selected ? colors.primary : null,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(22),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Row(
+            children: [
+              Container(
+                width: 42,
+                height: 42,
+                decoration: BoxDecoration(
+                  color: colors.primary.withValues(alpha: .10),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(
+                  Icons.school_outlined,
+                  color: colors.primary,
+                  size: 22,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (code.isNotEmpty) ...[
+                      Text(
+                        code,
+                        style: TextStyle(
+                          color: colors.primary,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                    ],
+                    Text(
+                      name,
+                      style: TextStyle(
+                        color: colors.onSurface,
+                        fontSize: 14,
+                        height: 1.4,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    if (language.isNotEmpty) ...[
+                      const SizedBox(height: 6),
+                      Text(
+                        language,
+                        style: TextStyle(
+                          color: colors.onSurfaceVariant,
+                          fontSize: 12,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              const SizedBox(width: 12),
+              Icon(
+                selected
+                    ? Icons.check_circle_rounded
+                    : Icons.radio_button_unchecked_rounded,
+                color: selected ? colors.primary : colors.outline,
+                size: 22,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }

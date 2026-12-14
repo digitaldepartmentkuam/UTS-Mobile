@@ -135,44 +135,80 @@ class _RemoteAttachmentTileState extends ConsumerState<RemoteAttachmentTile> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
+    final theme = Theme.of(context);
     final format = remoteExtension(widget.file.name).toUpperCase();
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(widget.file.name, maxLines: 2, overflow: TextOverflow.ellipsis),
-          Text(
-            [
-              if (format.isNotEmpty) format,
-              remoteFileSize(context, widget.file.bytes),
-            ].join(' · '),
-          ),
-          if (_error != null) Text(remoteFailureText(context, _error)),
-          if (_cancel != null) LinearProgressIndicator(value: _progress),
-          if (widget.file.id == null)
-            Text(l.remoteFileUnavailable)
-          else
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: TextButton.icon(
-                onPressed: _cancel != null
-                    ? () => _cancel?.cancel()
-                    : (_path == null ? _download : _open),
-                icon: Icon(
-                  _cancel != null
-                      ? Icons.close
-                      : (_path == null
-                            ? Icons.download_outlined
-                            : Icons.open_in_new_outlined),
-                ),
-                label: Text(
-                  _cancel != null
-                      ? l.studentUiCancel
-                      : (_path == null ? l.remoteDownload : l.remoteOpen),
-                ),
-              ),
+          Padding(
+            padding: const EdgeInsets.only(top: 2),
+            child: Icon(
+              Icons.insert_drive_file_outlined,
+              color: remoteAccent(context),
+              size: 22,
             ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 4,
+              children: [
+                Text(
+                  widget.file.name,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                Text(
+                  [
+                    if (format.isNotEmpty) format,
+                    remoteFileSize(context, widget.file.bytes),
+                  ].join(' · '),
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+                if (_error != null)
+                  Text(
+                    remoteFailureText(context, _error),
+                    style: TextStyle(color: theme.colorScheme.error),
+                  ),
+                if (_cancel != null)
+                  remoteProgressBar(
+                    value: _progress,
+                    color: remoteAccent(context),
+                  ),
+                if (widget.file.id == null)
+                  Text(l.remoteFileUnavailable)
+                else
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: TextButton.icon(
+                      onPressed: _cancel != null
+                          ? () => _cancel?.cancel()
+                          : (_path == null ? _download : _open),
+                      icon: Icon(
+                        _cancel != null
+                            ? Icons.close
+                            : (_path == null
+                                  ? Icons.download_outlined
+                                  : Icons.open_in_new_outlined),
+                      ),
+                      label: Text(
+                        _cancel != null
+                            ? l.studentUiCancel
+                            : (_path == null ? l.remoteDownload : l.remoteOpen),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
         ],
       ),
     );

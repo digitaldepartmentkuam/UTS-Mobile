@@ -60,16 +60,21 @@ class RemoteCoursesScreen extends ConsumerWidget {
                   );
                   if (namesError != null ||
                       (missingNames && !namesState.isLoading)) {
-                    return ListTile(
-                      title: Text(l.remoteMissingSubjects),
-                      subtitle: namesError != null
-                          ? Text(remoteFailureText(context, namesError))
-                          : null,
-                      trailing: IconButton(
-                        tooltip: l.retry,
-                        icon: const Icon(Icons.refresh),
-                        onPressed: () =>
-                            ref.invalidate(remoteSubjectNamesProvider),
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 12),
+                      child: RemoteGlassCard(
+                        child: ListTile(
+                          title: Text(l.remoteMissingSubjects),
+                          subtitle: namesError != null
+                              ? Text(remoteFailureText(context, namesError))
+                              : null,
+                          trailing: IconButton(
+                            tooltip: l.retry,
+                            icon: const Icon(Icons.refresh),
+                            onPressed: () =>
+                                ref.invalidate(remoteSubjectNamesProvider),
+                          ),
+                        ),
                       ),
                     );
                   }
@@ -79,7 +84,9 @@ class RemoteCoursesScreen extends ConsumerWidget {
                 final subject =
                     names[course.subjectId] ?? l.remoteUnknownSubject;
                 return Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
+                  padding: EdgeInsets.only(
+                    bottom: index == courses.length ? 0 : 12,
+                  ),
                   child: RemoteCourseCard(
                     course: course,
                     subject: subject,

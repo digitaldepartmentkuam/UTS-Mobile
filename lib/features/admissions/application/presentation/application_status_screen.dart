@@ -583,7 +583,7 @@ class _FoldState extends State<_Fold> {
               alignment: Alignment.topCenter,
               child: _open
                   ? Padding(
-                      padding: const EdgeInsets.fromLTRB(56, 4, 16, 12),
+                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
                       child: ConstrainedBox(
                         constraints: BoxConstraints(
                           maxHeight: MediaQuery.sizeOf(context).height * .5,
@@ -664,7 +664,7 @@ class _IslandHeader extends StatelessWidget {
   Widget build(BuildContext context) => InkWell(
     onTap: onTap,
     child: Padding(
-      padding: EdgeInsets.fromLTRB(14, 12, 8, expanded && !navigate ? 0 : 12),
+      padding: EdgeInsets.fromLTRB(16, 14, 12, expanded && !navigate ? 6 : 14),
       child: Row(
         children: [
           _MiniBadge(icon),

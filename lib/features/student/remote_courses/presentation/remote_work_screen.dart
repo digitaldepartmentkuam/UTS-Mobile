@@ -5,7 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../l10n/localization_extensions.dart';
 import '../../../../l10n/localized_formatters.dart';
 import '../../../../shared/widgets/app_state_view.dart';
-import '../../../../shared/widgets/student_glass_card.dart';
 import '../application/remote_courses_providers.dart';
 import '../application/remote_work_controller.dart';
 import '../domain/remote_course.dart';
@@ -67,6 +66,7 @@ class RemoteWorkScreen extends ConsumerWidget {
     if (work == null || hidden) {
       return RemoteCoursePage(
         title: l.remoteWork,
+        showHeaderActions: false,
         child: result.isLoading && work == null
             ? const AppStateView.loading()
             : ListView(
@@ -91,9 +91,18 @@ class RemoteWorkScreen extends ConsumerWidget {
         : (action.phase == RemoteActionPhase.accepted
               ? AssignmentStatus.accepted
               : work.status);
+    final theme = Theme.of(context);
+    final statusColor = remoteStatusColor(context, displayStatus);
+    final dueColor = work.overdue
+        ? remoteStatusColor(context, displayStatus, overdue: true)
+        : theme.colorScheme.onSurfaceVariant;
+    final detailsStyle = theme.textTheme.bodySmall?.copyWith(
+      color: theme.colorScheme.onSurfaceVariant,
+    );
 
     return RemoteCoursePage(
       title: l.remoteWork,
+      showHeaderActions: false,
       child: RefreshIndicator(
         onRefresh: refresh,
         child: ListView(
@@ -101,48 +110,117 @@ class RemoteWorkScreen extends ConsumerWidget {
           keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           physics: const AlwaysScrollableScrollPhysics(),
           children: [
-            StudentGlassCard(
+            RemoteGlassCard(
               child: Padding(
                 padding: const EdgeInsets.all(16),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Text(
-                      work.title.isEmpty ? l.remoteWork : work.title,
-                      style: Theme.of(context).textTheme.headlineSmall
-                          ?.copyWith(fontWeight: FontWeight.w700),
+                      subjectName,
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        color: remoteAccent(context),
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    Text(
+                      l.remoteWeek(localizedNumber(context, work.week)),
+                      style: detailsStyle,
                     ),
                     const SizedBox(height: 8),
-                    Text(subjectName),
-                    Text(l.remoteWeek(localizedNumber(context, work.week))),
-                    if (work.deadline != null)
-                      Text(l.remoteDue(remoteDate(context, work.deadline!))),
-                    if (work.overdue) Text(l.remoteOverdue),
+                    Text(
+                      work.title.isEmpty ? l.remoteWork : work.title,
+                      style: theme.textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
                     const SizedBox(height: 8),
-                    Text(remoteStatus(context, displayStatus)),
-                    if (work.latestPoints case final points?)
-                      Text(l.remotePoints(localizedNumber(context, points))),
+                    if (work.deadline != null)
+                      Text(
+                        l.remoteDue(remoteDate(context, work.deadline!)),
+                        style: detailsStyle?.copyWith(color: dueColor),
+                      ),
+                    if (work.overdue)
+                      Text(
+                        l.remoteOverdue,
+                        style: detailsStyle?.copyWith(
+                          color: dueColor,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    const SizedBox(height: 8),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Icon(
+                          remoteStatusIcon(displayStatus),
+                          size: 20,
+                          color: statusColor,
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            remoteStatus(context, displayStatus),
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: statusColor,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    if (work.latestPoints case final points?) ...[
+                      const SizedBox(height: 8),
+                      Text(
+                        l.remotePoints(localizedNumber(context, points)),
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          color: remoteAccent(context),
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ],
                     if (latest != null ||
                         displayStatus == AssignmentStatus.passedAwaitingStudent)
                       Text(
                         l.remotePassing(
                           localizedNumber(context, work.passingPoints),
                         ),
+                        style: detailsStyle,
                       ),
                     if (latest?.comment case final comment?
                         when comment.trim().isNotEmpty) ...[
-                      const SizedBox(height: 8),
-                      Text(
-                        l.remoteComment,
-                        style: Theme.of(context).textTheme.titleSmall,
+                      const SizedBox(height: 12),
+                      DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: remoteAccent(context).withValues(alpha: .08),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.all(12),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            spacing: 4,
+                            children: [
+                              Text(
+                                l.remoteComment,
+                                style: theme.textTheme.titleSmall?.copyWith(
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                              SelectableText(comment),
+                            ],
+                          ),
+                        ),
                       ),
-                      SelectableText(comment),
                     ],
                     if (displayStatus ==
                         AssignmentStatus.passedAwaitingStudent) ...[
                       const SizedBox(height: 12),
                       FilledButton(
                         key: const Key('remote-accept'),
+                        style: FilledButton.styleFrom(
+                          minimumSize: const Size(0, 48),
+                        ),
                         onPressed:
                             result.hasError || !controller.canAccept(work)
                             ? null
@@ -170,7 +248,7 @@ class RemoteWorkScreen extends ConsumerWidget {
             ),
             feedback,
             if (result.hasError) RemoteLoadError(result.error, refresh),
-            const SizedBox(height: 10),
+            const SizedBox(height: 12),
             RemoteSection(
               title: l.remoteInstructions,
               icon: Icons.description_outlined,
@@ -189,7 +267,7 @@ class RemoteWorkScreen extends ConsumerWidget {
               ],
             ),
             if (work.files.isNotEmpty) ...[
-              const SizedBox(height: 10),
+              const SizedBox(height: 12),
               RemoteSection(
                 title: l.remoteMaterials,
                 icon: Icons.folder_open_outlined,
@@ -205,7 +283,7 @@ class RemoteWorkScreen extends ConsumerWidget {
             if (displayStatus.canSubmit &&
                 work.canSubmit &&
                 !result.hasError) ...[
-              const SizedBox(height: 10),
+              const SizedBox(height: 12),
               RemoteSection(
                 title: l.remoteAnswer,
                 icon: Icons.edit_outlined,
@@ -221,7 +299,7 @@ class RemoteWorkScreen extends ConsumerWidget {
               ),
             ],
             if (work.submissions.isNotEmpty) ...[
-              const SizedBox(height: 10),
+              const SizedBox(height: 12),
               RemoteSection(
                 title: l.remoteHistory,
                 icon: Icons.history,
@@ -277,8 +355,9 @@ class _ActionFeedback extends StatelessWidget {
               action.failure != null)
             Text(remoteFailureText(context, action.failure)),
           if (action.busy)
-            LinearProgressIndicator(
+            remoteProgressBar(
               value: (action.progress ?? 0) >= 1 ? null : action.progress,
+              color: remoteAccent(context),
             ),
           if (action.phase == RemoteActionPhase.sending)
             TextButton(

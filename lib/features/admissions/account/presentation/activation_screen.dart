@@ -7,6 +7,7 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../l10n/localization_extensions.dart';
 import '../../../../shared/widgets/student_glass_card.dart';
 import '../../../../shared/widgets/universal_app_bar.dart';
+import '../../../../shared/widgets/floating_glass_dock.dart';
 import '../../../auth/presentation/login_screen.dart';
 import '../../application/application/admissions_draft_providers.dart';
 import '../../application/data/mobile_admissions_repository.dart';
@@ -32,6 +33,9 @@ class _ActivationScreenState extends ConsumerState<ActivationScreen> {
   final _password = TextEditingController(),
       _confirmation = TextEditingController();
   bool _busy = false, _uncertain = false;
+  bool _obscurePassword = true;
+  bool _obscureConfirmation = true;
+  bool _obscureCode = true;
   String? _login, _message;
   String? _attemptKey;
   @override
@@ -158,12 +162,24 @@ class _ActivationScreenState extends ConsumerState<ActivationScreen> {
       'Activate your account',
     );
     return Scaffold(
-      appBar: UniversalAppBar(title: Text(title), showNotifications: false),
+      backgroundColor: Theme.of(context).brightness == Brightness.dark
+          ? Theme.of(context).colorScheme.surface
+          : AppColors.background,
+      appBar: UniversalAppBar(
+        title: Text(title),
+        showNotifications: false,
+        showSupport: false,
+      ),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 600),
           child: ListView(
-            padding: const EdgeInsets.all(20),
+            padding: EdgeInsets.fromLTRB(
+              20,
+              20,
+              20,
+              FloatingGlassDock.clearance(context),
+            ),
             children: [
               StudentGlassCard(
                 color: Theme.of(context).brightness == Brightness.dark
@@ -185,6 +201,7 @@ class _ActivationScreenState extends ConsumerState<ActivationScreen> {
                             'Set a password to sign in to UTS Mobile.',
                           ),
                         ),
+                        const SizedBox(height: 20),
                         if (widget.token == null) ...[
                           TextFormField(
                             controller: _number,
@@ -199,14 +216,28 @@ class _ActivationScreenState extends ConsumerState<ActivationScreen> {
                             validator: (v) =>
                                 v!.trim().isEmpty ? l.admissionBadFields : null,
                           ),
+                          const SizedBox(height: 16),
                           TextFormField(
                             controller: _code,
-                            obscureText: true,
+                            obscureText: _obscureCode,
                             enableSuggestions: false,
                             autocorrect: false,
                             onChanged: (_) =>
                                 setState(() => _uncertain = false),
                             decoration: InputDecoration(
+                              suffixIcon: IconButton(
+                                tooltip: _obscureCode
+                                    ? l.studentUiShow
+                                    : l.studentUiHide,
+                                onPressed: () => setState(() {
+                                  _obscureCode = !_obscureCode;
+                                }),
+                                icon: Icon(
+                                  _obscureCode
+                                      ? Icons.visibility_outlined
+                                      : Icons.visibility_off_outlined,
+                                ),
+                              ),
                               labelText: lifecycleText(
                                 context,
                                 'Код активации',
@@ -217,14 +248,28 @@ class _ActivationScreenState extends ConsumerState<ActivationScreen> {
                             validator: (v) =>
                                 v!.trim().isEmpty ? l.admissionBadFields : null,
                           ),
+                          const SizedBox(height: 16),
                         ],
                         TextFormField(
                           key: const Key('activation-password'),
                           controller: _password,
-                          obscureText: true,
+                          obscureText: _obscurePassword,
                           enableSuggestions: false,
                           autocorrect: false,
                           decoration: InputDecoration(
+                            suffixIcon: IconButton(
+                              tooltip: _obscurePassword
+                                  ? l.studentUiShow
+                                  : l.studentUiHide,
+                              onPressed: () => setState(() {
+                                _obscurePassword = !_obscurePassword;
+                              }),
+                              icon: Icon(
+                                _obscurePassword
+                                    ? Icons.visibility_outlined
+                                    : Icons.visibility_off_outlined,
+                              ),
+                            ),
                             labelText: lifecycleText(
                               context,
                               'Новый пароль',
@@ -241,13 +286,27 @@ class _ActivationScreenState extends ConsumerState<ActivationScreen> {
                                   '6–128 characters; not default or whitespace.',
                                 ),
                         ),
+                        const SizedBox(height: 16),
                         TextFormField(
                           key: const Key('activation-confirmation'),
                           controller: _confirmation,
-                          obscureText: true,
+                          obscureText: _obscureConfirmation,
                           enableSuggestions: false,
                           autocorrect: false,
                           decoration: InputDecoration(
+                            suffixIcon: IconButton(
+                              tooltip: _obscureConfirmation
+                                  ? l.studentUiShow
+                                  : l.studentUiHide,
+                              onPressed: () => setState(() {
+                                _obscureConfirmation = !_obscureConfirmation;
+                              }),
+                              icon: Icon(
+                                _obscureConfirmation
+                                    ? Icons.visibility_outlined
+                                    : Icons.visibility_off_outlined,
+                              ),
+                            ),
                             labelText: lifecycleText(
                               context,
                               'Подтвердите пароль',
@@ -281,7 +340,7 @@ class _ActivationScreenState extends ConsumerState<ActivationScreen> {
                               ),
                             ),
                           ),
-                        const SizedBox(height: 16),
+                        const SizedBox(height: 24),
                         FilledButton(
                           key: const Key('activate-account'),
                           onPressed: _busy || uncertain ? null : _submit,
@@ -363,7 +422,12 @@ class ActivationSuccessScreen extends StatelessWidget {
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 600),
           child: ListView(
-            padding: const EdgeInsets.all(20),
+            padding: EdgeInsets.fromLTRB(
+              20,
+              20,
+              20,
+              FloatingGlassDock.clearance(context),
+            ),
             children: [
               StudentGlassCard(
                 color: Theme.of(context).brightness == Brightness.dark

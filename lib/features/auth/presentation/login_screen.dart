@@ -5,8 +5,9 @@ import '../../notifications/application/push_controller.dart';
 
 import 'auth_error_localization.dart';
 import '../../admissions/account/presentation/activation_screen.dart';
-import '../../../shared/widgets/global_settings_button.dart';
-import '../../../shared/widgets/quick_settings_sheet.dart';
+import '../../../shared/widgets/language_selector_button.dart';
+
+import 'package:package_info_plus/package_info_plus.dart';
 
 import 'package:flutter_application_1/shared/widgets/universal_app_bar.dart';
 import 'package:flutter_application_1/shared/widgets/app_state_view.dart';
@@ -38,12 +39,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
   final _usernameController = TextEditingController();
   final _passwordController = TextEditingController();
+  late final Future<PackageInfo> _packageInfo;
   bool _obscurePassword = true;
   bool _showPasswordAfterRecovery = false;
 
   @override
   void initState() {
     super.initState();
+    _packageInfo = PackageInfo.fromPlatform();
     _usernameController.text = widget.initialUsername ?? '';
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted &&
@@ -201,17 +204,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     return Scaffold(
       appBar: UniversalAppBar(
         title: Text(l10n.studentUiLoginTitle),
-        actions: [
-          GlobalSettingsButton(
-            onPressed: () => showModalBottomSheet<void>(
-              context: context,
-              isScrollControlled: true,
-              useSafeArea: true,
-              showDragHandle: true,
-              builder: (_) => const QuickSettingsSheet(),
-            ),
-          ),
-        ],
+        showNotifications: false,
+        showSupport: false,
+        centeredActionsWidth: 88,
+        actions: const [LanguageSelectorButton()],
       ),
       body: SafeArea(
         child: Column(
@@ -394,6 +390,23 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   onPressed: loading ? null : _openApplicant,
                   child: Text(l10n.applicantEntry),
                 ),
+              ),
+            if (showApplicant)
+              FutureBuilder<PackageInfo>(
+                future: _packageInfo,
+                builder: (context, snapshot) {
+                  final info = snapshot.data;
+                  if (info == null || info.version.isEmpty) {
+                    return const SizedBox.shrink();
+                  }
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: Text(
+                      'UTS Mobile · ${info.version}',
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  );
+                },
               ),
           ],
         ),

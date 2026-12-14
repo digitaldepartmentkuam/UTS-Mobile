@@ -19,10 +19,7 @@ import '../../../notifications/application/push_controller.dart';
 import '../../../notifications/presentation/notifications_screen.dart';
 import '../../../notifications/presentation/incoming_push_banner.dart';
 import '../../application/presentation/application_status_screen.dart';
-import '../../contacts/presentation/contacts_screen.dart';
 import '../../documents/presentation/documents_screen.dart';
-import '../../faq/presentation/faq_screen.dart';
-import 'activation_screen.dart';
 import 'applicant_profile_content.dart';
 import '../application/applicant_self_provider.dart';
 
@@ -196,25 +193,17 @@ class _ApplicantShellState extends ConsumerState<AuthenticatedApplicantShell>
                 Text(l.admissionApplicationsHistoryEmpty),
             ],
             if (tab == 0) ...[
-              _tile(
-                l.contactsTitle,
-                Icons.support_agent_outlined,
-                () => _open(const ContactsScreen()),
-              ),
+              const SizedBox(height: 12),
               _tile(
                 l.applicationDocumentsTitle,
                 Icons.article_outlined,
                 () => _open(const DocumentsScreen()),
               ),
               _tile(
-                lifecycleText(
-                  context,
-                  'Вопросы о поступлении',
-                  'Оқуға түсу туралы сұрақтар',
-                  'Admission questions',
-                ),
-                Icons.help_outline,
-                () => _open(const FaqScreen()),
+                l.supportTitle,
+                Icons.support_agent_outlined,
+                () => _open(const SupportHubScreen()),
+                subtitle: l.supportHubChatSubtitle,
               ),
             ],
           ],

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:intl/intl.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -79,13 +80,22 @@ class _SupportChatScreenState extends ConsumerState<SupportChatScreen>
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialog) => AlertDialog(
-        content: Text(l10n.supportChatEndConfirm),
+        backgroundColor: AppColors.background,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        icon: const Icon(
+          Icons.check_circle_outline_rounded,
+          size: 36,
+          color: AppColors.primary,
+        ),
+        title: Text(l10n.supportChatEnd),
+        content: Text(l10n.supportChatEndConfirm, textAlign: TextAlign.center),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialog).pop(false),
             child: Text(l10n.supportCancel),
           ),
-          TextButton(
+          FilledButton(
             key: const Key('support-end-confirm'),
             onPressed: () => Navigator.of(dialog).pop(true),
             child: Text(l10n.supportChatEndYes),
@@ -112,18 +122,43 @@ class _SupportChatScreenState extends ConsumerState<SupportChatScreen>
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: UniversalAppBar(
-        title: Text(l10n.supportHubChatTitle),
+        title: Text(l10n.supportTitle),
         showSupport: false,
+        showNotifications: false,
         actions: [
           if (active)
             PopupMenuButton<String>(
               key: const Key('support-menu'),
+              icon: const Icon(
+                Icons.more_vert_rounded,
+                color: AppColors.primary,
+              ),
+              color: Theme.of(context).brightness == Brightness.dark
+                  ? Theme.of(context).colorScheme.surfaceContainer
+                  : AppColors.background,
+              surfaceTintColor: Colors.transparent,
+              elevation: 4,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(18),
+              ),
+              position: PopupMenuPosition.under,
+              offset: const Offset(0, 4),
               onSelected: (_) => _confirmEnd(),
               itemBuilder: (_) => [
                 PopupMenuItem<String>(
                   key: const Key('support-end'),
                   value: 'end',
-                  child: Text(l10n.supportChatEnd),
+                  child: Row(
+                    children: [
+                      const Icon(
+                        Icons.check_circle_outline_rounded,
+                        color: AppColors.primary,
+                        size: 20,
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(child: Text(l10n.supportChatEnd)),
+                    ],
+                  ),
                 ),
               ],
             ),
@@ -208,14 +243,58 @@ class _Messages extends ConsumerWidget {
             ),
           );
         }
-        final message = messages[messages.length - 1 - index];
-        return _Bubble(
-          message: message,
-          onRetry: message.clientId == null
-              ? null
-              : () => ref
-                    .read(supportChatProvider.notifier)
-                    .retry(message.clientId!),
+        final messageIndex = messages.length - 1 - index;
+        final message = messages[messageIndex];
+
+        final showDate =
+            messageIndex == 0 ||
+            !DateUtils.isSameDay(
+              message.at.toLocal(),
+              messages[messageIndex - 1].at.toLocal(),
+            );
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (showDate)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 16),
+                child: Center(
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 6,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.subtleSurface,
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Text(
+                      (message.at.toLocal().year == DateTime.now().year
+                              ? DateFormat.MMMMd(
+                                  Localizations.localeOf(context)
+                                      .toLanguageTag(),
+                                )
+                              : DateFormat.yMMMMd(
+                                  Localizations.localeOf(context)
+                                      .toLanguageTag(),
+                                ))
+                          .format(message.at.toLocal()),
+                      style: Theme.of(context).textTheme.labelSmall
+                          ?.copyWith(color: AppColors.textSecondary),
+                    ),
+                  ),
+                ),
+              ),
+            _Bubble(
+              message: message,
+              onRetry: message.clientId == null
+                  ? null
+                  : () => ref
+                        .read(supportChatProvider.notifier)
+                        .retry(message.clientId!),
+            ),
+          ],
         );
       },
     );
@@ -258,7 +337,7 @@ class _Bubble extends StatelessWidget {
           maxWidth: MediaQuery.sizeOf(context).width * 0.8,
         ),
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 4),
+          padding: const EdgeInsets.symmetric(vertical: 6),
           child: Column(
             crossAxisAlignment: mine
                 ? CrossAxisAlignment.end
@@ -266,29 +345,51 @@ class _Bubble extends StatelessWidget {
             children: [
               if (!mine)
                 Padding(
-                  padding: const EdgeInsets.only(left: 4, bottom: 2),
-                  child: Text(
-                    l10n.supportChatSupportLabel,
-                    style: theme.textTheme.labelSmall?.copyWith(
-                      color: AppColors.textMuted,
-                    ),
+                  padding: const EdgeInsets.only(left: 4, bottom: 6),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.support_agent_rounded,
+                        size: 15,
+                        color: AppColors.primary,
+                      ),
+                      const SizedBox(width: 6),
+                      Flexible(
+                        child: Text(
+                          l10n.supportChatSupportLabel,
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: AppColors.primary,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               Opacity(
                 opacity: sending ? 0.6 : 1,
-                child: StudentGlassCard(
-                  color: mine ? AppColors.primaryContainer : null,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 8,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 10,
+                  ),
+                  decoration: BoxDecoration(
+                    color: mine
+                        ? AppColors.primaryContainer
+                        : AppColors.glassSurface,
+                    borderRadius: BorderRadius.only(
+                      topLeft: const Radius.circular(20),
+                      topRight: const Radius.circular(20),
+                      bottomLeft: Radius.circular(mine ? 20 : 6),
+                      bottomRight: Radius.circular(mine ? 6 : 20),
                     ),
-                    // Plain text only: whatever was written is never read as markup.
-                    child: SelectableText(
-                      message.text,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: AppColors.text,
-                      ),
+                  ),
+                  child: SelectableText(
+                    message.text,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: AppColors.text,
+                      height: 1.45,
                     ),
                   ),
                 ),
@@ -332,17 +433,13 @@ class _Bubble extends StatelessWidget {
     );
   }
 
-  /// `HH:mm` today, otherwise `dd.MM HH:mm`, in the phone's time zone.
+  /// Local message time in HH:mm format.
   static String _time(DateTime at) {
     final local = at.toLocal();
+
     String two(int value) => value.toString().padLeft(2, '0');
-    final clock = '${two(local.hour)}:${two(local.minute)}';
-    final now = DateTime.now();
-    final today =
-        local.year == now.year &&
-        local.month == now.month &&
-        local.day == now.day;
-    return today ? clock : '${two(local.day)}.${two(local.month)} $clock';
+
+    return '${two(local.hour)}:${two(local.minute)}';
   }
 }
 
@@ -503,14 +600,22 @@ class _Composer extends StatelessWidget {
                 hintText: l10n.supportChatHint,
                 counterText: '',
                 filled: true,
-                fillColor: Colors.white.withValues(alpha: .7),
+                fillColor: AppColors.glassSurface,
                 border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(22),
+                  borderRadius: BorderRadius.circular(24),
+                  borderSide: BorderSide.none,
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(24),
+                  borderSide: BorderSide.none,
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(24),
                   borderSide: BorderSide.none,
                 ),
                 contentPadding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 10,
+                  horizontal: 18,
+                  vertical: 14,
                 ),
               ),
             ),
@@ -520,7 +625,14 @@ class _Composer extends StatelessWidget {
             key: const Key('support-send'),
             tooltip: l10n.supportChatSend,
             onPressed: canSend ? onSend : null,
-            icon: const Icon(Icons.send_rounded),
+            style: IconButton.styleFrom(
+              backgroundColor: AppColors.primary,
+              foregroundColor: Colors.white,
+              disabledBackgroundColor: AppColors.disabledSurface,
+              disabledForegroundColor: AppColors.textDisabled,
+              minimumSize: const Size(48, 48),
+            ),
+            icon: const Icon(Icons.send_rounded, size: 22),
           ),
         ],
       ),

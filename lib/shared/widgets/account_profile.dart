@@ -1,5 +1,7 @@
 import 'dart:typed_data';
 
+import 'quick_settings_sheet.dart';
+
 import 'package:flutter_application_1/features/app_lock/presentation/app_lock_settings_section.dart';
 
 import 'package:flutter/material.dart';
@@ -21,8 +23,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:flutter_application_1/features/student/profile/presentation/mobile_sessions_screen.dart';
 import 'package:flutter_application_1/features/support/presentation/support_entry_button.dart';
-
-const _profileSegmentBorder = Color(0x18111111);
 
 class AccountProfile extends ConsumerWidget {
   const AccountProfile({
@@ -261,31 +261,22 @@ class AccountProfile extends ConsumerWidget {
           children: [
             ListTile(
               key: const Key('profile-language'),
-              leading: const Icon(Icons.language),
+              leading: const Icon(Icons.language_rounded),
               title: Text(l10n.appLanguage),
-              subtitle: _LanguageSegments(
-                isStudent: isStudent,
-                child: SegmentedButton<String>(
-                  key: isStudent
-                      ? null
-                      : const Key('applicant-profile-language'),
-                  style: SegmentedButton.styleFrom(
-                    selectedBackgroundColor: AppColors.primary.withValues(
-                      alpha: .12,
-                    ),
-                    selectedForegroundColor: AppColors.primary,
-                    side: const BorderSide(color: _profileSegmentBorder),
-                  ),
-                  segments: const [
-                    ButtonSegment(value: 'ru', label: Text('RU')),
-                    ButtonSegment(value: 'kk', label: Text('ҚАЗ')),
-                    ButtonSegment(value: 'en', label: Text('EN')),
-                  ],
-                  selected: {locale},
-                  onSelectionChanged: (selection) => ref
-                      .read(localeProvider.notifier)
-                      .changeLocale(Locale(selection.first)),
-                ),
+              subtitle: Text(switch (locale) {
+                'kk' => 'Қазақша',
+                'en' => 'English',
+                _ => 'Русский',
+              }),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => showModalBottomSheet<void>(
+                context: context,
+                useRootNavigator: true,
+                isScrollControlled: true,
+                useSafeArea: true,
+                showDragHandle: true,
+                builder: (_) =>
+                    const QuickSettingsSheet(closeOnSelection: true),
               ),
             ),
             if (isStudent)
@@ -335,8 +326,8 @@ class AccountProfile extends ConsumerWidget {
           children: [
             if (isStudent)
               ListTile(
-                leading: const Icon(Icons.verified_user_outlined),
-                title: Text(l10n.studentServerSession),
+                leading: const Icon(Icons.devices_outlined),
+                title: Text(l10n.mobileSessionsTitle),
                 subtitle: Text(l10n.studentServerSessionDescription),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => Navigator.of(context).push(
@@ -790,20 +781,6 @@ class _SectionState extends State<_Section> {
       ),
     );
   }
-}
-
-class _LanguageSegments extends StatelessWidget {
-  const _LanguageSegments({required this.isStudent, required this.child});
-  final bool isStudent;
-  final Widget child;
-  @override
-  Widget build(BuildContext context) => isStudent
-      ? child
-      : SingleChildScrollView(
-          key: const PageStorageKey('applicant-profile-language-scroll'),
-          scrollDirection: Axis.horizontal,
-          child: child,
-        );
 }
 
 class _ApplicantDetails extends StatelessWidget {

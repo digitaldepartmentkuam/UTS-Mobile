@@ -6,11 +6,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../../l10n/localization_extensions.dart';
 import '../../../../../l10n/localized_formatters.dart';
+import '../../../../../shared/widgets/floating_glass_dock.dart';
 import '../../application/remote_courses_providers.dart';
 import '../../application/remote_work_controller.dart';
 import '../../domain/remote_course.dart';
 import '../../domain/remote_courses_repository.dart';
 import '../remote_course_formatters.dart';
+import 'remote_course_layout.dart';
 import 'remote_work_content.dart';
 
 class RemoteWorkAnswerForm extends ConsumerStatefulWidget {
@@ -109,6 +111,10 @@ class _RemoteWorkAnswerFormState extends ConsumerState<RemoteWorkAnswerForm> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
+    final theme = Theme.of(context);
+    final secondary = theme.textTheme.bodySmall?.copyWith(
+      color: theme.colorScheme.onSurfaceVariant,
+    );
     final snapshot = ref.watch(remoteWorkControllerProvider(widget.id));
     ref.listen(remoteWorkControllerProvider(widget.id), (_, current) {
       if (current.text != _text.text) _text.text = current.text;
@@ -144,9 +150,9 @@ class _RemoteWorkAnswerFormState extends ConsumerState<RemoteWorkAnswerForm> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(hint),
+        Text(hint, style: secondary),
         if (work.answerKind.showsText) ...[
-          const SizedBox(height: 10),
+          const SizedBox(height: 16),
           TextField(
             key: const Key('remote-answer-text'),
             controller: _text,
@@ -154,12 +160,15 @@ class _RemoteWorkAnswerFormState extends ConsumerState<RemoteWorkAnswerForm> {
             onChanged: controller.editText,
             minLines: 3,
             maxLines: 7,
+            scrollPadding: EdgeInsets.only(
+              bottom: FloatingGlassDock.clearance(context),
+            ),
             decoration: InputDecoration(
               labelText: l.remoteAnswerText,
               alignLabelWithHint: true,
             ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 16),
           DropdownButtonFormField<WorkTextFormat>(
             isExpanded: true,
             initialValue: format,
@@ -178,21 +187,30 @@ class _RemoteWorkAnswerFormState extends ConsumerState<RemoteWorkAnswerForm> {
                   }
                 : null,
           ),
-          if (snapshot.text.trim().isNotEmpty)
-            TextButton.icon(
-              onPressed: () => setState(() => _preview = !_preview),
-              icon: Icon(
-                _preview
-                    ? Icons.visibility_off_outlined
-                    : Icons.visibility_outlined,
+          if (snapshot.text.trim().isNotEmpty) ...[
+            const SizedBox(height: 16),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton.icon(
+                onPressed: () => setState(() => _preview = !_preview),
+                icon: Icon(
+                  _preview
+                      ? Icons.visibility_off_outlined
+                      : Icons.visibility_outlined,
+                ),
+                label: Text(l.remotePreview),
               ),
-              label: Text(l.remotePreview),
             ),
-          if (_preview) RemoteWorkContent(snapshot.text, format),
+          ],
+          if (_preview) ...[
+            const SizedBox(height: 16),
+            RemoteWorkContent(snapshot.text, format),
+          ],
         ],
         if (work.answerKind.showsFiles) ...[
-          const SizedBox(height: 10),
-          if (rulesState?.isLoading ?? false) const LinearProgressIndicator(),
+          const SizedBox(height: 16),
+          if (rulesState?.isLoading ?? false)
+            remoteProgressBar(color: remoteAccent(context)),
           if (rulesState?.hasError ?? false) ...[
             Text(remoteFailureText(context, rulesState?.error)),
             Align(
@@ -210,29 +228,53 @@ class _RemoteWorkAnswerFormState extends ConsumerState<RemoteWorkAnswerForm> {
                 localizedNumber(context, rules.maxFileMB),
                 rules.extensions.toList().join(', '),
               ),
+              style: secondary,
             ),
           for (var index = 0; index < snapshot.files.length; index++)
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.attach_file),
-              title: Text(snapshot.files[index].name),
-              subtitle: Text(
-                remoteFileSize(context, snapshot.files[index].bytes),
-              ),
-              trailing: IconButton(
-                tooltip: l.remoteRemoveFile,
-                onPressed: !enabled
-                    ? null
-                    : () {
-                        final updated = snapshot.files.toList()
-                          ..removeAt(index);
-                        controller.replaceFiles(updated);
-                        setState(() => _invalidFiles = false);
-                      },
-                icon: const Icon(Icons.close),
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.insert_drive_file_outlined,
+                    color: remoteAccent(context),
+                    size: 20,
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      spacing: 2,
+                      children: [
+                        Text(
+                          snapshot.files[index].name,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        Text(
+                          remoteFileSize(context, snapshot.files[index].bytes),
+                          style: secondary,
+                        ),
+                      ],
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: l.remoteRemoveFile,
+                    onPressed: !enabled
+                        ? null
+                        : () {
+                            final updated = snapshot.files.toList()
+                              ..removeAt(index);
+                            controller.replaceFiles(updated);
+                            setState(() => _invalidFiles = false);
+                          },
+                    icon: const Icon(Icons.close),
+                  ),
+                ],
               ),
             ),
           if (_invalidFiles) Text(l.remoteFileRejected),
+          const SizedBox(height: 16),
           Align(
             alignment: AlignmentDirectional.centerStart,
             child: OutlinedButton.icon(
@@ -248,9 +290,10 @@ class _RemoteWorkAnswerFormState extends ConsumerState<RemoteWorkAnswerForm> {
             ),
           ),
         ],
-        const SizedBox(height: 12),
+        const SizedBox(height: 16),
         FilledButton(
           key: const Key('remote-submit'),
+          style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
           onPressed: enabled && valid && controller.canSubmit(work)
               ? () async {
                   final retry = controller.requiresRetryConfirmation(work);

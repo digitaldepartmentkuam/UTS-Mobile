@@ -1056,7 +1056,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get calendarClose => 'Закрыть';
 
   @override
-  String get mobileSessionsTitle => 'Активные мобильные сеансы';
+  String get mobileSessionsTitle => 'Активные сеансы';
 
   @override
   String get mobileSessionsRetry => 'Повторить';
@@ -1084,6 +1084,17 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get mobileSessionsActionFailed => 'Не удалось обновить сеансы';
+
+  @override
+  String get mobileSessionsCurrentDevice => 'Текущее устройство';
+
+  @override
+  String get mobileSessionsOtherDevices => 'Другие устройства';
+
+  @override
+  String mobileSessionsLastActivity(String date) {
+    return 'Последняя активность: $date';
+  }
 
   @override
   String get calendarTypeDocuments => 'Приём документов';
@@ -1610,7 +1621,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get studentServerSessionDescription =>
-      'Доступ подтверждается защищённой серверной сессией';
+      'Управление подключёнными устройствами';
 
   @override
   String get studentLogout => 'Выйти';

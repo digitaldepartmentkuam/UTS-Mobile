@@ -331,10 +331,19 @@ class AdmissionsDraftController extends AsyncNotifier<AdmissionsDraft> {
 }
 
 final admissionsDraftProgramsProvider = FutureProvider.autoDispose
-    .family<ProgramsPage, int>(
-      (ref, page) => ref
+    .family<ProgramsPage, int>((ref, page) async {
+      final result = await ref
           .watch(programRepositoryProvider)
           .getPrograms(page: page, pageSize: 50)
-          .timeout(NetworkLimits.publicOperationTimeout),
-      retry: (_, _) => null,
-    );
+          .timeout(NetworkLimits.publicOperationTimeout);
+
+      if (ref.mounted) {
+        final link = ref.keepAlive();
+
+        final timer = Timer(const Duration(minutes: 5), link.close);
+
+        ref.onDispose(timer.cancel);
+      }
+
+      return result;
+    }, retry: (_, _) => null);

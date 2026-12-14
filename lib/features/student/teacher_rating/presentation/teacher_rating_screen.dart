@@ -94,22 +94,55 @@ class _TeacherRatingScreenState extends ConsumerState<TeacherRatingScreen> {
       ratingSection(
         context,
         Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(round.title, style: _heading(context)),
-            Text(
-              l10n.teacherRatingClosesOn(
-                localizedDate(context, round.closesOn) ?? round.closesOn,
-              ),
+            Row(
+              children: [
+                Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    color: AppColors.primaryContainer,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: const Icon(
+                    Icons.fact_check_outlined,
+                    color: AppColors.primary,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(child: Text(round.title, style: _heading(context))),
+              ],
             ),
+            const SizedBox(height: 16),
+            Row(
+              children: [
+                const Icon(
+                  Icons.calendar_today_outlined,
+                  size: 16,
+                  color: AppColors.textSecondary,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    l10n.teacherRatingClosesOn(
+                      localizedDate(context, round.closesOn) ?? round.closesOn,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            Text(progress, style: const TextStyle(fontWeight: FontWeight.w600)),
             const SizedBox(height: 8),
-            Text(progress),
-            const SizedBox(height: 4),
             LinearProgressIndicator(
               value: ratings.total == 0
                   ? 0
                   : (ratings.rated / ratings.total).clamp(0.0, 1.0),
+              minHeight: 6,
+              borderRadius: BorderRadius.circular(8),
               color: AppColors.primary,
+              backgroundColor: AppColors.primaryContainer,
               semanticsLabel: progress,
             ),
           ],
@@ -141,6 +174,21 @@ class _TeacherRatingScreenState extends ConsumerState<TeacherRatingScreen> {
               ChoiceChip(
                 label: Text(label),
                 selected: _filter == value,
+                showCheckmark: false,
+                backgroundColor: AppColors.glassSurface,
+                selectedColor: AppColors.primary,
+                labelStyle: TextStyle(
+                  color: _filter == value
+                      ? AppColors.onPrimary
+                      : AppColors.text,
+                  fontWeight: FontWeight.w600,
+                ),
+                shape: const StadiumBorder(),
+                side: BorderSide.none,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 10,
+                ),
                 onSelected: (_) => setState(() => _filter = value),
               ),
           ],
@@ -156,50 +204,90 @@ class _TeacherRatingScreenState extends ConsumerState<TeacherRatingScreen> {
         ratingSection(
           context,
           Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Tooltip(
-                message: pair.teacherName,
-                excludeFromSemantics: true,
-                child: Text(
-                  pair.teacherName,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: _heading(context),
-                ),
-              ),
-              Tooltip(
-                message: pair.subjectName,
-                excludeFromSemantics: true,
-                child: Text(
-                  pair.subjectName,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                l10n.teacherRatingAttendance(
-                  localizedNumber(context, pair.attended),
-                  localizedNumber(context, pair.held),
-                ),
-              ),
-              Text(
-                !pair.canRate
-                    ? l10n.teacherRatingUnavailable
-                    : pair.mine == null
-                    ? l10n.teacherRatingPending
-                    : l10n.teacherRatingRated,
-              ),
-              if (pair.canRate)
-                TextButton(
-                  onPressed: () => _openForm(round, pair),
-                  child: Text(
-                    pair.mine == null
-                        ? l10n.teacherRatingAction
-                        : l10n.teacherRatingEdit,
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  RatingTeacherAvatar(name: pair.teacherName),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Tooltip(
+                          message: pair.teacherName,
+                          excludeFromSemantics: true,
+                          child: Text(
+                            pair.teacherName,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: _heading(context),
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          pair.subjectName,
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                      ],
+                    ),
                   ),
-                ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  const Icon(
+                    Icons.event_available_outlined,
+                    size: 18,
+                    color: AppColors.textSecondary,
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      l10n.teacherRatingAttendance(
+                        localizedNumber(context, pair.attended),
+                        localizedNumber(context, pair.held),
+                      ),
+                      style: const TextStyle(color: AppColors.textSecondary),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              const Divider(color: AppColors.divider),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      !pair.canRate
+                          ? l10n.teacherRatingUnavailable
+                          : pair.mine == null
+                          ? l10n.teacherRatingPending
+                          : l10n.teacherRatingRated,
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: !pair.canRate
+                            ? AppColors.textMuted
+                            : pair.mine == null
+                            ? AppColors.warningText
+                            : AppColors.success,
+                      ),
+                    ),
+                  ),
+                  if (pair.canRate)
+                    TextButton(
+                      onPressed: () => _openForm(round, pair),
+                      child: Text(
+                        pair.mine == null
+                            ? l10n.teacherRatingAction
+                            : l10n.teacherRatingEdit,
+                      ),
+                    ),
+                ],
+              ),
             ],
           ),
         ),

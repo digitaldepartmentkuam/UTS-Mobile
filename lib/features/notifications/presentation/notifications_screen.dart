@@ -99,6 +99,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
           child: Text(l10n.notificationsTitle),
         ),
         showNotifications: false,
+        showSupport: false,
         centeredActionsWidth: 2 * _actionWidth,
         actions: [
           IconButton(

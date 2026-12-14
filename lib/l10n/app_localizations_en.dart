@@ -1050,7 +1050,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get calendarClose => 'Close';
 
   @override
-  String get mobileSessionsTitle => 'Active mobile sessions';
+  String get mobileSessionsTitle => 'Active sessions';
 
   @override
   String get mobileSessionsRetry => 'Try again';
@@ -1078,6 +1078,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mobileSessionsActionFailed => 'Could not update sessions';
+
+  @override
+  String get mobileSessionsCurrentDevice => 'Current device';
+
+  @override
+  String get mobileSessionsOtherDevices => 'Other devices';
+
+  @override
+  String mobileSessionsLastActivity(String date) {
+    return 'Last active: $date';
+  }
 
   @override
   String get calendarTypeDocuments => 'Document submission';
@@ -1605,8 +1616,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get studentServerSession => 'Server authorization';
 
   @override
-  String get studentServerSessionDescription =>
-      'Access is confirmed by a secure server session';
+  String get studentServerSessionDescription => 'Manage connected devices';
 
   @override
   String get studentLogout => 'Sign out';
