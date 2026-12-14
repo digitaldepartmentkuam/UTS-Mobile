@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../notifications/application/notifications_providers.dart';
 import '../../notifications/application/push_controller.dart';
 import 'mobile_sessions_controller.dart';
+import '../../admissions/account/application/applicant_self_provider.dart';
 import '../../student/academic_calendar/application/academic_calendar_controller.dart';
 import '../../student/academic_calendar/application/academic_calendar_repository_provider.dart';
 
@@ -18,6 +19,7 @@ import '../../student/syllabus/application/syllabus_providers.dart';
 import '../../student/teacher_rating/application/teacher_rating_controller.dart';
 
 void invalidateUserSessionCache(Ref ref) {
+  ref.invalidate(applicantSelfProvider);
   ref.invalidate(calendarYearsProvider);
   ref.invalidate(calendarTypesProvider);
   ref.invalidate(calendarSelectionProvider);

@@ -1,8 +1,10 @@
 import 'dart:async';
+
 import '../../../../core/constants/app_colors.dart';
 import '../../../../shared/widgets/student_glass_card.dart';
 import '../application/public_calendar_providers.dart';
 import '../data/api_admission_calendar_repository.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_application_1/shared/widgets/floating_glass_dock.dart';
 import 'package:flutter_application_1/shared/widgets/app_state_view.dart';
@@ -41,16 +43,23 @@ class _AdmissionCalendarScreenState
 
   String label(String ru, String kk, String en) =>
       switch (Localizations.localeOf(context).languageCode) {
-        'kk' => kk, 'en' => en, _ => ru,
+        'kk' => kk,
+        'en' => en,
+        _ => ru,
       };
 
   @override
-  void dispose() { _retryTimer?.cancel(); super.dispose(); }
+  void dispose() {
+    _retryTimer?.cancel();
+    super.dispose();
+  }
 
   Future<void> _refresh() async {
     final provider = publicCalendarProvider(_year);
     ref.invalidate(provider);
-    try { await ref.read(provider.future); } catch (_) {}
+    try {
+      await ref.read(provider.future);
+    } catch (_) {}
   }
 
   @override
@@ -70,17 +79,25 @@ class _AdmissionCalendarScreenState
     if (loaded != null && !identical(_positionedEvents, loaded)) {
       _positionedEvents = loaded;
       if (loaded.isNotEmpty) {
-        final first = loaded.reduce((a, b) => a.startDate.isBefore(b.startDate) ? a : b);
+        final first = loaded.reduce(
+          (a, b) => a.startDate.isBefore(b.startDate) ? a : b,
+        );
         _visibleMonth = DateTime(first.startDate.year, first.startDate.month);
         _selectedDate = first.startDate;
       }
     }
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: UniversalAppBar(title: Text(l.calendarTitle), actions: [
-        IconButton(tooltip: l.retry, onPressed: waiting ? null : _refresh,
-          icon: const Icon(Icons.refresh, color: AppColors.primary)),
-      ]),
+      appBar: UniversalAppBar(
+        title: Text(l.calendarTitle),
+        actions: [
+          IconButton(
+            tooltip: l.retry,
+            onPressed: waiting ? null : _refresh,
+            icon: const Icon(Icons.refresh, color: AppColors.primary),
+          ),
+        ],
+      ),
       body: RefreshIndicator(
         onRefresh: waiting ? () async {} : _refresh,
         child: ListView(
@@ -99,7 +116,16 @@ class _AdmissionCalendarScreenState
                 isExpanded: true,
                 decoration: InputDecoration(labelText: l.academicYear),
                 items: [
-                  DropdownMenuItem(value: '', child: Text(label('Выбранный администрацией', 'Әкімшілік таңдаған', 'Selected by administration'))),
+                  DropdownMenuItem(
+                    value: '',
+                    child: Text(
+                      label(
+                        'Выбранный администрацией',
+                        'Әкімшілік таңдаған',
+                        'Selected by administration',
+                      ),
+                    ),
+                  ),
                   for (final year in years)
                     if (year.name?.trim().isNotEmpty == true)
                       DropdownMenuItem(value: year.id, child: Text(year.name!)),
@@ -123,11 +149,13 @@ class _AdmissionCalendarScreenState
               ),
               data: (items) => items.isEmpty
                   ? _SmallEmpty(text: l.calendarNoEvents)
-                  : Column(children: [
-                      _calendarCard(items, l),
-                      const SizedBox(height: 20),
-                      _eventsPanel(items, l),
-                    ]),
+                  : Column(
+                      children: [
+                        _calendarCard(items, l),
+                        const SizedBox(height: 20),
+                        _eventsPanel(items, l),
+                      ],
+                    ),
             ),
           ],
         ),
@@ -252,16 +280,20 @@ class _AdmissionCalendarScreenState
                 ),
               ),
               if (dayEvents.isNotEmpty)
-                Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                for (final event in dayEvents.take(3)) Container(
-                  width: 6,
-                  height: 6,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: Color(event.color),
-                  ),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    for (final event in dayEvents.take(3))
+                      Container(
+                        width: 6,
+                        height: 6,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: Color(event.color),
+                        ),
+                      ),
+                  ],
                 ),
-                ]),
             ],
           ),
         ),
@@ -325,7 +357,6 @@ class _AdmissionCalendarScreenState
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-
                   Text(_dateRange(event, locale)),
                   if (event.location != null) ...[
                     const SizedBox(height: 8),

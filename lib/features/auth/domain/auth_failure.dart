@@ -16,6 +16,7 @@ enum AuthFailureType {
   loginUncertain,
   clientInvalid,
   passwordChangeRequired,
+  activationRequired,
   refreshSuperseded,
   passwordWrong,
   mobileSignInUnavailable,

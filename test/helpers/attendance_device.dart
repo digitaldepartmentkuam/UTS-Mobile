@@ -7,9 +7,16 @@ class AttendanceDeviceInfo implements MobileDeviceInfoService {
   const AttendanceDeviceInfo();
   @override
   Future<MobileDeviceInfo> read() async => const MobileDeviceInfo(
-    clientType: 'Android', deviceModel: 'Synthetic', osVersion: 'Synthetic', appVersion: '1.4.0+37',
+    clientType: 'Android',
+    deviceModel: 'Synthetic',
+    osVersion: 'Synthetic',
+    appVersion: '1.4.0+37',
   );
 }
 
-ApiScheduleRepository attendanceTestRepository(Dio dio) => ApiScheduleRepository(dio,
-  deviceIdentity: MemoryDeviceIdentityService(), deviceInfo: const AttendanceDeviceInfo());
+ApiScheduleRepository attendanceTestRepository(Dio dio) =>
+    ApiScheduleRepository(
+      dio,
+      deviceIdentity: MemoryDeviceIdentityService(),
+      deviceInfo: const AttendanceDeviceInfo(),
+    );

@@ -152,9 +152,7 @@ class _ApplicantSignupScreenState extends ConsumerState<ApplicantSignupScreen> {
                               enabled: !_submitting,
                               textCapitalization: TextCapitalization.words,
                               textInputAction: TextInputAction.next,
-                              decoration: _fieldDecoration(
-                                labelText: 'Имя',
-                              ),
+                              decoration: _fieldDecoration(labelText: 'Имя'),
                               validator: _required,
                             ),
                             const SizedBox(height: 12),

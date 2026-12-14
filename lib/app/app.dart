@@ -30,6 +30,13 @@ import '../features/student/attendance/application/attendance_summary_provider.d
 import '../features/student/attendance/domain/attendance_models.dart';
 import '../features/student/attendance/presentation/attendance_checkin_result.dart';
 import '../shared/widgets/app_exit_scope.dart';
+import '../features/admissions/account/presentation/activation_screen.dart';
+import '../features/admissions/application/application/admissions_draft_providers.dart';
+import '../features/admissions/application/presentation/application_status_screen.dart';
+import '../features/admissions/application/domain/admissions_draft.dart';
+import '../features/notifications/application/push_controller.dart';
+import '../features/notifications/presentation/incoming_push_banner.dart';
+import '../features/notifications/domain/notification_link.dart';
 
 final GlobalKey<NavigatorState> appNavigatorKey = GlobalKey<NavigatorState>();
 
@@ -58,6 +65,7 @@ class _UtsAppState extends ConsumerState<UtsApp> with WidgetsBindingObserver {
   bool _linkFrameScheduled = false;
   bool _navigationStarted = false;
   bool _recoveringAfterMaintenance = false;
+  bool _guestPushScheduled = false;
 
   @override
   void initState() {
@@ -79,6 +87,9 @@ class _UtsAppState extends ConsumerState<UtsApp> with WidgetsBindingObserver {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       final lifecycle = WidgetsBinding.instance.lifecycleState;
+      if (lifecycle == null || lifecycle == AppLifecycleState.resumed) {
+        unawaited(ref.read(pushPermissionCoordinatorProvider).requestOnce());
+      }
       _maintenance.setForeground(
         lifecycle == null || lifecycle == AppLifecycleState.resumed,
         checkImmediately: false,
@@ -95,6 +106,11 @@ class _UtsAppState extends ConsumerState<UtsApp> with WidgetsBindingObserver {
       }
     });
     ref.listenManual(authStateProvider, (previous, next) {
+      if (next.status == AuthStatus.unauthenticated ||
+          next.status == AuthStatus.error) {
+        unawaited(ref.read(pushControllerProvider.notifier).startGuest());
+        _scheduleGuestPush();
+      }
       _authenticatedGeneration = next.status == AuthStatus.authenticated
           ? _sessions.generation
           : null;
@@ -105,7 +121,76 @@ class _UtsAppState extends ConsumerState<UtsApp> with WidgetsBindingObserver {
       }
       _scheduleAttendance();
     }, fireImmediately: true);
+    ref.listenManual(notificationNavigationProvider, (_, next) {
+      if (next != null) _scheduleGuestPush();
+    });
+    ref.listenManual(incomingPushProvider, (_, next) {
+      if (next != null &&
+          ref.read(authStateProvider).status == AuthStatus.unauthenticated) {
+        unawaited(_refreshGuestApplications());
+        final context = appNavigatorKey.currentContext;
+        if (context != null) {
+          showIncomingPushBanner(
+            context,
+            next,
+            () => ref
+                .read(notificationNavigationProvider.notifier)
+                .request(const InboxTarget()),
+          );
+        }
+      }
+    });
     _listenForAttendanceLinks();
+  }
+
+  Future<void> _refreshGuestApplications() async {
+    try {
+      final draft = await ref.read(admissionsDraftProvider.future);
+      for (final entry in draft.history) {
+        if (!mounted ||
+            ref.read(authStateProvider).status == AuthStatus.authenticated) {
+          return;
+        }
+        await ref.read(admissionsDraftProvider.notifier).refresh(entry.number);
+      }
+    } catch (_) {
+      /* Existing screens expose refresh errors and manual retry. */
+    }
+  }
+
+  void _scheduleGuestPush() {
+    if (_guestPushScheduled ||
+        ref.read(notificationNavigationProvider) == null) {
+      return;
+    }
+    final auth = ref.read(authStateProvider);
+    if (auth.status != AuthStatus.unauthenticated &&
+        auth.status != AuthStatus.error) {
+      return;
+    }
+    _guestPushScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      _guestPushScheduled = false;
+      if (!mounted || _maintenanceBlocksNavigation) return;
+      final navigator = appNavigatorKey.currentState;
+      if (navigator == null) return;
+      final draft = await ref
+          .read(admissionsDraftProvider.future)
+          .onError((_, _) => AdmissionsDraft());
+      if (!mounted ||
+          ref.read(authStateProvider).status == AuthStatus.authenticated) {
+        return;
+      }
+      ref.read(notificationNavigationProvider.notifier).clear();
+      await navigator.push(
+        MaterialPageRoute<void>(
+          builder: (_) => draft.history.isEmpty
+              ? const ActivationScreen()
+              : ApplicationStatusScreen(number: draft.history.first.number),
+        ),
+      );
+    });
+    WidgetsBinding.instance.ensureVisualUpdate();
   }
 
   @override
@@ -203,9 +288,14 @@ class _UtsAppState extends ConsumerState<UtsApp> with WidgetsBindingObserver {
   void didChangeAppLifecycleState(AppLifecycleState state) {
     _maintenance.setForeground(state == AppLifecycleState.resumed);
     if (state != AppLifecycleState.resumed) return;
+    unawaited(ref.read(pushPermissionCoordinatorProvider).requestOnce());
     if (_maintenanceBlocksNavigation) return;
     _scheduleAttendance();
     final auth = ref.read(authStateProvider);
+    if (auth.status == AuthStatus.unauthenticated) {
+      unawaited(_refreshGuestApplications());
+      unawaited(ref.read(pushControllerProvider.notifier).startGuest());
+    }
     if (auth.status == AuthStatus.authenticated &&
         auth.user?.isStudent == true &&
         _attendanceUnlocked) {

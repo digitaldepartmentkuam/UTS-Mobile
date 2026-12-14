@@ -36,7 +36,9 @@ class UniversalAppBar extends ConsumerWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final auth = showNotifications ? ref.watch(authStateProvider) : null;
+    final auth = showNotifications || showSupport
+        ? ref.watch(authStateProvider)
+        : null;
     final theme = Theme.of(context);
     final dark = theme.brightness == Brightness.dark;
     final background = dark ? theme.colorScheme.surface : AppColors.background;
@@ -47,7 +49,7 @@ class UniversalAppBar extends ConsumerWidget implements PreferredSizeWidget {
         : AppColors.text;
     final isStudent =
         auth?.status == AuthStatus.authenticated &&
-        auth?.user?.isStudent == true;
+        auth?.user?.hasMobileAccess == true;
     return AppBar(
       automaticallyImplyLeading: false,
       centerTitle: true,
@@ -118,7 +120,8 @@ class UniversalAppBar extends ConsumerWidget implements PreferredSizeWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                if (showSupport) const SupportEntryButton(),
+                if (showSupport && auth?.user?.isApplicant != true)
+                  const SupportEntryButton(),
                 const NotificationBell(),
               ],
             ),

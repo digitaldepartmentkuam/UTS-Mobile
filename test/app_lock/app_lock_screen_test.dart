@@ -29,61 +29,106 @@ void main() {
   setUp(() {
     repository = FakeLockRepository();
     biometrics = FakeBiometrics();
-    container = ProviderContainer(overrides: [
-      appLockRepositoryProvider.overrideWithValue(repository),
-      biometricServiceProvider.overrideWithValue(biometrics),
-    ]);
+    container = ProviderContainer(
+      overrides: [
+        appLockRepositoryProvider.overrideWithValue(repository),
+        biometricServiceProvider.overrideWithValue(biometrics),
+      ],
+    );
     controller = container.read(appLockControllerProvider.notifier);
     addTearDown(container.dispose);
   });
 
-  testWidgets('creation requires confirmation; mismatch restarts; voluntary skip persists', (tester) async {
-    biometrics.available = false;
-    await controller.attach('A', 1, passwordLogin: true);
-    await tester.pumpWidget(localizedTestApp(home: const PinSetupScreen(onboarding: true),
-      container: container, locale: const Locale('en')));
-    await enterPin(tester, '1234');
-    expect(find.text('Confirm PIN'), findsOneWidget);
-    expect(repository.settings.pinEnabled, false);
-    expect(find.text('1234'), findsNothing);
-    await enterPin(tester, '1235');
-    expect(find.text('PINs do not match. Create your PIN again.'), findsOneWidget);
-    expect(repository.settings.pinEnabled, false);
-    await enterPin(tester, '0123');
-    await enterPin(tester, '0123');
-    expect(repository.pin, '0123');
-    expect(container.read(appLockControllerProvider).stage, AppLockStage.unlocked);
-    await controller.endSession();
-    await controller.attach('A', 2, passwordLogin: true);
-    await tester.pumpWidget(const SizedBox.shrink());
-    await tester.pumpWidget(localizedTestApp(home: const PinSetupScreen(onboarding: true),
-      container: container, locale: const Locale('en')));
-    await tester.ensureVisible(find.text('Skip'));
-    await tester.tap(find.text('Skip'));
-    await tester.pumpAndSettle();
-    expect(repository.settings.setupHandled, true);
-    expect(repository.settings.pinEnabled, false);
-  });
+  testWidgets(
+    'creation requires confirmation; mismatch restarts; voluntary skip persists',
+    (tester) async {
+      biometrics.available = false;
+      await controller.attach('A', 1, passwordLogin: true);
+      await tester.pumpWidget(
+        localizedTestApp(
+          home: const PinSetupScreen(onboarding: true),
+          container: container,
+          locale: const Locale('en'),
+        ),
+      );
+      await enterPin(tester, '1234');
+      expect(find.text('Confirm PIN'), findsOneWidget);
+      expect(repository.settings.pinEnabled, false);
+      expect(find.text('1234'), findsNothing);
+      await enterPin(tester, '1235');
+      expect(
+        find.text('PINs do not match. Create your PIN again.'),
+        findsOneWidget,
+      );
+      expect(repository.settings.pinEnabled, false);
+      await enterPin(tester, '0123');
+      await enterPin(tester, '0123');
+      expect(repository.pin, '0123');
+      expect(
+        container.read(appLockControllerProvider).stage,
+        AppLockStage.unlocked,
+      );
+      await controller.endSession();
+      await controller.attach('A', 2, passwordLogin: true);
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pumpWidget(
+        localizedTestApp(
+          home: const PinSetupScreen(onboarding: true),
+          container: container,
+          locale: const Locale('en'),
+        ),
+      );
+      await tester.ensureVisible(find.text('Skip'));
+      await tester.tap(find.text('Skip'));
+      await tester.pumpAndSettle();
+      expect(repository.settings.setupHandled, true);
+      expect(repository.settings.pinEnabled, false);
+    },
+  );
 
-  testWidgets('biometric opt-in follows PIN confirmation and remains optional', (tester) async {
-    await controller.attach('A', 1, passwordLogin: true);
-    await tester.pumpWidget(localizedTestApp(home: const PinSetupScreen(onboarding: true),
-      container: container, locale: const Locale('en')));
-    await enterPin(tester, '1234');
-    await enterPin(tester, '1234');
-    expect(find.text('Enable biometrics?'), findsOneWidget);
-    expect(biometrics.calls, 0);
-    await tester.tap(find.text('Not now'));
-    await tester.pumpAndSettle();
-    expect(repository.settings.biometricEnabled, false);
-    expect(container.read(appLockControllerProvider).stage, AppLockStage.unlocked);
-  });
+  testWidgets(
+    'biometric opt-in follows PIN confirmation and remains optional',
+    (tester) async {
+      await controller.attach('A', 1, passwordLogin: true);
+      await tester.pumpWidget(
+        localizedTestApp(
+          home: const PinSetupScreen(onboarding: true),
+          container: container,
+          locale: const Locale('en'),
+        ),
+      );
+      await enterPin(tester, '1234');
+      await enterPin(tester, '1234');
+      expect(find.text('Enable biometrics?'), findsOneWidget);
+      expect(biometrics.calls, 0);
+      await tester.tap(find.text('Not now'));
+      await tester.pumpAndSettle();
+      expect(repository.settings.biometricEnabled, false);
+      expect(
+        container.read(appLockControllerProvider).stage,
+        AppLockStage.unlocked,
+      );
+    },
+  );
 
-  testWidgets('masked keypad deletes one digit and submits only four', (tester) async {
+  testWidgets('masked keypad deletes one digit and submits only four', (
+    tester,
+  ) async {
     String? entered;
-    await tester.pumpWidget(localizedTestApp(home: PinLayout(title: 'PIN', children: [
-      PinEntry(onCompleted: (pin) async { entered = pin; }),
-    ])));
+    await tester.pumpWidget(
+      localizedTestApp(
+        home: PinLayout(
+          title: 'PIN',
+          children: [
+            PinEntry(
+              onCompleted: (pin) async {
+                entered = pin;
+              },
+            ),
+          ],
+        ),
+      ),
+    );
     await enterPin(tester, '12');
     expect(entered, isNull);
     await tester.tap(find.byKey(const Key('pin-delete')));
@@ -95,25 +140,38 @@ void main() {
 
   for (final locale in ['ru', 'kk', 'en']) {
     for (final size in [const Size(320, 568), const Size(1000, 800)]) {
-      testWidgets('$locale $size supports safe area and large text without overflow', (tester) async {
-        tester.view.physicalSize = size;
-        tester.view.devicePixelRatio = 1;
-        addTearDown(tester.view.resetPhysicalSize);
-        addTearDown(tester.view.resetDevicePixelRatio);
-        repository.settings = AppLockSettings(setupHandled: true, pinEnabled: true,
-          blockedUntil: DateTime.now().add(const Duration(seconds: 30)));
-        await controller.attach('A', 1, passwordLogin: false);
-        await tester.pumpWidget(localizedTestApp(container: container, locale: Locale(locale),
-          home: const MediaQuery(data: MediaQueryData(textScaler: TextScaler.linear(2.5)),
-            child: AppLockScreen())));
-        await tester.pump();
-        expect(tester.takeException(), isNull);
-        expect(find.byType(LinearProgressIndicator), findsOneWidget);
-        await tester.ensureVisible(find.byKey(const Key('pin-digit-1')));
-        await tester.tap(find.byKey(const Key('pin-digit-1')));
-        expect(repository.checks, 0, reason: 'Locked keypad cannot submit');
-        await tester.pumpWidget(const SizedBox.shrink());
-      });
+      testWidgets(
+        '$locale $size supports safe area and large text without overflow',
+        (tester) async {
+          tester.view.physicalSize = size;
+          tester.view.devicePixelRatio = 1;
+          addTearDown(tester.view.resetPhysicalSize);
+          addTearDown(tester.view.resetDevicePixelRatio);
+          repository.settings = AppLockSettings(
+            setupHandled: true,
+            pinEnabled: true,
+            blockedUntil: DateTime.now().add(const Duration(seconds: 30)),
+          );
+          await controller.attach('A', 1, passwordLogin: false);
+          await tester.pumpWidget(
+            localizedTestApp(
+              container: container,
+              locale: Locale(locale),
+              home: const MediaQuery(
+                data: MediaQueryData(textScaler: TextScaler.linear(2.5)),
+                child: AppLockScreen(),
+              ),
+            ),
+          );
+          await tester.pump();
+          expect(tester.takeException(), isNull);
+          expect(find.byType(LinearProgressIndicator), findsOneWidget);
+          await tester.ensureVisible(find.byKey(const Key('pin-digit-1')));
+          await tester.tap(find.byKey(const Key('pin-digit-1')));
+          expect(repository.checks, 0, reason: 'Locked keypad cannot submit');
+          await tester.pumpWidget(const SizedBox.shrink());
+        },
+      );
     }
   }
 }

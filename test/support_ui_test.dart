@@ -43,7 +43,9 @@ Future<void> _pump(
       // Replacing the fixture must dispose the old chat and its polling timer.
       key: UniqueKey(),
       overrides: [
-        authStateProvider.overrideWith(signedIn ? _SignedIn.new : _SignedOut.new),
+        authStateProvider.overrideWith(
+          signedIn ? _SignedIn.new : _SignedOut.new,
+        ),
         supportRepositoryProvider.overrideWithValue(repo),
         supportPollIntervalProvider.overrideWithValue(const Duration(days: 1)),
         supportClientIdProvider.overrideWithValue(

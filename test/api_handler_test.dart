@@ -130,7 +130,8 @@ void main() {
           _Spec(200, jsonEnvelope({'saved': true})),
         ]);
         final handler = ApiHandler(_dio(adapter));
-        bool decode(Object? value) => (value as Map<String, dynamic>)['saved'] as bool;
+        bool decode(Object? value) =>
+            (value as Map<String, dynamic>)['saved'] as bool;
         if (method == 'POST') {
           await handler.postData('/value', data: {'id': 1}, decode: decode);
         } else if (method == 'PATCH') {
@@ -172,7 +173,10 @@ void main() {
     test(
       'supports null data and HTTP 204 only when explicitly allowed',
       () async {
-        for (final spec in [_Spec(200, jsonEnvelope(null)), const _Spec(204, null)]) {
+        for (final spec in [
+          _Spec(200, jsonEnvelope(null)),
+          const _Spec(204, null),
+        ]) {
           final result = await ApiHandler(_dio(_QueueAdapter([spec])))
               .getData<Object?>(
                 '/empty',
@@ -441,27 +445,32 @@ void main() {
           200,
           jsonEnvelope({
             'baseCourseCode': '6B001',
-            'variants': [{
-            'id_Enc': 'encoded-program-1',
-            'courseID_Enc': 'encoded-course-1',
-            'courseCode': '6B001',
-            'courseName': 'Test program',
-            'courseLanguageTrack': 'EN',
-            'academicYearID_Enc': 'encoded-year-1',
-            'academicYear': '2026-2027',
-            'educationLevel': 'bachelor',
-            'profileSubjects': 'Math, Informatics',
-            'examType': 'ent',
-            'minScorePaid': 50,
-            'minScoreGrant': 65,
-            }],
+            'variants': [
+              {
+                'id_Enc': 'encoded-program-1',
+                'courseID_Enc': 'encoded-course-1',
+                'courseCode': '6B001',
+                'courseName': 'Test program',
+                'courseLanguageTrack': 'EN',
+                'academicYearID_Enc': 'encoded-year-1',
+                'academicYear': '2026-2027',
+                'educationLevel': 'bachelor',
+                'profileSubjects': 'Math, Informatics',
+                'examType': 'ent',
+                'minScorePaid': 50,
+                'minScoreGrant': 65,
+              },
+            ],
           }),
         ),
       ]);
 
       final repository = ApiProgramRepository(_dio(adapter));
 
-      final program = await repository.getCatalogProgram(courseId: 'encoded-course-1', academicYearId: 'encoded-year-1');
+      final program = await repository.getCatalogProgram(
+        courseId: 'encoded-course-1',
+        academicYearId: 'encoded-year-1',
+      );
 
       expect(program.id, 'encoded-program-1');
       expect(program.code, '6B001');

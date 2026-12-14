@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -7,9 +8,12 @@ import '../../../core/config/app_config.dart';
 import '../../../core/constants/app_storage_keys.dart';
 import '../../../core/providers/api_providers.dart';
 import '../data/firebase_push_gateway.dart';
+import 'push_permission_coordinator.dart';
 import '../domain/notification_link.dart';
 import '../domain/push_gateway.dart';
 import 'notifications_providers.dart';
+import '../../auth/application/auth_controller.dart';
+import '../../admissions/application/application/admissions_draft_providers.dart';
 
 /// Состояние push на этом телефоне.
 enum PushStatus {
@@ -29,6 +33,10 @@ enum PushStatus {
 /// Транспорт push; в тестах подменяется.
 final pushGatewayProvider = Provider<PushGateway>(
   (ref) => FirebasePushGateway(),
+);
+
+final pushPermissionCoordinatorProvider = Provider(
+  (ref) => PushPermissionCoordinator(ref.watch(pushGatewayProvider)),
 );
 
 /// Входящее push, пока приложение открыто: оболочка показывает баннер.
@@ -73,20 +81,34 @@ class PushController extends Notifier<PushStatus> {
   bool _started = false;
   String? _registeredToken;
   int _lastVersion = 0;
+  bool _publicMode = false;
+  bool _suspended = false;
+  Future<void> _publicQueue = Future<void>.value();
+  final _foregroundTags = <String>{};
+  final _openedTags = <String>{};
 
   PushGateway get _gateway => ref.read(pushGatewayProvider);
 
   @override
   PushStatus build() {
     ref.onDispose(_cancelListeners);
+    ref.listen(notificationsLangProvider, (_, _) {
+      if ((_started || _publicMode) && !_suspended) unawaited(_register());
+    });
     return PushStatus.off;
   }
 
   /// Вызывается оболочкой студента после входа. Повторные вызовы безопасны.
   Future<void> start() async {
-    if (_started) return;
+    if (_publicMode || _suspended) {
+      _started = false;
+      _publicMode = false;
+      _suspended = false;
+    }
+    if (_started && state == PushStatus.on) return;
     _started = true;
     try {
+      await _publicQueue;
       if (!await _gateway.initialize()) {
         state = PushStatus.unavailable;
         return;
@@ -104,17 +126,17 @@ class PushController extends Notifier<PushStatus> {
         state = PushStatus.off;
         return;
       }
-      switch (await _gateway.permission()) {
-        case PushPermission.granted:
-          await _activate();
-        case PushPermission.denied:
-          state = PushStatus.denied;
-        case PushPermission.notDetermined:
-          // First time on this phone: ask once, like the website asks the browser.
-          await enable();
+      final permission = await ref
+          .read(pushPermissionCoordinatorProvider)
+          .requestOnce();
+      if (permission == PushPermission.granted) {
+        if (enabled == null) await _storeEnabled(true);
+        await _activate();
+      } else {
+        state = PushStatus.denied;
       }
     } catch (_) {
-      // Push must never break the app.
+      state = PushStatus.off;
     }
   }
 
@@ -122,10 +144,9 @@ class PushController extends Notifier<PushStatus> {
   Future<PushStatus> enable() async {
     try {
       if (!await _gateway.initialize()) return state = PushStatus.unavailable;
-      var permission = await _gateway.permission();
-      if (permission == PushPermission.notDetermined) {
-        permission = await _gateway.requestPermission();
-      }
+      final permission = await ref
+          .read(pushPermissionCoordinatorProvider)
+          .requestFromUser();
       if (permission != PushPermission.granted) {
         return state = PushStatus.denied;
       }
@@ -138,6 +159,127 @@ class PushController extends Notifier<PushStatus> {
     return state;
   }
 
+  /// Listen before login through the same transport, without a fake session.
+  Future<void> startGuest() async {
+    if (_started && !_publicMode) {
+      return;
+    }
+    _publicMode = true;
+    _suspended = false;
+    try {
+      if (!await _gateway.initialize()) {
+        state = PushStatus.unavailable;
+        return;
+      }
+      _listen();
+      try {
+        final initial = await _gateway.initialMessage();
+        if (initial != null) _handleOpened(initial);
+      } catch (_) {}
+      await ref.read(pushPermissionCoordinatorProvider).requestOnce();
+      await registerApplication();
+    } catch (_) {}
+  }
+
+  Future<void> registerApplication([String? refreshed, bool remove = false]) {
+    final next = _publicQueue.then(
+      (_) => _registerApplication(refreshed, remove),
+    );
+    _publicQueue = next.catchError((_) {});
+    return next;
+  }
+
+  Future<void> _registerApplication(String? refreshed, bool remove) async {
+    if (!_publicMode || _suspended) {
+      return;
+    }
+    try {
+      final draft = await ref.read(admissionsDraftProvider.future);
+      if (draft.pushHandedOff) {
+        return;
+      }
+      if (draft.history.isEmpty) {
+        return;
+      }
+      final entry = draft.history.first;
+      if (entry.applicationToken == null || entry.applicationToken!.isEmpty) {
+        return;
+      }
+      if (!remove) {
+        if (await _storedEnabled() == false) {
+          return;
+        }
+        final permission = await ref
+            .read(pushPermissionCoordinatorProvider)
+            .requestOnce();
+        if (permission != PushPermission.granted) {
+          state = PushStatus.denied;
+          return;
+        }
+      }
+      final fcmToken = remove ? null : refreshed ?? await _gateway.token();
+      if (!remove && (fcmToken == null || fcmToken.isEmpty)) {
+        state = PushStatus.off;
+        return;
+      }
+      final deviceKey = await ref
+          .read(deviceIdentityProvider)
+          .getOrCreateDeviceKey();
+      final desired = <String, dynamic>{
+        'number': entry.number,
+        'token': entry.applicationToken,
+        'deviceKey': deviceKey,
+        'remove': remove,
+        if (!remove) 'fcmToken': fcmToken,
+        if (!remove) 'platform': _gateway.platform,
+        'locale': ref.read(notificationsLangProvider),
+      };
+      final old = draft.pushSubscription;
+      final repository = ref.read(mobileAdmissionsRepositoryProvider);
+      if (!_publicMode || _suspended) return;
+      if (old != null && old['acknowledged'] != true) {
+        await repository.push(
+          Map<String, dynamic>.from(old)..remove('acknowledged'),
+        );
+        await ref.read(admissionsDraftProvider.notifier).savePushSubscription({
+          ...old,
+          'acknowledged': true,
+        });
+      }
+      final oldContent = old == null
+          ? null
+          : (Map<String, dynamic>.from(old)
+              ..remove('version')
+              ..remove('acknowledged'));
+      if (jsonEncode(oldContent) != jsonEncode(desired)) {
+        final body = {
+          ...desired,
+          'version': ((old?['version'] as int?) ?? 0) + 1,
+        };
+        await ref
+            .read(admissionsDraftProvider.notifier)
+            .savePushSubscription(body);
+        if (!_publicMode || _suspended) return;
+        await repository.push(body);
+        await ref.read(admissionsDraftProvider.notifier).savePushSubscription({
+          ...body,
+          'acknowledged': true,
+        });
+      }
+      state = remove ? PushStatus.off : PushStatus.on;
+    } catch (_) {
+      state = PushStatus.off;
+    }
+  }
+
+  /// Revocation preserves the separate admissions consent and installation.
+  Future<void> suspendForSessionEnd() async {
+    _suspended = true;
+    _started = false;
+    _registeredToken = null;
+    if (state != PushStatus.unavailable) state = PushStatus.off;
+  }
+
   /// Открывает системные настройки приложения, чтобы разрешить уведомления.
   Future<bool> openSettings() => _gateway.openSystemSettings();
 
@@ -146,10 +288,20 @@ class PushController extends Notifier<PushStatus> {
   /// Разрешили, а push не был выключен пользователем → включаем и регистрируем
   /// телефон. Запретили в настройках → показываем «запрещено».
   Future<void> refreshPermission() async {
-    if (!_started || state == PushStatus.unavailable) return;
+    if (_publicMode) {
+      await registerApplication();
+      return;
+    }
+    if (!_started) return;
+    if (state == PushStatus.unavailable) {
+      await start();
+      return;
+    }
     try {
       final permission = await _gateway.permission();
-      if (permission == PushPermission.granted && state == PushStatus.denied) {
+      if (permission == PushPermission.granted &&
+          state != PushStatus.on &&
+          await _storedEnabled() != false) {
         await _storeEnabled(true);
         _listen();
         await _activate();
@@ -164,6 +316,11 @@ class PushController extends Notifier<PushStatus> {
 
   /// Выключает push на этом телефоне и снимает его токен на сервере.
   Future<void> disable() async {
+    if (_publicMode) {
+      await registerApplication(null, true);
+      await _storeEnabled(false);
+      return;
+    }
     await _storeEnabled(false);
     await _removeFromServer();
     if (state != PushStatus.unavailable) state = PushStatus.off;
@@ -207,8 +364,8 @@ class PushController extends Notifier<PushStatus> {
   }
 
   Future<void> _activate() async {
-    await _register();
-    state = PushStatus.on;
+    final registered = await _register();
+    if (!_suspended) state = registered ? PushStatus.on : PushStatus.off;
   }
 
   void _listen() {
@@ -234,12 +391,26 @@ class PushController extends Notifier<PushStatus> {
   }
 
   void _handleForeground(PushMessage message) {
+    if (message.tag case final tag?) {
+      if (!_foregroundTags.add(tag)) return;
+      if (_foregroundTags.length > 128) {
+        _foregroundTags.remove(_foregroundTags.first);
+      }
+    }
+    if (_publicMode || _suspended) {
+      ref.read(incomingPushProvider.notifier).show(message);
+      return;
+    }
     ref.invalidate(unreadCountProvider);
     ref.invalidate(inboxProvider);
     ref.read(incomingPushProvider.notifier).show(message);
   }
 
   void _handleOpened(PushMessage message) {
+    if (message.tag case final tag?) {
+      if (!_openedTags.add(tag)) return;
+      if (_openedTags.length > 128) _openedTags.remove(_openedTags.first);
+    }
     ref.invalidate(unreadCountProvider);
     ref.invalidate(inboxProvider);
     ref
@@ -259,10 +430,20 @@ class PushController extends Notifier<PushStatus> {
     return _lastVersion;
   }
 
-  Future<void> _register([String? refreshed]) async {
+  Future<bool> _register([String? refreshed]) async {
+    if (_suspended) {
+      return false;
+    }
+    if (_publicMode) {
+      await registerApplication(refreshed);
+      return state == PushStatus.on;
+    }
     try {
       final token = refreshed ?? await _gateway.token();
-      if (token == null || token.isEmpty) return;
+      if (token == null || token.isEmpty) {
+        state = PushStatus.off;
+        return false;
+      }
       final deviceKey = await ref
           .read(deviceIdentityProvider)
           .getOrCreateDeviceKey();
@@ -284,9 +465,25 @@ class PushController extends Notifier<PushStatus> {
             appVersion: appVersion,
           );
       _registeredToken = token;
-      ref.invalidate(notificationPrefsProvider);
+      try {
+        if (ref.read(authStateProvider).user?.isApplicant == true) {
+          await ref.read(admissionsDraftProvider.future);
+        }
+        if (ref.exists(admissionsDraftProvider) &&
+            ref.read(admissionsDraftProvider).hasValue) {
+          await ref
+              .read(admissionsDraftProvider.notifier)
+              .completePushHandoff();
+        }
+      } catch (_) {}
+      if (ref.read(authStateProvider).user?.isApplicant != true) {
+        ref.invalidate(notificationPrefsProvider);
+      }
+      if (!_suspended) state = PushStatus.on;
+      return true;
     } catch (_) {
-      // Retried on the next start or token refresh.
+      if (!_suspended) state = PushStatus.off;
+      return false;
     }
   }
 

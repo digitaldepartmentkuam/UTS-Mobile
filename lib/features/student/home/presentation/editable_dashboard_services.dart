@@ -126,7 +126,11 @@ class _EditableDashboardServicesState extends State<EditableDashboardServices>
                     const SizedBox(width: 12),
                     Expanded(
                       child: Text(
-                        _label('Добавить на главную', 'Басты бетке қосу', 'Add to home'),
+                        _label(
+                          'Добавить на главную',
+                          'Басты бетке қосу',
+                          'Add to home',
+                        ),
                         style: Theme.of(dialogContext).textTheme.titleMedium
                             ?.copyWith(fontWeight: FontWeight.w700),
                       ),
@@ -140,18 +144,26 @@ class _EditableDashboardServicesState extends State<EditableDashboardServices>
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  _label('Выберите модуль для быстрого доступа',
-                      'Жылдам қол жеткізу үшін модульді таңдаңыз',
-                      'Choose a module for quick access'),
-                  style: const TextStyle(color: AppColors.textMuted, fontSize: 13),
+                  _label(
+                    'Выберите модуль для быстрого доступа',
+                    'Жылдам қол жеткізу үшін модульді таңдаңыз',
+                    'Choose a module for quick access',
+                  ),
+                  style: const TextStyle(
+                    color: AppColors.textMuted,
+                    fontSize: 13,
+                  ),
                 ),
                 const SizedBox(height: 20),
                 if (available.isEmpty)
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 24),
                     child: Text(
-                      _label('Все модули уже добавлены', 'Барлық модульдер қосылған',
-                          'All modules are already added'),
+                      _label(
+                        'Все модули уже добавлены',
+                        'Барлық модульдер қосылған',
+                        'All modules are already added',
+                      ),
                       textAlign: TextAlign.center,
                     ),
                   )
@@ -166,22 +178,35 @@ class _EditableDashboardServicesState extends State<EditableDashboardServices>
                         final module = widget.modules[id];
                         return StudentGlassCard(
                           child: ListTile(
-                            contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 4,
+                            ),
                             leading: Container(
                               padding: const EdgeInsets.all(10),
                               decoration: BoxDecoration(
-                                color: AppColors.primary.withValues(alpha: 0.10),
+                                color: AppColors.primary.withValues(
+                                  alpha: 0.10,
+                                ),
                                 borderRadius: BorderRadius.circular(14),
                               ),
-                              child: Icon(module.icon, color: AppColors.primary),
+                              child: Icon(
+                                module.icon,
+                                color: AppColors.primary,
+                              ),
                             ),
                             title: Text(
                               module.title,
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(fontWeight: FontWeight.w600),
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
-                            trailing: Icon(Icons.add_rounded, color: AppColors.primary),
+                            trailing: Icon(
+                              Icons.add_rounded,
+                              color: AppColors.primary,
+                            ),
                             onTap: () => Navigator.pop(dialogContext, id),
                           ),
                         );

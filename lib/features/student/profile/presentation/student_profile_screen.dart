@@ -25,7 +25,11 @@ import 'package:flutter_application_1/features/support/presentation/support_entr
 const _profileSegmentBorder = Color(0x18111111);
 
 class StudentProfileScreen extends ConsumerWidget {
-  const StudentProfileScreen({super.key, required this.onLoggedOut, this.onBack});
+  const StudentProfileScreen({
+    super.key,
+    required this.onLoggedOut,
+    this.onBack,
+  });
   final VoidCallback onLoggedOut;
   final VoidCallback? onBack;
 
@@ -134,7 +138,10 @@ class StudentProfileScreen extends ConsumerWidget {
               ListTile(
                 leading: const Icon(Icons.alternate_email),
                 title: Text(l10n.profileUsername),
-                subtitle: Text(user?.username ?? '—'),
+                subtitle: SelectableText(
+                  user?.username ?? '—',
+                  key: const Key('student-profile-login'),
+                ),
                 trailing: user == null
                     ? null
                     : IconButton(
@@ -254,9 +261,14 @@ class StudentProfileScreen extends ConsumerWidget {
               ),
               ListTile(
                 key: const Key('profile-logout-button'),
-                leading: Icon(Icons.logout, color: Theme.of(context).colorScheme.error),
-                title: Text(l10n.studentLogout,
-                  style: TextStyle(color: Theme.of(context).colorScheme.error)),
+                leading: Icon(
+                  Icons.logout,
+                  color: Theme.of(context).colorScheme.error,
+                ),
+                title: Text(
+                  l10n.studentLogout,
+                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+                ),
                 onTap: () => _confirmLogout(context, ref),
               ),
               const ListTile(
@@ -296,7 +308,6 @@ class StudentProfileScreen extends ConsumerWidget {
               const AppLockSettingsSection(embedded: true),
             ],
           ),
-
         ],
       ),
     );

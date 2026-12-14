@@ -226,7 +226,9 @@ void main() {
       find.text('Бакалавриат, магистратура, докторантура'),
       findsOneWidget,
     );
-    final openDocuments = find.byKey(const Key('open-required-documents-button'));
+    final openDocuments = find.byKey(
+      const Key('open-required-documents-button'),
+    );
     await tester.pumpAndSettle();
     await tester.ensureVisible(openDocuments);
     await tester.pumpAndSettle();

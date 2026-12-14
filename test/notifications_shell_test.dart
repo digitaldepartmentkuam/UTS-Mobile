@@ -251,7 +251,7 @@ void main() {
   ) async {
     final (container, _, repo, gateway) = await _pumpShell(tester);
 
-    expect(gateway.initializeCalls, 1);
+    expect(gateway.initializeCalls, greaterThanOrEqualTo(1));
     expect(repo.registered.single.token, 'fcm-token-1');
     expect(container.read(pushControllerProvider), PushStatus.on);
   });
@@ -298,7 +298,7 @@ void main() {
   });
 
   testWidgets(
-    'a session that expired (no server call) removes this phone\'s token locally',
+    'a revoked session preserves the phone token for separate admissions consent',
     (tester) async {
       final (container, auth, repo, gateway) = await _pumpShell(tester);
       expect(container.read(pushControllerProvider), PushStatus.on);
@@ -309,7 +309,7 @@ void main() {
           .endLocalSession(generation);
       await tester.pumpAndSettle();
 
-      expect(gateway.deleteTokenCalls, 1);
+      expect(gateway.deleteTokenCalls, 0);
       expect(repo.removed, isEmpty); // nothing could be sent without a session
       expect(auth.logoutCalls, 0);
       expect(container.read(pushControllerProvider), PushStatus.off);

@@ -12,13 +12,15 @@ class _PlatformAuth implements LocalAuthentication {
   Invocation? request;
   @override
   dynamic noSuchMethod(Invocation invocation) {
-    if (invocation.memberName == #canCheckBiometrics) return Future.value(supported);
+    if (invocation.memberName == #canCheckBiometrics)
+      return Future.value(supported);
     if (invocation.memberName == #getAvailableBiometrics) {
       return Future.value(enrolled ? [BiometricType.face] : <BiometricType>[]);
     }
     if (invocation.memberName == #authenticate) {
       request = invocation;
-      if (error != null) return Future<bool>.error(LocalAuthException(code: error!));
+      if (error != null)
+        return Future<bool>.error(LocalAuthException(code: error!));
       return Future.value(result);
     }
     if (invocation.memberName == #stopAuthentication) return Future.value(true);
@@ -35,35 +37,56 @@ void main() {
     plugin = _PlatformAuth();
     service = DeviceBiometricService(authentication: plugin);
   });
-  tearDown(() { debugDefaultTargetPlatformOverride = null; });
-  test('requires enrolled biometrics and forbids silent device passcode fallback', () async {
-    expect(await service.isAvailable(), true);
-    expect(await service.authenticate('localized reason'), BiometricResult.success);
-    expect(plugin.request!.namedArguments[#biometricOnly], true);
-    expect(plugin.request!.namedArguments[#persistAcrossBackgrounding], false);
-    plugin.enrolled = false;
-    expect(await service.isAvailable(), false);
-    plugin.enrolled = true;
-    plugin.supported = false;
-    expect(await service.isAvailable(), false);
-    await service.cancel();
+  tearDown(() {
+    debugDefaultTargetPlatformOverride = null;
   });
-  for (final code in [LocalAuthExceptionCode.userCanceled, LocalAuthExceptionCode.systemCanceled,
-      LocalAuthExceptionCode.userRequestedFallback, LocalAuthExceptionCode.timeout]) {
+  test(
+    'requires enrolled biometrics and forbids silent device passcode fallback',
+    () async {
+      expect(await service.isAvailable(), true);
+      expect(
+        await service.authenticate('localized reason'),
+        BiometricResult.success,
+      );
+      expect(plugin.request!.namedArguments[#biometricOnly], true);
+      expect(
+        plugin.request!.namedArguments[#persistAcrossBackgrounding],
+        false,
+      );
+      plugin.enrolled = false;
+      expect(await service.isAvailable(), false);
+      plugin.enrolled = true;
+      plugin.supported = false;
+      expect(await service.isAvailable(), false);
+      await service.cancel();
+    },
+  );
+  for (final code in [
+    LocalAuthExceptionCode.userCanceled,
+    LocalAuthExceptionCode.systemCanceled,
+    LocalAuthExceptionCode.userRequestedFallback,
+    LocalAuthExceptionCode.timeout,
+  ]) {
     test('$code maps to app PIN fallback', () async {
       plugin.error = code;
       expect(await service.authenticate('reason'), BiometricResult.canceled);
     });
   }
-  for (final code in [LocalAuthExceptionCode.temporaryLockout, LocalAuthExceptionCode.biometricLockout]) {
+  for (final code in [
+    LocalAuthExceptionCode.temporaryLockout,
+    LocalAuthExceptionCode.biometricLockout,
+  ]) {
     test('$code never switches to device PIN', () async {
       plugin.error = code;
       expect(await service.authenticate('reason'), BiometricResult.lockedOut);
     });
   }
   test('missing equipment, enrollment and unexpected platform errors do not grant access', () async {
-    for (final code in [LocalAuthExceptionCode.noBiometricHardware,
-      LocalAuthExceptionCode.noBiometricsEnrolled, LocalAuthExceptionCode.noCredentialsSet]) {
+    for (final code in [
+      LocalAuthExceptionCode.noBiometricHardware,
+      LocalAuthExceptionCode.noBiometricsEnrolled,
+      LocalAuthExceptionCode.noCredentialsSet,
+    ]) {
       plugin.error = code;
       expect(await service.authenticate('reason'), BiometricResult.unavailable);
     }
@@ -73,10 +96,13 @@ void main() {
     plugin.error = null;
     expect(await service.authenticate('reason'), BiometricResult.success);
   });
-  test('desktop does not use Windows Hello, which cannot enforce biometricOnly', () async {
-    debugDefaultTargetPlatformOverride = TargetPlatform.windows;
-    expect(await service.isAvailable(), false);
-    expect(await service.authenticate('reason'), BiometricResult.unavailable);
-    expect(plugin.request, isNull);
-  });
+  test(
+    'desktop does not use Windows Hello, which cannot enforce biometricOnly',
+    () async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+      expect(await service.isAvailable(), false);
+      expect(await service.authenticate('reason'), BiometricResult.unavailable);
+      expect(plugin.request, isNull);
+    },
+  );
 }

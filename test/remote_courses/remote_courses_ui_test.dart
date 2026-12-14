@@ -148,7 +148,8 @@ void main() {
     final picked = await tester.runAsync(() async {
       final first = await File.fromUri(root!.uri.resolve('first.pdf'))
           .writeAsString('first');
-      final last = await File.fromUri(root.uri.resolve('last.pdf')).writeAsString('last');
+      final last = await File.fromUri(root.uri.resolve('last.pdf'))
+          .writeAsString('last');
       return [
         XFile(first.path),
         XFile(File.fromUri(root.uri.resolve('missing.pdf')).path),
@@ -185,8 +186,13 @@ void main() {
       await tester.pump();
     }
     await tester.pumpAndSettle();
-    expect(container.read(remoteWorkControllerProvider(id)).files.map((file) => file.name),
-      ['first.pdf', 'last.pdf']);
+    expect(
+      container
+          .read(remoteWorkControllerProvider(id))
+          .files
+          .map((file) => file.name),
+      ['first.pdf', 'last.pdf'],
+    );
     expect(find.text('first.pdf'), findsOneWidget);
     expect(find.text('last.pdf'), findsOneWidget);
     expect(find.text('missing.pdf'), findsNothing);

@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import 'package:flutter_application_1/shared/widgets/app_expansion_tile.dart';
 
 import '../data/api_faq_repository.dart';
@@ -74,7 +75,9 @@ class _FaqScreenState extends ConsumerState<FaqScreen> {
       ),
     };
     return Padding(
-      padding: EdgeInsets.only(bottom: FloatingGlassDock.clearance(context, spacing: 0)),
+      padding: EdgeInsets.only(
+        bottom: FloatingGlassDock.clearance(context, spacing: 0),
+      ),
       child: AppStateView(
         compact: false,
         icon: failure.code == 'not_for_app'

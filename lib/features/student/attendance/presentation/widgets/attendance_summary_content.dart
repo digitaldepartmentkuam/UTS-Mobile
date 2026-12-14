@@ -1,7 +1,11 @@
 part of '../attendance_summary_screen.dart';
 
 class _SummaryContent extends StatelessWidget {
-  const _SummaryContent({required this.summary, required this.references, required this.termName});
+  const _SummaryContent({
+    required this.summary,
+    required this.references,
+    required this.termName,
+  });
   final String? termName;
   final MyAttendanceSummary summary;
   final AsyncValue<ScheduleReferences> references;
@@ -32,7 +36,10 @@ class _SummaryContent extends StatelessWidget {
           childrenPadding: EdgeInsets.zero,
           children: [
             if (referencesIncomplete)
-              const Padding(padding: EdgeInsets.symmetric(horizontal: 16), child: _ReferenceNotice()),
+              const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 16),
+                child: _ReferenceNotice(),
+              ),
             if (summary.subjects.isEmpty)
               AppStateView(
                 icon: Icons.inbox_outlined,
@@ -42,12 +49,13 @@ class _SummaryContent extends StatelessWidget {
               ...ListTile.divideTiles(
                 color: AppColors.outline,
                 tiles: summary.subjects.map(
-                (item) => _SubjectCard(
-                  item: item,
-                  name:
-                      names[item.subjectIdEnc] ?? l10n.attendanceUnknownSubject,
+                  (item) => _SubjectCard(
+                    item: item,
+                    name:
+                        names[item.subjectIdEnc] ??
+                        l10n.attendanceUnknownSubject,
+                  ),
                 ),
-              ),
               ),
           ],
         ),

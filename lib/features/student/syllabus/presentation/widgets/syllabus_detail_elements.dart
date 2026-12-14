@@ -52,10 +52,7 @@ class _LinkRow extends StatelessWidget {
     );
     return uri == null
         ? content
-        : InkWell(
-            onTap: () => _openLink(context, uri),
-            child: content,
-          );
+        : InkWell(onTap: () => _openLink(context, uri), child: content);
   }
 }
 

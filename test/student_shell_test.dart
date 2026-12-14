@@ -132,8 +132,11 @@ class _AuthRepo implements AuthRepository {
   @override
   Future<AuthUser?> restoreSession() => getCurrentUser();
   @override
-  Future<AuthUser> getCurrentUser() async =>
-      const AuthUser(userType: 'STUDENT', fullName: 'Test Student');
+  Future<AuthUser> getCurrentUser() async => const AuthUser(
+    userType: 'STUDENT',
+    fullName: 'Test Student',
+    username: 'student-login',
+  );
   @override
   Future<AuthUser> login(String username, String password) => getCurrentUser();
   @override
@@ -1077,6 +1080,14 @@ void main() {
     addTearDown(container.dispose);
     await tester.tap(find.byKey(const Key('student-tab-profile')));
     await tester.pumpAndSettle();
+    expect(
+      tester
+          .widget<SelectableText>(
+            find.byKey(const Key('student-profile-login')),
+          )
+          .data,
+      'student-login',
+    );
     expect(
       find.byKey(const Key('profile-language')).hitTestable(),
       findsNothing,

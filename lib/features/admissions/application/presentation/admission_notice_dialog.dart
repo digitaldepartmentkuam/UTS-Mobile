@@ -4,10 +4,16 @@ import '../../../../l10n/app_localizations.dart';
 import '../domain/admissions_draft.dart';
 
 /// Why a new programme cannot be chosen for submission.
-({String title, String message})? admissionApplyBlock(AppLocalizations l, AdmissionsDraft draft) {
+({String title, String message})? admissionApplyBlock(
+  AppLocalizations l,
+  AdmissionsDraft draft,
+) {
   if (draft.editable) return null;
   if (draft.hasSubmittedApplication) {
-    return (title: l.admissionAlreadyCreatedTitle, message: l.admissionAlreadyCreatedBody);
+    return (
+      title: l.admissionAlreadyCreatedTitle,
+      message: l.admissionAlreadyCreatedBody,
+    );
   }
   if (draft.pending != null) {
     return (title: l.admissionSendApplication, message: l.admissionPending);
@@ -27,10 +33,7 @@ Future<void> showAdmissionNoticeDialog(
       title: Text(title),
       content: Text(message),
       actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: Text(close),
-        ),
+        TextButton(onPressed: () => Navigator.pop(context), child: Text(close)),
       ],
     ),
   );

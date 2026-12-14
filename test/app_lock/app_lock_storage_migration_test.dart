@@ -33,7 +33,11 @@ class _AndroidBackend {
   }
 
   String? read(bool useEncrypted, String key) {
-    if (failRead) throw PlatformException(code: 'read_failed', message: 'SYNTHETIC_PRIVATE_DETAILS');
+    if (failRead)
+      throw PlatformException(
+        code: 'read_failed',
+        message: 'SYNTHETIC_PRIVATE_DETAILS',
+      );
     return open(useEncrypted)[key];
   }
 }
@@ -53,7 +57,8 @@ class _AndroidStorage implements FlutterSecureStorage {
     }
     if (invocation.memberName == #write) {
       backend.appWrites++;
-      backend.open(useEncrypted)[key] = invocation.namedArguments[#value] as String;
+      backend.open(useEncrypted)[key] =
+          invocation.namedArguments[#value] as String;
       return Future<void>.value();
     }
     if (invocation.memberName == #delete) {
@@ -69,7 +74,9 @@ class _RestoringAuth extends LockAuthRepository {
   _RestoringAuth(_AndroidBackend backend) {
     // Existing TokenStore uses encryptedSharedPreferences:true. Model its read
     // during restoreSession without touching auth/refresh implementation.
-    beforeRestore = () { backend.read(true, 'synthetic-session-probe'); };
+    beforeRestore = () {
+      backend.read(true, 'synthetic-session-probe');
+    };
   }
   late final void Function() beforeRestore;
   @override
@@ -84,81 +91,134 @@ void main() {
   late String seed;
   setUpAll(() async {
     final storage = MemoryLockStorage();
-    await SecureAppLockRepository(storage: storage).savePin('legacy-student-ciphertext', '1234');
+    await SecureAppLockRepository(storage: storage)
+        .savePin('legacy-student-ciphertext', '1234');
     seed = storage.value!;
   });
 
-  ProviderContainer process(_AndroidBackend backend) => ProviderContainer(overrides: [
-    authRepositoryProvider.overrideWithValue(_RestoringAuth(backend)),
-    biometricServiceProvider.overrideWithValue(FakeBiometrics()),
-    appLockRepositoryProvider.overrideWithValue(SecureAppLockRepository(
-      storage: DeviceAppLockStorage(storageFactory: (android, ios) => _AndroidStorage(backend, android)),
-    )),
-  ]);
+  ProviderContainer process(_AndroidBackend backend) => ProviderContainer(
+    overrides: [
+      authRepositoryProvider.overrideWithValue(_RestoringAuth(backend)),
+      biometricServiceProvider.overrideWithValue(FakeBiometrics()),
+      appLockRepositoryProvider.overrideWithValue(
+        SecureAppLockRepository(
+          storage: DeviceAppLockStorage(
+            storageFactory: (android, ios) => _AndroidStorage(backend, android),
+          ),
+        ),
+      ),
+    ],
+  );
 
   for (final legacyOwner in [true, false]) {
-    test('cold launch migrates Android backend with ${legacyOwner ? "Enc" : "local-session"} owner without losing PIN', () async {
-      final backend = _AndroidBackend();
-      final record = jsonDecode(seed) as Map<String, dynamic>;
-      if (!legacyOwner) record['account'] = 'local-session:synthetic-binding';
-      record['failures'] = 3;
-      final original = jsonEncode(record);
-      backend.legacy[DeviceAppLockStorage.key] = original;
-      final first = process(backend);
-      try {
-        expect(await first.read(appLockStartupProvider.future), true);
-        await first.read(appLockBindingProvider.future);
-        expect(first.read(appLockControllerProvider).stage, AppLockStage.locked);
-        expect(first.read(appLockControllerProvider).settings.failedAttempts, 3);
+    test(
+      'cold launch migrates Android backend with ${legacyOwner ? "Enc" : "local-session"} owner without losing PIN',
+      () async {
+        final backend = _AndroidBackend();
+        final record = jsonDecode(seed) as Map<String, dynamic>;
+        if (!legacyOwner) record['account'] = 'local-session:synthetic-binding';
+        record['failures'] = 3;
+        final original = jsonEncode(record);
+        backend.legacy[DeviceAppLockStorage.key] = original;
+        final first = process(backend);
+        try {
+          expect(await first.read(appLockStartupProvider.future), true);
+          await first.read(appLockBindingProvider.future);
+          expect(
+            first.read(appLockControllerProvider).stage,
+            AppLockStage.locked,
+          );
+          expect(
+            first.read(appLockControllerProvider).settings.failedAttempts,
+            3,
+          );
+          expect(backend.encrypted[DeviceAppLockStorage.key] == original, true);
+          expect(backend.appDeletes, 0);
+          expect(backend.appWrites, 0);
+        } finally {
+          first.dispose();
+        }
+        final second = process(backend);
+        addTearDown(second.dispose);
+        expect(await second.read(appLockStartupProvider.future), true);
+        await second.read(appLockBindingProvider.future);
+        expect(
+          second.read(appLockControllerProvider).stage,
+          AppLockStage.locked,
+        );
         expect(backend.encrypted[DeviceAppLockStorage.key] == original, true);
-        expect(backend.appDeletes, 0);
-        expect(backend.appWrites, 0);
-      } finally { first.dispose(); }
-      final second = process(backend);
-      addTearDown(second.dispose);
-      expect(await second.read(appLockStartupProvider.future), true);
-      await second.read(appLockBindingProvider.future);
-      expect(second.read(appLockControllerProvider).stage, AppLockStage.locked);
-      expect(backend.encrypted[DeviceAppLockStorage.key] == original, true);
-      expect(await second.read(appLockControllerProvider.notifier).checkPin('1234'), true);
-    });
+        expect(
+          await second
+              .read(appLockControllerProvider.notifier)
+              .checkPin('1234'),
+          true,
+        );
+      },
+    );
   }
 
-  test('partial verifier fails closed without deleting or rewriting the record', () async {
-    for (final missingFields in [ ['salt'], ['salt', 'hash'] ]) {
-    final backend = _AndroidBackend();
-    final partial = jsonDecode(seed) as Map<String, dynamic>;
-    for (final field in missingFields) { partial.remove(field); }
-    final raw = jsonEncode(partial);
-    backend.legacy[DeviceAppLockStorage.key] = raw;
-    final container = process(backend);
-    addTearDown(container.dispose);
-    await expectLater(container.read(appLockStartupProvider.future), throwsFormatException);
-    expect(container.read(appLockControllerProvider).stage, AppLockStage.loading);
-    expect(backend.encrypted[DeviceAppLockStorage.key] == raw, true);
-    expect(backend.appDeletes, 0);
-    expect(backend.appWrites, 0);
-    }
-  });
+  test(
+    'partial verifier fails closed without deleting or rewriting the record',
+    () async {
+      for (final missingFields in [
+        ['salt'],
+        ['salt', 'hash'],
+      ]) {
+        final backend = _AndroidBackend();
+        final partial = jsonDecode(seed) as Map<String, dynamic>;
+        for (final field in missingFields) {
+          partial.remove(field);
+        }
+        final raw = jsonEncode(partial);
+        backend.legacy[DeviceAppLockStorage.key] = raw;
+        final container = process(backend);
+        addTearDown(container.dispose);
+        await expectLater(
+          container.read(appLockStartupProvider.future),
+          throwsFormatException,
+        );
+        expect(
+          container.read(appLockControllerProvider).stage,
+          AppLockStage.loading,
+        );
+        expect(backend.encrypted[DeviceAppLockStorage.key] == raw, true);
+        expect(backend.appDeletes, 0);
+        expect(backend.appWrites, 0);
+      }
+    },
+  );
 
-  test('platform read failure retains PIN and diagnostics omit error details', () async {
-    final backend = _AndroidBackend()..failRead = true;
-    backend.legacy[DeviceAppLockStorage.key] = seed;
-    final logs = <String>[];
-    final previousPrint = debugPrint;
-    debugPrint = (String? message, {int? wrapWidth}) { if (message != null) logs.add(message); };
-    addTearDown(() { debugPrint = previousPrint; });
-    final container = process(backend);
-    addTearDown(container.dispose);
-    await expectLater(container.read(appLockStartupProvider.future), throwsA(isA<PlatformException>()));
-    expect(logs, ['[app_lock] phase=startup-read error=PlatformException']);
-    expect(backend.legacy[DeviceAppLockStorage.key] == seed, true);
-    expect(backend.appDeletes, 0);
-    expect(backend.appWrites, 0);
-    backend.failRead = false;
-    container.invalidate(appLockStartupProvider);
-    expect(await container.read(appLockStartupProvider.future), true);
-    await container.read(appLockBindingProvider.future);
-    expect(container.read(appLockControllerProvider).stage, AppLockStage.locked);
-  });
+  test(
+    'platform read failure retains PIN and diagnostics omit error details',
+    () async {
+      final backend = _AndroidBackend()..failRead = true;
+      backend.legacy[DeviceAppLockStorage.key] = seed;
+      final logs = <String>[];
+      final previousPrint = debugPrint;
+      debugPrint = (String? message, {int? wrapWidth}) {
+        if (message != null) logs.add(message);
+      };
+      addTearDown(() {
+        debugPrint = previousPrint;
+      });
+      final container = process(backend);
+      addTearDown(container.dispose);
+      await expectLater(
+        container.read(appLockStartupProvider.future),
+        throwsA(isA<PlatformException>()),
+      );
+      expect(logs, ['[app_lock] phase=startup-read error=PlatformException']);
+      expect(backend.legacy[DeviceAppLockStorage.key] == seed, true);
+      expect(backend.appDeletes, 0);
+      expect(backend.appWrites, 0);
+      backend.failRead = false;
+      container.invalidate(appLockStartupProvider);
+      expect(await container.read(appLockStartupProvider.future), true);
+      await container.read(appLockBindingProvider.future);
+      expect(
+        container.read(appLockControllerProvider).stage,
+        AppLockStage.locked,
+      );
+    },
+  );
 }

@@ -14,5 +14,7 @@ Widget localizedTestApp({
     supportedLocales: AppLocalizations.supportedLocales,
     home: home,
   );
-  return container == null ? app : UncontrolledProviderScope(container: container, child: app);
+  return container == null
+      ? app
+      : UncontrolledProviderScope(container: container, child: app);
 }

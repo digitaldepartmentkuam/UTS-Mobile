@@ -50,7 +50,8 @@ class _UnauthenticatedAuth extends AuthController {
 
 class _HomeCarousel implements PublicContentRepository {
   @override
-  Future<List<PublicContentItem>> carousel({required String language}) async => const [];
+  Future<List<PublicContentItem>> carousel({required String language}) async =>
+      const [];
 }
 
 class _RussianLocaleNotifier extends LocaleNotifier {
@@ -58,16 +59,17 @@ class _RussianLocaleNotifier extends LocaleNotifier {
   Locale? build() => const Locale('ru');
 }
 
-ServerApplication _stored(String status) => ServerApplication('secret', <String, dynamic>{
-  'application': <String, dynamic>{
-    'number': 'APP-1',
-    'programmeName': 'Педагогика',
-    'status': status,
-    'submittedAt': '2026-12-08T10:00:00Z',
-  },
-  'card': ApplicantPersonalCard().toJson(),
-  'contractReviewed': true,
-});
+ServerApplication _stored(String status) =>
+    ServerApplication('secret', <String, dynamic>{
+      'application': <String, dynamic>{
+        'number': 'APP-1',
+        'programmeName': 'Педагогика',
+        'status': status,
+        'submittedAt': '2026-12-08T10:00:00Z',
+      },
+      'card': ApplicantPersonalCard().toJson(),
+      'contractReviewed': true,
+    });
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -84,7 +86,11 @@ void main() {
     test('only a non-rejected history blocks a new application', () {
       expect(AdmissionsDraft().hasSubmittedApplication, isFalse);
       for (final status in ['submitted', 'accepted', 'awaiting_contact']) {
-        expect(AdmissionsDraft(history: [_stored(status)]).hasSubmittedApplication, isTrue, reason: status);
+        expect(
+          AdmissionsDraft(history: [_stored(status)]).hasSubmittedApplication,
+          isTrue,
+          reason: status,
+        );
       }
       final rejected = AdmissionsDraft(history: [_stored('rejected')]);
       expect(rejected.hasSubmittedApplication, isFalse);
@@ -96,35 +102,70 @@ void main() {
       expect(admissionVisualTone('rejected'), AdmissionVisualTone.rejected);
       expect(admissionVisualTone('submitted'), AdmissionVisualTone.waiting);
       expect(admissionVisualTone('accepted'), AdmissionVisualTone.success);
-      expect(admissionVisualTone('awaiting_contact'), AdmissionVisualTone.success);
+      expect(
+        admissionVisualTone('awaiting_contact'),
+        AdmissionVisualTone.success,
+      );
       expect(admissionStatusIcon('rejected'), Icons.close_rounded);
       expect(admissionStatusIcon('submitted'), Icons.schedule_outlined);
-      expect(admissionStatusIcon('accepted'), Icons.check_circle_outline_rounded);
-      expect(admissionStatusAccent(AdmissionVisualTone.rejected), AppColors.error);
-      expect(admissionStatusContainer(AdmissionVisualTone.waiting), AppColors.warningContainer);
-      expect(admissionStatusContainer(AdmissionVisualTone.success), AppColors.successContainer);
+      expect(
+        admissionStatusIcon('accepted'),
+        Icons.check_circle_outline_rounded,
+      );
+      expect(
+        admissionStatusAccent(AdmissionVisualTone.rejected),
+        AppColors.error,
+      );
+      expect(
+        admissionStatusContainer(AdmissionVisualTone.waiting),
+        AppColors.warningContainer,
+      );
+      expect(
+        admissionStatusContainer(AdmissionVisualTone.success),
+        AppColors.successContainer,
+      );
     });
 
     test('a locked draft explains the real reason', () async {
       final l = await AppLocalizations.delegate.load(const Locale('ru'));
       expect(admissionApplyBlock(l, AdmissionsDraft()), isNull);
-      expect(admissionApplyBlock(l, AdmissionsDraft(history: [_stored('rejected')], reapplying: true)), isNull);
+      expect(
+        admissionApplyBlock(
+          l,
+          AdmissionsDraft(history: [_stored('rejected')], reapplying: true),
+        ),
+        isNull,
+      );
 
-      final submitted = admissionApplyBlock(l, AdmissionsDraft(history: [_stored('submitted')]))!;
+      final submitted = admissionApplyBlock(
+        l,
+        AdmissionsDraft(history: [_stored('submitted')]),
+      )!;
       expect(submitted.title, l.admissionAlreadyCreatedTitle);
       expect(submitted.message, l.admissionAlreadyCreatedBody);
 
-      final pending = admissionApplyBlock(l, AdmissionsDraft(pending: const {'requestId': 'same'}))!;
+      final pending = admissionApplyBlock(
+        l,
+        AdmissionsDraft(pending: const {'requestId': 'same'}),
+      )!;
       expect(pending.message, l.admissionPending);
 
-      final rejected = admissionApplyBlock(l, AdmissionsDraft(history: [_stored('rejected')]))!;
+      final rejected = admissionApplyBlock(
+        l,
+        AdmissionsDraft(history: [_stored('rejected')]),
+      )!;
       expect(rejected.title, l.admissionRejected);
       expect(rejected.message, l.admissionRejectedBody);
     });
   });
 
   for (final (orientation, size, padding, keyboardHeight) in [
-    ('portrait', const Size(390, 680), const FakeViewPadding(bottom: 34), 220.0),
+    (
+      'portrait',
+      const Size(390, 680),
+      const FakeViewPadding(bottom: 34),
+      220.0,
+    ),
     (
       'landscape',
       const Size(680, 390),
@@ -132,185 +173,217 @@ void main() {
       110.0,
     ),
   ]) {
-    testWidgets('admissions home clears the dock with keyboard ($orientation)', (
-      tester,
-    ) async {
-      tester.view.devicePixelRatio = 1;
-      tester.view.physicalSize = size;
-      tester.view.padding = padding;
-      tester.view.viewPadding = padding;
-      addTearDown(tester.view.resetDevicePixelRatio);
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetPadding);
-      addTearDown(tester.view.resetViewPadding);
-      addTearDown(tester.view.resetViewInsets);
+    testWidgets(
+      'admissions home clears the dock with keyboard ($orientation)',
+      (tester) async {
+        tester.view.devicePixelRatio = 1;
+        tester.view.physicalSize = size;
+        tester.view.padding = padding;
+        tester.view.viewPadding = padding;
+        addTearDown(tester.view.resetDevicePixelRatio);
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetPadding);
+        addTearDown(tester.view.resetViewPadding);
+        addTearDown(tester.view.resetViewInsets);
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              authStateProvider.overrideWith(_UnauthenticatedAuth.new),
+            ],
+            child: const MaterialApp(
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: AdmissionsHomeScreen(),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        final list = find.byKey(const PageStorageKey('admissions-home-scroll'));
+        final scrollable = find.descendant(
+          of: list,
+          matching: find.byType(Scrollable),
+        );
+        final position = tester.state<ScrollableState>(scrollable).position;
+        final dock = find.byKey(const Key('admissions-navigation-bar'));
+        final last = find.text(
+          AppLocalizations.of(tester.element(list))!.admissionInfo,
+        );
+
+        Future<void> expectClearance() async {
+          position.jumpTo(position.maxScrollExtent);
+          await tester.pumpAndSettle();
+          expect(
+            tester.getTopLeft(dock).dy - tester.getBottomLeft(last).dy,
+            closeTo(16, 1),
+          );
+          expect(last.hitTestable(), findsOneWidget);
+        }
+
+        await expectClearance();
+        tester.view.padding = FakeViewPadding(
+          left: padding.left,
+          top: padding.top,
+          right: padding.right,
+        );
+        tester.view.viewInsets = FakeViewPadding(bottom: keyboardHeight);
+        await tester.pumpAndSettle();
+        expect(
+          tester.getBottomLeft(dock).dy,
+          closeTo(size.height - keyboardHeight - 10, 1),
+        );
+        await expectClearance();
+      },
+    );
+  }
+
+  testWidgets(
+    'end to end: login, every applicant section, and an empty application',
+    (tester) async {
       await tester.pumpWidget(
         ProviderScope(
-          overrides: [authStateProvider.overrideWith(_UnauthenticatedAuth.new)],
-          child: const MaterialApp(
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
-            home: AdmissionsHomeScreen(),
-          ),
+          overrides: [
+            localeProvider.overrideWith(_RussianLocaleNotifier.new),
+            faqProvider.overrideWith((ref) async => []),
+            admissionsDraftRepositoryProvider.overrideWithValue(
+              MemoryAdmissionsDraftRepository(),
+            ),
+            admissionsDraftProgramsProvider(1)
+                .overrideWith((ref) async => draftCatalogPage()),
+            programsProvider(1).overrideWith((ref) async => draftCatalogPage()),
+            publicDocumentsProvider('bachelor').overrideWith((ref) async => []),
+            admissionYearsProvider.overrideWith((ref) async => []),
+            publicCalendarProvider(null).overrideWith((ref) async => []),
+            campusContactsProvider.overrideWith(
+              (ref) async => const CampusContacts(
+                callCenter: null,
+                phones: ['+7 700 000 00 00'],
+                places: [],
+              ),
+            ),
+            authStateProvider.overrideWith(_UnauthenticatedAuth.new),
+            applicantAccountProvider.overrideWith(_NoApplicantAccount.new),
+            publicContentRepositoryProvider.overrideWithValue(_HomeCarousel()),
+            appLockRepositoryProvider.overrideWithValue(FakeLockRepository()),
+          ],
+          child: const UtsApp(),
         ),
       );
       await tester.pumpAndSettle();
-      final list = find.byKey(const PageStorageKey('admissions-home-scroll'));
-      final scrollable = find.descendant(
-        of: list,
-        matching: find.byType(Scrollable),
-      );
-      final position = tester.state<ScrollableState>(scrollable).position;
-      final dock = find.byKey(const Key('admissions-navigation-bar'));
-      final last = find.text(
-        AppLocalizations.of(tester.element(list))!.admissionInfo,
-      );
+      expect(find.byType(LoginScreen), findsOneWidget);
 
-      Future<void> expectClearance() async {
-        position.jumpTo(position.maxScrollExtent);
-        await tester.pumpAndSettle();
-        expect(
-          tester.getTopLeft(dock).dy - tester.getBottomLeft(last).dy,
-          closeTo(16, 1),
-        );
-        expect(last.hitTestable(), findsOneWidget);
-      }
-
-      await expectClearance();
-      tester.view.padding = FakeViewPadding(
-        left: padding.left,
-        top: padding.top,
-        right: padding.right,
-      );
-      tester.view.viewInsets = FakeViewPadding(bottom: keyboardHeight);
+      await tester.tap(find.byKey(const Key('auth-applicant-button')));
       await tester.pumpAndSettle();
-      expect(
-        tester.getBottomLeft(dock).dy,
-        closeTo(size.height - keyboardHeight - 10, 1),
-      );
-      await expectClearance();
-    });
-  }
-
-  testWidgets('end to end: login, every applicant section, and an empty application', (tester) async {
-    await tester.pumpWidget(ProviderScope(
-      overrides: [
-        localeProvider.overrideWith(_RussianLocaleNotifier.new),
-        faqProvider.overrideWith((ref) async => []),
-        admissionsDraftRepositoryProvider.overrideWithValue(MemoryAdmissionsDraftRepository()),
-        admissionsDraftProgramsProvider(1).overrideWith((ref) async => draftCatalogPage()),
-        programsProvider(1).overrideWith((ref) async => draftCatalogPage()),
-        publicDocumentsProvider('bachelor').overrideWith((ref) async => []),
-        admissionYearsProvider.overrideWith((ref) async => []),
-        publicCalendarProvider(null).overrideWith((ref) async => []),
-        campusContactsProvider.overrideWith((ref) async => const CampusContacts(
-          callCenter: null, phones: ['+7 700 000 00 00'], places: [],
-        )),
-        authStateProvider.overrideWith(_UnauthenticatedAuth.new),
-        applicantAccountProvider.overrideWith(_NoApplicantAccount.new),
-        publicContentRepositoryProvider.overrideWithValue(_HomeCarousel()),
-        appLockRepositoryProvider.overrideWithValue(FakeLockRepository()),
-      ],
-      child: const UtsApp(),
-    ));
-    await tester.pumpAndSettle();
-    expect(find.byType(LoginScreen), findsOneWidget);
-
-    await tester.tap(find.byKey(const Key('auth-applicant-button')));
-    await tester.pumpAndSettle();
-    expect(find.byKey(const Key('admissions-navigation-bar')).hitTestable(), findsOneWidget);
-
-    await tester.tap(find.byKey(const Key('admissions-tab-applications')));
-    await tester.pumpAndSettle();
-    expect(find.text('Ознакомьтесь с договором'), findsOneWidget);
-    expect(find.text('Осталось 16 полей'), findsOneWidget);
-    expect(find.text('Осталось 3'), findsOneWidget);
-    for (final key in const [
-      'admission-contract-card',
-      'admission-program-card',
-      'admission-personal-card',
-      'admission-send-card',
-    ]) {
-      expect(tester.getSize(find.byKey(Key(key))).height, kApplicantCardHeight);
-    }
-    final contract = find.byKey(const Key('admission-contract-card'));
-    final surface = tester.widget<StudentGlassCard>(
-      find.descendant(of: contract, matching: find.byType(StudentGlassCard)),
-    );
-    expect(surface.color, isNull);
-    expect(surface.borderColor, isNull);
-    expect(find.descendant(of: contract, matching: find.byIcon(Icons.check_circle_outline_rounded)), findsNothing);
-    expect(
-      tester.widget<Icon>(find.descendant(
-        of: find.byKey(const Key('admission-send-card')),
-        matching: find.byIcon(Icons.chevron_right_rounded),
-      )).color,
-      AppColors.primary,
-    );
-
-    await tester.tap(find.byKey(const Key('admissions-tab-home')));
-    await tester.pumpAndSettle();
-    final homeCards = find.descendant(
-      of: find.byKey(const PageStorageKey<String>('admissions-home-scroll')),
-      matching: find.byType(StudentGlassCard),
-    );
-    expect(homeCards, findsNWidgets(7));
-    for (var i = 0; i < 7; i++) {
-      expect(tester.getSize(homeCards.at(i)).height, kApplicantCardHeight);
-    }
-
-    Future<void> open(String title, Type screen) async {
-      await tester.scrollUntilVisible(
-        find.text(title),
-        200,
-        scrollable: find.byType(Scrollable).first,
-      );
-      await tester.tap(find.text(title).hitTestable());
-      await tester.pumpAndSettle();
-      expect(find.byType(screen), findsOneWidget);
       expect(
         find.byKey(const Key('admissions-navigation-bar')).hitTestable(),
         findsOneWidget,
       );
+
+      await tester.tap(find.byKey(const Key('admissions-tab-applications')));
+      await tester.pumpAndSettle();
+      expect(find.text('Ознакомьтесь с договором'), findsOneWidget);
+      expect(find.text('Осталось 16 полей'), findsOneWidget);
+      expect(find.text('Осталось 3'), findsOneWidget);
+      for (final key in const [
+        'admission-contract-card',
+        'admission-program-card',
+        'admission-personal-card',
+        'admission-send-card',
+      ]) {
+        expect(
+          tester.getSize(find.byKey(Key(key))).height,
+          kApplicantCardHeight,
+        );
+      }
+      final contract = find.byKey(const Key('admission-contract-card'));
+      final surface = tester.widget<StudentGlassCard>(
+        find.descendant(of: contract, matching: find.byType(StudentGlassCard)),
+      );
+      expect(surface.color, isNull);
+      expect(surface.borderColor, isNull);
+      expect(
+        find.descendant(
+          of: contract,
+          matching: find.byIcon(Icons.check_circle_outline_rounded),
+        ),
+        findsNothing,
+      );
+      expect(
+        tester
+            .widget<Icon>(
+              find.descendant(
+                of: find.byKey(const Key('admission-send-card')),
+                matching: find.byIcon(Icons.chevron_right_rounded),
+              ),
+            )
+            .color,
+        AppColors.primary,
+      );
+
+      await tester.tap(find.byKey(const Key('admissions-tab-home')));
+      await tester.pumpAndSettle();
+      final homeCards = find.descendant(
+        of: find.byKey(const PageStorageKey<String>('admissions-home-scroll')),
+        matching: find.byType(StudentGlassCard),
+      );
+      expect(homeCards, findsNWidgets(7));
+      for (var i = 0; i < 7; i++) {
+        expect(tester.getSize(homeCards.at(i)).height, kApplicantCardHeight);
+      }
+
+      Future<void> open(String title, Type screen) async {
+        await tester.scrollUntilVisible(
+          find.text(title),
+          200,
+          scrollable: find.byType(Scrollable).first,
+        );
+        await tester.tap(find.text(title).hitTestable());
+        await tester.pumpAndSettle();
+        expect(find.byType(screen), findsOneWidget);
+        expect(
+          find.byKey(const Key('admissions-navigation-bar')).hitTestable(),
+          findsOneWidget,
+        );
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+        expect(find.byType(screen), findsNothing);
+      }
+
+      await open('Образовательные программы', ProgramsScreen);
+      await open('Календарь поступления', AdmissionCalendarScreen);
+      await open('Необходимые документы', DocumentsScreen);
+
+      await tester.scrollUntilVisible(
+        find.text('Общежитие'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.tap(find.text('Общежитие').hitTestable());
+      await tester.pump();
+      expect(find.textContaining('Раздел пока в разработке'), findsOneWidget);
+      ScaffoldMessenger.of(tester.element(find.byType(AdmissionsHomeScreen)))
+          .hideCurrentSnackBar();
+      await tester.pumpAndSettle();
+
+      await open('Контакты', ContactsScreen);
+      await open('Частые вопросы', FaqScreen);
+      // An applicant who is not signed in gets the questions and the contacts; the chat needs an account.
+      await open('Служба поддержки', SupportHubScreen);
+      await tester.scrollUntilVisible(
+        find.text('Служба поддержки'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.tap(find.text('Служба поддержки').hitTestable());
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('support-hub-faq')), findsOneWidget);
+      expect(find.byKey(const Key('support-hub-contacts')), findsOneWidget);
+      expect(find.byKey(const Key('support-hub-chat')), findsNothing);
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
-      expect(find.byType(screen), findsNothing);
-    }
 
-    await open('Образовательные программы', ProgramsScreen);
-    await open('Календарь поступления', AdmissionCalendarScreen);
-    await open('Необходимые документы', DocumentsScreen);
-
-    await tester.scrollUntilVisible(
-      find.text('Общежитие'),
-      200,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await tester.tap(find.text('Общежитие').hitTestable());
-    await tester.pump();
-    expect(find.textContaining('Раздел пока в разработке'), findsOneWidget);
-    ScaffoldMessenger.of(tester.element(find.byType(AdmissionsHomeScreen))).hideCurrentSnackBar();
-    await tester.pumpAndSettle();
-
-    await open('Контакты', ContactsScreen);
-    await open('Частые вопросы', FaqScreen);
-    // An applicant who is not signed in gets the questions and the contacts; the chat needs an account.
-    await open('Служба поддержки', SupportHubScreen);
-    await tester.scrollUntilVisible(
-      find.text('Служба поддержки'),
-      200,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await tester.tap(find.text('Служба поддержки').hitTestable());
-    await tester.pumpAndSettle();
-    expect(find.byKey(const Key('support-hub-faq')), findsOneWidget);
-    expect(find.byKey(const Key('support-hub-contacts')), findsOneWidget);
-    expect(find.byKey(const Key('support-hub-chat')), findsNothing);
-    await tester.binding.handlePopRoute();
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.byKey(const Key('universal-header-back')));
-    await tester.pumpAndSettle();
-    expect(find.byType(LoginScreen), findsOneWidget);
-  });
+      await tester.tap(find.byKey(const Key('universal-header-back')));
+      await tester.pumpAndSettle();
+      expect(find.byType(LoginScreen), findsOneWidget);
+    },
+  );
 }

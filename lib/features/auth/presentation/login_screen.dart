@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'auth_error_localization.dart';
+import '../../admissions/account/presentation/activation_screen.dart';
 import '../../../shared/widgets/global_settings_button.dart';
 import '../../../shared/widgets/quick_settings_sheet.dart';
 
@@ -18,9 +19,11 @@ class LoginScreen extends ConsumerStatefulWidget {
     super.key,
     this.restoreSession = true,
     this.onOpenApplicant,
+    this.initialUsername,
   });
   final bool restoreSession;
   final VoidCallback? onOpenApplicant;
+  final String? initialUsername;
 
   @override
   ConsumerState<LoginScreen> createState() => _LoginScreenState();
@@ -36,6 +39,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   @override
   void initState() {
     super.initState();
+    _usernameController.text = widget.initialUsername ?? '';
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted &&
           widget.restoreSession &&
@@ -72,7 +76,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
     _passwordController.clear();
 
-    if (user == null) return;
+    if (user == null) {
+      if (ref.read(authStateProvider).message ==
+          AuthMessage.activationRequired) {
+        await Navigator.of(context).push(
+          MaterialPageRoute<void>(builder: (_) => const ActivationScreen()),
+        );
+      }
+      return;
+    }
 
     _openStudentHome();
   }
@@ -127,6 +139,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       AuthMessage.sessionExpired => l10n.profileSessionEnded,
       AuthMessage.notStudent => l10n.studentUiLoginStudentOnly,
       AuthMessage.passwordChangeRequired => l10n.authPasswordChangeRequired,
+      AuthMessage.activationRequired => lifecycleText(
+        context,
+        'Требуется активация аккаунта',
+        'Аккаунтты белсендіру қажет',
+        'Account activation required',
+      ),
       AuthMessage.clientInvalid => l10n.authClientInvalid,
       AuthMessage.mobileSignInUnavailable => l10n.authMobileSignInUnavailable,
       AuthMessage.recoveryRequired => l10n.authRecoveryRequired,

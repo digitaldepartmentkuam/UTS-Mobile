@@ -92,8 +92,7 @@ class _PlanEntryTile extends StatelessWidget {
     final yearAndSemester = [
       if (entry.courseYear case final year?)
         l10n.studentUiYearNumber(localizedNumericText(context, year)),
-      if (entry.semester?.trim() case final semester?
-          when semester.isNotEmpty)
+      if (entry.semester?.trim() case final semester? when semester.isNotEmpty)
         studentTermName(context, semester),
     ].join(' · ');
     final control = entry.controlFormLabel;

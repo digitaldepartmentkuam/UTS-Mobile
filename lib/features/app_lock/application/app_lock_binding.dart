@@ -6,17 +6,23 @@ import 'app_lock_controller.dart';
 
 /// One inspection per process/container. Disabled protection preserves Welcome.
 final appLockStartupProvider = FutureProvider<bool>((ref) async {
-  final protected = await ref.read(appLockControllerProvider.notifier).inspectStartup();
+  final protected = await ref
+      .read(appLockControllerProvider.notifier)
+      .inspectStartup();
   if (!ref.mounted) return false;
   if (protected) await ref.read(authStateProvider.notifier).checkSession();
   return protected;
 }, retry: (_, _) => null);
 
-final appLockLoginRequestedProvider = NotifierProvider<AppLockLoginRequest, bool>(AppLockLoginRequest.new);
+final appLockLoginRequestedProvider =
+    NotifierProvider<AppLockLoginRequest, bool>(AppLockLoginRequest.new);
+
 class AppLockLoginRequest extends Notifier<bool> {
   @override
   bool build() => false;
-  void request() { state = true; }
+  void request() {
+    state = true;
+  }
 }
 
 /// Bind to the confirmed server session lifecycle, not to request ciphertext.
@@ -30,9 +36,9 @@ final appLockBindingProvider = FutureProvider<void>((ref) async {
   final account = await controller.bindSession(passwordLogin: passwordLogin);
   if (!ref.mounted ||
       !ref.read(sessionCoordinatorProvider).isCurrent(generation) ||
-      ref.read(authStateProvider).status != AuthStatus.authenticated) { return; }
+      ref.read(authStateProvider).status != AuthStatus.authenticated) {
+    return;
+  }
   if (account == null) return;
-  await controller.attach(
-    account, generation, passwordLogin: passwordLogin,
-  );
+  await controller.attach(account, generation, passwordLogin: passwordLogin);
 }, retry: (_, _) => null);

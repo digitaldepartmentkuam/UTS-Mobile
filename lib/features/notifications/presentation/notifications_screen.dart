@@ -1,5 +1,7 @@
 import 'dart:math' as math;
 
+import '../../auth/application/auth_controller.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_application_1/shared/widgets/floating_glass_dock.dart';
 import 'package:flutter_application_1/shared/widgets/app_state_view.dart';
@@ -111,22 +113,23 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
             onPressed: state.unread > 0 ? controller.markAllRead : null,
             icon: const Icon(Icons.done_all),
           ),
-          IconButton(
-            key: const Key('notifications-settings'),
-            constraints: const BoxConstraints.tightFor(
-              width: _actionWidth,
-              height: _actionWidth,
-            ),
-            visualDensity: VisualDensity.standard,
-            color: accent,
-            tooltip: l10n.notificationsSettings,
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => const NotificationSettingsScreen(),
+          if (ref.watch(authStateProvider).user?.isApplicant != true)
+            IconButton(
+              key: const Key('notifications-settings'),
+              constraints: const BoxConstraints.tightFor(
+                width: _actionWidth,
+                height: _actionWidth,
               ),
+              visualDensity: VisualDensity.standard,
+              color: accent,
+              tooltip: l10n.notificationsSettings,
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const NotificationSettingsScreen(),
+                ),
+              ),
+              icon: const Icon(Icons.tune),
             ),
-            icon: const Icon(Icons.tune),
-          ),
         ],
       ),
       body: SafeArea(
@@ -212,7 +215,9 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                   key: ValueKey(item.idEnc),
                   item: item,
                   onTap: () => _open(item),
-                  onConfirm: item.awaitsConfirmation
+                  onConfirm:
+                      item.awaitsConfirmation &&
+                          ref.read(authStateProvider).user?.isApplicant != true
                       ? () => _confirm(item)
                       : null,
                 );

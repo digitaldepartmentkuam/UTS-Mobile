@@ -22,21 +22,30 @@ class AppLockGate extends ConsumerWidget {
     final startup = ref.watch(appLockStartupProvider);
     if (startup.isLoading || startup.hasError) return _barrierNavigator();
     if (auth.status != AuthStatus.authenticated) {
-      return KeyedSubtree(key: const ValueKey('public-navigation'), child: child);
+      return KeyedSubtree(
+        key: const ValueKey('public-navigation'),
+        child: child,
+      );
     }
     final binding = ref.watch(appLockBindingProvider);
     final state = ref.watch(appLockControllerProvider);
-    if (!binding.hasError && !binding.isLoading && state.stage == AppLockStage.unlocked) {
-      return KeyedSubtree(key: const ValueKey('student-navigation'), child: child);
+    if (!binding.hasError &&
+        !binding.isLoading &&
+        state.stage == AppLockStage.unlocked) {
+      return KeyedSubtree(
+        key: const ValueKey('student-navigation'),
+        child: child,
+      );
     }
     // A separate, disposable navigator supports confirmation dialogs without
     // mounting the application's root navigator behind the lock.
     return _barrierNavigator();
   }
 
-  Widget _barrierNavigator() => Navigator(onGenerateRoute: (_) => MaterialPageRoute<void>(
-      builder: (_) => const _LockBarrierContent(),
-    ));
+  Widget _barrierNavigator() => Navigator(
+    onGenerateRoute: (_) =>
+        MaterialPageRoute<void>(builder: (_) => const _LockBarrierContent()),
+  );
 }
 
 class _LockBarrierContent extends ConsumerWidget {
@@ -46,24 +55,43 @@ class _LockBarrierContent extends ConsumerWidget {
     final binding = ref.watch(appLockBindingProvider);
     final state = ref.watch(appLockControllerProvider);
     final startup = ref.watch(appLockStartupProvider);
-        if (startup.hasError || binding.hasError || state.stage == AppLockStage.failure) {
-          return PinLayout(title: context.l10n.lockTitle, children: [
-            Text(context.l10n.lockStorageError, textAlign: TextAlign.center),
-            const SizedBox(height: 16),
-            FilledButton(onPressed: () {
-              if (startup.hasError) { ref.invalidate(appLockStartupProvider); }
-              else if (binding.hasError) { ref.invalidate(appLockBindingProvider); }
-              else { ref.read(appLockControllerProvider.notifier).retry(); }
-            }, child: Text(context.l10n.lockRetry)),
-            TextButton(onPressed: () => confirmForgotPin(context, ref),
-              child: Text(context.l10n.lockSignOut)),
-          ]);
-        }
-        if (startup.isLoading || binding.isLoading || state.stage == AppLockStage.loading) {
-          return PinLayout(title: context.l10n.lockTitle,
-            children: const [CircularProgressIndicator()]);
-        }
-        if (state.stage == AppLockStage.setup) return const PinSetupScreen(onboarding: true);
-        return const AppLockScreen();
+    if (startup.hasError ||
+        binding.hasError ||
+        state.stage == AppLockStage.failure) {
+      return PinLayout(
+        title: context.l10n.lockTitle,
+        children: [
+          Text(context.l10n.lockStorageError, textAlign: TextAlign.center),
+          const SizedBox(height: 16),
+          FilledButton(
+            onPressed: () {
+              if (startup.hasError) {
+                ref.invalidate(appLockStartupProvider);
+              } else if (binding.hasError) {
+                ref.invalidate(appLockBindingProvider);
+              } else {
+                ref.read(appLockControllerProvider.notifier).retry();
+              }
+            },
+            child: Text(context.l10n.lockRetry),
+          ),
+          TextButton(
+            onPressed: () => confirmForgotPin(context, ref),
+            child: Text(context.l10n.lockSignOut),
+          ),
+        ],
+      );
+    }
+    if (startup.isLoading ||
+        binding.isLoading ||
+        state.stage == AppLockStage.loading) {
+      return PinLayout(
+        title: context.l10n.lockTitle,
+        children: const [CircularProgressIndicator()],
+      );
+    }
+    if (state.stage == AppLockStage.setup)
+      return const PinSetupScreen(onboarding: true);
+    return const AppLockScreen();
   }
 }

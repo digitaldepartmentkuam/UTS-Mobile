@@ -7,7 +7,15 @@ import '../domain/app_lock_settings.dart';
 import 'app_lock_providers.dart';
 
 enum AppLockStage { loading, setup, locked, unlocked, failure }
-enum AppLockIssue { wrongPin, storage, biometricCanceled, biometricUnavailable, biometricLocked, biometricError }
+
+enum AppLockIssue {
+  wrongPin,
+  storage,
+  biometricCanceled,
+  biometricUnavailable,
+  biometricLocked,
+  biometricError,
+}
 
 class AppLockState {
   const AppLockState({
@@ -24,9 +32,8 @@ class AppLockState {
   final AppLockIssue? issue;
 }
 
-final appLockControllerProvider = NotifierProvider<AppLockController, AppLockState>(
-  AppLockController.new,
-);
+final appLockControllerProvider =
+    NotifierProvider<AppLockController, AppLockState>(AppLockController.new);
 
 /// Process/container-scoped unlock. There is deliberately no lifecycle resume
 /// listener. An operation epoch prevents late PIN/biometric results after logout.
@@ -44,7 +51,10 @@ class AppLockController extends Notifier<AppLockState> {
   @override
   AppLockState build() {
     final biometrics = ref.read(biometricServiceProvider);
-    ref.onDispose(() { _epoch++; unawaited(biometrics.cancel()); });
+    ref.onDispose(() {
+      _epoch++;
+      unawaited(biometrics.cancel());
+    });
     return const AppLockState();
   }
 
@@ -58,15 +68,21 @@ class AppLockController extends Notifier<AppLockState> {
   }
 
   Future<T> _diagnosed<T>(String phase, Future<T> Function() operation) async {
-    try { return await operation(); }
-    catch (error) { _diagnose(phase, error); rethrow; }
+    try {
+      return await operation();
+    } catch (error) {
+      _diagnose(phase, error);
+      rethrow;
+    }
   }
 
   Future<bool> inspectStartup() async {
     // A read failure must still allow secure cleanup through server logout.
     _pendingClearAccount = '*';
-    final protected = await _diagnosed('startup-read',
-      () => ref.read(appLockRepositoryProvider).hasProtection());
+    final protected = await _diagnosed(
+      'startup-read',
+      () => ref.read(appLockRepositoryProvider).hasProtection(),
+    );
     if (protected) _protectionExpected = true;
     if (!protected) _pendingClearAccount = null;
     return protected;
@@ -77,15 +93,27 @@ class AppLockController extends Notifier<AppLockState> {
     // Logout must also clear a binding whose storage operation is in flight,
     // before attach() has learned the owner. Repository serialization orders it.
     _pendingClearAccount ??= '*';
-    final account = await _diagnosed('session-binding', () => ref.read(appLockRepositoryProvider)
-        .bindSession(passwordLogin: passwordLogin, protectionExpected: _protectionExpected));
+    final account = await _diagnosed(
+      'session-binding',
+      () => ref
+          .read(appLockRepositoryProvider)
+          .bindSession(
+            passwordLogin: passwordLogin,
+            protectionExpected: _protectionExpected,
+          ),
+    );
     if (!_current(epoch)) return null;
     if (passwordLogin) _protectionExpected = false;
     return account;
   }
 
-  void _publish({AppLockStage? stage, AppLockSettings? settings,
-      bool busy = false, bool? biometricAvailable, AppLockIssue? issue}) {
+  void _publish({
+    AppLockStage? stage,
+    AppLockSettings? settings,
+    bool busy = false,
+    bool? biometricAvailable,
+    AppLockIssue? issue,
+  }) {
     state = AppLockState(
       stage: stage ?? state.stage,
       settings: settings ?? state.settings,
@@ -95,7 +123,11 @@ class AppLockController extends Notifier<AppLockState> {
     );
   }
 
-  Future<void> attach(String account, int session, {required bool passwordLogin}) async {
+  Future<void> attach(
+    String account,
+    int session, {
+    required bool passwordLogin,
+  }) async {
     if (_account == account && _session == session) return;
     final epoch = ++_epoch;
     _account = account;
@@ -122,7 +154,9 @@ class AppLockController extends Notifier<AppLockState> {
         _pendingClearAccount = null;
         _cleanupPending = false;
       }
-      final settings = await ref.read(appLockRepositoryProvider).load(_account!);
+      final settings = await ref
+          .read(appLockRepositoryProvider)
+          .load(_account!);
       if (!_current(epoch)) return;
       if (_protectionExpected && !settings.pinEnabled) {
         throw StateError('Previously enabled protection is unavailable');
@@ -130,17 +164,26 @@ class AppLockController extends Notifier<AppLockState> {
       _protectionExpected = settings.pinEnabled;
       final available = await ref.read(biometricServiceProvider).isAvailable();
       if (!_current(epoch)) return;
-      _publish(settings: settings, biometricAvailable: available,
-        stage: settings.pinEnabled ? AppLockStage.locked :
-          _passwordLogin && !settings.setupHandled ? AppLockStage.setup : AppLockStage.unlocked);
+      _publish(
+        settings: settings,
+        biometricAvailable: available,
+        stage: settings.pinEnabled
+            ? AppLockStage.locked
+            : _passwordLogin && !settings.setupHandled
+            ? AppLockStage.setup
+            : AppLockStage.unlocked,
+      );
     } catch (error) {
       _diagnose('load', error);
-      if (_current(epoch)) _publish(stage: AppLockStage.failure, issue: AppLockIssue.storage);
+      if (_current(epoch))
+        _publish(stage: AppLockStage.failure, issue: AppLockIssue.storage);
     }
   }
 
-  Future<bool> _mutate(Future<AppLockSettings> Function(String) action,
-      {AppLockStage? stage}) async {
+  Future<bool> _mutate(
+    Future<AppLockSettings> Function(String) action, {
+    AppLockStage? stage,
+  }) async {
     if (state.busy || _account == null) return false;
     final epoch = _epoch;
     final account = _account!;
@@ -153,15 +196,18 @@ class AppLockController extends Notifier<AppLockState> {
       return true;
     } catch (error) {
       _diagnose('write', error);
-      if (_current(epoch)) _publish(stage: AppLockStage.failure, issue: AppLockIssue.storage);
+      if (_current(epoch))
+        _publish(stage: AppLockStage.failure, issue: AppLockIssue.storage);
       return false;
     }
   }
 
   Future<bool> skipSetup() {
     if (state.stage != AppLockStage.setup) return Future.value(false);
-    return _mutate(ref.read(appLockRepositoryProvider).skipSetup,
-        stage: AppLockStage.unlocked);
+    return _mutate(
+      ref.read(appLockRepositoryProvider).skipSetup,
+      stage: AppLockStage.unlocked,
+    );
   }
 
   Future<bool> savePin(String pin) {
@@ -172,20 +218,34 @@ class AppLockController extends Notifier<AppLockState> {
     }
     _changeAuthorized = false;
     // During first setup keep the gate closed until the optional biometric step.
-    return _mutate((account) => ref.read(appLockRepositoryProvider).savePin(account, pin));
+    return _mutate(
+      (account) => ref.read(appLockRepositoryProvider).savePin(account, pin),
+    );
   }
 
   void finishSetup() {
-    if (state.stage == AppLockStage.setup && state.settings.pinEnabled && !state.busy) {
+    if (state.stage == AppLockStage.setup &&
+        state.settings.pinEnabled &&
+        !state.busy) {
       _publish(stage: AppLockStage.unlocked);
     }
   }
 
-  void revokeChangeAuthorization() { _changeAuthorized = false; }
+  void revokeChangeAuthorization() {
+    _changeAuthorized = false;
+  }
 
-  Future<bool> checkPin(String pin, {bool authorizeChange = false, bool disable = false}) async {
-    if (state.busy || _account == null || !state.settings.pinEnabled ||
-        !{AppLockStage.locked, AppLockStage.unlocked}.contains(state.stage)) { return false; }
+  Future<bool> checkPin(
+    String pin, {
+    bool authorizeChange = false,
+    bool disable = false,
+  }) async {
+    if (state.busy ||
+        _account == null ||
+        !state.settings.pinEnabled ||
+        !{AppLockStage.locked, AppLockStage.unlocked}.contains(state.stage)) {
+      return false;
+    }
     final epoch = _epoch;
     final account = _account!;
     final repository = ref.read(appLockRepositoryProvider);
@@ -209,15 +269,24 @@ class AppLockController extends Notifier<AppLockState> {
       return true;
     } catch (error) {
       _diagnose('verify', error);
-      if (_current(epoch)) _publish(stage: AppLockStage.failure, issue: AppLockIssue.storage);
+      if (_current(epoch))
+        _publish(stage: AppLockStage.failure, issue: AppLockIssue.storage);
       return false;
     }
   }
 
-  Future<bool> biometric(String reason, {bool automatic = false, bool enable = false}) async {
-    if (state.busy || _account == null || !state.settings.pinEnabled ||
+  Future<bool> biometric(
+    String reason, {
+    bool automatic = false,
+    bool enable = false,
+  }) async {
+    if (state.busy ||
+        _account == null ||
+        !state.settings.pinEnabled ||
         !enable && !state.settings.biometricEnabled ||
-        enable && state.stage == AppLockStage.locked) { return false; }
+        enable && state.stage == AppLockStage.locked) {
+      return false;
+    }
     if (automatic) {
       if (_autoBiometricStarted) return false;
       _autoBiometricStarted = true;
@@ -231,29 +300,37 @@ class AppLockController extends Notifier<AppLockState> {
       final result = await service.authenticate(reason);
       if (!_current(epoch)) return false;
       if (result != BiometricResult.success) {
-        _publish(issue: switch (result) {
-          BiometricResult.canceled => AppLockIssue.biometricCanceled,
-          BiometricResult.unavailable => AppLockIssue.biometricUnavailable,
-          BiometricResult.lockedOut => AppLockIssue.biometricLocked,
-          _ => AppLockIssue.biometricError,
-        });
+        _publish(
+          issue: switch (result) {
+            BiometricResult.canceled => AppLockIssue.biometricCanceled,
+            BiometricResult.unavailable => AppLockIssue.biometricUnavailable,
+            BiometricResult.lockedOut => AppLockIssue.biometricLocked,
+            _ => AppLockIssue.biometricError,
+          },
+        );
         return false;
       }
       final settings = await repository.setBiometric(account, true);
       if (!_current(epoch)) return false;
-      _publish(settings: settings,
-        stage: enable ? state.stage : AppLockStage.unlocked);
+      _publish(
+        settings: settings,
+        stage: enable ? state.stage : AppLockStage.unlocked,
+      );
       return true;
     } catch (error) {
       _diagnose('biometric-write', error);
-      if (_current(epoch)) _publish(stage: AppLockStage.failure, issue: AppLockIssue.storage);
+      if (_current(epoch))
+        _publish(stage: AppLockStage.failure, issue: AppLockIssue.storage);
       return false;
     }
   }
 
   Future<bool> disableBiometric() {
     if (state.stage != AppLockStage.unlocked) return Future.value(false);
-    return _mutate((account) => ref.read(appLockRepositoryProvider).setBiometric(account, false));
+    return _mutate(
+      (account) =>
+          ref.read(appLockRepositoryProvider).setBiometric(account, false),
+    );
   }
 
   /// Called before awaiting server logout, revocation or password-change cleanup.

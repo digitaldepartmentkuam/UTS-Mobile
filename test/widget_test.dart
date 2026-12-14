@@ -1,4 +1,10 @@
 import 'package:flutter/widgets.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:flutter_application_1/features/notifications/application/push_controller.dart';
+import 'package:flutter_application_1/features/notifications/domain/push_gateway.dart';
+
+import 'support/notifications_fakes.dart';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_application_1/features/admissions/application/application/admissions_draft_providers.dart';
 
@@ -34,6 +40,13 @@ class _UnauthenticatedAuth extends AuthController {
   Future<void> checkSession() async {}
 }
 
+class _PendingAuth extends AuthController {
+  @override
+  AuthState build() => const AuthState.checking();
+  @override
+  Future<void> checkSession() async {}
+}
+
 class _HomeCarousel implements PublicContentRepository {
   @override
   Future<List<PublicContentItem>> carousel({required String language}) async =>
@@ -52,8 +65,9 @@ class _RussianLocaleNotifier extends LocaleNotifier {
   Locale? build() => const Locale('ru');
 }
 
-Widget _testApp() => ProviderScope(
+Widget _testApp({PushGateway? gateway, bool checking = false}) => ProviderScope(
   overrides: [
+    if (gateway != null) pushGatewayProvider.overrideWithValue(gateway),
     localeProvider.overrideWith(_RussianLocaleNotifier.new),
     faqProvider.overrideWith((ref) async => []),
     admissionsDraftRepositoryProvider.overrideWithValue(
@@ -61,7 +75,9 @@ Widget _testApp() => ProviderScope(
     ),
     admissionsDraftProgramsProvider(1)
         .overrideWith((ref) async => draftCatalogPage()),
-    authStateProvider.overrideWith(_UnauthenticatedAuth.new),
+    authStateProvider.overrideWith(
+      checking ? _PendingAuth.new : _UnauthenticatedAuth.new,
+    ),
     applicantAccountProvider.overrideWith(_NoApplicantAccount.new),
     publicContentRepositoryProvider.overrideWithValue(_HomeCarousel()),
     appLockRepositoryProvider.overrideWithValue(FakeLockRepository()),
@@ -70,6 +86,21 @@ Widget _testApp() => ProviderScope(
 );
 
 void main() {
+  testWidgets(
+    'first-frame native permission does not wait for session restore',
+    (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      final gateway = FakePushGateway(
+        permissionState: PushPermission.notDetermined,
+        promptResult: PushPermission.denied,
+      );
+      await tester.pumpWidget(_testApp(gateway: gateway, checking: true));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(gateway.requestPermissionCalls, 1);
+      expect(find.byType(LoginScreen), findsOneWidget);
+    },
+  );
   testWidgets('UTS Mobile opens login directly', (WidgetTester tester) async {
     await tester.pumpWidget(_testApp());
     await tester.pumpAndSettle();

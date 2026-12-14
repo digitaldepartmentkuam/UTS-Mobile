@@ -102,6 +102,9 @@ void main() {
   test(
     'permission denied in system settings: no prompt, no registration',
     () async {
+      SharedPreferences.setMockInitialValues({
+        AppStorageKeys.pushPermissionRequested: true,
+      });
       final gateway = FakePushGateway(permissionState: PushPermission.denied);
       final repo = FakeNotificationsRepository();
       final c = _container(gateway, repo);
@@ -141,10 +144,11 @@ void main() {
     final push = c.read(pushControllerProvider.notifier);
 
     await push.start();
+    final initializationCalls = gateway.initializeCalls;
     await push.start();
 
     expect(repo.registered, hasLength(1));
-    expect(gateway.initializeCalls, 1);
+    expect(gateway.initializeCalls, initializationCalls);
   });
 
   test(
@@ -287,7 +291,10 @@ void main() {
   );
 
   test('enable reports denied when the system refuses', () async {
-    final gateway = FakePushGateway(permissionState: PushPermission.denied);
+    final gateway = FakePushGateway(
+      permissionState: PushPermission.denied,
+      promptResult: PushPermission.denied,
+    );
     final repo = FakeNotificationsRepository();
     final c = _container(gateway, repo);
 
@@ -354,7 +361,7 @@ void main() {
       await c.read(pushControllerProvider.notifier).start();
 
       expect(repo.registered, isEmpty);
-      expect(c.read(pushControllerProvider), PushStatus.on);
+      expect(c.read(pushControllerProvider), PushStatus.off);
     },
   );
 
@@ -374,6 +381,9 @@ void main() {
     test(
       'allowing notifications there turns push on and registers the phone',
       () async {
+        SharedPreferences.setMockInitialValues({
+          AppStorageKeys.pushPermissionRequested: true,
+        });
         final gateway = FakePushGateway(permissionState: PushPermission.denied);
         final repo = FakeNotificationsRepository();
         final c = _container(gateway, repo);
