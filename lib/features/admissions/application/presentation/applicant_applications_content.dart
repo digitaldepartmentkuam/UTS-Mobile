@@ -87,21 +87,9 @@ class _ApplicantApplicationsContentState
 
   Future<void> _editCard(AdmissionsDraft draft) async {
     if (_saving) return;
-    final saved = await showDialog<bool>(
-      context: context,
-      barrierDismissible: false,
-      builder: (context) => Dialog(
-        backgroundColor: AppColors.background,
-        insetPadding: MediaQuery.sizeOf(context).width < 600
-            ? EdgeInsets.zero
-            : const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(
-            MediaQuery.sizeOf(context).width < 600 ? 0 : 24,
-          ),
-        ),
-        constraints: const BoxConstraints(maxWidth: 680, maxHeight: 760),
-        child: ApplicantPersonalCardEditor(
+    final saved = await Navigator.of(context).push<bool>(
+      MaterialPageRoute<bool>(
+        builder: (_) => ApplicantPersonalCardEditor(
           initialCard: draft.card,
           onSave: (card) async {
             if (_saving) throw StateError('Draft operation in progress');

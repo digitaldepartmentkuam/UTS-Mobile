@@ -1204,7 +1204,10 @@ void main() {
         tester,
         const NotificationSettingsScreen(),
         repo: repo,
-        gateway: FakePushGateway(permissionState: PushPermission.denied),
+        gateway: FakePushGateway(
+          permissionState: PushPermission.denied,
+          promptResult: PushPermission.denied,
+        ),
         startPush: true,
       );
 
@@ -1228,7 +1231,10 @@ void main() {
       'a blocked permission offers a button that opens the system settings',
       (tester) async {
         final repo = FakeNotificationsRepository();
-        final gateway = FakePushGateway(permissionState: PushPermission.denied);
+        final gateway = FakePushGateway(
+          permissionState: PushPermission.denied,
+          promptResult: PushPermission.denied,
+        );
         await _pump(
           tester,
           const NotificationSettingsScreen(),
@@ -1273,7 +1279,10 @@ void main() {
         final repo = FakeNotificationsRepository(
           prefs: defaultPrefs(devices: 0),
         );
-        final gateway = FakePushGateway(permissionState: PushPermission.denied);
+        final gateway = FakePushGateway(
+          permissionState: PushPermission.denied,
+          promptResult: PushPermission.denied,
+        );
         await _pump(
           tester,
           const NotificationSettingsScreen(),

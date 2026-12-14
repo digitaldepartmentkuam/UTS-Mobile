@@ -59,7 +59,9 @@ Future<void> tapVisible(WidgetTester tester, String key) async {
 }
 
 AppLocalizations labels(WidgetTester tester) => AppLocalizations.of(
-  tester.element(find.byType(ApplicantApplicationsContent)),
+  tester.element(
+    find.byType(ApplicantApplicationsContent, skipOffstage: false),
+  ),
 )!;
 
 void main() {

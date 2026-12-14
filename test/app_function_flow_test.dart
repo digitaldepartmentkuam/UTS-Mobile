@@ -31,6 +31,7 @@ import 'package:flutter_application_1/features/auth/presentation/login_screen.da
 import 'package:flutter_application_1/features/support/presentation/support_hub_screen.dart';
 import 'package:flutter_application_1/l10n/app_localizations.dart';
 import 'package:flutter_application_1/shared/widgets/student_glass_card.dart';
+import 'package:flutter_application_1/features/notifications/domain/notification_link.dart';
 
 import 'admissions/draft_fixture.dart';
 import 'app_lock/lock_fixture.dart';
@@ -377,7 +378,26 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('support-hub-faq')), findsOneWidget);
       expect(find.byKey(const Key('support-hub-contacts')), findsOneWidget);
-      expect(find.byKey(const Key('support-hub-chat')), findsNothing);
+      final chat = find.byKey(const Key('support-hub-chat'));
+
+      expect(chat, findsOneWidget);
+
+      await tester.tap(chat);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(LoginScreen), findsOneWidget);
+
+      expect(
+        tester
+            .widget<LoginScreen>(find.byType(LoginScreen))
+            .initialNotificationTarget,
+        isA<SupportTarget>(),
+      );
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+
+      expect(find.byType(SupportHubScreen), findsOneWidget);
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
 

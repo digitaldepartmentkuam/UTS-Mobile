@@ -9,6 +9,8 @@ import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/constants/app_colors.dart';
+import '../../../../shared/widgets/student_glass_card.dart';
+import '../../../../shared/widgets/universal_app_bar.dart';
 import '../../../../l10n/localization_extensions.dart';
 import '../domain/admissions_draft.dart';
 import 'personal_card_labels.dart';
@@ -88,20 +90,31 @@ class _ApplicantPersonalCardEditorState
     };
   }
 
-  InputDecoration _decoration(String label) => InputDecoration(
-    labelText: label,
-    floatingLabelBehavior: FloatingLabelBehavior.always,
-    filled: true,
-    fillColor: Colors.white.withValues(alpha: .65),
-    border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
-    enabledBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(16),
-      borderSide: BorderSide(color: Colors.white.withValues(alpha: .9)),
-    ),
-    contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 15),
-  );
+  InputDecoration _decoration(String label) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final dark = theme.brightness == Brightness.dark;
+    return InputDecoration(
+      labelText: label,
+      floatingLabelBehavior: FloatingLabelBehavior.always,
+      filled: true,
+      fillColor: dark
+          ? colors.surfaceContainerHighest
+          : const Color(0xFFF6F7F9),
+      border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(16),
+        borderSide: BorderSide(color: colors.outlineVariant),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(16),
+        borderSide: BorderSide(color: colors.primary, width: 1.5),
+      ),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 15),
+    );
+  }
 
-  Widget _text(PersonalCardField field, {int? number, int lines = 1}) {
+  Widget _text(PersonalCardField field, {int lines = 1}) {
     final label = personalCardFieldLabel(context.l10n, field);
     final numeric =
         field == PersonalCardField.iin ||
@@ -139,23 +152,22 @@ class _ApplicantPersonalCardEditorState
         textInputAction: lines > 1
             ? TextInputAction.newline
             : TextInputAction.next,
-        decoration: _decoration(number == null ? label : '$number. $label')
-            .copyWith(
-              helperText: field == PersonalCardField.phones
-                  ? context.l10n.admissionDraftPhonesHint
-                  : null,
-            ),
+        decoration: _decoration(label).copyWith(
+          helperText: field == PersonalCardField.phones
+              ? context.l10n.admissionDraftPhonesHint
+              : null,
+        ),
         onChanged: (_) => setState(() => _saveError = false),
         validator: (_) => _validation(field),
       ),
     );
   }
 
-  Widget _reference(PersonalCardField field, int? number, String kind) {
+  Widget _reference(PersonalCardField field, String kind) {
     final refs = ref.watch(applicantReferencesProvider);
     final locale = Localizations.localeOf(context).languageCode;
     return refs.when(
-      data: (rows) => _choice(field, number, {
+      data: (rows) => _choice(field, {
         for (final row in rows.where((r) => r.kind == kind && r.isActive))
           row.code: switch (locale) {
             'kk' => row.nameKz ?? row.nameRu,
@@ -171,11 +183,7 @@ class _ApplicantPersonalCardEditorState
     );
   }
 
-  Widget _choice(
-    PersonalCardField field,
-    int? number,
-    Map<String, String> choices,
-  ) {
+  Widget _choice(PersonalCardField field, Map<String, String> choices) {
     final current = _fields[field]!.text;
     return Padding(
       padding: const EdgeInsets.only(bottom: 14),
@@ -184,11 +192,7 @@ class _ApplicantPersonalCardEditorState
         initialValue: choices.containsKey(current) ? current : null,
         isExpanded: true,
         itemHeight: null,
-        decoration: _decoration(
-          number == null
-              ? personalCardFieldLabel(context.l10n, field)
-              : '$number. ${personalCardFieldLabel(context.l10n, field)}',
-        ),
+        decoration: _decoration(personalCardFieldLabel(context.l10n, field)),
         items: [
           for (final entry in choices.entries)
             DropdownMenuItem(value: entry.key, child: Text(entry.value)),
@@ -203,7 +207,7 @@ class _ApplicantPersonalCardEditorState
     );
   }
 
-  Widget _date(PersonalCardField field, {int? number}) {
+  Widget _date(PersonalCardField field) {
     final value = _fields[field]!.text;
     final date = cardDate(value);
     final label = personalCardFieldLabel(context.l10n, field);
@@ -238,14 +242,10 @@ class _ApplicantPersonalCardEditorState
                   state.didChange(iso);
                 },
           child: InputDecorator(
-            decoration: _decoration(number == null ? label : '$number. $label')
-                .copyWith(
-                  errorText: state.errorText,
-                  suffixIcon: const Icon(
-                    Icons.calendar_today_outlined,
-                    size: 20,
-                  ),
-                ),
+            decoration: _decoration(label).copyWith(
+              errorText: state.errorText,
+              suffixIcon: const Icon(Icons.calendar_today_outlined, size: 20),
+            ),
             child: Text(
               date == null
                   ? value.isEmpty
@@ -265,21 +265,38 @@ class _ApplicantPersonalCardEditorState
     padding: const EdgeInsets.only(bottom: 14),
     child: Text(
       label,
-      style: const TextStyle(
-        color: AppColors.text,
+      style: TextStyle(
+        color: Theme.of(context).colorScheme.onSurface,
         fontWeight: FontWeight.w700,
         fontSize: 16,
       ),
     ),
   );
 
+  Widget _section(List<Widget> children) {
+    final theme = Theme.of(context);
+    final dark = theme.brightness == Brightness.dark;
+    return StudentGlassCard(
+      margin: const EdgeInsets.only(bottom: 12),
+      color: dark ? theme.colorScheme.surfaceContainer : null,
+      borderColor: dark ? theme.colorScheme.outlineVariant : null,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: children,
+        ),
+      ),
+    );
+  }
+
   List<Widget> _pageFields() {
     final l = context.l10n;
-    return switch (_step) {
+    final List<Widget> fields = switch (_step) {
       0 => [
-        _text(PersonalCardField.lastName, number: 1),
-        _text(PersonalCardField.firstName, number: 2),
-        _text(PersonalCardField.middleName, number: 3),
+        _text(PersonalCardField.lastName),
+        _text(PersonalCardField.firstName),
+        _text(PersonalCardField.middleName),
         CheckboxListTile(
           contentPadding: EdgeInsets.zero,
           controlAffinity: ListTileControlAffinity.leading,
@@ -290,36 +307,33 @@ class _ApplicantPersonalCardEditorState
               : (value) => setState(() => _noMiddleName = value!),
         ),
         const SizedBox(height: 12),
-        _choice(PersonalCardField.gender, 4, {
+        _choice(PersonalCardField.gender, {
           'male': l.admissionDraftMale,
           'female': l.admissionDraftFemale,
         }),
-        _date(PersonalCardField.birthDate, number: 5),
-        _reference(PersonalCardField.nationality, 6, 'nationality'),
-        _reference(PersonalCardField.citizenship, 7, 'country'),
+        _date(PersonalCardField.birthDate),
+        _reference(PersonalCardField.nationality, 'nationality'),
+        _reference(PersonalCardField.citizenship, 'country'),
       ],
       1 => [
-        _heading('8. ${l.admissionDraftIdentityStep}'),
         _text(PersonalCardField.identityNumber),
-        _reference(PersonalCardField.identityIssuer, null, 'doc_issuer'),
+        _reference(PersonalCardField.identityIssuer, 'doc_issuer'),
         _date(PersonalCardField.identityIssuedOn),
-        _text(PersonalCardField.iin, number: 9),
+        _text(PersonalCardField.iin),
       ],
       2 => [
-        _heading('10. ${l.admissionDraftInstitution}'),
         _text(PersonalCardField.institution, lines: 2),
         _text(PersonalCardField.graduationYear),
-        _choice(PersonalCardField.studyLanguage, 11, {
+        _choice(PersonalCardField.studyLanguage, {
           'kk': l.admissionDraftKazakh,
           'ru': l.admissionDraftRussian,
           'en': l.admissionDraftEnglish,
         }),
-        _text(PersonalCardField.registeredAddress, number: 12, lines: 2),
-        _text(PersonalCardField.phones, number: 13),
+        _text(PersonalCardField.registeredAddress, lines: 2),
+        _text(PersonalCardField.phones),
       ],
-      3 => [..._parent(true), const SizedBox(height: 16), ..._parent(false)],
+      3 => <Widget>[],
       _ => [
-        _heading('16. ${l.admissionDraftSocialStep}'),
         Text(l.admissionDraftSocialHint),
         const SizedBox(height: 12),
         FormField<bool>(
@@ -376,15 +390,23 @@ class _ApplicantPersonalCardEditorState
         ),
       ],
     };
+    if (_step == 0) {
+      return [
+        _section(fields.take(4).toList()),
+        _section(fields.skip(5).toList()),
+      ];
+    }
+    if (_step == 3) {
+      return [_section(_parent(true)), _section(_parent(false))];
+    }
+    return [_section(fields)];
   }
 
   List<Widget> _parent(bool father) {
     final l = context.l10n;
     final unknown = father ? _fatherUnknown : _motherUnknown;
     return [
-      _heading(
-        '${father ? 14 : 15}. ${father ? l.admissionDraftFather : l.admissionDraftMother}',
-      ),
+      _heading(father ? l.admissionDraftFather : l.admissionDraftMother),
       CheckboxListTile(
         key: Key(
           father
@@ -549,147 +571,157 @@ class _ApplicantPersonalCardEditorState
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) _requestClose();
       },
-      child: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 4, 12, 8),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    l.admissionPersonalCard,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-                IconButton(
-                  key: const Key('personal-card-close'),
-                  tooltip: l.admissionDraftClose,
-                  onPressed: _saving ? null : _requestClose,
-                  icon: const Icon(Icons.close_rounded),
-                ),
-              ],
+      child: Scaffold(
+        backgroundColor: Theme.of(context).brightness == Brightness.dark
+            ? Theme.of(context).colorScheme.surface
+            : AppColors.background,
+        appBar: UniversalAppBar(
+          title: Text(l.admissionPersonalCard),
+          onBack: _requestClose,
+          showNotifications: false,
+          showSupport: false,
+          actions: [
+            IconButton(
+              key: const Key('personal-card-close'),
+              tooltip: l.admissionDraftClose,
+              onPressed: _saving ? null : _requestClose,
+              icon: const Icon(Icons.close_rounded),
             ),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
-                  l.admissionDraftProgress(_card.completedCount),
-                  style: const TextStyle(
-                    fontSize: 12,
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                LinearProgressIndicator(
-                  value: _card.completionProgress,
-                  minHeight: 3,
-                  borderRadius: BorderRadius.circular(4),
-                ),
-              ],
-            ),
-          ),
-          Expanded(
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                final pinActions =
-                    constraints.maxHeight >
-                    300 * MediaQuery.textScalerOf(context).scale(14) / 14;
-                final actions = Wrap(
-                  alignment: WrapAlignment.end,
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    if (_step > 0)
-                      TextButton(
-                        onPressed: _saving ? null : () => _move(_step - 1),
-                        child: Text(l.applicationBack),
-                      ),
-                    TextButton(
-                      key: const Key('personal-card-save-draft'),
-                      onPressed: _saving ? null : _save,
-                      child: Text(l.admissionDraftSave),
-                    ),
-                    FilledButton(
-                      key: const Key('personal-card-next'),
-                      onPressed: _saving ? null : _continue,
-                      child: _saving
-                          ? const SizedBox.square(
-                              dimension: 18,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            )
-                          : Text(
-                              _step == 4
-                                  ? l.admissionDraftFinish
-                                  : l.applicationNext,
-                            ),
-                    ),
-                  ],
-                );
-                final form = Form(
-                  key: _form,
-                  child: SingleChildScrollView(
-                    key: const Key('personal-card-scroll'),
-                    controller: _scroll,
-                    keyboardDismissBehavior:
-                        ScrollViewKeyboardDismissBehavior.onDrag,
-                    padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
+          ],
+        ),
+        body: SafeArea(
+          top: false,
+          child: Column(
+            children: [
+              Expanded(
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    final pinActions =
+                        constraints.maxHeight >
+                        300 * MediaQuery.textScalerOf(context).scale(14) / 14;
+                    final actions = Wrap(
+                      alignment: WrapAlignment.end,
+                      spacing: 8,
+                      runSpacing: 8,
                       children: [
-                        Text(
-                          l.admissionDraftStep(_step + 1, steps.length),
-                          style: const TextStyle(
-                            fontSize: 12,
-                            color: AppColors.textSecondary,
+                        if (_step > 0)
+                          TextButton(
+                            onPressed: _saving ? null : () => _move(_step - 1),
+                            child: Text(l.applicationBack),
+                          ),
+                        TextButton(
+                          key: const Key('personal-card-save-draft'),
+                          onPressed: _saving ? null : _save,
+                          child: Text(l.admissionDraftSave),
+                        ),
+                        FilledButton(
+                          key: const Key('personal-card-next'),
+                          onPressed: _saving ? null : _continue,
+                          child: _saving
+                              ? const SizedBox.square(
+                                  dimension: 18,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                  ),
+                                )
+                              : Text(
+                                  _step == 4
+                                      ? l.admissionDraftFinish
+                                      : l.applicationNext,
+                                ),
+                        ),
+                      ],
+                    );
+                    final form = Form(
+                      key: _form,
+                      child: SingleChildScrollView(
+                        key: const Key('personal-card-scroll'),
+                        controller: _scroll,
+                        keyboardDismissBehavior:
+                            ScrollViewKeyboardDismissBehavior.onDrag,
+                        padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            _section([
+                              Text(
+                                l.admissionDraftStep(_step + 1, steps.length),
+                              ),
+                              const SizedBox(height: 10),
+                              Row(
+                                children: [
+                                  for (var i = 0; i < steps.length; i++)
+                                    Expanded(
+                                      child: Container(
+                                        height: 5,
+                                        margin: EdgeInsetsDirectional.only(
+                                          end: i == steps.length - 1 ? 0 : 4,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: i <= _step
+                                              ? Theme.of(context)
+                                                    .colorScheme
+                                                    .primary
+                                              : Theme.of(context)
+                                                    .colorScheme
+                                                    .outlineVariant,
+                                          borderRadius: BorderRadius.circular(
+                                            4,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                ],
+                              ),
+                              const SizedBox(height: 12),
+                              _heading(steps[_step]),
+                              Text(
+                                l.admissionDraftProgress(_card.completedCount),
+                              ),
+                              const SizedBox(height: 8),
+                              LinearProgressIndicator(
+                                value: _card.completionProgress,
+                              ),
+                            ]),
+                            ..._pageFields(),
+                            if (_saveError) ...[
+                              const SizedBox(height: 12),
+                              Text(
+                                l.admissionDraftSaveError,
+                                style: TextStyle(
+                                  color: Theme.of(context).colorScheme.error,
+                                ),
+                              ),
+                            ],
+                            const SizedBox(height: 20),
+                            if (!pinActions) actions,
+                          ],
+                        ),
+                      ),
+                    );
+                    if (!pinActions) return form;
+                    return Column(
+                      children: [
+                        Expanded(child: form),
+                        const Divider(height: 1),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 8,
+                          ),
+                          child: Align(
+                            alignment: Alignment.centerRight,
+                            child: actions,
                           ),
                         ),
-                        const SizedBox(height: 8),
-                        _heading(steps[_step]),
-                        ..._pageFields(),
-                        if (_saveError) ...[
-                          const SizedBox(height: 12),
-                          Text(
-                            l.admissionDraftSaveError,
-                            style: TextStyle(
-                              color: Theme.of(context).colorScheme.error,
-                            ),
-                          ),
-                        ],
-                        const SizedBox(height: 20),
-                        if (!pinActions) actions,
                       ],
-                    ),
-                  ),
-                );
-                if (!pinActions) return form;
-                return Column(
-                  children: [
-                    Expanded(child: form),
-                    const Divider(height: 1),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 8,
-                      ),
-                      child: Align(
-                        alignment: Alignment.centerRight,
-                        child: actions,
-                      ),
-                    ),
-                  ],
-                );
-              },
-            ),
+                    );
+                  },
+                ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
