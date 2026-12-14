@@ -10,6 +10,21 @@ class AppLocalizationsKk extends AppLocalizations {
   AppLocalizationsKk([String locale = 'kk']) : super(locale);
 
   @override
+  String get notificationGroupStudy => 'Оқу';
+
+  @override
+  String get notificationGroupCampus => 'Университет өмірі';
+
+  @override
+  String get notificationGroupAccount => 'Есептік жазба және қолдау';
+
+  @override
+  String get notificationAlwaysOn => 'Әрқашан қосулы';
+
+  @override
+  String get notificationsRead => 'Оқылды';
+
+  @override
   String get remoteOpenOutside => 'Басқа қолданба арқылы ашу';
 
   @override

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/core/constants/app_colors.dart';
+import 'package:flutter_application_1/shared/widgets/student_glass_card.dart';
 import 'package:flutter_application_1/shared/widgets/floating_glass_dock.dart';
 import 'package:flutter_application_1/shared/widgets/app_state_view.dart';
 import 'package:flutter_application_1/shared/widgets/universal_app_bar.dart';
@@ -21,21 +23,36 @@ class NotificationSettingsScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context)!;
     final prefs = ref.watch(notificationPrefsProvider);
     return Scaffold(
+      backgroundColor: AppColors.background,
       appBar: UniversalAppBar(
         title: Text(l10n.notificationsSettings),
         showNotifications: false,
       ),
-      body: prefs.when(
-        loading: () => const AppStateView.loading(compact: false),
-        error: (_, _) => AppStateView(
-          compact: false,
-          icon: Icons.error_outline,
-          tone: AppStateTone.error,
-          title: l10n.notificationSettingsLoadFailed,
-          actionLabel: l10n.notificationsRetry,
-          onAction: () => ref.invalidate(notificationPrefsProvider),
+      body: SafeArea(
+        top: false,
+        bottom: false,
+        child: prefs.when(
+          loading: () => Padding(
+            padding: EdgeInsets.only(
+              bottom: FloatingGlassDock.clearance(context),
+            ),
+            child: const AppStateView.loading(compact: false),
+          ),
+          error: (_, _) => Padding(
+            padding: EdgeInsets.only(
+              bottom: FloatingGlassDock.clearance(context),
+            ),
+            child: AppStateView(
+              compact: false,
+              icon: Icons.error_outline,
+              tone: AppStateTone.error,
+              title: l10n.notificationSettingsLoadFailed,
+              actionLabel: l10n.notificationsRetry,
+              onAction: () => ref.invalidate(notificationPrefsProvider),
+            ),
+          ),
+          data: (value) => _Body(prefs: value),
         ),
-        data: (value) => _Body(prefs: value),
       ),
     );
   }
@@ -59,119 +76,203 @@ class _Body extends ConsumerWidget {
     final theme = Theme.of(context);
     final known = {for (final c in NotificationCategory.values) c.id};
     final sections = [
-      for (final id in prefs.categories)
+      for (final id in prefs.categories.toSet())
         if (known.contains(id)) id,
     ];
 
     return ListView(
-      padding: EdgeInsets.only(
-        bottom: FloatingGlassDock.clearance(context, spacing: 32),
+      key: const Key('notification-settings-list'),
+      padding: EdgeInsets.fromLTRB(
+        16,
+        8,
+        16,
+        FloatingGlassDock.clearance(context, spacing: 32),
       ),
       children: [
         _Header(l10n.notificationSettingsSections, theme),
         _Hint(l10n.notificationSettingsSectionsHint),
-        for (final id in sections)
-          SwitchListTile(
-            key: Key('notification-section-$id'),
-            secondary: Icon(notificationCategoryIcon(id)),
-            title: Text(notificationCategoryLabel(l10n, id)),
-            // An unmutable section (the account's own matters) stays on and cannot be switched.
-            value: !prefs.isMuted(id),
-            onChanged: prefs.canMute(id)
-                ? (on) async {
-                    final ok = await controller.setMuted(id, muted: !on);
-                    if (!ok && context.mounted) _failed(context);
-                  }
-                : null,
-          ),
-        const Divider(height: 32),
-        _Header(l10n.notificationSettingsPush, theme, icon: Icons.smartphone),
-        _Hint(l10n.notificationSettingsPushHint),
-        const _DeviceSwitch(),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-          child: Text(
-            l10n.notificationSettingsDevices(prefs.pushDevices),
-            key: const Key('notification-devices-count'),
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
+        for (final group in NotificationSettingsGroup.values)
+          if (sections.any((id) => notificationSettingsGroup(id) == group)) ...[
+            _Header(group.label(l10n), theme),
+            StudentGlassCard(
+              child: Column(
+                children: [
+                  for (final id in sections.where(
+                    (id) => notificationSettingsGroup(id) == group,
+                  ))
+                    if (!prefs.canMute(id))
+                      ListTile(
+                        key: Key('notification-section-$id'),
+                        leading: Icon(
+                          notificationCategoryIcon(id),
+                          color: AppColors.primary,
+                        ),
+                        title: Text(notificationCategoryLabel(l10n, id)),
+                        subtitle: Text(l10n.notificationAlwaysOn),
+                        trailing: Icon(
+                          Icons.lock_outline,
+                          color: AppColors.primary,
+                          semanticLabel: l10n.notificationAlwaysOn,
+                        ),
+                      )
+                    else
+                      SwitchListTile(
+                        key: Key('notification-section-$id'),
+                        secondary: Icon(notificationCategoryIcon(id)),
+                        title: Text(notificationCategoryLabel(l10n, id)),
+                        dense: true,
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                        ),
+                        activeThumbColor: AppColors.primary,
+                        value: !prefs.isMuted(id),
+                        onChanged: (on) async {
+                          final ok = await controller.setMuted(id, muted: !on);
+                          if (!ok && context.mounted) _failed(context);
+                        },
+                      ),
+                ],
+              ),
             ),
-          ),
-        ),
-        RadioGroup<PushMode>(
-          groupValue: prefs.pushMode,
-          onChanged: (mode) async {
-            if (mode == null) return;
-            final ok = await controller.setPushMode(mode);
-            if (!ok && context.mounted) _failed(context);
-          },
+            const SizedBox(height: 8),
+          ],
+        const SizedBox(height: 8),
+        StudentGlassCard(
           child: Column(
             children: [
-              RadioListTile<PushMode>(
-                key: const Key('notification-mode-instant'),
-                value: PushMode.instant,
-                title: Text(l10n.notificationSettingsPushInstant),
+              _Header(
+                l10n.notificationSettingsPush,
+                theme,
+                icon: Icons.smartphone,
               ),
-              RadioListTile<PushMode>(
-                key: const Key('notification-mode-digest'),
-                value: PushMode.digest,
-                title: Text(
-                  l10n.notificationSettingsPushDigest(_hour(prefs.digestHour)),
+              _Hint(l10n.notificationSettingsPushHint),
+              const _DeviceSwitch(),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                child: Text(
+                  l10n.notificationSettingsDevices(prefs.pushDevices),
+                  key: const Key('notification-devices-count'),
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: AppColors.textSecondary,
+                  ),
                 ),
               ),
-              RadioListTile<PushMode>(
-                key: const Key('notification-mode-off'),
-                value: PushMode.off,
-                title: Text(l10n.notificationSettingsPushOff),
+              RadioGroup<PushMode>(
+                groupValue: prefs.pushMode,
+                onChanged: (mode) async {
+                  if (mode == null) return;
+                  final ok = await controller.setPushMode(mode);
+                  if (!ok && context.mounted) _failed(context);
+                },
+                child: Column(
+                  children: [
+                    RadioListTile<PushMode>(
+                      key: const Key('notification-mode-instant'),
+                      value: PushMode.instant,
+                      title: Text(l10n.notificationSettingsPushInstant),
+                    ),
+                    RadioListTile<PushMode>(
+                      key: const Key('notification-mode-digest'),
+                      value: PushMode.digest,
+                      title: Text(
+                        l10n.notificationSettingsPushDigest(
+                          _hour(prefs.digestHour),
+                        ),
+                      ),
+                    ),
+                    RadioListTile<PushMode>(
+                      key: const Key('notification-mode-off'),
+                      value: PushMode.off,
+                      title: Text(l10n.notificationSettingsPushOff),
+                    ),
+                  ],
+                ),
               ),
             ],
           ),
         ),
-        const Divider(height: 32),
-        SwitchListTile(
-          key: const Key('notification-quiet-switch'),
-          secondary: const Icon(Icons.bedtime_outlined),
-          title: Text(l10n.notificationSettingsQuietHours),
-          subtitle: Text(l10n.notificationSettingsQuietHint),
-          value: prefs.quietEnabled,
-          onChanged: (on) async {
-            final ok = await controller.setQuietEnabled(on);
-            if (!ok && context.mounted) _failed(context);
-          },
-        ),
-        if (prefs.quietEnabled)
-          Row(
+        const SizedBox(height: 12),
+        StudentGlassCard(
+          child: Column(
             children: [
-              Expanded(
-                child: _TimeTile(
-                  key: const Key('notification-quiet-from'),
-                  label: l10n.notificationSettingsQuietFrom,
-                  minutes: prefs.quietFrom,
-                  onPicked: (m) async {
-                    final ok = await controller.setQuietRange(
-                      from: m,
-                      to: prefs.quietTo,
-                    );
-                    if (!ok && context.mounted) _failed(context);
-                  },
-                ),
+              SwitchListTile(
+                key: const Key('notification-quiet-switch'),
+                secondary: const Icon(Icons.bedtime_outlined),
+                title: Text(l10n.notificationSettingsQuietHours),
+                subtitle: Text(l10n.notificationSettingsQuietHint),
+                value: prefs.quietEnabled,
+                dense: true,
+                activeThumbColor: AppColors.primary,
+                onChanged: (on) async {
+                  final ok = await controller.setQuietEnabled(on);
+                  if (!ok && context.mounted) _failed(context);
+                },
               ),
-              Expanded(
-                child: _TimeTile(
-                  key: const Key('notification-quiet-to'),
-                  label: l10n.notificationSettingsQuietTo,
-                  minutes: prefs.quietTo,
-                  onPicked: (m) async {
-                    final ok = await controller.setQuietRange(
-                      from: prefs.quietFrom,
-                      to: m,
-                    );
-                    if (!ok && context.mounted) _failed(context);
-                  },
+              if (prefs.quietEnabled)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      final stacked =
+                          constraints.maxWidth <
+                          MediaQuery.textScalerOf(context).scale(24) * 6 + 60;
+                      final width = stacked
+                          ? constraints.maxWidth
+                          : (constraints.maxWidth - 28) / 2;
+                      return Flex(
+                        direction: stacked ? Axis.vertical : Axis.horizontal,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          SizedBox(
+                            width: width,
+                            child: _TimeTile(
+                              key: const Key('notification-quiet-from'),
+                              label: l10n.notificationSettingsQuietFrom,
+                              minutes: prefs.quietFrom,
+                              onPicked: (m) async {
+                                final ok = await controller.setQuietRange(
+                                  from: m,
+                                  to: prefs.quietTo,
+                                );
+                                if (!ok && context.mounted) _failed(context);
+                              },
+                            ),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.all(4),
+                            child: ExcludeSemantics(
+                              child: Icon(
+                                stacked
+                                    ? Icons.arrow_downward_rounded
+                                    : Icons.arrow_forward_rounded,
+                                size: 20,
+                                color: AppColors.textSecondary,
+                              ),
+                            ),
+                          ),
+                          SizedBox(
+                            width: width,
+                            child: _TimeTile(
+                              key: const Key('notification-quiet-to'),
+                              label: l10n.notificationSettingsQuietTo,
+                              minutes: prefs.quietTo,
+                              onPicked: (m) async {
+                                final ok = await controller.setQuietRange(
+                                  from: prefs.quietFrom,
+                                  to: m,
+                                );
+                                if (!ok && context.mounted) _failed(context);
+                              },
+                            ),
+                          ),
+                        ],
+                      );
+                    },
+                  ),
                 ),
-              ),
             ],
           ),
+        ),
       ],
     );
   }
@@ -230,6 +331,8 @@ class _DeviceSwitchState extends ConsumerState<_DeviceSwitch>
           key: const Key('notification-device-switch'),
           title: Text(l10n.notificationSettingsThisDevice),
           value: status == PushStatus.on,
+          dense: true,
+          activeThumbColor: AppColors.primary,
           onChanged: (on) async {
             if (on) {
               await push.enable();
@@ -238,12 +341,18 @@ class _DeviceSwitchState extends ConsumerState<_DeviceSwitch>
             }
             await ref.read(notificationPrefsProvider.notifier).refresh();
           },
-          secondary: OutlinedButton(
-            key: const Key('notification-test-push'),
-            onPressed: status == PushStatus.on
-                ? () => _test(context, ref)
-                : null,
-            child: Text(l10n.notificationSettingsCheck),
+        ),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+            child: OutlinedButton(
+              key: const Key('notification-test-push'),
+              onPressed: status == PushStatus.on
+                  ? () => _test(context, ref)
+                  : null,
+              child: Text(l10n.notificationSettingsCheck),
+            ),
           ),
         ),
         if (status == PushStatus.denied) ...[
@@ -307,21 +416,47 @@ class _TimeTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     String two(int v) => v.toString().padLeft(2, '0');
-    return ListTile(
-      leading: const Icon(Icons.schedule),
-      title: Text(label),
-      subtitle: Text('${two(minutes ~/ 60)}:${two(minutes % 60)}'),
-      onTap: () async {
-        final picked = await showTimePicker(
-          context: context,
-          initialTime: TimeOfDay(hour: minutes ~/ 60, minute: minutes % 60),
-          builder: (context, child) => MediaQuery(
-            data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: true),
-            child: child!,
+    return Material(
+      color: AppColors.primary.withValues(alpha: .06),
+      borderRadius: BorderRadius.circular(14),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(14),
+        onTap: () async {
+          final picked = await showTimePicker(
+            context: context,
+            initialTime: TimeOfDay(hour: minutes ~/ 60, minute: minutes % 60),
+            builder: (context, child) => MediaQuery(
+              data: MediaQuery.of(context)
+                  .copyWith(alwaysUse24HourFormat: true),
+              child: child!,
+            ),
+          );
+          if (picked != null) onPicked(picked.hour * 60 + picked.minute);
+        },
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                label,
+                style: const TextStyle(
+                  fontSize: 12,
+                  color: AppColors.textSecondary,
+                ),
+              ),
+              Text(
+                '${two(minutes ~/ 60)}:${two(minutes % 60)}',
+                style: const TextStyle(
+                  fontSize: 24,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.text,
+                ),
+              ),
+            ],
           ),
-        );
-        if (picked != null) onPicked(picked.hour * 60 + picked.minute);
-      },
+        ),
+      ),
     );
   }
 }
@@ -338,10 +473,13 @@ class _Header extends StatelessWidget {
     child: Row(
       children: [
         if (icon != null) ...[Icon(icon, size: 20), const SizedBox(width: 8)],
-        Text(
-          text,
-          style: theme.textTheme.titleMedium?.copyWith(
-            fontWeight: FontWeight.w800,
+        Expanded(
+          child: Text(
+            text,
+            style: theme.textTheme.titleMedium?.copyWith(
+              color: AppColors.text,
+              fontWeight: FontWeight.w800,
+            ),
           ),
         ),
       ],
@@ -359,7 +497,7 @@ class _Hint extends StatelessWidget {
     child: Text(
       text,
       style: Theme.of(context).textTheme.bodySmall
-          ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+          ?.copyWith(color: AppColors.textSecondary),
     ),
   );
 }

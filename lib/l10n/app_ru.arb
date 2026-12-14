@@ -1,5 +1,10 @@
 
 {
+  "notificationGroupStudy": "Учёба",
+  "notificationGroupCampus": "Жизнь университета",
+  "notificationGroupAccount": "Учётная запись и поддержка",
+  "notificationAlwaysOn": "Всегда включены",
+  "notificationsRead": "Прочитано",
   "remoteOpenOutside": "Открыть через другое приложение",
   "remotePause": "Пауза",
   "remotePlay": "Воспроизвести",

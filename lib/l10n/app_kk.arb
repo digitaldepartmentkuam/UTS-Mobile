@@ -1,5 +1,10 @@
 
 {
+  "notificationGroupStudy": "Оқу",
+  "notificationGroupCampus": "Университет өмірі",
+  "notificationGroupAccount": "Есептік жазба және қолдау",
+  "notificationAlwaysOn": "Әрқашан қосулы",
+  "notificationsRead": "Оқылды",
   "remoteOpenOutside": "Басқа қолданба арқылы ашу",
   "remotePause": "Кідірту",
   "remotePlay": "Ойнату",

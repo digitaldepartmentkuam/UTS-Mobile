@@ -10,6 +10,21 @@ class AppLocalizationsRu extends AppLocalizations {
   AppLocalizationsRu([String locale = 'ru']) : super(locale);
 
   @override
+  String get notificationGroupStudy => 'Учёба';
+
+  @override
+  String get notificationGroupCampus => 'Жизнь университета';
+
+  @override
+  String get notificationGroupAccount => 'Учётная запись и поддержка';
+
+  @override
+  String get notificationAlwaysOn => 'Всегда включены';
+
+  @override
+  String get notificationsRead => 'Прочитано';
+
+  @override
   String get remoteOpenOutside => 'Открыть через другое приложение';
 
   @override

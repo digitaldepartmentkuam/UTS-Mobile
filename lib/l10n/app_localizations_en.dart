@@ -10,6 +10,21 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get notificationGroupStudy => 'Study';
+
+  @override
+  String get notificationGroupCampus => 'Campus life';
+
+  @override
+  String get notificationGroupAccount => 'Account and support';
+
+  @override
+  String get notificationAlwaysOn => 'Always enabled';
+
+  @override
+  String get notificationsRead => 'Read';
+
+  @override
   String get remoteOpenOutside => 'Open using another app';
 
   @override

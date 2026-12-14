@@ -79,7 +79,8 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegates.
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -87,7 +88,9 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        ...GlobalMaterialLocalizations.delegates,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -96,6 +99,36 @@ abstract class AppLocalizations {
     Locale('kk'),
     Locale('ru'),
   ];
+
+  /// No description provided for @notificationGroupStudy.
+  ///
+  /// In ru, this message translates to:
+  /// **'Учёба'**
+  String get notificationGroupStudy;
+
+  /// No description provided for @notificationGroupCampus.
+  ///
+  /// In ru, this message translates to:
+  /// **'Жизнь университета'**
+  String get notificationGroupCampus;
+
+  /// No description provided for @notificationGroupAccount.
+  ///
+  /// In ru, this message translates to:
+  /// **'Учётная запись и поддержка'**
+  String get notificationGroupAccount;
+
+  /// No description provided for @notificationAlwaysOn.
+  ///
+  /// In ru, this message translates to:
+  /// **'Всегда включены'**
+  String get notificationAlwaysOn;
+
+  /// No description provided for @notificationsRead.
+  ///
+  /// In ru, this message translates to:
+  /// **'Прочитано'**
+  String get notificationsRead;
 
   /// No description provided for @remoteOpenOutside.
   ///

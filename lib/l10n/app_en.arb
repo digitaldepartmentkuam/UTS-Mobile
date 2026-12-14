@@ -1,4 +1,9 @@
 {
+  "notificationGroupStudy": "Study",
+  "notificationGroupCampus": "Campus life",
+  "notificationGroupAccount": "Account and support",
+  "notificationAlwaysOn": "Always enabled",
+  "notificationsRead": "Read",
   "remoteOpenOutside": "Open using another app",
   "remotePause": "Pause",
   "remotePlay": "Play",

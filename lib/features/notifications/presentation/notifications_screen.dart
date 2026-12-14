@@ -170,7 +170,8 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
         ),
       );
     }
-    final now = DateTime.now();
+    final now = DateTime.now().toLocal();
+    final items = notificationsNewestFirst(state.items);
     return RefreshIndicator(
       color: Theme.of(context).brightness == Brightness.dark
           ? AppColors.primaryContainer
@@ -200,13 +201,13 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                 12,
                 FloatingGlassDock.clearance(context, spacing: 24),
               ),
-              itemCount: state.items.length + (state.loadingMore ? 1 : 0),
+              itemCount: items.length + (state.loadingMore ? 1 : 0),
               separatorBuilder: (_, _) => const SizedBox(height: 8),
               itemBuilder: (context, index) {
-                if (index >= state.items.length) {
+                if (index >= items.length) {
                   return const AppStateView.loading();
                 }
-                final item = state.items[index];
+                final item = items[index];
                 final tile = NotificationTile(
                   key: ValueKey(item.idEnc),
                   item: item,
@@ -217,10 +218,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                 );
                 final date = item.at.toLocal();
                 if (index > 0 &&
-                    DateUtils.isSameDay(
-                      date,
-                      state.items[index - 1].at.toLocal(),
-                    )) {
+                    DateUtils.isSameDay(date, items[index - 1].at.toLocal())) {
                   return tile;
                 }
                 return Column(
@@ -289,6 +287,9 @@ class _Filters extends StatelessWidget {
           useRootNavigator: true,
           useSafeArea: true,
           isScrollControlled: true,
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.sizeOf(context).height * .85,
+          ),
           backgroundColor: Colors.transparent,
           builder: (sheetContext) {
             final l10n = AppLocalizations.of(sheetContext)!;
@@ -299,96 +300,116 @@ class _Filters extends StatelessWidget {
                 ? AppColors.primaryContainer
                 : AppColors.primary;
             const categories = [null, ...NotificationCategory.values];
-            return SizedBox(
-              height: MediaQuery.sizeOf(sheetContext).height * .75,
-              child: StudentGlassCard(
-                // Keep the route's scrim from tinting the sheet through the glass.
-                color: dark
-                    ? scheme.surfaceContainerHigh
-                    : AppColors.background,
-                borderColor: dark ? scheme.outlineVariant : null,
-                child: SafeArea(
-                  top: false,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.only(top: 8),
-                        child: Center(
-                          child: Container(
-                            key: const Key('notification-sections-drag-handle'),
-                            width: 40,
-                            height: 4,
-                            decoration: BoxDecoration(
-                              color: dark
-                                  ? scheme.outline
-                                  : AppColors.dragHandle,
-                              borderRadius: BorderRadius.circular(4),
+            return Padding(
+              padding: EdgeInsets.only(
+                bottom: MediaQuery.viewInsetsOf(sheetContext).bottom,
+              ),
+              child: SizedBox(
+                height: MediaQuery.sizeOf(sheetContext).height * .85,
+                child: StudentGlassCard(
+                  // Keep the route's scrim from tinting the sheet through the glass.
+                  color: dark
+                      ? scheme.surfaceContainerHigh
+                      : AppColors.background,
+                  borderColor: dark ? scheme.outlineVariant : null,
+                  child: SafeArea(
+                    // The route handles the top system inset.
+                    top: false,
+                    minimum: const EdgeInsets.only(top: 4, bottom: 8),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.only(top: 8),
+                          child: Center(
+                            child: Container(
+                              key: const Key(
+                                'notification-sections-drag-handle',
+                              ),
+                              width: 40,
+                              height: 4,
+                              decoration: BoxDecoration(
+                                color: dark
+                                    ? scheme.outline
+                                    : AppColors.dragHandle,
+                                borderRadius: BorderRadius.circular(4),
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-                        child: Semantics(
-                          header: true,
-                          child: Text(
-                            l10n.notificationsSections,
-                            style: theme.textTheme.titleLarge?.copyWith(
-                              color: dark ? scheme.onSurface : AppColors.text,
-                              fontWeight: FontWeight.w700,
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+                          child: Semantics(
+                            header: true,
+                            child: Text(
+                              l10n.notificationsSections,
+                              style: theme.textTheme.titleLarge?.copyWith(
+                                color: dark ? scheme.onSurface : AppColors.text,
+                                fontWeight: FontWeight.w700,
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                      Expanded(
-                        child: ListView.builder(
-                          key: const Key('notification-category-list'),
-                          padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
-                          itemCount: categories.length,
-                          itemBuilder: (context, index) {
-                            final category = categories[index];
-                            final active = category == state.category;
-                            return ListTile(
-                              key: ValueKey(
-                                'notification-category-${category?.id ?? -1}',
-                              ),
-                              title: Text(
-                                category == null
-                                    ? l10n.notificationsAllSections
-                                    : notificationCategoryLabel(
-                                        l10n,
-                                        category.id,
-                                      ),
-                              ),
-                              contentPadding: const EdgeInsets.symmetric(
-                                horizontal: 16,
-                              ),
-                              minTileHeight: kMinInteractiveDimension,
-                              minVerticalPadding: 4,
-                              titleTextStyle: theme.textTheme.bodyLarge,
-                              textColor: dark
-                                  ? scheme.onSurface
-                                  : AppColors.text,
-                              selected: active,
-                              selectedColor: accent,
-                              selectedTileColor: AppColors.primary.withValues(
-                                alpha: .12,
-                              ),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(14),
-                              ),
-                              trailing: active
-                                  ? Icon(Icons.check, color: accent)
-                                  : null,
-                              onTap: () =>
-                                  Navigator.of(sheetContext)
-                                      .pop((category: category)),
-                            );
-                          },
+                        Expanded(
+                          // ListTile paints selection ink on its nearest Material.
+                          // Keep that ink inside the scrolling viewport.
+                          child: Material(
+                            type: MaterialType.transparency,
+                            clipBehavior: Clip.hardEdge,
+                            child: ListView.builder(
+                              key: const Key('notification-category-list'),
+                              padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
+                              itemCount: categories.length,
+                              itemBuilder: (context, index) {
+                                final category = categories[index];
+                                final active = category == state.category;
+                                return ListTile(
+                                  key: ValueKey(
+                                    'notification-category-${category?.id ?? -1}',
+                                  ),
+                                  title: Text(
+                                    category == null
+                                        ? l10n.notificationsAllSections
+                                        : notificationCategoryLabel(
+                                            l10n,
+                                            category.id,
+                                          ),
+                                  ),
+                                  contentPadding: const EdgeInsets.symmetric(
+                                    horizontal: 16,
+                                  ),
+                                  minTileHeight: kMinInteractiveDimension,
+                                  minVerticalPadding: 4,
+                                  leading: Icon(
+                                    category == null
+                                        ? Icons.apps_outlined
+                                        : notificationCategoryIcon(category.id),
+                                    color: accent,
+                                  ),
+                                  titleTextStyle: theme.textTheme.bodyLarge,
+                                  textColor: dark
+                                      ? scheme.onSurface
+                                      : AppColors.text,
+                                  selected: active,
+                                  selectedColor: accent,
+                                  selectedTileColor: AppColors.primary
+                                      .withValues(alpha: .12),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(14),
+                                  ),
+                                  trailing: active
+                                      ? Icon(Icons.check, color: accent)
+                                      : null,
+                                  onTap: () =>
+                                      Navigator.of(sheetContext)
+                                          .pop((category: category)),
+                                );
+                              },
+                            ),
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -586,133 +607,134 @@ class NotificationTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    final dark = scheme.brightness == Brightness.dark;
     final unread = !item.isRead;
-    final primary = dark ? AppColors.primaryContainer : AppColors.primary;
-    final accent = item.isEmergency
-        ? scheme.error
-        : item.isHigh
-        ? scheme.tertiary
-        : primary;
+    const primary = AppColors.primary;
+    final accent = item.isEmergency ? AppColors.error : primary;
     final secondaryText = theme.textTheme.bodySmall?.copyWith(
-      color: dark ? scheme.onSurfaceVariant : AppColors.textSecondary,
+      color: AppColors.textSecondary,
     );
 
     return StudentGlassCard(
-      color: dark
-          ? Color.alphaBlend(
-              AppColors.primary.withValues(alpha: unread ? .16 : 0),
-              scheme.surfaceContainerHighest,
-            ).withValues(alpha: .62)
-          : unread
-          ? AppColors.primaryContainer.withValues(alpha: .62)
-          : null,
-      borderColor: dark ? scheme.outlineVariant.withValues(alpha: .62) : null,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              CircleAvatar(
-                radius: 20,
-                backgroundColor: accent.withValues(alpha: .12),
-                child: Icon(
-                  item.isEmergency
-                      ? Icons.warning_amber_rounded
-                      : notificationCategoryIcon(item.categoryId),
-                  color: accent,
-                  size: 22,
+      color: unread ? AppColors.primaryContainer.withValues(alpha: .62) : null,
+      child: Semantics(
+        label: unread ? l10n.notificationsFilterUnread : l10n.notificationsRead,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                CircleAvatar(
+                  radius: 16,
+                  backgroundColor: accent.withValues(alpha: .12),
+                  child: Icon(
+                    item.isEmergency
+                        ? Icons.warning_amber_rounded
+                        : notificationCategoryIcon(item.categoryId),
+                    color: accent,
+                    size: 18,
+                  ),
                 ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    if (item.isEmergency) ...[
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
                       Text(
-                        l10n.notificationsEmergency.toUpperCase(),
-                        style: theme.textTheme.labelSmall?.copyWith(
-                          color: scheme.error,
-                          fontWeight: FontWeight.w800,
+                        notificationCategoryLabel(l10n, item.categoryId),
+                        style: secondaryText?.copyWith(
+                          color: primary,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
-                      const SizedBox(height: 4),
-                    ],
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            item.title,
-                            style: theme.textTheme.titleSmall?.copyWith(
-                              color: dark ? scheme.onSurface : AppColors.text,
-                              fontWeight: unread
-                                  ? FontWeight.w800
-                                  : FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                        if (unread)
-                          Container(
-                            key: const Key('notification-unread-dot'),
-                            width: 9,
-                            height: 9,
-                            margin: const EdgeInsetsDirectional.only(start: 8),
-                            decoration: BoxDecoration(
-                              color: primary,
-                              shape: BoxShape.circle,
-                            ),
-                          ),
-                      ],
-                    ),
-                    if (item.text.isNotEmpty) ...[
-                      const SizedBox(height: 4),
-                      Text(
-                        item.text,
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: dark ? scheme.onSurface : AppColors.text,
-                        ),
-                      ),
-                    ],
-                    const SizedBox(height: 6),
-                    Wrap(
-                      spacing: 10,
-                      runSpacing: 2,
-                      children: [
+                      const SizedBox(height: 3),
+                      if (item.isEmergency) ...[
                         Text(
-                          MaterialLocalizations.of(context).formatTimeOfDay(
-                            TimeOfDay.fromDateTime(item.at.toLocal()),
-                            alwaysUse24HourFormat: true,
+                          l10n.notificationsEmergency.toUpperCase(),
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: AppColors.error,
+                            fontWeight: FontWeight.w800,
                           ),
-                          style: secondaryText,
                         ),
-                        if (item.from != null)
-                          Text(
-                            l10n.notificationsFrom(item.from!),
-                            style: secondaryText,
-                          ),
-                        if (item.count > 1)
-                          Text(
-                            l10n.notificationsCollapsed(item.count),
-                            style: secondaryText,
-                          ),
+                        const SizedBox(height: 4),
                       ],
-                    ),
-                    if (onConfirm != null) ...[
-                      const SizedBox(height: 8),
-                      FilledButton.tonal(
-                        key: Key('notification-confirm-${item.idEnc}'),
-                        onPressed: onConfirm,
-                        child: Text(l10n.notificationsConfirm),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              item.title,
+                              style: theme.textTheme.titleSmall?.copyWith(
+                                color: AppColors.text,
+                                fontWeight: unread
+                                    ? FontWeight.w800
+                                    : FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                          if (unread)
+                            Container(
+                              key: const Key('notification-unread-dot'),
+                              width: 9,
+                              height: 9,
+                              margin: const EdgeInsetsDirectional.only(
+                                start: 8,
+                              ),
+                              decoration: const BoxDecoration(
+                                color: AppColors.primary,
+                                shape: BoxShape.circle,
+                              ),
+                            ),
+                        ],
                       ),
+                      if (item.text.isNotEmpty) ...[
+                        const SizedBox(height: 4),
+                        Text(
+                          item.text,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: AppColors.text,
+                            fontSize: 13,
+                            height: 1.35,
+                          ),
+                        ),
+                      ],
+                      const SizedBox(height: 6),
+                      Wrap(
+                        spacing: 10,
+                        runSpacing: 2,
+                        children: [
+                          Text(
+                            MaterialLocalizations.of(context).formatTimeOfDay(
+                              TimeOfDay.fromDateTime(item.at.toLocal()),
+                              alwaysUse24HourFormat: true,
+                            ),
+                            style: secondaryText,
+                          ),
+                          if (item.from != null)
+                            Text(
+                              l10n.notificationsFrom(item.from!),
+                              style: secondaryText,
+                            ),
+                          if (item.count > 1)
+                            Text(
+                              l10n.notificationsCollapsed(item.count),
+                              style: secondaryText,
+                            ),
+                        ],
+                      ),
+                      if (onConfirm != null) ...[
+                        const SizedBox(height: 8),
+                        FilledButton.tonal(
+                          key: Key('notification-confirm-${item.idEnc}'),
+                          onPressed: onConfirm,
+                          child: Text(l10n.notificationsConfirm),
+                        ),
+                      ],
                     ],
-                  ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

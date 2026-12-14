@@ -16,6 +16,8 @@ import 'package:flutter_application_1/features/notifications/presentation/notifi
 import 'package:flutter_application_1/features/notifications/presentation/notifications_screen.dart';
 import 'package:flutter_application_1/l10n/app_localizations.dart';
 import 'package:flutter_application_1/shared/widgets/student_glass_card.dart';
+import 'package:flutter_application_1/shared/widgets/floating_glass_dock.dart';
+import 'package:flutter_application_1/features/notifications/presentation/notification_category_ui.dart';
 
 import 'support/notifications_fakes.dart';
 
@@ -29,6 +31,7 @@ Future<ProviderContainer> _pump(
   Brightness brightness = Brightness.light,
   double textScale = 1,
   bool disableAnimations = false,
+  EdgeInsets safePadding = EdgeInsets.zero,
 }) async {
   final container = ProviderContainer(
     overrides: [
@@ -50,6 +53,8 @@ Future<ProviderContainer> _pump(
           data: MediaQuery.of(context).copyWith(
             textScaler: TextScaler.linear(textScale),
             disableAnimations: disableAnimations,
+            padding: safePadding,
+            viewPadding: safePadding,
           ),
           child: child!,
         ),
@@ -70,6 +75,279 @@ Future<ProviderContainer> _pump(
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
+
+  testWidgets(
+    'cards use standard borders and announce read state without labels',
+    (tester) async {
+      final semantics = tester.ensureSemantics();
+      await _pump(
+        tester,
+        Scaffold(
+          body: Column(
+            children: [
+              for (final item in [
+                sampleNotification('new', title: 'New', text: ''),
+                sampleNotification(
+                  'read',
+                  title: 'Seen',
+                  text: '',
+                  read: true,
+                  high: true,
+                ),
+                sampleNotification(
+                  'urgent',
+                  title: 'Alert',
+                  text: '',
+                  read: true,
+                  emergency: true,
+                ),
+              ])
+                NotificationTile(
+                  key: ValueKey(item.idEnc),
+                  item: item,
+                  onTap: () {},
+                ),
+            ],
+          ),
+        ),
+        repo: FakeNotificationsRepository(),
+        locale: const Locale('en'),
+      );
+      for (final card in tester.widgetList<StudentGlassCard>(
+        find.byType(StudentGlassCard),
+      )) {
+        expect(card.borderColor, isNull);
+      }
+      final unread = tester.widget<StudentGlassCard>(
+        find.descendant(
+          of: find.byKey(const ValueKey('new')),
+          matching: find.byType(StudentGlassCard),
+        ),
+      );
+      expect(unread.color, AppColors.primaryContainer.withValues(alpha: .62));
+      expect(find.byKey(const Key('notification-unread-dot')), findsOneWidget);
+      expect(find.text('Read'), findsNothing);
+      expect(find.text('Unread'), findsNothing);
+      expect(find.bySemanticsLabel(RegExp('Unread')), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp('Read')), findsWidgets);
+      expect(
+        tester.widget<Icon>(find.byIcon(Icons.warning_amber_rounded)).color,
+        AppColors.error,
+      );
+      semantics.dispose();
+    },
+  );
+
+  test(
+    'sorting compares instants across offsets and preserves equal-time order',
+    () {
+      final items = [
+        sampleNotification(
+          'older',
+          at: DateTime.parse('2026-12-14T00:30:00+05:00'),
+        ),
+        sampleNotification(
+          'newer',
+          at: DateTime.parse('2026-12-13T23:30:00-02:00'),
+        ),
+        sampleNotification('same', at: DateTime.parse('2026-12-14T01:30:00Z')),
+      ];
+      expect(notificationsNewestFirst(items).map((n) => n.idEnc), [
+        'newer',
+        'same',
+        'older',
+      ]);
+      expect(items.first.idEnc, 'older');
+    },
+  );
+
+  testWidgets(
+    'shuffled notices have chronological groups without repeated days',
+    (tester) async {
+      final today = DateUtils.dateOnly(DateTime.now());
+      final repo = FakeNotificationsRepository(
+        items: [
+          sampleNotification(
+            'early',
+            title: 'Early',
+            text: '',
+            at: today.add(const Duration(hours: 1)).toUtc(),
+          ),
+          sampleNotification(
+            'old',
+            title: 'Old',
+            text: '',
+            at: DateUtils.addDaysToDate(today, -1).toUtc(),
+          ),
+          sampleNotification(
+            'late',
+            title: 'Late',
+            text: '',
+            at: today.add(const Duration(hours: 12)).toUtc(),
+          ),
+        ],
+      );
+      await _pump(
+        tester,
+        const NotificationsScreen(),
+        repo: repo,
+        locale: const Locale('en'),
+      );
+      expect(find.text('Today'), findsOneWidget);
+      expect(find.text('Yesterday'), findsOneWidget);
+      expect(
+        tester.getTopLeft(find.text('Late')).dy,
+        lessThan(tester.getTopLeft(find.text('Early')).dy),
+      );
+      expect(
+        tester.getTopLeft(find.text('Early')).dy,
+        lessThan(tester.getTopLeft(find.text('Old')).dy),
+      );
+    },
+  );
+
+  for (final language in ['ru', 'kk', 'en']) {
+    testWidgets('settings clear the dock at 320dp and 200% ($language)', (
+      tester,
+    ) async {
+      await tester.binding.setSurfaceSize(const Size(320, 680));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      final prefs = defaultPrefs(muted: {9});
+      final repo = FakeNotificationsRepository(prefs: prefs);
+      await _pump(
+        tester,
+        Builder(
+          builder: (context) => Stack(
+            children: [
+              FloatingGlassDock.positionedContent(
+                child: const NotificationSettingsScreen(),
+              ),
+              Positioned(
+                left: 16,
+                right: 16,
+                bottom: FloatingGlassDock.bottomOffset(context),
+                child: FloatingGlassDock(
+                  tabs: [
+                    GlassDockTab(
+                      label: 'Home',
+                      icon: (color, _) =>
+                          Icon(Icons.home_outlined, color: color),
+                    ),
+                    GlassDockTab(
+                      label: 'Study',
+                      icon: (color, _) =>
+                          Icon(Icons.school_outlined, color: color),
+                    ),
+                  ],
+                  selectedIndex: 0,
+                  onSelected: (_) {},
+                ),
+              ),
+            ],
+          ),
+        ),
+        repo: repo,
+        locale: Locale(language),
+        textScale: 2,
+        safePadding: const EdgeInsets.only(top: 24, bottom: 34),
+      );
+      final list = find.descendant(
+        of: find.byKey(const Key('notification-settings-list')),
+        matching: find.byType(Scrollable),
+      );
+      final position = tester.state<ScrollableState>(list).position;
+      for (var i = 0; i < 6; i++) {
+        position.jumpTo(position.maxScrollExtent);
+        await tester.pumpAndSettle();
+      }
+      final last = find.byKey(const Key('notification-quiet-to'));
+      expect(
+        tester.getSize(last).width,
+        tester.getSize(find.byKey(const Key('notification-quiet-from'))).width,
+      );
+      final timeStyle = tester.widget<Text>(find.text('08:00')).style!;
+      expect(timeStyle.fontSize, 24);
+      expect(timeStyle.fontWeight, FontWeight.w600);
+      expect(
+        tester.getBottomLeft(last).dy,
+        lessThan(tester.getTopLeft(find.byType(FloatingGlassDock)).dy),
+      );
+      expect(last.hitTestable(), findsOneWidget);
+      await tester.tap(last);
+      await tester.pumpAndSettle();
+      expect(find.byType(TimePickerDialog), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+    testWidgets(
+      'filter last row clears safe area at 320dp and 200% ($language)',
+      (tester) async {
+        await tester.binding.setSurfaceSize(const Size(320, 680));
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+        await _pump(
+          tester,
+          const NotificationsScreen(),
+          repo: FakeNotificationsRepository(),
+          locale: Locale(language),
+          textScale: 2,
+          safePadding: const EdgeInsets.only(top: 24, bottom: 34),
+        );
+        await tester.tap(
+          find.byKey(const Key('notifications-category-filter')),
+        );
+        await tester.pumpAndSettle();
+        final list = find.descendant(
+          of: find.byKey(const Key('notification-category-list')),
+          matching: find.byType(Scrollable),
+        );
+        final position = tester.state<ScrollableState>(list).position;
+        final handle = find.byKey(
+          const Key('notification-sections-drag-handle'),
+        );
+        final heading = find.text(
+          lookupAppLocalizations(Locale(language)).notificationsSections,
+        );
+        final handleRect = tester.getRect(handle);
+        final headingRect = tester.getRect(heading);
+        final viewport = find.byKey(const Key('notification-category-list'));
+        final inkSurface = tester.widget<Material>(
+          find.ancestor(of: viewport, matching: find.byType(Material)).first,
+        );
+        expect(inkSurface.clipBehavior, Clip.hardEdge);
+        final sheetCard = find
+            .ancestor(of: viewport, matching: find.byType(StudentGlassCard))
+            .first;
+        expect(tester.getSize(sheetCard).height, lessThanOrEqualTo(680 * .85));
+        expect(tester.getTopLeft(sheetCard).dy, greaterThanOrEqualTo(24));
+        for (var i = 0; i < 6; i++) {
+          position.jumpTo(position.maxScrollExtent);
+          await tester.pumpAndSettle();
+        }
+        expect(tester.getRect(handle), handleRect);
+        expect(tester.getRect(heading), headingRect);
+        expect(
+          tester.getTopLeft(viewport).dy,
+          greaterThanOrEqualTo(headingRect.bottom),
+        );
+        final last = find.byKey(const Key('notification-category-13'));
+        expect(tester.getBottomLeft(last).dy, lessThanOrEqualTo(680 - 34));
+        expect(last.hitTestable(), findsOneWidget);
+        expect(
+          find.descendant(
+            of: last,
+            matching: find.byIcon(Icons.support_agent_outlined),
+          ),
+          findsOneWidget,
+        );
+        await tester.tap(last);
+        await tester.pumpAndSettle();
+        expect(
+          find.byKey(const Key('notification-category-list')),
+          findsNothing,
+        );
+        expect(tester.takeException(), isNull);
+      },
+    );
+  }
 
   group('inbox', () {
     testWidgets(
@@ -95,6 +373,8 @@ void main() {
             ),
           ],
         );
+        await tester.binding.setSurfaceSize(const Size(800, 1000));
+        addTearDown(() => tester.binding.setSurfaceSize(null));
         await _pump(tester, const NotificationsScreen(), repo: repo);
 
         expect(find.text('Занятие перенесено'), findsOneWidget);
@@ -252,7 +532,7 @@ void main() {
         await tester.pumpAndSettle();
         expect(sheet, findsNothing);
         expect(clear, findsOneWidget);
-        expect(find.text('Сабақ кестесі'), findsOneWidget);
+        expect(find.text('Сабақ кестесі'), findsWidgets);
         expect(repo.listQueries.last.category, NotificationCategory.timetable);
         expect(repo.listQueries.last.scope, NotificationScope.unread);
 
@@ -651,22 +931,49 @@ void main() {
         );
         await _pump(tester, const NotificationSettingsScreen(), repo: repo);
 
-        for (var id = 0; id <= 12; id++) {
+        for (final id in [3, 4, 5, 6, 7, 8, 0, 1, 2, 10, 11, 12, 9]) {
+          tester
+              .state<ScrollableState>(find.byType(Scrollable).first)
+              .position
+              .jumpTo(0);
+          await tester.pumpAndSettle();
+          await tester.scrollUntilVisible(
+            find.byKey(Key('notification-section-$id')).hitTestable(),
+            200,
+            scrollable: find.byType(Scrollable).first,
+          );
           expect(
             find.byKey(Key('notification-section-$id'), skipOffstage: false),
             findsOneWidget,
             reason: 'section $id',
           );
         }
+        await tester.scrollUntilVisible(
+          find.byKey(const Key('notification-section-1')).hitTestable(),
+          -200,
+          scrollable: find.byType(Scrollable).first,
+        );
         final events = tester.widget<SwitchListTile>(
           find.byKey(const Key('notification-section-1'), skipOffstage: false),
         );
         expect(events.value, isFalse); // muted
-        final account = tester.widget<SwitchListTile>(
+        await tester.scrollUntilVisible(
+          find.byKey(const Key('notification-section-9')).hitTestable(),
+          200,
+          scrollable: find.byType(Scrollable).first,
+        );
+        final account = tester.widget<ListTile>(
           find.byKey(const Key('notification-section-9'), skipOffstage: false),
         );
-        expect(account.value, isTrue);
-        expect(account.onChanged, isNull);
+        expect(account.enabled, isTrue);
+        expect(account.onTap, isNull);
+        expect(
+          find.descendant(
+            of: find.byKey(const Key('notification-section-9')),
+            matching: find.byIcon(Icons.lock_outline),
+          ),
+          findsOneWidget,
+        );
       },
     );
 
@@ -691,14 +998,14 @@ void main() {
         // The last section is below the first screen: the list builds it when it is scrolled to.
         final support = find.byKey(const Key('notification-section-13'));
         await tester.scrollUntilVisible(
-          support,
+          support.hitTestable(),
           200,
           scrollable: find.byType(Scrollable).first,
         );
         expect(support, findsOneWidget);
-        final tile = tester.widget<SwitchListTile>(support);
-        expect(tile.value, isTrue);
-        expect(tile.onChanged, isNull);
+        final tile = tester.widget<ListTile>(support);
+        expect(tile.enabled, isTrue);
+        expect(tile.onTap, isNull);
         expect(
           find.descendant(of: support, matching: find.text('Служба поддержки')),
           findsOneWidget,
@@ -712,6 +1019,11 @@ void main() {
       final repo = FakeNotificationsRepository();
       await _pump(tester, const NotificationSettingsScreen(), repo: repo);
 
+      await tester.scrollUntilVisible(
+        find.byKey(const Key('notification-section-1')).hitTestable(),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
       await tester.tap(find.byKey(const Key('notification-section-1')));
       await tester.pumpAndSettle();
 
@@ -724,6 +1036,11 @@ void main() {
       await _pump(tester, const NotificationSettingsScreen(), repo: repo);
       repo.failPrefs = true;
 
+      await tester.scrollUntilVisible(
+        find.byKey(const Key('notification-section-1')).hitTestable(),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
       await tester.tap(find.byKey(const Key('notification-section-1')));
       await tester.pumpAndSettle();
 
@@ -743,7 +1060,7 @@ void main() {
         await _pump(tester, const NotificationSettingsScreen(), repo: repo);
 
         await tester.scrollUntilVisible(
-          find.byKey(const Key('notification-mode-digest')),
+          find.byKey(const Key('notification-mode-digest')).hitTestable(),
           200,
           scrollable: find.byType(Scrollable).first,
         );
@@ -757,7 +1074,7 @@ void main() {
           findsNothing,
         );
         await tester.scrollUntilVisible(
-          find.byKey(const Key('notification-quiet-switch')),
+          find.byKey(const Key('notification-quiet-switch')).hitTestable(),
           200,
           scrollable: find.byType(Scrollable).first,
         );
@@ -765,7 +1082,7 @@ void main() {
         await tester.pumpAndSettle();
         expect(repo.savedPrefs.last.quietEnabled, isTrue);
         await tester.scrollUntilVisible(
-          find.byKey(const Key('notification-quiet-from')),
+          find.byKey(const Key('notification-quiet-from')).hitTestable(),
           200,
           scrollable: find.byType(Scrollable).first,
         );
@@ -790,7 +1107,7 @@ void main() {
         );
 
         await tester.scrollUntilVisible(
-          find.byKey(const Key('notification-device-switch')),
+          find.byKey(const Key('notification-device-switch')).hitTestable(),
           200,
           scrollable: find.byType(Scrollable).first,
         );
@@ -834,7 +1151,7 @@ void main() {
         startPush: true,
       );
       await tester.scrollUntilVisible(
-        find.byKey(const Key('notification-test-push')),
+        find.byKey(const Key('notification-test-push')).hitTestable(),
         200,
         scrollable: find.byType(Scrollable).first,
       );
@@ -865,7 +1182,7 @@ void main() {
         );
 
         await tester.scrollUntilVisible(
-          find.byKey(const Key('notification-push-unavailable')),
+          find.byKey(const Key('notification-push-unavailable')).hitTestable(),
           200,
           scrollable: find.byType(Scrollable).first,
         );
@@ -892,7 +1209,7 @@ void main() {
       );
 
       await tester.scrollUntilVisible(
-        find.byKey(const Key('notification-push-denied')),
+        find.byKey(const Key('notification-push-denied')).hitTestable(),
         200,
         scrollable: find.byType(Scrollable).first,
       );
@@ -921,7 +1238,7 @@ void main() {
         );
 
         await tester.scrollUntilVisible(
-          find.byKey(const Key('notification-open-settings')),
+          find.byKey(const Key('notification-open-settings')).hitTestable(),
           200,
           scrollable: find.byType(Scrollable).first,
         );
@@ -965,7 +1282,7 @@ void main() {
           startPush: true,
         );
         await tester.scrollUntilVisible(
-          find.byKey(const Key('notification-device-switch')),
+          find.byKey(const Key('notification-device-switch')).hitTestable(),
           200,
           scrollable: find.byType(Scrollable).first,
         );
