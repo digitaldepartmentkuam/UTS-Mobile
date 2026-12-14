@@ -12,15 +12,17 @@ class _PlatformAuth implements LocalAuthentication {
   Invocation? request;
   @override
   dynamic noSuchMethod(Invocation invocation) {
-    if (invocation.memberName == #canCheckBiometrics)
+    if (invocation.memberName == #canCheckBiometrics) {
       return Future.value(supported);
+    }
     if (invocation.memberName == #getAvailableBiometrics) {
       return Future.value(enrolled ? [BiometricType.face] : <BiometricType>[]);
     }
     if (invocation.memberName == #authenticate) {
       request = invocation;
-      if (error != null)
+      if (error != null) {
         return Future<bool>.error(LocalAuthException(code: error!));
+      }
       return Future.value(result);
     }
     if (invocation.memberName == #stopAuthentication) return Future.value(true);

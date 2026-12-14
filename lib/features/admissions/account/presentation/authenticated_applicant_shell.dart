@@ -3,6 +3,12 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/config/app_config.dart';
+import '../../../../core/providers/api_providers.dart';
+import '../../../notifications/domain/notification_link.dart';
+import '../../../support/application/support_providers.dart';
+import '../../../support/presentation/support_hub_screen.dart';
+
 import '../../../../l10n/localization_extensions.dart';
 import '../../../../shared/widgets/student_glass_card.dart';
 import '../../../../shared/widgets/floating_glass_dock.dart';
@@ -44,7 +50,7 @@ class _ApplicantShellState extends ConsumerState<AuthenticatedApplicantShell>
       if (!mounted) return;
       unawaited(ref.read(pushControllerProvider.notifier).start());
       if (ref.read(notificationNavigationProvider) != null) {
-        _openNotifications();
+        _handleNotificationTarget(ref.read(notificationNavigationProvider)!);
       }
     });
   }
@@ -77,15 +83,40 @@ class _ApplicantShellState extends ConsumerState<AuthenticatedApplicantShell>
   void _open(Widget screen) => _navigator.currentState?.push(
     MaterialPageRoute<void>(builder: (_) => screen),
   );
-  void _openNotifications() {
+  bool _checkingTarget = false;
+  Future<void> _handleNotificationTarget(NotificationTarget target) async {
+    if (_checkingTarget) return;
+    _checkingTarget = true;
     ref.read(notificationNavigationProvider.notifier).clear();
-    unawaited(
-      ref.read(authStateProvider.notifier).refreshCurrentUser().then((user) {
-        if (mounted && user?.isApplicant == true) {
-          _navigator.currentState?.push(notificationsRoute());
+    final sessions = ref.read(sessionCoordinatorProvider);
+    final generation = sessions.generation;
+    try {
+      final user = await ref
+          .read(authStateProvider.notifier)
+          .refreshCurrentUser();
+      if (!mounted ||
+          !sessions.isCurrent(generation) ||
+          user?.isApplicant != true) {
+        return;
+      }
+      final navigator = _navigator.currentState;
+      if (navigator == null) return;
+      final support = target is SupportTarget;
+      final name = support ? kSupportRouteName : kNotificationsRouteName;
+      var alreadyOpen = false;
+      navigator.popUntil((route) {
+        if (route.settings.name == name) {
+          alreadyOpen = true;
+          return true;
         }
-      }),
-    );
+        return route.isFirst;
+      });
+      if (!alreadyOpen) {
+        navigator.push(support ? supportRoute() : notificationsRoute());
+      }
+    } finally {
+      _checkingTarget = false;
+    }
   }
 
   Widget _tile(
@@ -196,13 +227,23 @@ class _ApplicantShellState extends ConsumerState<AuthenticatedApplicantShell>
   Widget build(BuildContext context) {
     final auth = ref.watch(authStateProvider);
     ref.listen(notificationNavigationProvider, (_, next) {
-      if (next != null) _openNotifications();
+      if (next != null) _handleNotificationTarget(next);
     });
     ref.listen(incomingPushProvider, (_, next) {
       if (next == null) return;
       ref.read(incomingPushProvider.notifier).clear();
       ref.invalidate(applicantSelfProvider);
-      showIncomingPushBanner(context, next, _openNotifications);
+      ref.invalidate(supportStateProvider);
+      showIncomingPushBanner(
+        context,
+        next,
+        () => _handleNotificationTarget(
+          resolveNotificationLink(
+            next.link,
+            trustedHost: Uri.parse(AppConfig.apiBaseUrl).host,
+          ),
+        ),
+      );
     });
     if (auth.status != AuthStatus.authenticated ||
         auth.user?.isApplicant != true) {

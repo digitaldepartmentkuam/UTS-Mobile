@@ -19,6 +19,10 @@ import 'package:flutter_application_1/features/auth/application/auth_controller.
 import 'package:flutter_application_1/features/auth/domain/auth_repository.dart';
 import 'package:flutter_application_1/features/auth/domain/auth_user.dart';
 import 'package:flutter_application_1/features/auth/presentation/login_screen.dart';
+import 'package:flutter_application_1/features/support/application/support_providers.dart';
+
+import '../support/support_fakes.dart';
+
 import 'package:flutter_application_1/features/notifications/application/notifications_providers.dart';
 import 'package:flutter_application_1/features/notifications/application/push_controller.dart';
 import 'package:flutter_application_1/features/notifications/domain/push_gateway.dart';
@@ -343,6 +347,7 @@ void main() {
           admissionsDraftRepositoryProvider.overrideWithValue(drafts),
           mobileAdmissionsRepositoryProvider.overrideWithValue(api),
           authRepositoryProvider.overrideWithValue(auth ?? ApplicantAuth()),
+          supportRepositoryProvider.overrideWithValue(FakeSupportRepository()),
           applicantSelfProvider.overrideWith((ref) async => []),
           pushGatewayProvider.overrideWithValue(
             FakePushGateway(available: false),
@@ -637,6 +642,7 @@ void main() {
       final c = ProviderContainer(
         overrides: [
           authRepositoryProvider.overrideWithValue(ApplicantAuth()),
+          supportRepositoryProvider.overrideWithValue(FakeSupportRepository()),
           apiHandlerProvider.overrideWithValue(ApiHandler(dio)),
           notificationsRepositoryProvider.overrideWithValue(notifications),
           pushGatewayProvider.overrideWithValue(

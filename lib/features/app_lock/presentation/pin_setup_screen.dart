@@ -47,10 +47,11 @@ class _PinSetupScreenState extends ConsumerState<PinSetupScreen> {
   Future<void> _submit(String pin) async {
     if (_needsCurrent) {
       final accepted = await _controller.checkPin(pin, authorizeChange: true);
-      if (mounted && accepted)
+      if (mounted && accepted) {
         setState(() {
           _confirmedCurrent = true;
         });
+      }
       return;
     }
     if (_first == null) {
@@ -117,8 +118,9 @@ class _PinSetupScreenState extends ConsumerState<PinSetupScreen> {
                             l10n.lockBiometricReason,
                             enable: true,
                           ) &&
-                          mounted)
+                          mounted) {
                         _finish();
+                      }
                     },
               icon: const Icon(Icons.fingerprint),
               label: Text(l10n.lockBiometricEnable),

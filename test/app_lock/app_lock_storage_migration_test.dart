@@ -33,11 +33,12 @@ class _AndroidBackend {
   }
 
   String? read(bool useEncrypted, String key) {
-    if (failRead)
+    if (failRead) {
       throw PlatformException(
         code: 'read_failed',
         message: 'SYNTHETIC_PRIVATE_DETAILS',
       );
+    }
     return open(useEncrypted)[key];
   }
 }

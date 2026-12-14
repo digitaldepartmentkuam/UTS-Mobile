@@ -32,8 +32,9 @@ Future<void> confirmForgotPin(BuildContext context, WidgetRef ref) async {
   ref.read(appLockLoginRequestedProvider.notifier).request();
   try {
     await controller.logout();
-    if (startupFailed && context.mounted)
+    if (startupFailed && context.mounted) {
       ref.invalidate(appLockStartupProvider);
+    }
   } catch (_) {
     /* AuthController exposes cleanup failure; protected UI stays closed. */
   }
@@ -80,8 +81,9 @@ class _AppLockScreenState extends ConsumerState<AppLockScreen> {
                 pin,
                 disable: widget.confirmDisable,
               );
-              if (widget.confirmDisable && accepted && context.mounted)
+              if (widget.confirmDisable && accepted && context.mounted) {
                 Navigator.pop(context);
+              }
             },
             onBiometric:
                 !widget.confirmDisable && state.settings.biometricEnabled

@@ -120,8 +120,7 @@ class UniversalAppBar extends ConsumerWidget implements PreferredSizeWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                if (showSupport && auth?.user?.isApplicant != true)
-                  const SupportEntryButton(),
+                if (showSupport) const SupportEntryButton(),
                 const NotificationBell(),
               ],
             ),

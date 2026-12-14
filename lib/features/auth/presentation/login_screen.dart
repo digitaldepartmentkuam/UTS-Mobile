@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../../notifications/domain/notification_link.dart';
+import '../../notifications/application/push_controller.dart';
+
 import 'auth_error_localization.dart';
 import '../../admissions/account/presentation/activation_screen.dart';
 import '../../../shared/widgets/global_settings_button.dart';
@@ -20,10 +23,12 @@ class LoginScreen extends ConsumerStatefulWidget {
     this.restoreSession = true,
     this.onOpenApplicant,
     this.initialUsername,
+    this.initialNotificationTarget,
   });
   final bool restoreSession;
   final VoidCallback? onOpenApplicant;
   final String? initialUsername;
+  final NotificationTarget? initialNotificationTarget;
 
   @override
   ConsumerState<LoginScreen> createState() => _LoginScreenState();
@@ -101,6 +106,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   }
 
   void _openStudentHome() {
+    if (widget.initialNotificationTarget case final target?) {
+      ref.read(notificationNavigationProvider.notifier).request(target);
+    }
     Navigator.of(context).pushReplacement(
       MaterialPageRoute<void>(
         settings: const RouteSettings(name: studentShellRouteName),

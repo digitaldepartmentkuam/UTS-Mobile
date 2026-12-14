@@ -29,8 +29,9 @@ class DeviceAttendanceLocationService implements AttendanceLocationService {
         }.contains(defaultTargetPlatform)) {
       return const AttendanceLocation(AttendanceLocationStatus.unsupported);
     }
-    if (!isForeground)
+    if (!isForeground) {
       return const AttendanceLocation(AttendanceLocationStatus.unavailable);
+    }
     final result = Completer<AttendanceLocation>();
     StreamSubscription<Position>? subscription;
     Completer<void>? resumed;
@@ -90,10 +91,11 @@ class DeviceAttendanceLocationService implements AttendanceLocationService {
         if (!await Geolocator.isLocationServiceEnabled().timeout(
           acquisitionTimeout,
         )) {
-          if (await foreground())
+          if (await foreground()) {
             finish(
               const AttendanceLocation(AttendanceLocationStatus.unavailable),
             );
+          }
           return;
         }
         if (!await foreground()) return;
@@ -156,13 +158,15 @@ class DeviceAttendanceLocationService implements AttendanceLocationService {
               ),
             );
       } on TimeoutException {
-        if (await foreground())
+        if (await foreground()) {
           finish(const AttendanceLocation(AttendanceLocationStatus.timeout));
+        }
       } catch (_) {
-        if (await foreground())
+        if (await foreground()) {
           finish(
             const AttendanceLocation(AttendanceLocationStatus.unavailable),
           );
+        }
       }
     }
 

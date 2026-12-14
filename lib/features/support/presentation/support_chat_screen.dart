@@ -1,9 +1,14 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/constants/app_colors.dart';
+import '../../../core/providers/api_providers.dart';
+import '../../auth/application/auth_controller.dart';
+import 'support_hub_screen.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../l10n/localization_extensions.dart';
 import '../../../shared/widgets/floating_glass_dock.dart';
@@ -30,17 +35,24 @@ class SupportChatScreen extends ConsumerStatefulWidget {
 class _SupportChatScreenState extends ConsumerState<SupportChatScreen>
     with WidgetsBindingObserver {
   final _text = TextEditingController();
+  StreamSubscription<int>? _sessionChanges;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _text.addListener(() => setState(() {}));
+    _sessionChanges = ref.read(sessionCoordinatorProvider).generations.listen((
+      _,
+    ) {
+      _text.clear();
+    });
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    unawaited(_sessionChanges?.cancel());
     _text.dispose();
     super.dispose();
   }
@@ -61,6 +73,8 @@ class _SupportChatScreenState extends ConsumerState<SupportChatScreen>
 
   Future<void> _confirmEnd() async {
     final l10n = context.l10n;
+    final sessions = ref.read(sessionCoordinatorProvider);
+    final generation = sessions.generation;
     final controller = ref.read(supportChatProvider.notifier);
     final confirmed = await showDialog<bool>(
       context: context,
@@ -79,11 +93,16 @@ class _SupportChatScreenState extends ConsumerState<SupportChatScreen>
         ],
       ),
     );
-    if (confirmed == true) await controller.close();
+    if (confirmed == true && mounted && sessions.isCurrent(generation)) {
+      await controller.close();
+    }
   }
 
   @override
   Widget build(BuildContext context) {
+    if (ref.watch(authStateProvider).status != AuthStatus.authenticated) {
+      return const SupportHubScreen();
+    }
     final l10n = context.l10n;
     final chat = ref.watch(supportChatProvider);
     final config = ref.watch(supportStateProvider).value;

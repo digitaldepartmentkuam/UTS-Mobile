@@ -153,11 +153,12 @@ class _PinEntryState extends State<PinEntry> {
     try {
       await widget.onCompleted(_pin);
     } finally {
-      if (mounted)
+      if (mounted) {
         setState(() {
           _pin = '';
           _submitting = false;
         });
+      }
     }
   }
 

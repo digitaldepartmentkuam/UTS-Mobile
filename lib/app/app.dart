@@ -174,9 +174,12 @@ class _UtsAppState extends ConsumerState<UtsApp> with WidgetsBindingObserver {
       if (!mounted || _maintenanceBlocksNavigation) return;
       final navigator = appNavigatorKey.currentState;
       if (navigator == null) return;
-      final draft = await ref
-          .read(admissionsDraftProvider.future)
-          .onError((_, _) => AdmissionsDraft());
+      final target = ref.read(notificationNavigationProvider);
+      final draft = target is SupportTarget
+          ? AdmissionsDraft()
+          : await ref
+                .read(admissionsDraftProvider.future)
+                .onError((_, _) => AdmissionsDraft());
       if (!mounted ||
           ref.read(authStateProvider).status == AuthStatus.authenticated) {
         return;
@@ -184,7 +187,9 @@ class _UtsAppState extends ConsumerState<UtsApp> with WidgetsBindingObserver {
       ref.read(notificationNavigationProvider.notifier).clear();
       await navigator.push(
         MaterialPageRoute<void>(
-          builder: (_) => draft.history.isEmpty
+          builder: (_) => target is SupportTarget
+              ? const LoginScreen(initialNotificationTarget: SupportTarget())
+              : draft.history.isEmpty
               ? const ActivationScreen()
               : ApplicationStatusScreen(number: draft.history.first.number),
         ),

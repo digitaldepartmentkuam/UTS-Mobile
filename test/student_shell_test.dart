@@ -12,6 +12,7 @@ import 'package:flutter_application_1/features/student/academic_calendar/present
 import 'academic_calendar/calendar_fixture.dart';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/shared/widgets/account_profile.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -1080,6 +1081,12 @@ void main() {
     addTearDown(container.dispose);
     await tester.tap(find.byKey(const Key('student-tab-profile')));
     await tester.pumpAndSettle();
+    expect(find.byType(AccountProfile), findsOneWidget);
+    expect(find.byKey(const Key('profile-identity-document')), findsOneWidget);
+    expect(find.byKey(const Key('profile-study')), findsOneWidget);
+    await _openProfileSection(tester, 'profile-section-personal');
+    await _openProfileSection(tester, 'profile-section-personal');
+    expect(tester.takeException(), isNull);
     expect(
       tester
           .widget<SelectableText>(

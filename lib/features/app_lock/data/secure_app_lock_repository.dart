@@ -65,8 +65,9 @@ class SecureAppLockRepository implements AppLockRepository {
   }
 
   Future<_Record> _read(String account) async {
-    if (account.trim().isEmpty)
+    if (account.trim().isEmpty) {
       throw ArgumentError('Missing account identifier');
+    }
     final raw = await _storage.read();
     if (raw == null) return _Record.empty(account);
     final record = _Record.decode(raw);
@@ -124,8 +125,9 @@ class SecureAppLockRepository implements AppLockRepository {
   @override
   Future<AppLockSettings> savePin(String account, String pin) =>
       _serial(() async {
-        if (!RegExp(r'^\d{4}$').hasMatch(pin))
+        if (!RegExp(r'^\d{4}$').hasMatch(pin)) {
           throw ArgumentError('Invalid PIN length');
+        }
         await _read(account);
         final random = Random.secure();
         final salt = List<int>.generate(_saltBytes, (_) => random.nextInt(256));

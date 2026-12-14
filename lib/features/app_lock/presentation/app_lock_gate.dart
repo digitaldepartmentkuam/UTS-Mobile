@@ -90,8 +90,9 @@ class _LockBarrierContent extends ConsumerWidget {
         children: const [CircularProgressIndicator()],
       );
     }
-    if (state.stage == AppLockStage.setup)
+    if (state.stage == AppLockStage.setup) {
       return const PinSetupScreen(onboarding: true);
+    }
     return const AppLockScreen();
   }
 }

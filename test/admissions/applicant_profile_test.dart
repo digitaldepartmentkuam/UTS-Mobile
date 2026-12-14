@@ -1,5 +1,18 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/shared/widgets/account_profile.dart';
+import 'package:flutter_application_1/core/constants/app_colors.dart';
+import 'package:flutter_application_1/features/student/profile/presentation/profile_detail_screens.dart'
+    show ProfileContactsScreen;
+import 'package:flutter_application_1/features/app_lock/application/app_lock_controller.dart';
+import 'package:flutter_application_1/features/app_lock/application/app_lock_providers.dart';
+import 'package:flutter_application_1/features/app_lock/domain/app_lock_settings.dart';
+import 'package:flutter_application_1/features/app_lock/presentation/app_lock_settings_section.dart';
+import 'package:flutter_application_1/features/app_lock/presentation/pin_setup_screen.dart';
+
+import '../app_lock/lock_fixture.dart';
+import '../app_lock/app_lock_screen_test.dart' show enterPin;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -11,6 +24,11 @@ import 'package:flutter_application_1/features/auth/application/auth_controller.
 import 'package:flutter_application_1/features/auth/domain/auth_repository.dart';
 import 'package:flutter_application_1/features/auth/domain/auth_user.dart';
 import 'package:flutter_application_1/features/notifications/application/push_controller.dart';
+import 'package:flutter_application_1/features/notifications/application/notifications_providers.dart';
+import 'package:flutter_application_1/features/support/application/support_providers.dart';
+
+import '../support/support_fakes.dart';
+
 import 'package:flutter_application_1/features/student/profile/presentation/profile_edit_forms.dart';
 import 'package:flutter_application_1/l10n/app_localizations.dart';
 import 'package:flutter_application_1/shared/widgets/student_glass_card.dart';
@@ -41,7 +59,7 @@ class _Account extends lifecycle.ApplicantAuth {
       username: update.username ?? user.username,
       fullName: user.fullName,
       email: user.email,
-      phoneNumber: user.phoneNumber,
+      phoneNumber: update.phoneNumber ?? user.phoneNumber,
     );
   }
 
@@ -58,17 +76,43 @@ void main() {
       ProviderContainer container,
       _Account account,
       fixture.ScriptedAdapter adapter,
+      FakeLockRepository lock,
+      FakeBiometrics biometrics,
     })
   >
-  mount(WidgetTester tester, {String language = 'ru', double scale = 1}) async {
+  mount(
+    WidgetTester tester, {
+    String language = 'ru',
+    double scale = 1,
+    bool pinEnabled = false,
+    bool contactsMissing = false,
+  }) async {
     final account = _Account();
+    if (contactsMissing) {
+      account.user = const AuthUser(
+        userType: 'APPLICANT',
+        username: 'applicant.login',
+        fullName: 'Applicant Name',
+        email: '   ',
+      );
+    }
+    final lock = FakeLockRepository(
+      settings: AppLockSettings(setupHandled: true, pinEnabled: pinEnabled),
+    );
+    final biometrics = FakeBiometrics();
     final adapter = fixture.ScriptedAdapter([]);
     final dio = Dio()..httpClientAdapter = adapter;
     addTearDown(dio.close);
     final c = ProviderContainer(
       overrides: [
         authRepositoryProvider.overrideWithValue(account),
+        supportRepositoryProvider.overrideWithValue(FakeSupportRepository()),
+        appLockRepositoryProvider.overrideWithValue(lock),
+        biometricServiceProvider.overrideWithValue(biometrics),
         apiHandlerProvider.overrideWithValue(ApiHandler(dio)),
+        notificationsRepositoryProvider.overrideWithValue(
+          FakeNotificationsRepository(),
+        ),
         pushGatewayProvider.overrideWithValue(
           FakePushGateway(available: false),
         ),
@@ -79,6 +123,13 @@ void main() {
     await c
         .read(authStateProvider.notifier)
         .login('applicant.login', 'not-retained');
+    await c
+        .read(appLockControllerProvider.notifier)
+        .attach(
+          'A',
+          c.read(sessionCoordinatorProvider).generation,
+          passwordLogin: false,
+        );
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: c,
@@ -98,7 +149,13 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    return (container: c, account: account, adapter: adapter);
+    return (
+      container: c,
+      account: account,
+      adapter: adapter,
+      lock: lock,
+      biometrics: biometrics,
+    );
   }
 
   Future<void> expand(WidgetTester tester, String key) async {
@@ -113,7 +170,7 @@ void main() {
           .first,
     );
     final header = find
-        .descendant(of: find.byKey(Key(key)), matching: find.byType(ListTile))
+        .descendant(of: find.byKey(Key(key)), matching: find.byType(InkWell))
         .first;
     await tester.ensureVisible(header);
     await tester.pumpAndSettle();
@@ -132,9 +189,10 @@ void main() {
         final session = await mount(tester, language: language, scale: 2);
         expect(find.byType(StudentGlassCard), findsWidgets);
         expect(
-          tester.widget<CircleAvatar>(find.byType(CircleAvatar)).radius,
-          46,
+          tester.getSize(find.byKey(const Key('profile-photo-avatar'))),
+          const Size(92, 92),
         );
+        expect(find.byType(AccountProfile), findsOneWidget);
         expect(find.text('Applicant Name'), findsOneWidget);
         expect(
           tester
@@ -146,11 +204,11 @@ void main() {
         );
         expect(find.byType(SwitchListTile), findsNothing);
         expect(
-          find.byKey(const Key('applicant-profile-language')),
+          find.byKey(const Key('applicant-profile-language')).hitTestable(),
           findsNothing,
         );
         expect(
-          find.byKey(const Key('applicant-profile-password')),
+          find.byKey(const Key('applicant-profile-password')).hitTestable(),
           findsNothing,
         );
         await expand(tester, 'applicant-profile-settings');
@@ -234,6 +292,158 @@ void main() {
         session.container.read(authStateProvider).status,
         AuthStatus.unauthenticated,
       );
+      expect(session.adapter.requests, isEmpty);
+    },
+  );
+
+  testWidgets(
+    'personal section tolerates focused selection, rapid toggles and locale rebuilds',
+    (tester) async {
+      final session = await mount(tester);
+      final header = find
+          .descendant(
+            of: find.byKey(const Key('applicant-profile-personal')),
+            matching: find.byType(InkWell),
+          )
+          .first;
+      await tester.longPress(find.byKey(const Key('applicant-profile-login')));
+      await tester.pumpAndSettle();
+      FocusManager.instance.primaryFocus?.unfocus();
+      for (var i = 0; i < 6; i++) {
+        await tester.ensureVisible(header);
+        await tester.tap(header);
+        await tester.pump(const Duration(milliseconds: 40));
+        await session.container
+            .read(localeProvider.notifier)
+            .changeLocale(Locale(i.isEven ? 'en' : 'ru'));
+        await tester.pump(const Duration(milliseconds: 40));
+        await tester.tap(header);
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+      }
+      expect(
+        find.byKey(const Key('applicant-profile-login')).hitTestable(),
+        findsOneWidget,
+      );
+      expect(session.adapter.requests, isEmpty);
+    },
+  );
+
+  testWidgets(
+    'Applicant personal details and contacts read only the confirmed account',
+    (tester) async {
+      final session = await mount(tester);
+      await tester.ensureVisible(
+        find.byKey(const Key('profile-personal-data')),
+      );
+      await tester.tap(find.byKey(const Key('profile-personal-data')));
+      await tester.pumpAndSettle();
+      expect(find.text('Applicant Name'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('universal-header-back')));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.byKey(const Key('profile-contacts')));
+      await tester.tap(find.byKey(const Key('profile-contacts')));
+      await tester.pumpAndSettle();
+      expect(find.text('applicant@example.test'), findsOneWidget);
+      expect(find.text('+77010000000'), findsOneWidget);
+      expect(session.adapter.requests, isEmpty);
+    },
+  );
+
+  testWidgets('Applicant uses existing PIN creation and biometric enrollment', (
+    tester,
+  ) async {
+    final session = await mount(tester);
+    await expand(tester, 'applicant-profile-security');
+    expect(find.byType(AppLockSettingsSection), findsOneWidget);
+    final pin = find
+        .ancestor(
+          of: find.byIcon(Icons.pin_outlined),
+          matching: find.byType(ListTile),
+        )
+        .first;
+    await tester.ensureVisible(pin);
+    await tester.pumpAndSettle();
+    await tester.tap(pin);
+    await tester.pumpAndSettle();
+    expect(find.byType(PinSetupScreen), findsOneWidget);
+    await enterPin(tester, '2468');
+    await enterPin(tester, '2468');
+    await tester.tap(find.byType(FilledButton));
+    await tester.pumpAndSettle();
+    expect(session.lock.settings.pinEnabled, isTrue);
+    expect(session.lock.settings.biometricEnabled, isTrue);
+    expect(session.biometrics.calls, 1);
+    expect(find.byType(SwitchListTile), findsOneWidget);
+    expect(find.text('Тёмная тема'), findsNothing);
+    expect(session.adapter.requests, isEmpty);
+  });
+
+  testWidgets(
+    'Applicant contacts show explicit missing values and keep Student back navigation',
+    (tester) async {
+      final session = await mount(tester, contactsMissing: true);
+      await tester.ensureVisible(find.byKey(const Key('profile-contacts')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('profile-contacts')));
+      await tester.pumpAndSettle();
+      expect(find.byType(ProfileContactsScreen), findsOneWidget);
+      expect(find.text('Не указано'), findsNWidgets(2));
+      expect(
+        find.byKey(const Key('universal-header-back')).hitTestable(),
+        findsOneWidget,
+      );
+      final scaffold = tester.widget<Scaffold>(
+        find
+            .descendant(
+              of: find.byType(ProfileContactsScreen),
+              matching: find.byType(Scaffold),
+            )
+            .first,
+      );
+      expect(scaffold.backgroundColor, AppColors.background);
+      expect(find.byKey(const Key('contact-field-email')), findsNothing);
+      await tester.tap(find.byKey(const Key('universal-header-back')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('applicant-profile-login')), findsOneWidget);
+      expect(session.adapter.requests, isEmpty);
+    },
+  );
+
+  testWidgets(
+    'Applicant contact editor reuses Student phone-only dialog and saves no username',
+    (tester) async {
+      final session = await mount(tester);
+      await tester.ensureVisible(find.byKey(const Key('profile-contacts')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('profile-contacts')));
+      await tester.pumpAndSettle();
+      expect(find.text('applicant@example.test'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('contact-account-phone')));
+      await tester.pumpAndSettle();
+      expect(find.byType(Dialog), findsOneWidget);
+      expect(find.byType(BottomSheet), findsNothing);
+      expect(find.byType(ProfileDetailsSheet), findsNothing);
+      expect(find.byKey(const Key('profile-username-field')), findsNothing);
+      expect(find.byType(TextField), findsOneWidget);
+      expect(
+        tester.widget<TextField>(find.byType(TextField)).controller!.text,
+        '+77010000000',
+      );
+      await tester.enterText(find.byType(TextField), '+77012223344');
+      await tester.tap(find.widgetWithText(FilledButton, 'Сохранить'));
+      await tester.pumpAndSettle();
+      expect(session.account.updates.single.phoneNumber, '77012223344');
+      expect(session.account.updates.single.username, isNull);
+      expect(find.text('+77012223344'), findsOneWidget);
+      expect(find.text('applicant@example.test'), findsOneWidget);
+      expect(session.adapter.requests, isEmpty);
+      await session.container
+          .read(authStateProvider.notifier)
+          .endLocalSession(
+            session.container.read(sessionCoordinatorProvider).generation,
+          );
+      await tester.pumpAndSettle();
       expect(session.adapter.requests, isEmpty);
     },
   );

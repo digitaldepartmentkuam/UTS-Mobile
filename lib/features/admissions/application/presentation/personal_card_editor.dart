@@ -485,14 +485,16 @@ class _ApplicantPersonalCardEditorState
         _allowClose = true;
       });
       await WidgetsBinding.instance.endOfFrame;
-      if (mounted && ModalRoute.of(context)?.isCurrent == true)
+      if (mounted && ModalRoute.of(context)?.isCurrent == true) {
         Navigator.of(context).pop(true);
+      }
     } catch (_) {
-      if (mounted)
+      if (mounted) {
         setState(() {
           _saving = false;
           _saveError = true;
         });
+      }
     }
   }
 
@@ -524,8 +526,9 @@ class _ApplicantPersonalCardEditorState
       if (!mounted) return;
       setState(() => _allowClose = true);
       await WidgetsBinding.instance.endOfFrame;
-      if (mounted && ModalRoute.of(context)?.isCurrent == true)
+      if (mounted && ModalRoute.of(context)?.isCurrent == true) {
         Navigator.of(context).pop();
+      }
     } finally {
       _closing = false;
     }

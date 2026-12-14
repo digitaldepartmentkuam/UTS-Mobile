@@ -9,6 +9,8 @@ import '../../../shared/widgets/universal_app_bar.dart';
 import '../../admissions/contacts/presentation/contacts_screen.dart';
 import '../../admissions/faq/presentation/faq_screen.dart';
 import '../../auth/application/auth_controller.dart';
+import '../../auth/presentation/login_screen.dart';
+import '../../notifications/domain/notification_link.dart';
 import '../application/support_providers.dart';
 import 'support_chat_screen.dart';
 
@@ -70,10 +72,24 @@ class SupportHubScreen extends ConsumerWidget {
               )
             else ...[
               _HubTile(
+                tileKey: const Key('support-hub-chat'),
+                icon: Icons.chat_bubble_outline_rounded,
+                title: l10n.supportHubChatTitle,
+                subtitle: l10n.supportHubChatSignIn,
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const LoginScreen(
+                      initialNotificationTarget: SupportTarget(),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 10),
+              _HubTile(
                 tileKey: const Key('support-hub-contacts'),
                 icon: Icons.support_agent_outlined,
                 title: l10n.contactsTitle,
-                subtitle: l10n.supportHubChatSignIn,
+                subtitle: l10n.contactsSubtitle,
                 onTap: () => Navigator.of(context).push(
                   MaterialPageRoute<void>(
                     builder: (_) => const ContactsScreen(),

@@ -85,8 +85,9 @@ class _ProgramContentState extends ConsumerState<_ProgramContent> {
       await ref
           .read(admissionsDraftProvider.notifier)
           .selectProgram(DraftProgram.fromProgram(program));
-      if (mounted && ModalRoute.of(context)?.isCurrent == true)
+      if (mounted && ModalRoute.of(context)?.isCurrent == true) {
         Navigator.pop(context, true);
+      }
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(

@@ -164,7 +164,9 @@ Future<void> _showPhoneEditDialog(
             .updateProfile(AuthProfileUpdate(phoneNumber: digits));
         if (result.isSaved) {
           // Телефон анкеты — это номер аккаунта: после смены перечитываем карточку.
-          ref.invalidate(personCardProvider);
+          if (ref.read(authStateProvider).user?.isStudent == true) {
+            ref.invalidate(personCardProvider);
+          }
           return null;
         }
         return switch (result.issue) {

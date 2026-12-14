@@ -175,8 +175,9 @@ class AppLockController extends Notifier<AppLockState> {
       );
     } catch (error) {
       _diagnose('load', error);
-      if (_current(epoch))
+      if (_current(epoch)) {
         _publish(stage: AppLockStage.failure, issue: AppLockIssue.storage);
+      }
     }
   }
 
@@ -196,8 +197,9 @@ class AppLockController extends Notifier<AppLockState> {
       return true;
     } catch (error) {
       _diagnose('write', error);
-      if (_current(epoch))
+      if (_current(epoch)) {
         _publish(stage: AppLockStage.failure, issue: AppLockIssue.storage);
+      }
       return false;
     }
   }
@@ -269,8 +271,9 @@ class AppLockController extends Notifier<AppLockState> {
       return true;
     } catch (error) {
       _diagnose('verify', error);
-      if (_current(epoch))
+      if (_current(epoch)) {
         _publish(stage: AppLockStage.failure, issue: AppLockIssue.storage);
+      }
       return false;
     }
   }
@@ -319,8 +322,9 @@ class AppLockController extends Notifier<AppLockState> {
       return true;
     } catch (error) {
       _diagnose('biometric-write', error);
-      if (_current(epoch))
+      if (_current(epoch)) {
         _publish(stage: AppLockStage.failure, issue: AppLockIssue.storage);
+      }
       return false;
     }
   }
