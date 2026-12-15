@@ -10,6 +10,297 @@ class AppLocalizationsKk extends AppLocalizations {
   AppLocalizationsKk([String locale = 'kk']) : super(locale);
 
   @override
+  String get notificationGroupStudy => 'Оқу';
+
+  @override
+  String get notificationGroupCampus => 'Университет өмірі';
+
+  @override
+  String get notificationGroupAccount => 'Есептік жазба және қолдау';
+
+  @override
+  String get notificationAlwaysOn => 'Әрқашан қосулы';
+
+  @override
+  String get notificationsRead => 'Оқылды';
+
+  @override
+  String get remoteOpenOutside => 'Басқа қолданба арқылы ашу';
+
+  @override
+  String get remotePause => 'Кідірту';
+
+  @override
+  String get remotePlay => 'Ойнату';
+
+  @override
+  String get remoteCourses => 'Қашықтан оқыту курстары';
+
+  @override
+  String get remoteCourse => 'Қашықтан оқыту курсы';
+
+  @override
+  String get remoteWork => 'Тапсырма';
+
+  @override
+  String get remoteUnknownSubject => 'Пән көрсетілмеген';
+
+  @override
+  String get remoteMissingSubjects => 'Кейбір пән атаулары қолжетімсіз.';
+
+  @override
+  String get remoteEmpty => 'Сізде әзірге қашықтан оқыту курстары жоқ.';
+
+  @override
+  String get remoteEmptyWork => 'Тапсырмалар жоқ';
+
+  @override
+  String get remoteComplete => 'Барлық тапсырма қабылданды';
+
+  @override
+  String remoteProgress(String accepted, String total, String percent) {
+    return '$total тапсырманың $accepted қабылданды · $percent%';
+  }
+
+  @override
+  String remoteSemester(String number) {
+    return '$number-семестр';
+  }
+
+  @override
+  String remoteWeek(String number) {
+    return '$number-апта';
+  }
+
+  @override
+  String remoteWindow(String start, String end) {
+    return 'Орындау кезеңі $start — $end';
+  }
+
+  @override
+  String remoteDue(String date) {
+    return 'Тапсыру мерзімі $date';
+  }
+
+  @override
+  String remoteOpens(String date) {
+    return '$date ашылады';
+  }
+
+  @override
+  String remotePoints(String number) {
+    return 'Балл $number';
+  }
+
+  @override
+  String remotePassing(String number) {
+    return 'Өту балы $number';
+  }
+
+  @override
+  String get remoteClosed => 'Әлі ашылған жоқ';
+
+  @override
+  String get remoteOverdue => 'Мерзімі өткен';
+
+  @override
+  String get remoteLate => 'Мерзімнен кейін тапсырылды';
+
+  @override
+  String get remoteAssigned => 'Тағайындалды';
+
+  @override
+  String get remoteSubmitted => 'Тексерілуде';
+
+  @override
+  String get remoteReturned => 'Толықтыру қажет';
+
+  @override
+  String get remoteAwaiting => 'Қабылдауды күтуде';
+
+  @override
+  String get remoteAccepted => 'Қабылданды';
+
+  @override
+  String get remoteSuperseded => 'Ауыстырылды';
+
+  @override
+  String get remoteCancelled => 'Күші жойылды';
+
+  @override
+  String get remoteUnknownStatus => 'Күйі белгісіз';
+
+  @override
+  String get remoteInstructions => 'Шарт';
+
+  @override
+  String get remoteMaterials => 'Оқытушы материалдары';
+
+  @override
+  String get remoteAnswer => 'Жауап';
+
+  @override
+  String get remoteAnswerText => 'Жауап мәтіні';
+
+  @override
+  String get remoteAnswerFormat => 'Жауап пішімі';
+
+  @override
+  String get remotePreview => 'Жауапты алдын ала қарау';
+
+  @override
+  String get remotePlain => 'Кәдімгі мәтін';
+
+  @override
+  String get remoteMath => 'Математика';
+
+  @override
+  String get remoteChemistry => 'Химия';
+
+  @override
+  String get remotePhysics => 'Физика';
+
+  @override
+  String get remoteCode => 'Код';
+
+  @override
+  String get remoteNeedsFile => 'Файл тіркеңіз';
+
+  @override
+  String get remoteNeedsText => 'Жауап жазыңыз';
+
+  @override
+  String get remoteNeedsEither =>
+      'Жауап жазыңыз, файл тіркеңіз немесе екеуін де орындаңыз';
+
+  @override
+  String get remoteChooseFiles => 'Файлдарды таңдау';
+
+  @override
+  String get remoteRemoveFile => 'Файлды алып тастау';
+
+  @override
+  String remoteUploadRules(String count, String megabytes, String types) {
+    return '$count файлға дейін, бір файлға $megabytes МБ дейін. Пішімдер $types.';
+  }
+
+  @override
+  String remoteFileSize(String number) {
+    return '$number МБ';
+  }
+
+  @override
+  String get remoteFileRejected =>
+      'Таңдалған файлдардың қолжетімділігін, пішімі мен өлшемін тексеріңіз.';
+
+  @override
+  String get remoteHistory => 'Тапсыру тарихы';
+
+  @override
+  String remoteAttempt(String number) {
+    return '$number-әрекет';
+  }
+
+  @override
+  String get remoteComment => 'Оқытушы пікірі';
+
+  @override
+  String get remoteDownload => 'Жүктеп алу';
+
+  @override
+  String get remoteOpen => 'Ашу';
+
+  @override
+  String get remoteFileUnavailable => 'Файл қолжетімсіз';
+
+  @override
+  String get remoteStorage => 'Файл жазылмады. Бос орынды тексеріңіз.';
+
+  @override
+  String get remoteIncomplete => 'Файл толық жүктелмеді. Қайта жүктеп алыңыз.';
+
+  @override
+  String get remoteSend => 'Тексеруге жіберу';
+
+  @override
+  String get remoteResend => 'Толықтырылған жауапты жіберу';
+
+  @override
+  String get remoteSending => 'Жауап жіберіліп жатыр…';
+
+  @override
+  String get remoteWaiting => 'Сервер жауабын күтіп жатырмыз…';
+
+  @override
+  String get remoteChecking => 'Жіберу күйін тексеріп жатырмыз…';
+
+  @override
+  String get remoteCheckStatus => 'Күйін тексеру';
+
+  @override
+  String get remoteUncertain => 'Әрекет нәтижесі расталмады. Нобай сақталды.';
+
+  @override
+  String get remoteObserved =>
+      'Серверде деректері сәйкес келетін жаңа әрекет бар. Келесі жіберуден бұрын тарихты тексеріңіз.';
+
+  @override
+  String get remoteServerAdvanced =>
+      'Сервердегі тапсырманың күйі өзгерді. Алдыңғы жіберілімнің нәтижесі расталмады. Нобай сақталды.';
+
+  @override
+  String get remoteRetryTitle => 'Әрекетті қайталау керек пе?';
+
+  @override
+  String get remoteRetryWarning =>
+      'Соңғы тексерістер өзгерісті көрсетпеді. Алдыңғы әрекет әлі сақталуы мүмкін.';
+
+  @override
+  String get remoteSent => 'Жауап тексеруге жіберілді.';
+
+  @override
+  String get remoteAccept => 'Жұмысты қабылдау';
+
+  @override
+  String get remoteAcceptPrompt => 'Тексерілген жұмысты қабылдауды растаңыз.';
+
+  @override
+  String get remoteWorkAccepted => 'Тексерілген жұмыс қабылданды.';
+
+  @override
+  String get remoteUnavailable =>
+      'Қашықтан оқыту курстары мобильді қолданбада қолжетімсіз.';
+
+  @override
+  String get remoteUnauthorized => 'Сессия расталмады. Деректерді жаңартыңыз.';
+
+  @override
+  String get remoteForbidden => 'Бұл ресурсқа немесе әрекетке рұқсатыңыз жоқ.';
+
+  @override
+  String get remoteNotFound => 'Курс, тапсырма немесе файл енді қолжетімсіз.';
+
+  @override
+  String get remoteInvalid =>
+      'Сервер әрекетті қабылдамады немесе деректер оқылмады. Тапсырманы жаңартып, жауапты тексеріңіз.';
+
+  @override
+  String get remoteTooLarge =>
+      'Тіркемелердің өлшемі сұрау шегінен асады. Файлдардың көлемін азайтыңыз.';
+
+  @override
+  String get remoteMaintenance =>
+      'Техникалық жұмыстар жүріп жатыр. Қолжетімділік қалпына келгенде күйді тексеріңіз.';
+
+  @override
+  String get remoteNetwork =>
+      'Қосылу мүмкін болмады. Байланысты тексеріп, қайталаңыз.';
+
+  @override
+  String get remoteError =>
+      'Деректерді жүктеу немесе әрекетті орындау мүмкін болмады.';
+
+  @override
   String studentLessonDetailsDate(String date, String weekday) {
     return '$date, $weekday';
   }
@@ -698,10 +989,6 @@ class AppLocalizationsKk extends AppLocalizations {
   String get contactsSubtitle => 'Қабылдау комиссиясы';
 
   @override
-  String get admissionInfo =>
-      'Оқуға түсу туралы ақпарат университеттің ресми деректері алынғаннан кейін жаңартылады.';
-
-  @override
   String get tuitionSearch => 'Білім беру бағдарламасын іздеу';
 
   @override
@@ -759,7 +1046,7 @@ class AppLocalizationsKk extends AppLocalizations {
   String get calendarClose => 'Жабу';
 
   @override
-  String get mobileSessionsTitle => 'Белсенді мобильді сессиялар';
+  String get mobileSessionsTitle => 'Белсенді сеанстар';
 
   @override
   String get mobileSessionsRetry => 'Қайталау';
@@ -787,6 +1074,17 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get mobileSessionsActionFailed => 'Сессияларды жаңарту мүмкін болмады';
+
+  @override
+  String get mobileSessionsCurrentDevice => 'Ағымдағы құрылғы';
+
+  @override
+  String get mobileSessionsOtherDevices => 'Басқа құрылғылар';
+
+  @override
+  String mobileSessionsLastActivity(String date) {
+    return 'Соңғы белсенділік: $date';
+  }
 
   @override
   String get calendarTypeDocuments => 'Құжаттарды қабылдау';
@@ -1306,8 +1604,7 @@ class AppLocalizationsKk extends AppLocalizations {
   String get studentServerSession => 'Серверлік авторизация';
 
   @override
-  String get studentServerSessionDescription =>
-      'Қолжетімділік қорғалған серверлік сессиямен расталады';
+  String get studentServerSessionDescription => 'Қосылған құрылғыларды басқару';
 
   @override
   String get studentLogout => 'Шығу';
@@ -1561,6 +1858,12 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get studentUiClose => 'Жабу';
+
+  @override
+  String get appExitTitle => 'Қолданбаны жабу керек пе?';
+
+  @override
+  String get appExitDescription => 'Қолданбаны жапқыңыз келе ме?';
 
   @override
   String get studentUiEdit => 'Өзгерту';
@@ -3167,6 +3470,12 @@ class AppLocalizationsKk extends AppLocalizations {
   String get admissionDraftHeading => 'Онлайн өтінім';
 
   @override
+  String get admissionShowLogin => 'Логинді көрсету';
+
+  @override
+  String get admissionCopyLogin => 'Логинді көшіру';
+
+  @override
   String get admissionLocalStatus => 'Өтінім мәртебесі';
 
   @override
@@ -3532,6 +3841,12 @@ class AppLocalizationsKk extends AppLocalizations {
   String get notificationsEmpty => 'Әзірге хабарламалар жоқ';
 
   @override
+  String get notificationsEmptyCategory => 'Бұл бөлімде хабарламалар жоқ';
+
+  @override
+  String get notificationsYesterday => 'Кеше';
+
+  @override
   String get notificationsEmptyUnread => 'Оқылмаған хабарламалар жоқ';
 
   @override
@@ -3555,6 +3870,12 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get notificationsAllSections => 'Барлық бөлімдер';
+
+  @override
+  String get notificationsSections => 'Хабарламалар бөлімдері';
+
+  @override
+  String get notificationsClearSection => 'Бөлім сүзгісін алып тастау';
 
   @override
   String get notificationsMarkAllRead => 'Барлығын оқу';
@@ -3947,4 +4268,470 @@ class AppLocalizationsKk extends AppLocalizations {
   @override
   String get updateOpenStoreFailed =>
       'Дүкенді ашу мүмкін болмады. Қолданбалар дүкенін ашып, UTS Mobile-ды сол жерде жаңартыңыз.';
+
+  @override
+  String get studentUiStudies => 'Оқу';
+
+  @override
+  String get dashboardShortcutSaveError => 'Таңбашалар сақталмады';
+
+  @override
+  String get dashboardShortcutAddTitle => 'Басты бетке қосу';
+
+  @override
+  String get dashboardShortcutChoose =>
+      'Жылдам қол жеткізу үшін модульді таңдаңыз';
+
+  @override
+  String get dashboardShortcutAllAdded => 'Барлық модульдер қосылған';
+
+  @override
+  String get dashboardShortcutAdd => 'Қосу';
+
+  @override
+  String get dashboardShortcutRemove => 'Таңбашаны жою';
+
+  @override
+  String get authActivationRequired => 'Аккаунтты белсендіру қажет';
+
+  @override
+  String get admissionFaqSubtitle => 'Оқуға түсу туралы жауаптар';
+
+  @override
+  String get admissionApply => 'Өтінім беру';
+
+  @override
+  String get admissionFaqUnavailable => 'Бөлім әзірге қолжетімсіз';
+
+  @override
+  String get admissionFaqLoadError => 'Сұрақтар жүктелмеді';
+
+  @override
+  String get admissionFaqHero => 'Оқуға түсу туралы';
+
+  @override
+  String get admissionFaqTopics => 'Құжаттар, емтихандар және оқу';
+
+  @override
+  String get admissionFaqSearch => 'Жауап іздеу';
+
+  @override
+  String get commonClear => 'Тазалау';
+
+  @override
+  String admissionFaqQuestionCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Сұрақтар: $countString';
+  }
+
+  @override
+  String get admissionFaqEmpty => 'Әзірге сұрақтар жоқ';
+
+  @override
+  String get admissionFaqNoMatches => 'Сұрауыңыз бойынша ештеңе табылмады';
+
+  @override
+  String get admissionFaqResetSearch => 'Іздеуді қалпына келтіру';
+
+  @override
+  String get admissionFaqMoreQuestions => 'Сұрақтарыңыз қалды ма?';
+
+  @override
+  String get admissionFaqContact => 'Қабылдау комиссиясына хабарласу';
+
+  @override
+  String get admissionFaqDisclaimer =>
+      'Жауаптар анықтамалық сипатта берілген. Өзекті талаптарды қабылдау комиссиясынан нақтылаңыз.';
+
+  @override
+  String get admissionDocumentRequirementsEmpty => 'Талаптар әлі жарияланбаған';
+
+  @override
+  String get admissionDocumentOptional => 'Міндетті емес';
+
+  @override
+  String get admissionDocumentQuantity => 'Саны';
+
+  @override
+  String get admissionDocumentOriginal => 'Түпнұсқа';
+
+  @override
+  String get admissionDocumentCopy => 'Көшірме';
+
+  @override
+  String get admissionDocumentPreview => 'Құжатты алдын ала қарау';
+
+  @override
+  String get admissionDocumentRequirements => 'Құжатқа қойылатын талаптар';
+
+  @override
+  String get admissionDocumentShareError => 'Экспорт ашылмады';
+
+  @override
+  String get commonSearch => 'Іздеу';
+
+  @override
+  String get commonShare => 'Бөлісу';
+
+  @override
+  String get admissionDocumentSearch => 'Құжаттан іздеу';
+
+  @override
+  String get admissionDocumentNextMatch => 'Келесі сәйкестік';
+
+  @override
+  String get admissionDocumentDisplayError =>
+      'Құжат көрсетілмеді. Қайталауға немесе файлды экспорттауға болады.';
+
+  @override
+  String get admissionDocumentPreviousPage => 'Алдыңғы бет';
+
+  @override
+  String get admissionDocumentNextPage => 'Келесі бет';
+
+  @override
+  String get admissionDocumentZoomOut => 'Кішірейту';
+
+  @override
+  String get admissionDocumentFitWidth => 'Ені бойынша';
+
+  @override
+  String get admissionDocumentZoomIn => 'Үлкейту';
+
+  @override
+  String get admissionCalendarDefaultYear => 'Әкімшілік таңдаған';
+
+  @override
+  String get admissionContractSample => 'Үлгі · № 000';
+
+  @override
+  String get admissionContractDescription =>
+      'Университет білім беру қызметтерін көрсетеді. Оқу мерзімі мен төлем шарттары соңғы шартта көрсетіледі.';
+
+  @override
+  String get admissionContractReviewed => 'Шартпен таныстым';
+
+  @override
+  String get admissionActivationHasCode => 'Менде белсендіру коды бар';
+
+  @override
+  String get admissionActivationTitle => 'Аккаунтты белсендіріңіз';
+
+  @override
+  String get admissionActivationInvalid =>
+      'Құпиясөз бен деректерді тексеріңіз.';
+
+  @override
+  String get admissionActivationUnavailable =>
+      'Белсендіру қолжетімсіз. Қабылдау комиссиясына хабарласыңыз.';
+
+  @override
+  String get admissionActivationSetPassword =>
+      'UTS Mobile жүйесіне кіру үшін құпиясөз орнатыңыз.';
+
+  @override
+  String get admissionActivationApplicationNumber => 'Өтінім нөмірі';
+
+  @override
+  String get admissionActivationCode => 'Белсендіру коды';
+
+  @override
+  String get admissionActivationPasswordRules =>
+      '6–128 таңба; default немесе бос орын болмауы керек.';
+
+  @override
+  String get admissionActivationConfirmPassword => 'Құпиясөзді растаңыз';
+
+  @override
+  String get admissionActivationUncertain =>
+      'Белсендіру нәтижесі белгісіз. Құпиясөзді қайта өзгертпеңіз. Логин белгісіз болса, комиссияға хабарласыңыз.';
+
+  @override
+  String get admissionActivationSubmit => 'Белсендіру';
+
+  @override
+  String get admissionActivationSuccess => 'Аккаунт сәтті белсендірілді!';
+
+  @override
+  String get admissionActivationLoginInstructions =>
+      'UTS Mobile қолданбасына және uts.kuam.kz сайтына кіру үшін осы логин мен өзіңіз орнатқан құпиясөзді пайдаланыңыз.';
+
+  @override
+  String admissionSectionComingSoon(String section) {
+    return '$section: Бөлім әзірленуде';
+  }
+
+  @override
+  String get applicantSignupCredentials => 'Кіру деректері';
+
+  @override
+  String get applicantSignupIntro =>
+      'Аккаунт ашу үшін электрондық пошта, телефон және аты-жөніңіз қажет. Сауалнаманың қалған бөлігін қазір немесе кейін толтыра аласыз.';
+
+  @override
+  String get applicantSignupOptional => 'Көрсету міндетті емес';
+
+  @override
+  String get applicantSignupPhoneInvalid =>
+      'Кемінде 10 цифрдан тұратын телефон нөмірін енгізіңіз';
+
+  @override
+  String get applicantSignupEmailInvalid =>
+      'Электрондық пошта мекенжайын енгізіңіз';
+
+  @override
+  String get applicantSignupPasswordHelp =>
+      'Кемінде 6 таңба. Кейін телефон нөмірімен және осы құпиясөзбен кіресіз.';
+
+  @override
+  String get applicantSignupAccountCreated => 'Аккаунт ашылды';
+
+  @override
+  String applicantSignupNextStep(String phone) {
+    return 'Енді $phone нөмірімен кіре аласыз. Сауалнаманың қалған деректерін қазір немесе кейін толтыра аласыз.';
+  }
+
+  @override
+  String get applicantSignupFillNow => 'Сауалнаманы толтыру';
+
+  @override
+  String get commonLater => 'Кейін';
+
+  @override
+  String get applicationPreviewResetZoom => 'Масштабты қалпына келтіру';
+
+  @override
+  String get applicationPreviewZoomDescription => 'Экран еніне қатысты масштаб';
+
+  @override
+  String get admissionEnrolled => 'Оқуға қабылданды';
+
+  @override
+  String get admissionChecklistApplication => 'Ректор атына өтініш';
+
+  @override
+  String get admissionChecklistPhotos => '3×4 фотосурет — 6 дана';
+
+  @override
+  String get admissionChecklistMedical =>
+      '№ 075-У медициналық анықтама, флюорографиясымен';
+
+  @override
+  String get admissionChecklistBachelorEducation =>
+      'Қосымшасы бар аттестат немесе диплом';
+
+  @override
+  String get admissionChecklistBachelorIdentity => 'Жеке куәліктің көшірмесі';
+
+  @override
+  String get admissionChecklistEnt => 'ҰБТ сертификаты';
+
+  @override
+  String get admissionChecklistDiploma => 'Қосымшалары бар диплом';
+
+  @override
+  String get admissionChecklistEmployment => 'Еңбек қызметі туралы құжат';
+
+  @override
+  String get admissionChecklistIdentityCopies =>
+      'Жеке куәлік көшірмесі — 2 дана';
+
+  @override
+  String get admissionChecklistPublications => 'Ғылыми жұмыстар тізімі';
+
+  @override
+  String get admissionChecklistComprehensiveTest =>
+      'Кешенді тестілеу сертификаты';
+
+  @override
+  String get admissionChecklistResearch =>
+      '3 жылдағы жарияланымдар, зерттеу жоспары және эссе';
+
+  @override
+  String get admissionChecklistKaztest => 'ҚАЗТЕСТ сертификаты';
+
+  @override
+  String get admissionChecklistRequirementDescription =>
+      'Жарияланған түпнұсқа тізімдегі талап.';
+
+  @override
+  String applicationPreviewRecipient(String university) {
+    return '$university ректорына';
+  }
+
+  @override
+  String applicationPreviewApplicant(String name) {
+    return '$name атынан';
+  }
+
+  @override
+  String applicationPreviewAddress(String value) {
+    return 'Мекенжайы: $value';
+  }
+
+  @override
+  String applicationPreviewPhone(String value) {
+    return 'Телефон: $value';
+  }
+
+  @override
+  String applicationPreviewEmail(String value) {
+    return 'Электрондық пошта: $value';
+  }
+
+  @override
+  String applicationPreviewBody(String university) {
+    return '$university оқу орнына түсу үшін құжаттарымды алдын ала тексеруіңізді сұраймын.';
+  }
+
+  @override
+  String applicationPreviewEducationLine(String value) {
+    return 'Білім деңгейі: $value.';
+  }
+
+  @override
+  String applicationPreviewProgramLine(String code, String name) {
+    return 'Білім беру бағдарламасы: $code — $name.';
+  }
+
+  @override
+  String applicationPreviewStudyModeLine(String value) {
+    return 'Оқу нысаны: $value.';
+  }
+
+  @override
+  String applicationPreviewFundingLine(String value) {
+    return 'Оқуды қаржыландыру түрі: $value.';
+  }
+
+  @override
+  String applicationPreviewDateLine(String value) {
+    return 'Күні: $value';
+  }
+
+  @override
+  String get applicationPreviewSignature => 'Қолы: __________________';
+
+  @override
+  String get applicationPreviewDocumentTitle => 'ӨТІНІШ';
+
+  @override
+  String get applicationPreviewRecipientShort => 'Университет ректорына';
+
+  @override
+  String get applicationPreviewRecipientReference => 'Ресми мәліметтер 2-бетте';
+
+  @override
+  String get applicationPreviewApplicantShort => 'өтініш беруші атынан';
+
+  @override
+  String get applicationPreviewApplicantReference => 'Толық деректер 2-бетте';
+
+  @override
+  String get applicationPreviewDetailsReference =>
+      'Білім деңгейі, білім беру бағдарламасы, оқу нысаны және қаржыландыру түрі 2-бетте көрсетілген.';
+
+  @override
+  String get applicationPreviewUniversity => 'Университет';
+
+  @override
+  String get applicationPreviewRector => 'Ректор';
+
+  @override
+  String get applicationPreviewName => 'Өтініш берушінің аты-жөні';
+
+  @override
+  String get applicationPreviewProgramCode => 'Бағдарлама коды';
+
+  @override
+  String get applicationPreviewContinuation => 'ӨТІНІШТІҢ ЖАЛҒАСЫ';
+
+  @override
+  String get applicationPreviewContinuationHelp =>
+      'Деректер қысқартылмаған. Ұзын мәндерді көру үшін парақтың ішін айналдырыңыз.';
+
+  @override
+  String get applicationDemoProgramCode => 'Бағдарлама коды нақтылануда (демо)';
+
+  @override
+  String get housingFitHigh => 'Өте жақсы сәйкес';
+
+  @override
+  String get housingFitMedium => 'Сәйкес келеді';
+
+  @override
+  String get housingFitLow => 'Аз сәйкес';
+
+  @override
+  String get housingFitEmpty => 'Бос бөлме';
+
+  @override
+  String housingFitScore(int score) {
+    return '$score%';
+  }
+
+  @override
+  String get housingFitWhyEmpty => 'Әзірге ешкім тұрмайды';
+
+  @override
+  String housingFitWhyDepartment(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'сіздің кафедрадан $count адам',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String housingFitWhyFaculty(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'сіздің факультеттен $count адам',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String housingFitWhyOther(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'басқа факультеттерден $count адам',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get housingFitCourseAll => 'курс жақын';
+
+  @override
+  String get housingFitCourseNone => 'курстар қатты ерекшеленеді';
+
+  @override
+  String housingFitCourseSome(int near, int total) {
+    return '$total адамның $near-інде курс жақын';
+  }
+
+  @override
+  String get housingFitRecommended => 'Ұсынамыз';
+
+  @override
+  String get housingFitRecommendedHint =>
+      'Көршілері бойынша сізге ең жақсы сәйкес келеді';
+
+  @override
+  String get housingFitNote =>
+      'Баға тек кеңес: кез келген бөлмені таңдауға болады.';
+
+  @override
+  String get housingRoomSexMismatch =>
+      'Бұл бөлмеде басқа жыныстағы студенттер тұрады. Басқа бөлме таңдаңыз.';
+
+  @override
+  String get housingChooseAnotherRoom => 'Бөлмелер тізіміне';
 }

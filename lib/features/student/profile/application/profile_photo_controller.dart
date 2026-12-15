@@ -1,8 +1,8 @@
 import 'dart:typed_data';
 
-import 'package:flutter_application_1/features/auth/application/auth_controller.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../auth/domain/auth_user.dart';
 import '../data/device_profile_image_picker.dart';
 import '../domain/profile_image_picker.dart';
 export '../domain/profile_image_picker.dart';
@@ -58,19 +58,19 @@ class ProfilePhotoController extends Notifier<ProfilePhotoActionState> {
 
   bool _current(int epoch) => ref.mounted && epoch == _epoch;
 
-  Future<bool> upload(ProfilePhotoFile file) async {
+  Future<bool> upload(
+    ProfilePhotoFile file, {
+    required String? previousPhotoUrl,
+    required Future<AuthUser?> Function() refreshUser,
+  }) async {
     if (state.isBusy) return false;
     final epoch = _epoch;
-    final oldName = profilePhotoFileName(
-      ref.read(authStateProvider).user?.photoUrl,
-    );
+    final oldName = profilePhotoFileName(previousPhotoUrl);
     state = const ProfilePhotoActionState(action: ProfilePhotoAction.uploading);
     try {
       await ref.read(profilePhotoRepositoryProvider).upload(file);
       if (!_current(epoch)) return false;
-      final user = await ref
-          .read(authStateProvider.notifier)
-          .refreshCurrentUser();
+      final user = await refreshUser();
       if (!_current(epoch)) return false;
       if (user == null) {
         throw const ProfilePhotoFailure(ProfilePhotoFailureType.unknown);
@@ -94,19 +94,18 @@ class ProfilePhotoController extends Notifier<ProfilePhotoActionState> {
     }
   }
 
-  Future<bool> delete() async {
+  Future<bool> delete({
+    required String? previousPhotoUrl,
+    required Future<AuthUser?> Function() refreshUser,
+  }) async {
     if (state.isBusy) return false;
     final epoch = _epoch;
-    final oldName = profilePhotoFileName(
-      ref.read(authStateProvider).user?.photoUrl,
-    );
+    final oldName = profilePhotoFileName(previousPhotoUrl);
     state = const ProfilePhotoActionState(action: ProfilePhotoAction.deleting);
     try {
       await ref.read(profilePhotoRepositoryProvider).delete();
       if (!_current(epoch)) return false;
-      final user = await ref
-          .read(authStateProvider.notifier)
-          .refreshCurrentUser();
+      final user = await refreshUser();
       if (!_current(epoch)) return false;
       if (user == null) {
         throw const ProfilePhotoFailure(ProfilePhotoFailureType.unknown);

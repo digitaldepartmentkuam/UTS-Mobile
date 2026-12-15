@@ -84,9 +84,23 @@ class ApplicantRegistration {
   };
 }
 
+enum ApplicantRegistrationFailure {
+  unavailable,
+  duplicatePhone,
+  invalidPassword,
+  invalidPhone,
+  invalidName,
+  connection,
+  timeout,
+  tls,
+  server,
+  rejected,
+}
+
 class ApplicantRegisterException implements Exception {
-  const ApplicantRegisterException(this.message);
-  final String message;
+  const ApplicantRegisterException(this.reason);
+
+  final ApplicantRegistrationFailure reason;
 }
 
 String? _text(Object? value) {
@@ -103,27 +117,3 @@ String normalizeApplicantPhone(String raw) {
   }
   return digits;
 }
-
-String applicantRegisterMessage(String? message) {
-  final text = message?.trim() ?? '';
-  final lower = text.toLowerCase();
-  if (lower.contains('already exists')) {
-    return 'Аккаунт с этим номером телефона уже есть.';
-  }
-  if (lower.contains('password')) {
-    return 'Пароль должен быть не короче 6 символов.';
-  }
-  if (lower.contains('phone')) {
-    return 'Укажите номер телефона — не меньше 10 цифр.';
-  }
-  if (lower.contains('first') && lower.contains('last')) {
-    return 'Укажите имя и фамилию.';
-  }
-  if (lower.contains('could not create')) {
-    return 'Не удалось создать учётную запись. Повторите позже.';
-  }
-  if (text.isNotEmpty && _looksRussian(text)) return text;
-  return 'Не удалось создать учётную запись.';
-}
-
-bool _looksRussian(String text) => RegExp(r'[А-Яа-яЁё]').hasMatch(text);

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_application_1/core/constants/app_colors.dart';
 
 import 'package:flutter/material.dart';
@@ -9,6 +11,7 @@ import 'package:flutter_application_1/features/notifications/domain/notification
 import 'package:flutter_application_1/features/notifications/domain/push_gateway.dart';
 import 'package:flutter_application_1/features/notifications/presentation/notifications_screen.dart';
 import 'package:flutter_application_1/features/student/attendance/presentation/attendance_summary_screen.dart';
+import 'package:flutter_application_1/features/student/dormitory/presentation/student_dormitory_screen.dart';
 import 'package:flutter_application_1/features/student/home/presentation/student_dashboard_screen.dart';
 import 'package:flutter_application_1/features/student/profile/presentation/student_profile_screen.dart';
 import 'package:flutter_application_1/features/student/schedule/presentation/schedule_screen.dart';
@@ -24,10 +27,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../shared/widgets/student_glass_card.dart';
+import '../../../../shared/widgets/app_exit_scope.dart';
+import '../../../../shared/widgets/nested_navigator_transition_scope.dart';
 import '../../../../shared/widgets/universal_app_bar.dart';
+import '../../../../core/providers/api_providers.dart';
 import '../../academic_calendar/presentation/academic_calendar_screen.dart';
 import '../../attendance/application/attendance_action_controller.dart';
 import '../../attendance/application/attendance_summary_provider.dart';
+import '../../remote_courses/presentation/remote_courses_screen.dart';
 
 class StudentShell extends ConsumerStatefulWidget {
   const StudentShell({super.key});
@@ -39,6 +46,7 @@ class _StudentShellState extends ConsumerState<StudentShell> {
   final GlobalKey<NavigatorState> _moduleNavigatorKey =
       GlobalKey<NavigatorState>();
   final ValueNotifier<int> _moduleVersion = ValueNotifier<int>(0);
+  late final StreamSubscription<int> _sessionChanges;
 
   void _refreshModule() {
     _moduleVersion.value++;
@@ -51,6 +59,16 @@ class _StudentShellState extends ConsumerState<StudentShell> {
   @override
   void initState() {
     super.initState();
+    _sessionChanges = ref.read(sessionCoordinatorProvider).generations.listen((
+      _,
+    ) {
+      if (!_remoteCoursesOpen) return;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _remoteCoursesOpen) {
+          _moduleNavigatorKey.currentState?.popUntil((route) => route.isFirst);
+        }
+      });
+    });
     // While the app lock is closed this shell does not exist, so a push tapped meanwhile
     // left its target in the provider with nobody listening: act on it once we are built.
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -62,6 +80,7 @@ class _StudentShellState extends ConsumerState<StudentShell> {
 
   @override
   void dispose() {
+    unawaited(_sessionChanges.cancel());
     _moduleVersion.dispose();
     super.dispose();
   }
@@ -71,6 +90,8 @@ class _StudentShellState extends ConsumerState<StudentShell> {
   bool _redirecting = false;
   bool _pushStarted = false;
   bool _calendarOpen = false;
+  bool _remoteCoursesOpen = false;
+  bool _moduleHandlesBack = false;
 
   void _openSchedule(ScheduleSection section) {
     _moduleNavigatorKey.currentState?.popUntil((route) => route.isFirst);
@@ -109,14 +130,10 @@ class _StudentShellState extends ConsumerState<StudentShell> {
     _refreshModule();
   }
 
-  void _handleBack(bool didPop, Object? result) {
+  Future<void> _handleBack(bool didPop, Object? _) async {
     if (didPop) return;
-    final navigator = _moduleNavigatorKey.currentState;
-    if (navigator != null && navigator.canPop()) {
-      navigator.pop();
-      return;
-    }
-    if (_index != 0) {
+    final handled = await _moduleNavigatorKey.currentState?.maybePop<void>();
+    if (handled != true && mounted && _index != 0) {
       setState(() => _index = 0);
       _refreshModule();
     }
@@ -140,12 +157,26 @@ class _StudentShellState extends ConsumerState<StudentShell> {
     );
   }
 
-  String _moreLabel(BuildContext context) =>
-      switch (Localizations.localeOf(context).languageCode) {
-        'kk' => 'Оқу',
-        'en' => 'Studies',
-        _ => 'Учёба',
-      };
+  void _openDormitory() {
+    _moduleNavigatorKey.currentState?.push<void>(
+      MaterialPageRoute(builder: (_) => const StudentDormitoryScreen()),
+    );
+  }
+
+  Future<void> _openRemoteCourses() async {
+    final navigator = _moduleNavigatorKey.currentState;
+    if (navigator == null || _remoteCoursesOpen) return;
+    setState(() => _remoteCoursesOpen = true);
+    try {
+      await navigator.push<void>(
+        MaterialPageRoute(builder: (_) => const RemoteCoursesScreen()),
+      );
+    } finally {
+      if (mounted) setState(() => _remoteCoursesOpen = false);
+    }
+  }
+
+  String _moreLabel(BuildContext context) => context.l10n.studentUiStudies;
 
   Widget _moreModules(BuildContext context) {
     final l = context.l10n;
@@ -161,9 +192,11 @@ class _StudentShellState extends ConsumerState<StudentShell> {
         () => _openSchedule(ScheduleSection.attendance),
       ),
       (l.studentUiSyllabusModule, Icons.menu_book_outlined, _openSyllabus),
+      (l.remoteCourses, Icons.school_outlined, _openRemoteCourses),
       (l.studentUiCurriculum, Icons.account_tree_outlined, _openCurriculum),
       (l.acTitle, Icons.date_range_outlined, _openAcademicCalendar),
       (l.teacherRatingTitle, Icons.star_border, _openTeacherRating),
+      (l.dormitoryTitle, Icons.apartment_outlined, _openDormitory),
     ];
     return Scaffold(
       appBar: UniversalAppBar(
@@ -316,7 +349,16 @@ class _StudentShellState extends ConsumerState<StudentShell> {
     ref.listen<AuthState>(authStateProvider, (previous, next) {
       if (next.status == AuthStatus.unauthenticated ||
           next.status == AuthStatus.error) {
-        WidgetsBinding.instance.addPostFrameCallback((_) => _openLogin());
+        final sessions = ref.read(sessionCoordinatorProvider);
+        final generation = sessions.generation;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted || !sessions.isCurrent(generation)) return;
+          final status = ref.read(authStateProvider).status;
+          if (status == AuthStatus.unauthenticated ||
+              status == AuthStatus.error) {
+            _openLogin();
+          }
+        });
       }
     });
     final auth = ref.watch(authStateProvider);
@@ -331,14 +373,17 @@ class _StudentShellState extends ConsumerState<StudentShell> {
     if (!_pushStarted) {
       // Once signed in: register this phone for push (a no-op when Firebase is not configured).
       _pushStarted = true;
+      final sessions = ref.read(sessionCoordinatorProvider);
+      final generation = sessions.generation;
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) ref.read(pushControllerProvider.notifier).start();
+        if (mounted && sessions.isCurrent(generation)) {
+          ref.read(pushControllerProvider.notifier).start();
+        }
       });
     }
     final l10n = context.l10n;
-    final handlesBack = _calendarOpen || _index != 0;
-    return PopScope<Object?>(
-      canPop: !handlesBack,
+    return AppExitScope(
+      canPop: _index == 0 && !_moduleHandlesBack,
       onPopInvokedWithResult: _handleBack,
       child: Scaffold(
         backgroundColor: AppColors.background,
@@ -347,50 +392,64 @@ class _StudentShellState extends ConsumerState<StudentShell> {
             return Stack(
               children: [
                 FloatingGlassDock.positionedContent(
-                  child: Navigator(
-                    key: _moduleNavigatorKey,
-                    onGenerateRoute: (_) => MaterialPageRoute<void>(
-                      builder: (_) => ValueListenableBuilder<int>(
-                        valueListenable: _moduleVersion,
-                        builder: (context, _, child) => IndexedStack(
-                          index: _index,
-                          children: [
-                            StudentDashboardScreen(
-                              isActive: _index == 0,
-                              openSchedule: _openSchedule,
-                              openSyllabus: _openSyllabus,
-                              openCurriculum: _openCurriculum,
-                              openAcademicCalendar: _openAcademicCalendar,
+                  child: NotificationListener<NavigationNotification>(
+                    onNotification: (notification) {
+                      if (_moduleHandlesBack != notification.canHandlePop) {
+                        setState(
+                          () => _moduleHandlesBack = notification.canHandlePop,
+                        );
+                      }
+                      return true;
+                    },
+                    child: NestedNavigatorTransitionScope(
+                      child: Navigator(
+                        key: _moduleNavigatorKey,
+                        onGenerateRoute: (_) => MaterialPageRoute<void>(
+                          builder: (_) => ValueListenableBuilder<int>(
+                            valueListenable: _moduleVersion,
+                            builder: (context, _, child) => IndexedStack(
+                              index: _index,
+                              children: [
+                                StudentDashboardScreen(
+                                  isActive: _index == 0,
+                                  openSchedule: _openSchedule,
+                                  openSyllabus: _openSyllabus,
+                                  openCurriculum: _openCurriculum,
+                                  openAcademicCalendar: _openAcademicCalendar,
+                                  openRemoteCourses: _openRemoteCourses,
+                                  openTeacherRating: _openTeacherRating,
+                                ),
+                                if (_visitedTabs.contains(1))
+                                  ScheduleScreen(
+                                    onBack: () => _handleBack(false, null),
+                                  )
+                                else
+                                  const SizedBox.shrink(),
+                                if (_visitedTabs.contains(2))
+                                  StudentProfileScreen(
+                                    onLoggedOut: _openLogin,
+                                    onBack: () => _selectTab(0),
+                                  )
+                                else
+                                  const SizedBox.shrink(),
+                                if (_visitedTabs.contains(3))
+                                  SyllabusScreen(onBack: () => _selectTab(0))
+                                else
+                                  const SizedBox.shrink(),
+                                _moreModules(context),
+                                if (_visitedTabs.contains(5))
+                                  CurriculumScreen(onBack: () => _selectTab(0))
+                                else
+                                  const SizedBox.shrink(),
+                                if (_visitedTabs.contains(6))
+                                  AttendanceModuleScreen(
+                                    onBack: () => _selectTab(0),
+                                  )
+                                else
+                                  const SizedBox.shrink(),
+                              ],
                             ),
-                            if (_visitedTabs.contains(1))
-                              ScheduleScreen(
-                                onBack: () => _handleBack(false, null),
-                              )
-                            else
-                              const SizedBox.shrink(),
-                            if (_visitedTabs.contains(2))
-                              StudentProfileScreen(
-                                onLoggedOut: _openLogin,
-                                onBack: () => _selectTab(0),
-                              )
-                            else
-                              const SizedBox.shrink(),
-                            if (_visitedTabs.contains(3))
-                              SyllabusScreen(onBack: () => _selectTab(0))
-                            else
-                              const SizedBox.shrink(),
-                            _moreModules(context),
-                            if (_visitedTabs.contains(5))
-                              CurriculumScreen(onBack: () => _selectTab(0))
-                            else
-                              const SizedBox.shrink(),
-                            if (_visitedTabs.contains(6))
-                              AttendanceModuleScreen(
-                                onBack: () => _selectTab(0),
-                              )
-                            else
-                              const SizedBox.shrink(),
-                          ],
+                          ),
                         ),
                       ),
                     ),

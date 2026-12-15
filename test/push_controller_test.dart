@@ -1,14 +1,23 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:flutter_application_1/core/constants/app_storage_keys.dart';
+import 'package:flutter_application_1/core/network/session_coordinator.dart';
+import 'package:flutter_application_1/features/app_lock/application/app_lock_providers.dart';
+import 'package:flutter_application_1/features/auth/application/auth_controller.dart';
+import 'package:flutter_application_1/features/auth/domain/auth_repository.dart';
+import 'package:flutter_application_1/features/auth/domain/auth_user.dart';
+import 'package:flutter_application_1/features/notifications/domain/notifications_repository.dart';
 import 'package:flutter_application_1/core/providers/api_providers.dart';
 import 'package:flutter_application_1/features/notifications/application/notifications_providers.dart';
 import 'package:flutter_application_1/features/notifications/application/push_controller.dart';
 import 'package:flutter_application_1/features/notifications/domain/notification_link.dart';
 import 'package:flutter_application_1/features/notifications/domain/push_gateway.dart';
 
+import 'app_lock/lock_fixture.dart';
 import 'support/notifications_fakes.dart';
 
 ProviderContainer _container(
@@ -27,8 +36,331 @@ ProviderContainer _container(
   return container;
 }
 
+class _Auth implements AuthRepository {
+  _Auth(this.sessions);
+
+  final SessionCoordinator sessions;
+
+  @override
+  Future<AuthUser> login(String username, String password) async =>
+      AuthUser(userType: 'STUDENT', username: username);
+
+  @override
+  Future<void> logout() => clearLocalSession();
+
+  @override
+  Future<void> clearLocalSession() async {
+    sessions.advance(sessions.generation);
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _DelayedTokenGateway extends FakePushGateway {
+  final requested = Completer<void>();
+  final tokenFromA = Completer<String?>();
+  final deletionStarted = Completer<void>();
+  Completer<void>? finishDeletion;
+
+  @override
+  Future<void> deleteToken() async {
+    final pending = finishDeletion;
+    if (pending != null) {
+      deletionStarted.complete();
+      await pending.future;
+    }
+    await super.deleteToken();
+  }
+
+  @override
+  Future<String?> token() {
+    if (requested.isCompleted) return super.token();
+    requested.complete();
+    return tokenFromA.future;
+  }
+}
+
+class _DelayedPermissionGateway extends FakePushGateway {
+  _DelayedPermissionGateway() : super(permissionState: PushPermission.denied);
+
+  final requested = Completer<void>();
+  final permissionFromA = Completer<PushPermission>();
+  bool holdNext = false;
+
+  @override
+  Future<PushPermission> permission() {
+    if (!holdNext) return super.permission();
+    holdNext = false;
+    requested.complete();
+    return permissionFromA.future;
+  }
+}
+
+class _DelayedRegistration extends FakeNotificationsRepository {
+  final requested = Completer<void>();
+  final serverReply = Completer<void>();
+
+  @override
+  Future<void> registerDevice({
+    required String token,
+    required String platform,
+    required String deviceKey,
+    required int version,
+    required String locale,
+    String? appVersion,
+  }) async {
+    await super.registerDevice(
+      token: token,
+      platform: platform,
+      deviceKey: deviceKey,
+      version: version,
+      locale: locale,
+      appVersion: appVersion,
+    );
+    requested.complete();
+    await serverReply.future;
+  }
+}
+
+class _DelayedDeviceIdentity extends FakeDeviceIdentity {
+  final requested = Completer<void>();
+  final deviceKeyFromA = Completer<String>();
+  bool holdNext = false;
+
+  @override
+  Future<String> getOrCreateDeviceKey() {
+    if (!holdNext) return super.getOrCreateDeviceKey();
+    holdNext = false;
+    requested.complete();
+    return deviceKeyFromA.future;
+  }
+}
+
+class _PushSessions {
+  _PushSessions(
+    this.gateway, {
+    FakeNotificationsRepository? accountA,
+    FakeDeviceIdentity? deviceIdentity,
+  }) : accountA = accountA ?? FakeNotificationsRepository() {
+    final coordinator = SessionCoordinator();
+    container = ProviderContainer(
+      overrides: [
+        sessionCoordinatorProvider.overrideWithValue(coordinator),
+        authRepositoryProvider.overrideWithValue(_Auth(coordinator)),
+        appLockRepositoryProvider.overrideWithValue(FakeLockRepository()),
+        pushGatewayProvider.overrideWithValue(gateway),
+        deviceIdentityProvider.overrideWithValue(
+          deviceIdentity ?? FakeDeviceIdentity(),
+        ),
+        mobileDeviceInfoProvider.overrideWithValue(FakeDeviceInfo()),
+        notificationsRepositoryProvider.overrideWith((ref) {
+          final username = ref.watch(authStateProvider).user?.username;
+          return switch (username) {
+            'A' => this.accountA,
+            'B' => accountB,
+            _ => signedOut,
+          };
+        }),
+      ],
+    );
+    addTearDown(() async {
+      container.dispose();
+      await coordinator.dispose();
+      await gateway.refresh.close();
+      await gateway.foreground.close();
+      await gateway.opened.close();
+    });
+  }
+
+  final FakePushGateway gateway;
+  final FakeNotificationsRepository accountA;
+  final accountB = FakeNotificationsRepository();
+  final signedOut = FakeNotificationsRepository();
+  late final ProviderContainer container;
+  AuthController get auth => container.read(authStateProvider.notifier);
+  PushController get push => container.read(pushControllerProvider.notifier);
+  PushStatus get status => container.read(pushControllerProvider);
+
+  Future<void> signIn(String name) async {
+    expect((await auth.login(name, 'test-password'))?.username, name);
+  }
+
+  Future<void> startB() async {
+    await signIn('B');
+    gateway.currentToken = 'token-B';
+    await push.start();
+    expect(status, PushStatus.on);
+    expect(accountB.registered.single.token, 'token-B');
+  }
+}
+
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
+
+  group('push session boundaries', () {
+    test(
+      'a late FCM token from A never reaches B, and B starts independently',
+      () async {
+        final gateway = _DelayedTokenGateway();
+        final sessions = _PushSessions(gateway);
+        await sessions.signIn('A');
+
+        final firstStart = sessions.push.start();
+        await gateway.requested.future;
+        await sessions.auth.logout();
+        await sessions.startB();
+
+        gateway.tokenFromA.complete('token-A');
+        await firstStart;
+        expect(sessions.accountA.registered, isEmpty);
+        expect(sessions.accountB.registered.map((r) => r.token), ['token-B']);
+        expect(sessions.status, PushStatus.on);
+      },
+    );
+
+    test('a late FCM token after logout sends no authorized request', () async {
+      final gateway = _DelayedTokenGateway();
+      final sessions = _PushSessions(gateway);
+      await sessions.signIn('A');
+
+      final firstStart = sessions.push.start();
+      await gateway.requested.future;
+      await sessions.auth.logout();
+
+      gateway.tokenFromA.complete('token-A');
+      await firstStart;
+      expect(sessions.accountA.registered, isEmpty);
+      expect(sessions.signedOut.registered, isEmpty);
+      expect(sessions.status, PushStatus.off);
+    });
+
+    test(
+      'logout fences registration before Auth advances the generation',
+      () async {
+        final gateway = _DelayedTokenGateway()
+          ..finishDeletion = Completer<void>();
+        final sessions = _PushSessions(gateway);
+        await sessions.signIn('A');
+        final firstStart = sessions.push.start();
+        await gateway.requested.future;
+
+        final logout = sessions.auth.logout();
+        await gateway.deletionStarted.future;
+        expect(sessions.container.read(authStateProvider).user?.username, 'A');
+        gateway.tokenFromA.complete('token-A');
+        await firstStart;
+        expect(sessions.accountA.registered, isEmpty);
+
+        gateway.finishDeletion!.complete();
+        await logout;
+        expect(sessions.status, PushStatus.off);
+      },
+    );
+
+    test(
+      'a delayed permission check from A cannot turn off registration in B',
+      () async {
+        SharedPreferences.setMockInitialValues({
+          AppStorageKeys.pushPermissionRequested: true,
+        });
+        final gateway = _DelayedPermissionGateway();
+        final sessions = _PushSessions(gateway);
+        await sessions.signIn('A');
+        await sessions.push.start();
+        expect(sessions.status, PushStatus.denied);
+
+        gateway.holdNext = true;
+        final refresh = sessions.push.refreshPermission();
+        await gateway.requested.future;
+        await sessions.auth.logout();
+        gateway.permissionState = PushPermission.granted;
+        await sessions.startB();
+
+        gateway.permissionFromA.complete(PushPermission.denied);
+        await refresh;
+        expect(sessions.status, PushStatus.on);
+        expect(sessions.accountB.registered.single.token, 'token-B');
+      },
+    );
+
+    for (final succeeds in [true, false]) {
+      test(
+        'a late server result from A cannot affect B (success=$succeeds)',
+        () async {
+          final repo = _DelayedRegistration();
+          final sessions = _PushSessions(
+            FakePushGateway(currentToken: 'token-A'),
+            accountA: repo,
+          );
+          await sessions.signIn('A');
+          final firstStart = sessions.push.start();
+          await repo.requested.future;
+          await sessions.auth.logout();
+          await sessions.startB();
+          await sessions.container.read(notificationPrefsProvider.future);
+          final callsBeforeReply = sessions.accountB.calls.toList();
+
+          if (succeeds) {
+            repo.serverReply.complete();
+          } else {
+            repo.serverReply.completeError(
+              const NotificationsFailure(
+                kind: NotificationsFailureKind.network,
+              ),
+            );
+          }
+          await firstStart;
+          expect(sessions.status, PushStatus.on);
+          await sessions.container.read(notificationPrefsProvider.future);
+          expect(sessions.accountB.calls, callsBeforeReply);
+          await sessions.auth.logout();
+          expect(sessions.accountB.removed, ['token-B']);
+        },
+      );
+    }
+
+    test('a normal authenticated registration sets the status and uses its account', () async {
+      final sessions = _PushSessions(FakePushGateway(currentToken: 'token-A'));
+      await sessions.signIn('A');
+
+      await sessions.push.start();
+
+      expect(sessions.status, PushStatus.on);
+      expect(sessions.accountA.registered.single.token, 'token-A');
+      expect(sessions.signedOut.registered, isEmpty);
+    });
+
+    test(
+      'token refresh delayed in A cannot choose the repository of B',
+      () async {
+        final gateway = FakePushGateway(currentToken: 'token-A');
+        final identity = _DelayedDeviceIdentity();
+        final sessions = _PushSessions(gateway, deviceIdentity: identity);
+        await sessions.signIn('A');
+        await sessions.push.start();
+
+        identity.holdNext = true;
+        gateway.refresh.add('late-refresh-A');
+        await identity.requested.future;
+        await sessions.auth.logout();
+        await sessions.startB();
+
+        identity.deviceKeyFromA.complete(
+          await FakeDeviceIdentity().getOrCreateDeviceKey(),
+        );
+        await Future<void>.delayed(Duration.zero);
+        gateway.refresh.add('refresh-B');
+        await Future<void>.delayed(Duration.zero);
+        expect(sessions.accountA.registered.map((r) => r.token), ['token-A']);
+        expect(sessions.accountB.registered.map((r) => r.token), [
+          'token-B',
+          'refresh-B',
+        ]);
+        expect(sessions.status, PushStatus.on);
+      },
+    );
+  });
 
   test('Firebase not configured: push stays off and nothing is sent', () async {
     final gateway = FakePushGateway(available: false);
@@ -102,6 +434,9 @@ void main() {
   test(
     'permission denied in system settings: no prompt, no registration',
     () async {
+      SharedPreferences.setMockInitialValues({
+        AppStorageKeys.pushPermissionRequested: true,
+      });
       final gateway = FakePushGateway(permissionState: PushPermission.denied);
       final repo = FakeNotificationsRepository();
       final c = _container(gateway, repo);
@@ -141,10 +476,11 @@ void main() {
     final push = c.read(pushControllerProvider.notifier);
 
     await push.start();
+    final initializationCalls = gateway.initializeCalls;
     await push.start();
 
     expect(repo.registered, hasLength(1));
-    expect(gateway.initializeCalls, 1);
+    expect(gateway.initializeCalls, initializationCalls);
   });
 
   test(
@@ -287,7 +623,10 @@ void main() {
   );
 
   test('enable reports denied when the system refuses', () async {
-    final gateway = FakePushGateway(permissionState: PushPermission.denied);
+    final gateway = FakePushGateway(
+      permissionState: PushPermission.denied,
+      promptResult: PushPermission.denied,
+    );
     final repo = FakeNotificationsRepository();
     final c = _container(gateway, repo);
 
@@ -354,7 +693,7 @@ void main() {
       await c.read(pushControllerProvider.notifier).start();
 
       expect(repo.registered, isEmpty);
-      expect(c.read(pushControllerProvider), PushStatus.on);
+      expect(c.read(pushControllerProvider), PushStatus.off);
     },
   );
 
@@ -374,6 +713,9 @@ void main() {
     test(
       'allowing notifications there turns push on and registers the phone',
       () async {
+        SharedPreferences.setMockInitialValues({
+          AppStorageKeys.pushPermissionRequested: true,
+        });
         final gateway = FakePushGateway(permissionState: PushPermission.denied);
         final repo = FakeNotificationsRepository();
         final c = _container(gateway, repo);

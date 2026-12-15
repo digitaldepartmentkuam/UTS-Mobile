@@ -1,11 +1,14 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
+
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
+
 import '../../../../core/network/api_handler.dart';
 import '../../../../core/network/session_coordinator.dart';
 import '../../../../core/providers/api_providers.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/config/app_config.dart';
@@ -13,20 +16,32 @@ import '../../../../core/network/network_limits.dart';
 import '../../programs/application/program_providers.dart';
 import '../../programs/domain/programs_page.dart';
 import '../data/secure_admissions_draft_repository.dart';
+import '../data/mobile_admissions_repository.dart';
 import '../domain/admissions_draft.dart';
 import '../../../student/profile/domain/person_card.dart' show RefItem;
 import '../../../student/profile/data/person_card_dto.dart' show RefItemDto;
 
-final applicantReferencesProvider = FutureProvider.autoDispose<List<RefItem>>((ref) async {
+final applicantReferencesProvider = FutureProvider.autoDispose<List<RefItem>>((
+  ref,
+) async {
   final token = CancelToken();
   ref.onDispose(token.cancel);
-  final result = await ref.watch(apiHandlerProvider).getData<List<RefItem>>(
-    '/api/admissions/public/applications/references',
-    cancelToken: token,
-    options: Options(extra: {sessionPolicyExtraKey: SessionRequestPolicy.public}),
-    decode: (data) => (data as List).map((item) =>
-        RefItemDto.fromJson(Map<String, dynamic>.from(item as Map))).toList(),
-  ).timeout(NetworkLimits.publicOperationTimeout);
+  final result = await ref
+      .watch(apiHandlerProvider)
+      .getData<List<RefItem>>(
+        '/api/admissions/public/applications/references',
+        cancelToken: token,
+        options: Options(
+          extra: {sessionPolicyExtraKey: SessionRequestPolicy.public},
+        ),
+        decode: (data) => (data as List)
+            .map(
+              (item) =>
+                  RefItemDto.fromJson(Map<String, dynamic>.from(item as Map)),
+            )
+            .toList(),
+      )
+      .timeout(NetworkLimits.publicOperationTimeout);
   return result.data;
 });
 
@@ -41,17 +56,28 @@ const _draftOperationTimeout = Duration(seconds: 10);
 @visibleForTesting
 Duration admissionsSubmissionTimeout = NetworkLimits.publicOperationTimeout;
 
-final admissionsDraftRepositoryProvider = Provider<AdmissionsDraftRepository>((ref) {
+final admissionsDraftRepositoryProvider = Provider<AdmissionsDraftRepository>((
+  ref,
+) {
   return SecureAdmissionsDraftRepository(baseUrl: AppConfig.apiBaseUrl);
 });
 
-final admissionsDraftProvider = AsyncNotifierProvider<AdmissionsDraftController, AdmissionsDraft>(
-  AdmissionsDraftController.new, retry: (_, _) => null,
+final mobileAdmissionsRepositoryProvider = Provider(
+  (ref) => MobileAdmissionsRepository(ref.watch(apiHandlerProvider)),
 );
+
+final admissionsDraftProvider =
+    AsyncNotifierProvider<AdmissionsDraftController, AdmissionsDraft>(
+      AdmissionsDraftController.new,
+      retry: (_, _) => null,
+    );
 
 class AdmissionsDraftController extends AsyncNotifier<AdmissionsDraft> {
   @override
-  Future<AdmissionsDraft> build() => ref.read(admissionsDraftRepositoryProvider).read().timeout(_draftOperationTimeout);
+  Future<AdmissionsDraft> build() => ref
+      .read(admissionsDraftRepositoryProvider)
+      .read()
+      .timeout(_draftOperationTimeout);
 
   DateTime? _retryAt;
   Future<void> _queue = Future<void>.value();
@@ -67,32 +93,81 @@ class AdmissionsDraftController extends AsyncNotifier<AdmissionsDraft> {
     return result.future;
   }
 
-  Future<void> _edit(AdmissionsDraft Function(AdmissionsDraft) update) => _exclusive((current) async {
-    if (!current.editable) throw StateError('Submission locked');
-    await _save(update(current).copy(savedAt: DateTime.now().toUtc()));
-  });
-  Future<void> saveCard(ApplicantPersonalCard card) => _edit((d) => d.copy(card: card));
-  Future<void> selectProgram(DraftProgram program) => _edit((d) => d.copy(program: program,
-    contractReviewed: d.contractReviewed && d.program?.key == program.key && d.program?.label == program.label));
-  Future<void> setContractReviewed(bool reviewed) => _edit((d) => d.copy(contractReviewed: reviewed));
+  Future<void> _edit(AdmissionsDraft Function(AdmissionsDraft) update) =>
+      _exclusive((current) async {
+        if (!current.editable) throw StateError('Submission locked');
+        await _save(update(current).copy(savedAt: DateTime.now().toUtc()));
+      });
+  Future<void> saveCard(ApplicantPersonalCard card) =>
+      _edit((d) => d.copy(card: card));
+  Future<void> selectProgram(DraftProgram program) => _edit(
+    (d) => d.copy(
+      program: program,
+      contractReviewed:
+          d.contractReviewed &&
+          d.program?.key == program.key &&
+          d.program?.label == program.label,
+    ),
+  );
+  Future<void> setContractReviewed(bool reviewed) =>
+      _edit((d) => d.copy(contractReviewed: reviewed));
   Future<void> reopen() => _exclusive((d) async {
-    if (d.pending == null && d.history.first.status == 'rejected') await _save(d.copy(reapplying: true));
+    if (d.pending == null &&
+        d.history.isNotEmpty &&
+        d.history.first.status == 'rejected') {
+      await _save(d.copy(reapplying: true));
+    }
   });
 
-  Future<ServerApplication> _post(String action, Map<String, dynamic> body) async {
+  Future<ServerApplication> _post(
+    String action,
+    Map<String, dynamic> body,
+  ) async {
     final remaining = _retryAt?.difference(DateTime.now());
-    if (remaining != null && !remaining.isNegative) throw SubmissionFailure(429, remaining.inSeconds + 1);
+    if (remaining != null && !remaining.isNegative) {
+      throw SubmissionFailure(429, remaining.inSeconds + 1);
+    }
     final token = CancelToken();
     try {
-      final result = await ref.read(apiHandlerProvider).postData<ServerApplication>(
-        '/api/admissions/public/applications/$action', data: body, cancelToken: token,
-        options: Options(extra: {sessionPolicyExtraKey: SessionRequestPolicy.public}),
-        decode: (data) => ServerApplication(body['secretCode'] as String, Map<String, dynamic>.from(data as Map)),
-      ).timeout(admissionsSubmissionTimeout, onTimeout: () {
-        token.cancel();
+      final result = await ref
+          .read(apiHandlerProvider)
+          .postData<ServerApplication>(
+            '/api/admissions/public/applications/$action',
+            data: body,
+            cancelToken: token,
+            options: Options(
+              extra: {sessionPolicyExtraKey: SessionRequestPolicy.public},
+            ),
+            decode: (data) {
+              if (action == 'mobile/submit') {
+                final capability = ApplicationToken.fromJson(data);
+                if (capability.value != body['applicationToken']) {
+                  throw const FormatException('Capability changed');
+                }
+                return ServerApplication(
+                  body['secretCode'] as String,
+                  Map<String, dynamic>.from((data as Map)['detail'] as Map),
+                  applicationToken: capability.value,
+                  expiresAt: capability.expiresAt,
+                );
+              }
+              return ServerApplication(
+                body['secretCode'] as String,
+                Map<String, dynamic>.from(data as Map),
+              );
+            },
+          )
+          .timeout(
+            admissionsSubmissionTimeout,
+            onTimeout: () {
+              token.cancel();
+              throw const SubmissionFailure(0);
+            },
+          );
+      if (result.statusCode != 200 ||
+          (action == 'read' && result.data.number != body['number'])) {
         throw const SubmissionFailure(0);
-      });
-      if (result.statusCode != 200 || (action == 'read' && result.data.number != body['number'])) throw const SubmissionFailure(0);
+      }
       return result.data;
     } on ApiTransportException catch (e) {
       throw _failure(e.statusCode, e.details.retryAfter);
@@ -102,7 +177,9 @@ class AdmissionsDraftController extends AsyncNotifier<AdmissionsDraft> {
   }
 
   SubmissionFailure _failure(int? status, int? delay) {
-    if (status == 429 && delay != null) _retryAt = DateTime.now().add(Duration(seconds: delay));
+    if (status == 429 && delay != null) {
+      _retryAt = DateTime.now().add(Duration(seconds: delay));
+    }
     return SubmissionFailure(status ?? 0, delay);
   }
 
@@ -116,47 +193,163 @@ class AdmissionsDraftController extends AsyncNotifier<AdmissionsDraft> {
       uuid[6] = (uuid[6] & 15) | 64;
       uuid[8] = (uuid[8] & 63) | 128;
       final admissionProgramId = current.program?.admissionId;
-      if (admissionProgramId == null || admissionProgramId.isEmpty) throw const SubmissionFailure(400);
+      if (admissionProgramId == null || admissionProgramId.isEmpty) {
+        throw const SubmissionFailure(400);
+      }
       final hex = uuid.map((b) => b.toRadixString(16).padLeft(2, '0')).join();
-      current = current.copy(pending: {
-        'requestId': '${hex.substring(0,8)}-${hex.substring(8,12)}-${hex.substring(12,16)}-${hex.substring(16,20)}-${hex.substring(20)}',
-        'secretCode': base64UrlEncode(bytes(32)).replaceAll('=', ''),
-        'programID_Enc': admissionProgramId,
-        'contractReviewed': current.contractReviewed,
-        'card': current.card.toSubmissionJson(),
-      });
+      final capability = await ref
+          .read(mobileAdmissionsRepositoryProvider)
+          .prepare();
+      current = current.copy(
+        pending: {
+          'requestId':
+              '${hex.substring(0, 8)}-${hex.substring(8, 12)}-${hex.substring(12, 16)}-${hex.substring(16, 20)}-${hex.substring(20)}',
+          'secretCode': base64UrlEncode(bytes(32)).replaceAll('=', ''),
+          'applicationToken': capability.value,
+          'expiresAt': capability.expiresAt.toIso8601String(),
+          'programID_Enc': admissionProgramId,
+          'contractReviewed': current.contractReviewed,
+          'card': current.card.toSubmissionJson(),
+        },
+      );
       await _save(current);
     }
     try {
-      final entry = await _post('submit', current.pending!);
-      await _save(current.copy(history: [entry, ...current.history.where((old) => old.number != entry.number)],
-        clearPending: true, legacy: false, reapplying: false));
-    } on SubmissionFailure catch (e) {
-      if (e.status == 400 || e.status == 409) await _save(current.copy(clearPending: true));
+      // Persist before the network call. A restart always retries the same request.
+      final body = Map<String, dynamic>.from(current.pending!)
+        ..remove('expiresAt');
+      // A legacy uncertain request must be recovered using its original endpoint.
+      final entry = await _post(
+        body.containsKey('applicationToken') ? 'mobile/submit' : 'submit',
+        body,
+      );
+      await _save(
+        current.copy(
+          history: [
+            entry,
+            ...current.history.where((old) => old.number != entry.number),
+          ],
+          clearPending: true,
+          legacy: false,
+          reapplying: false,
+          clearPush: true,
+          pushHandedOff: false,
+        ),
+      );
+    } on SubmissionFailure catch (error) {
+      // A definite validation rejection can be corrected. Uncertain outcomes stay locked.
+      if (error.status == 400) await _save(current.copy(clearPending: true));
       rethrow;
     }
   });
 
   Future<ServerApplication> refresh(String number) => _exclusive((draft) async {
     final old = draft.history.firstWhere((entry) => entry.number == number);
-    final entry = await _post('read', {'number': number, 'secretCode': old.secret});
-    await _save(draft.copy(history: [for (final item in draft.history) item.number == number ? entry : item]));
+    final response = await _post('read', {
+      'number': number,
+      'secretCode': old.secret,
+    });
+    final entry = ServerApplication(
+      old.secret,
+      response.data,
+      applicationToken: old.applicationToken,
+      expiresAt: old.expiresAt,
+      activatedLogin: old.activatedLogin,
+    );
+    await _save(
+      draft.copy(
+        history: [
+          for (final item in draft.history)
+            item.number == number ? entry : item,
+        ],
+      ),
+    );
     return entry;
   });
 
-  Future<void> _save(AdmissionsDraft next) async {
-    await ref.read(admissionsDraftRepositoryProvider).write(next).timeout(_draftOperationTimeout);
-    if (ref.mounted) state = AsyncData(next);
+  Future<void> _save(AdmissionsDraft next, {bool Function()? isCurrent}) async {
+    if (isCurrent?.call() == false) return;
+    await ref
+        .read(admissionsDraftRepositoryProvider)
+        .write(next)
+        .timeout(_draftOperationTimeout);
+    if (ref.mounted && isCurrent?.call() != false) state = AsyncData(next);
   }
+
+  Future<void> consumeActivation(String number, {String? login}) =>
+      _exclusive((draft) async {
+        await _save(
+          draft.copy(
+            history: [
+              for (final entry in draft.history)
+                entry.number == number
+                    ? ServerApplication(
+                        entry.secret,
+                        entry.data,
+                        activatedLogin: login ?? entry.activatedLogin,
+                      )
+                    : entry,
+            ],
+            clearPush: true,
+            pushHandedOff: true,
+          ),
+        );
+      });
+  Future<void> markActivationAttempt(String number, {bool uncertain = true}) =>
+      _exclusive((draft) async {
+        await _save(
+          draft.copy(
+            activationAttempts: [
+              ...draft.activationAttempts.where((entry) => entry != number),
+              if (uncertain) number,
+            ],
+          ),
+        );
+      });
+  Future<void> savePushSubscription(
+    Map<String, dynamic> subscription, {
+    bool Function()? isCurrent,
+  }) => _exclusive(
+    (draft) =>
+        _save(draft.copy(pushSubscription: subscription), isCurrent: isCurrent),
+  );
+
+  Future<void> completePushHandoff({bool Function()? isCurrent}) => _exclusive(
+    (draft) => _save(
+      draft.copy(clearPush: true, pushHandedOff: true),
+      isCurrent: isCurrent,
+    ),
+  );
+  Future<void> resetDraft() => _exclusive((draft) async {
+    if (!draft.canResetDraft) {
+      throw StateError('Draft reset is not allowed');
+    }
+
+    await _save(draft.resetDraft());
+  });
   Future<void> clear() async {
-    await ref.read(admissionsDraftRepositoryProvider).clear().timeout(_draftOperationTimeout);
+    await ref
+        .read(admissionsDraftRepositoryProvider)
+        .clear()
+        .timeout(_draftOperationTimeout);
     if (ref.mounted) state = AsyncData(AdmissionsDraft());
   }
 }
 
-final admissionsDraftProgramsProvider = FutureProvider.autoDispose.family<ProgramsPage, int>(
-  (ref, page) => ref.watch(programRepositoryProvider)
-      .getPrograms(page: page, pageSize: 50)
-      .timeout(NetworkLimits.publicOperationTimeout),
-  retry: (_, _) => null,
-);
+final admissionsDraftProgramsProvider = FutureProvider.autoDispose
+    .family<ProgramsPage, int>((ref, page) async {
+      final result = await ref
+          .watch(programRepositoryProvider)
+          .getPrograms(page: page, pageSize: 50)
+          .timeout(NetworkLimits.publicOperationTimeout);
+
+      if (ref.mounted) {
+        final link = ref.keepAlive();
+
+        final timer = Timer(const Duration(minutes: 5), link.close);
+
+        ref.onDispose(timer.cancel);
+      }
+
+      return result;
+    }, retry: (_, _) => null);

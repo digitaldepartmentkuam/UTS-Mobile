@@ -1,12 +1,17 @@
 import 'package:flutter/material.dart';
 
+import '../../notifications/domain/notification_link.dart';
+import '../../notifications/application/push_controller.dart';
+
 import 'auth_error_localization.dart';
-import '../../../shared/widgets/global_settings_button.dart';
-import '../../../shared/widgets/quick_settings_sheet.dart';
+import '../../admissions/account/presentation/activation_screen.dart';
+import '../../../shared/widgets/language_selector_button.dart';
+
+import 'package:flutter_application_1/core/providers/app_version_provider.dart';
 
 import 'package:flutter_application_1/shared/widgets/universal_app_bar.dart';
 import 'package:flutter_application_1/shared/widgets/app_state_view.dart';
-import 'package:flutter_application_1/app/app_navigator_observer.dart';
+import 'package:flutter_application_1/app/app_route_names.dart';
 import 'package:flutter_application_1/features/admissions/account/presentation/applicant_entry.dart';
 import 'package:flutter_application_1/features/auth/application/auth_controller.dart';
 import 'package:flutter_application_1/features/auth/presentation/student_home_screen.dart';
@@ -18,9 +23,13 @@ class LoginScreen extends ConsumerStatefulWidget {
     super.key,
     this.restoreSession = true,
     this.onOpenApplicant,
+    this.initialUsername,
+    this.initialNotificationTarget,
   });
   final bool restoreSession;
   final VoidCallback? onOpenApplicant;
+  final String? initialUsername;
+  final NotificationTarget? initialNotificationTarget;
 
   @override
   ConsumerState<LoginScreen> createState() => _LoginScreenState();
@@ -36,6 +45,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   @override
   void initState() {
     super.initState();
+    _usernameController.text = widget.initialUsername ?? '';
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted &&
           widget.restoreSession &&
@@ -72,7 +82,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
     _passwordController.clear();
 
-    if (user == null) return;
+    if (user == null) {
+      if (ref.read(authStateProvider).message ==
+          AuthMessage.activationRequired) {
+        await Navigator.of(context).push(
+          MaterialPageRoute<void>(builder: (_) => const ActivationScreen()),
+        );
+      }
+      return;
+    }
 
     _openStudentHome();
   }
@@ -89,6 +107,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   }
 
   void _openStudentHome() {
+    if (widget.initialNotificationTarget case final target?) {
+      ref.read(notificationNavigationProvider.notifier).request(target);
+    }
     Navigator.of(context).pushReplacement(
       MaterialPageRoute<void>(
         settings: const RouteSettings(name: studentShellRouteName),
@@ -127,6 +148,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       AuthMessage.sessionExpired => l10n.profileSessionEnded,
       AuthMessage.notStudent => l10n.studentUiLoginStudentOnly,
       AuthMessage.passwordChangeRequired => l10n.authPasswordChangeRequired,
+      AuthMessage.activationRequired => context.l10n.authActivationRequired,
       AuthMessage.clientInvalid => l10n.authClientInvalid,
       AuthMessage.mobileSignInUnavailable => l10n.authMobileSignInUnavailable,
       AuthMessage.recoveryRequired => l10n.authRecoveryRequired,
@@ -175,17 +197,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     return Scaffold(
       appBar: UniversalAppBar(
         title: Text(l10n.studentUiLoginTitle),
-        actions: [
-          GlobalSettingsButton(
-            onPressed: () => showModalBottomSheet<void>(
-              context: context,
-              isScrollControlled: true,
-              useSafeArea: true,
-              showDragHandle: true,
-              builder: (_) => const QuickSettingsSheet(),
-            ),
-          ),
-        ],
+        showNotifications: false,
+        showSupport: false,
+        centeredActionsWidth: 88,
+        actions: const [LanguageSelectorButton()],
       ),
       body: SafeArea(
         child: Column(
@@ -369,6 +384,16 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   child: Text(l10n.applicantEntry),
                 ),
               ),
+            if (showApplicant)
+              if (ref.watch(appVersionProvider).value case final version?
+                  when version.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: Text(
+                    'UTS Mobile · $version',
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ),
           ],
         ),
       ),

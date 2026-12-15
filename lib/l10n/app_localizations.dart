@@ -100,6 +100,522 @@ abstract class AppLocalizations {
     Locale('ru'),
   ];
 
+  /// No description provided for @notificationGroupStudy.
+  ///
+  /// In ru, this message translates to:
+  /// **'Учёба'**
+  String get notificationGroupStudy;
+
+  /// No description provided for @notificationGroupCampus.
+  ///
+  /// In ru, this message translates to:
+  /// **'Жизнь университета'**
+  String get notificationGroupCampus;
+
+  /// No description provided for @notificationGroupAccount.
+  ///
+  /// In ru, this message translates to:
+  /// **'Учётная запись и поддержка'**
+  String get notificationGroupAccount;
+
+  /// No description provided for @notificationAlwaysOn.
+  ///
+  /// In ru, this message translates to:
+  /// **'Всегда включены'**
+  String get notificationAlwaysOn;
+
+  /// No description provided for @notificationsRead.
+  ///
+  /// In ru, this message translates to:
+  /// **'Прочитано'**
+  String get notificationsRead;
+
+  /// No description provided for @remoteOpenOutside.
+  ///
+  /// In ru, this message translates to:
+  /// **'Открыть через другое приложение'**
+  String get remoteOpenOutside;
+
+  /// No description provided for @remotePause.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пауза'**
+  String get remotePause;
+
+  /// No description provided for @remotePlay.
+  ///
+  /// In ru, this message translates to:
+  /// **'Воспроизвести'**
+  String get remotePlay;
+
+  /// No description provided for @remoteCourses.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дистанционные курсы'**
+  String get remoteCourses;
+
+  /// No description provided for @remoteCourse.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дистанционный курс'**
+  String get remoteCourse;
+
+  /// No description provided for @remoteWork.
+  ///
+  /// In ru, this message translates to:
+  /// **'Задание'**
+  String get remoteWork;
+
+  /// No description provided for @remoteUnknownSubject.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дисциплина не указана'**
+  String get remoteUnknownSubject;
+
+  /// No description provided for @remoteMissingSubjects.
+  ///
+  /// In ru, this message translates to:
+  /// **'Часть названий дисциплин недоступна.'**
+  String get remoteMissingSubjects;
+
+  /// No description provided for @remoteEmpty.
+  ///
+  /// In ru, this message translates to:
+  /// **'У вас пока нет дистанционных курсов.'**
+  String get remoteEmpty;
+
+  /// No description provided for @remoteEmptyWork.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет заданий'**
+  String get remoteEmptyWork;
+
+  /// No description provided for @remoteComplete.
+  ///
+  /// In ru, this message translates to:
+  /// **'Все задания приняты'**
+  String get remoteComplete;
+
+  /// No description provided for @remoteProgress.
+  ///
+  /// In ru, this message translates to:
+  /// **'Принято {accepted} из {total} · {percent}%'**
+  String remoteProgress(String accepted, String total, String percent);
+
+  /// No description provided for @remoteSemester.
+  ///
+  /// In ru, this message translates to:
+  /// **'Семестр {number}'**
+  String remoteSemester(String number);
+
+  /// No description provided for @remoteWeek.
+  ///
+  /// In ru, this message translates to:
+  /// **'Неделя {number}'**
+  String remoteWeek(String number);
+
+  /// No description provided for @remoteWindow.
+  ///
+  /// In ru, this message translates to:
+  /// **'Период выполнения {start} — {end}'**
+  String remoteWindow(String start, String end);
+
+  /// No description provided for @remoteDue.
+  ///
+  /// In ru, this message translates to:
+  /// **'Срок сдачи {date}'**
+  String remoteDue(String date);
+
+  /// No description provided for @remoteOpens.
+  ///
+  /// In ru, this message translates to:
+  /// **'Откроется {date}'**
+  String remoteOpens(String date);
+
+  /// No description provided for @remotePoints.
+  ///
+  /// In ru, this message translates to:
+  /// **'Балл {number}'**
+  String remotePoints(String number);
+
+  /// No description provided for @remotePassing.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проходной балл {number}'**
+  String remotePassing(String number);
+
+  /// No description provided for @remoteClosed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ещё не открыто'**
+  String get remoteClosed;
+
+  /// No description provided for @remoteOverdue.
+  ///
+  /// In ru, this message translates to:
+  /// **'Просрочено'**
+  String get remoteOverdue;
+
+  /// No description provided for @remoteLate.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сдано после срока'**
+  String get remoteLate;
+
+  /// No description provided for @remoteAssigned.
+  ///
+  /// In ru, this message translates to:
+  /// **'Назначено'**
+  String get remoteAssigned;
+
+  /// No description provided for @remoteSubmitted.
+  ///
+  /// In ru, this message translates to:
+  /// **'На проверке'**
+  String get remoteSubmitted;
+
+  /// No description provided for @remoteReturned.
+  ///
+  /// In ru, this message translates to:
+  /// **'На доработке'**
+  String get remoteReturned;
+
+  /// No description provided for @remoteAwaiting.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ожидает принятия'**
+  String get remoteAwaiting;
+
+  /// No description provided for @remoteAccepted.
+  ///
+  /// In ru, this message translates to:
+  /// **'Принято'**
+  String get remoteAccepted;
+
+  /// No description provided for @remoteSuperseded.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заменено'**
+  String get remoteSuperseded;
+
+  /// No description provided for @remoteCancelled.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отменено'**
+  String get remoteCancelled;
+
+  /// No description provided for @remoteUnknownStatus.
+  ///
+  /// In ru, this message translates to:
+  /// **'Статус неизвестен'**
+  String get remoteUnknownStatus;
+
+  /// No description provided for @remoteInstructions.
+  ///
+  /// In ru, this message translates to:
+  /// **'Условие'**
+  String get remoteInstructions;
+
+  /// No description provided for @remoteMaterials.
+  ///
+  /// In ru, this message translates to:
+  /// **'Материалы преподавателя'**
+  String get remoteMaterials;
+
+  /// No description provided for @remoteAnswer.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ответ'**
+  String get remoteAnswer;
+
+  /// No description provided for @remoteAnswerText.
+  ///
+  /// In ru, this message translates to:
+  /// **'Текст ответа'**
+  String get remoteAnswerText;
+
+  /// No description provided for @remoteAnswerFormat.
+  ///
+  /// In ru, this message translates to:
+  /// **'Формат ответа'**
+  String get remoteAnswerFormat;
+
+  /// No description provided for @remotePreview.
+  ///
+  /// In ru, this message translates to:
+  /// **'Предпросмотр ответа'**
+  String get remotePreview;
+
+  /// No description provided for @remotePlain.
+  ///
+  /// In ru, this message translates to:
+  /// **'Обычный текст'**
+  String get remotePlain;
+
+  /// No description provided for @remoteMath.
+  ///
+  /// In ru, this message translates to:
+  /// **'Математика'**
+  String get remoteMath;
+
+  /// No description provided for @remoteChemistry.
+  ///
+  /// In ru, this message translates to:
+  /// **'Химия'**
+  String get remoteChemistry;
+
+  /// No description provided for @remotePhysics.
+  ///
+  /// In ru, this message translates to:
+  /// **'Физика'**
+  String get remotePhysics;
+
+  /// No description provided for @remoteCode.
+  ///
+  /// In ru, this message translates to:
+  /// **'Код'**
+  String get remoteCode;
+
+  /// No description provided for @remoteNeedsFile.
+  ///
+  /// In ru, this message translates to:
+  /// **'Прикрепите файл'**
+  String get remoteNeedsFile;
+
+  /// No description provided for @remoteNeedsText.
+  ///
+  /// In ru, this message translates to:
+  /// **'Введите ответ'**
+  String get remoteNeedsText;
+
+  /// No description provided for @remoteNeedsEither.
+  ///
+  /// In ru, this message translates to:
+  /// **'Введите ответ, прикрепите файл или сделайте и то и другое'**
+  String get remoteNeedsEither;
+
+  /// No description provided for @remoteChooseFiles.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выбрать файлы'**
+  String get remoteChooseFiles;
+
+  /// No description provided for @remoteRemoveFile.
+  ///
+  /// In ru, this message translates to:
+  /// **'Убрать файл'**
+  String get remoteRemoveFile;
+
+  /// No description provided for @remoteUploadRules.
+  ///
+  /// In ru, this message translates to:
+  /// **'До {count} файлов, до {megabytes} МБ на файл. Форматы {types}.'**
+  String remoteUploadRules(String count, String megabytes, String types);
+
+  /// No description provided for @remoteFileSize.
+  ///
+  /// In ru, this message translates to:
+  /// **'{number} МБ'**
+  String remoteFileSize(String number);
+
+  /// No description provided for @remoteFileRejected.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверьте доступность, формат и размер выбранных файлов.'**
+  String get remoteFileRejected;
+
+  /// No description provided for @remoteHistory.
+  ///
+  /// In ru, this message translates to:
+  /// **'История попыток'**
+  String get remoteHistory;
+
+  /// No description provided for @remoteAttempt.
+  ///
+  /// In ru, this message translates to:
+  /// **'Попытка {number}'**
+  String remoteAttempt(String number);
+
+  /// No description provided for @remoteComment.
+  ///
+  /// In ru, this message translates to:
+  /// **'Комментарий преподавателя'**
+  String get remoteComment;
+
+  /// No description provided for @remoteDownload.
+  ///
+  /// In ru, this message translates to:
+  /// **'Скачать'**
+  String get remoteDownload;
+
+  /// No description provided for @remoteOpen.
+  ///
+  /// In ru, this message translates to:
+  /// **'Открыть'**
+  String get remoteOpen;
+
+  /// No description provided for @remoteFileUnavailable.
+  ///
+  /// In ru, this message translates to:
+  /// **'Файл недоступен'**
+  String get remoteFileUnavailable;
+
+  /// No description provided for @remoteStorage.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось записать файл. Проверьте свободное место.'**
+  String get remoteStorage;
+
+  /// No description provided for @remoteIncomplete.
+  ///
+  /// In ru, this message translates to:
+  /// **'Файл не скачался полностью. Повторите скачивание.'**
+  String get remoteIncomplete;
+
+  /// No description provided for @remoteSend.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отправить на проверку'**
+  String get remoteSend;
+
+  /// No description provided for @remoteResend.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отправить доработку'**
+  String get remoteResend;
+
+  /// No description provided for @remoteSending.
+  ///
+  /// In ru, this message translates to:
+  /// **'Передаём ответ…'**
+  String get remoteSending;
+
+  /// No description provided for @remoteWaiting.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ожидаем ответ сервера…'**
+  String get remoteWaiting;
+
+  /// No description provided for @remoteChecking.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверяем статус отправки…'**
+  String get remoteChecking;
+
+  /// No description provided for @remoteCheckStatus.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверить статус'**
+  String get remoteCheckStatus;
+
+  /// No description provided for @remoteUncertain.
+  ///
+  /// In ru, this message translates to:
+  /// **'Результат операции не подтверждён. Черновик сохранён.'**
+  String get remoteUncertain;
+
+  /// No description provided for @remoteObserved.
+  ///
+  /// In ru, this message translates to:
+  /// **'На сервере видна новая попытка с совпадающими данными. Сверьте историю перед следующей отправкой.'**
+  String get remoteObserved;
+
+  /// No description provided for @remoteServerAdvanced.
+  ///
+  /// In ru, this message translates to:
+  /// **'Состояние задания на сервере изменилось. Исход прежней отправки не подтверждён. Черновик сохранён.'**
+  String get remoteServerAdvanced;
+
+  /// No description provided for @remoteRetryTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Повторить действие?'**
+  String get remoteRetryTitle;
+
+  /// No description provided for @remoteRetryWarning.
+  ///
+  /// In ru, this message translates to:
+  /// **'Последние проверки не показали изменения. Предыдущее действие всё ещё может сохраниться.'**
+  String get remoteRetryWarning;
+
+  /// No description provided for @remoteSent.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ответ отправлен на проверку.'**
+  String get remoteSent;
+
+  /// No description provided for @remoteAccept.
+  ///
+  /// In ru, this message translates to:
+  /// **'Принять работу'**
+  String get remoteAccept;
+
+  /// No description provided for @remoteAcceptPrompt.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подтвердите принятие проверенной работы.'**
+  String get remoteAcceptPrompt;
+
+  /// No description provided for @remoteWorkAccepted.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверенная работа принята.'**
+  String get remoteWorkAccepted;
+
+  /// No description provided for @remoteUnavailable.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дистанционные курсы недоступны в мобильном приложении.'**
+  String get remoteUnavailable;
+
+  /// No description provided for @remoteUnauthorized.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось подтвердить сессию. Обновите данные.'**
+  String get remoteUnauthorized;
+
+  /// No description provided for @remoteForbidden.
+  ///
+  /// In ru, this message translates to:
+  /// **'У вас нет доступа к этому ресурсу или действию.'**
+  String get remoteForbidden;
+
+  /// No description provided for @remoteNotFound.
+  ///
+  /// In ru, this message translates to:
+  /// **'Курс, задание или файл больше недоступны.'**
+  String get remoteNotFound;
+
+  /// No description provided for @remoteInvalid.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сервер отклонил действие или не удалось прочитать данные. Обновите задание и проверьте ответ.'**
+  String get remoteInvalid;
+
+  /// No description provided for @remoteTooLarge.
+  ///
+  /// In ru, this message translates to:
+  /// **'Размер вложений превышает лимит запроса. Уменьшите объём файлов.'**
+  String get remoteTooLarge;
+
+  /// No description provided for @remoteMaintenance.
+  ///
+  /// In ru, this message translates to:
+  /// **'Идут технические работы. Проверьте статус после восстановления доступа.'**
+  String get remoteMaintenance;
+
+  /// No description provided for @remoteNetwork.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось подключиться. Проверьте соединение и повторите.'**
+  String get remoteNetwork;
+
+  /// No description provided for @remoteError.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось загрузить данные или выполнить действие.'**
+  String get remoteError;
+
   /// No description provided for @studentLessonDetailsDate.
   ///
   /// In ru, this message translates to:
@@ -1318,12 +1834,6 @@ abstract class AppLocalizations {
   /// **'Приёмная комиссия'**
   String get contactsSubtitle;
 
-  /// No description provided for @admissionInfo.
-  ///
-  /// In ru, this message translates to:
-  /// **'Информация о поступлении обновляется после получения официальных данных университета.'**
-  String get admissionInfo;
-
   /// No description provided for @tuitionSearch.
   ///
   /// In ru, this message translates to:
@@ -1435,7 +1945,7 @@ abstract class AppLocalizations {
   /// No description provided for @mobileSessionsTitle.
   ///
   /// In ru, this message translates to:
-  /// **'Активные мобильные сеансы'**
+  /// **'Активные сеансы'**
   String get mobileSessionsTitle;
 
   /// No description provided for @mobileSessionsRetry.
@@ -1491,6 +2001,24 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Не удалось обновить сеансы'**
   String get mobileSessionsActionFailed;
+
+  /// No description provided for @mobileSessionsCurrentDevice.
+  ///
+  /// In ru, this message translates to:
+  /// **'Текущее устройство'**
+  String get mobileSessionsCurrentDevice;
+
+  /// No description provided for @mobileSessionsOtherDevices.
+  ///
+  /// In ru, this message translates to:
+  /// **'Другие устройства'**
+  String get mobileSessionsOtherDevices;
+
+  /// No description provided for @mobileSessionsLastActivity.
+  ///
+  /// In ru, this message translates to:
+  /// **'Последняя активность: {date}'**
+  String mobileSessionsLastActivity(String date);
 
   /// No description provided for @calendarTypeDocuments.
   ///
@@ -2455,7 +2983,7 @@ abstract class AppLocalizations {
   /// No description provided for @studentServerSessionDescription.
   ///
   /// In ru, this message translates to:
-  /// **'Доступ подтверждается защищённой серверной сессией'**
+  /// **'Управление подключёнными устройствами'**
   String get studentServerSessionDescription;
 
   /// No description provided for @studentLogout.
@@ -2931,6 +3459,18 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Закрыть'**
   String get studentUiClose;
+
+  /// No description provided for @appExitTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Закрыть приложение?'**
+  String get appExitTitle;
+
+  /// No description provided for @appExitDescription.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вы уверены, что хотите закрыть приложение?'**
+  String get appExitDescription;
 
   /// No description provided for @studentUiEdit.
   ///
@@ -5818,6 +6358,18 @@ abstract class AppLocalizations {
   /// **'Онлайн заявка'**
   String get admissionDraftHeading;
 
+  /// No description provided for @admissionShowLogin.
+  ///
+  /// In ru, this message translates to:
+  /// **'Показать логин'**
+  String get admissionShowLogin;
+
+  /// No description provided for @admissionCopyLogin.
+  ///
+  /// In ru, this message translates to:
+  /// **'Копировать логин'**
+  String get admissionCopyLogin;
+
   /// No description provided for @admissionLocalStatus.
   ///
   /// In ru, this message translates to:
@@ -6490,6 +7042,18 @@ abstract class AppLocalizations {
   /// **'Уведомлений пока нет'**
   String get notificationsEmpty;
 
+  /// No description provided for @notificationsEmptyCategory.
+  ///
+  /// In ru, this message translates to:
+  /// **'В этом разделе нет уведомлений'**
+  String get notificationsEmptyCategory;
+
+  /// No description provided for @notificationsYesterday.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вчера'**
+  String get notificationsYesterday;
+
   /// No description provided for @notificationsEmptyUnread.
   ///
   /// In ru, this message translates to:
@@ -6537,6 +7101,18 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Все разделы'**
   String get notificationsAllSections;
+
+  /// No description provided for @notificationsSections.
+  ///
+  /// In ru, this message translates to:
+  /// **'Разделы уведомлений'**
+  String get notificationsSections;
+
+  /// No description provided for @notificationsClearSection.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сбросить фильтр по разделу'**
+  String get notificationsClearSection;
 
   /// No description provided for @notificationsMarkAllRead.
   ///
@@ -7221,6 +7797,774 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Не удалось открыть магазин. Откройте магазин приложений и обновите UTS Mobile там.'**
   String get updateOpenStoreFailed;
+
+  /// No description provided for @studentUiStudies.
+  ///
+  /// In ru, this message translates to:
+  /// **'Учёба'**
+  String get studentUiStudies;
+
+  /// No description provided for @dashboardShortcutSaveError.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось сохранить ярлыки'**
+  String get dashboardShortcutSaveError;
+
+  /// No description provided for @dashboardShortcutAddTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить на главную'**
+  String get dashboardShortcutAddTitle;
+
+  /// No description provided for @dashboardShortcutChoose.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выберите модуль для быстрого доступа'**
+  String get dashboardShortcutChoose;
+
+  /// No description provided for @dashboardShortcutAllAdded.
+  ///
+  /// In ru, this message translates to:
+  /// **'Все модули уже добавлены'**
+  String get dashboardShortcutAllAdded;
+
+  /// No description provided for @dashboardShortcutAdd.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить'**
+  String get dashboardShortcutAdd;
+
+  /// No description provided for @dashboardShortcutRemove.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить ярлык'**
+  String get dashboardShortcutRemove;
+
+  /// No description provided for @authActivationRequired.
+  ///
+  /// In ru, this message translates to:
+  /// **'Требуется активация аккаунта'**
+  String get authActivationRequired;
+
+  /// No description provided for @admissionFaqSubtitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ответы о поступлении'**
+  String get admissionFaqSubtitle;
+
+  /// No description provided for @admissionApply.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подать заявку'**
+  String get admissionApply;
+
+  /// No description provided for @admissionFaqUnavailable.
+  ///
+  /// In ru, this message translates to:
+  /// **'Раздел пока недоступен'**
+  String get admissionFaqUnavailable;
+
+  /// No description provided for @admissionFaqLoadError.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось загрузить вопросы'**
+  String get admissionFaqLoadError;
+
+  /// No description provided for @admissionFaqHero.
+  ///
+  /// In ru, this message translates to:
+  /// **'О поступлении — понятно'**
+  String get admissionFaqHero;
+
+  /// No description provided for @admissionFaqTopics.
+  ///
+  /// In ru, this message translates to:
+  /// **'Документы, экзамены и обучение'**
+  String get admissionFaqTopics;
+
+  /// No description provided for @admissionFaqSearch.
+  ///
+  /// In ru, this message translates to:
+  /// **'Найти ответ'**
+  String get admissionFaqSearch;
+
+  /// No description provided for @commonClear.
+  ///
+  /// In ru, this message translates to:
+  /// **'Очистить'**
+  String get commonClear;
+
+  /// No description provided for @admissionFaqQuestionCount.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вопросов: {count}'**
+  String admissionFaqQuestionCount(int count);
+
+  /// No description provided for @admissionFaqEmpty.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вопросов пока нет'**
+  String get admissionFaqEmpty;
+
+  /// No description provided for @admissionFaqNoMatches.
+  ///
+  /// In ru, this message translates to:
+  /// **'По вашему запросу ничего не найдено'**
+  String get admissionFaqNoMatches;
+
+  /// No description provided for @admissionFaqResetSearch.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сбросить поиск'**
+  String get admissionFaqResetSearch;
+
+  /// No description provided for @admissionFaqMoreQuestions.
+  ///
+  /// In ru, this message translates to:
+  /// **'Остались вопросы?'**
+  String get admissionFaqMoreQuestions;
+
+  /// No description provided for @admissionFaqContact.
+  ///
+  /// In ru, this message translates to:
+  /// **'Связаться с приёмной комиссией'**
+  String get admissionFaqContact;
+
+  /// No description provided for @admissionFaqDisclaimer.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ответы носят справочный характер. Актуальные требования уточняйте в приёмной комиссии.'**
+  String get admissionFaqDisclaimer;
+
+  /// No description provided for @admissionDocumentRequirementsEmpty.
+  ///
+  /// In ru, this message translates to:
+  /// **'Требования пока не опубликованы'**
+  String get admissionDocumentRequirementsEmpty;
+
+  /// No description provided for @admissionDocumentOptional.
+  ///
+  /// In ru, this message translates to:
+  /// **'Необязательно'**
+  String get admissionDocumentOptional;
+
+  /// No description provided for @admissionDocumentQuantity.
+  ///
+  /// In ru, this message translates to:
+  /// **'Количество'**
+  String get admissionDocumentQuantity;
+
+  /// No description provided for @admissionDocumentOriginal.
+  ///
+  /// In ru, this message translates to:
+  /// **'Оригинал'**
+  String get admissionDocumentOriginal;
+
+  /// No description provided for @admissionDocumentCopy.
+  ///
+  /// In ru, this message translates to:
+  /// **'Копия'**
+  String get admissionDocumentCopy;
+
+  /// No description provided for @admissionDocumentPreview.
+  ///
+  /// In ru, this message translates to:
+  /// **'Предпросмотр документа'**
+  String get admissionDocumentPreview;
+
+  /// No description provided for @admissionDocumentRequirements.
+  ///
+  /// In ru, this message translates to:
+  /// **'Требования к документу'**
+  String get admissionDocumentRequirements;
+
+  /// No description provided for @admissionDocumentShareError.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось открыть экспорт'**
+  String get admissionDocumentShareError;
+
+  /// No description provided for @commonSearch.
+  ///
+  /// In ru, this message translates to:
+  /// **'Поиск'**
+  String get commonSearch;
+
+  /// No description provided for @commonShare.
+  ///
+  /// In ru, this message translates to:
+  /// **'Поделиться'**
+  String get commonShare;
+
+  /// No description provided for @admissionDocumentSearch.
+  ///
+  /// In ru, this message translates to:
+  /// **'Найти в документе'**
+  String get admissionDocumentSearch;
+
+  /// No description provided for @admissionDocumentNextMatch.
+  ///
+  /// In ru, this message translates to:
+  /// **'Следующее совпадение'**
+  String get admissionDocumentNextMatch;
+
+  /// No description provided for @admissionDocumentDisplayError.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось показать документ. Можно повторить или экспортировать файл.'**
+  String get admissionDocumentDisplayError;
+
+  /// No description provided for @admissionDocumentPreviousPage.
+  ///
+  /// In ru, this message translates to:
+  /// **'Предыдущая страница'**
+  String get admissionDocumentPreviousPage;
+
+  /// No description provided for @admissionDocumentNextPage.
+  ///
+  /// In ru, this message translates to:
+  /// **'Следующая страница'**
+  String get admissionDocumentNextPage;
+
+  /// No description provided for @admissionDocumentZoomOut.
+  ///
+  /// In ru, this message translates to:
+  /// **'Уменьшить'**
+  String get admissionDocumentZoomOut;
+
+  /// No description provided for @admissionDocumentFitWidth.
+  ///
+  /// In ru, this message translates to:
+  /// **'По ширине'**
+  String get admissionDocumentFitWidth;
+
+  /// No description provided for @admissionDocumentZoomIn.
+  ///
+  /// In ru, this message translates to:
+  /// **'Увеличить'**
+  String get admissionDocumentZoomIn;
+
+  /// No description provided for @admissionCalendarDefaultYear.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выбранный администрацией'**
+  String get admissionCalendarDefaultYear;
+
+  /// No description provided for @admissionContractSample.
+  ///
+  /// In ru, this message translates to:
+  /// **'Образец · № 000'**
+  String get admissionContractSample;
+
+  /// No description provided for @admissionContractDescription.
+  ///
+  /// In ru, this message translates to:
+  /// **'Университет оказывает образовательные услуги. Срок обучения и условия оплаты будут указаны в итоговом договоре.'**
+  String get admissionContractDescription;
+
+  /// No description provided for @admissionContractReviewed.
+  ///
+  /// In ru, this message translates to:
+  /// **'С договором ознакомлен(а)'**
+  String get admissionContractReviewed;
+
+  /// No description provided for @admissionActivationHasCode.
+  ///
+  /// In ru, this message translates to:
+  /// **'У меня есть код активации'**
+  String get admissionActivationHasCode;
+
+  /// No description provided for @admissionActivationTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Активируйте аккаунт'**
+  String get admissionActivationTitle;
+
+  /// No description provided for @admissionActivationInvalid.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверьте пароль и данные.'**
+  String get admissionActivationInvalid;
+
+  /// No description provided for @admissionActivationUnavailable.
+  ///
+  /// In ru, this message translates to:
+  /// **'Активация недоступна. Обратитесь в приёмную комиссию.'**
+  String get admissionActivationUnavailable;
+
+  /// No description provided for @admissionActivationSetPassword.
+  ///
+  /// In ru, this message translates to:
+  /// **'Задайте пароль для входа в UTS Mobile.'**
+  String get admissionActivationSetPassword;
+
+  /// No description provided for @admissionActivationApplicationNumber.
+  ///
+  /// In ru, this message translates to:
+  /// **'Номер заявки'**
+  String get admissionActivationApplicationNumber;
+
+  /// No description provided for @admissionActivationCode.
+  ///
+  /// In ru, this message translates to:
+  /// **'Код активации'**
+  String get admissionActivationCode;
+
+  /// No description provided for @admissionActivationPasswordRules.
+  ///
+  /// In ru, this message translates to:
+  /// **'6–128 символов; не default и не пробелы.'**
+  String get admissionActivationPasswordRules;
+
+  /// No description provided for @admissionActivationConfirmPassword.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подтвердите пароль'**
+  String get admissionActivationConfirmPassword;
+
+  /// No description provided for @admissionActivationUncertain.
+  ///
+  /// In ru, this message translates to:
+  /// **'Результат активации неизвестен. Не повторяйте смену пароля. Если логин неизвестен, обратитесь в комиссию за помощью.'**
+  String get admissionActivationUncertain;
+
+  /// No description provided for @admissionActivationSubmit.
+  ///
+  /// In ru, this message translates to:
+  /// **'Активировать'**
+  String get admissionActivationSubmit;
+
+  /// No description provided for @admissionActivationSuccess.
+  ///
+  /// In ru, this message translates to:
+  /// **'Аккаунт успешно активирован!'**
+  String get admissionActivationSuccess;
+
+  /// No description provided for @admissionActivationLoginInstructions.
+  ///
+  /// In ru, this message translates to:
+  /// **'Используйте этот логин и установленный вами пароль для входа в UTS Mobile и на сайт uts.kuam.kz.'**
+  String get admissionActivationLoginInstructions;
+
+  /// No description provided for @admissionSectionComingSoon.
+  ///
+  /// In ru, this message translates to:
+  /// **'{section}: Раздел пока в разработке'**
+  String admissionSectionComingSoon(String section);
+
+  /// No description provided for @applicantSignupCredentials.
+  ///
+  /// In ru, this message translates to:
+  /// **'Данные для входа'**
+  String get applicantSignupCredentials;
+
+  /// No description provided for @applicantSignupIntro.
+  ///
+  /// In ru, this message translates to:
+  /// **'Почта, телефон и ФИО нужны, чтобы создать учётную запись. Остальную анкету можно заполнить сразу или позже.'**
+  String get applicantSignupIntro;
+
+  /// No description provided for @applicantSignupOptional.
+  ///
+  /// In ru, this message translates to:
+  /// **'Можно не указывать'**
+  String get applicantSignupOptional;
+
+  /// No description provided for @applicantSignupPhoneInvalid.
+  ///
+  /// In ru, this message translates to:
+  /// **'Укажите номер — не меньше 10 цифр'**
+  String get applicantSignupPhoneInvalid;
+
+  /// No description provided for @applicantSignupEmailInvalid.
+  ///
+  /// In ru, this message translates to:
+  /// **'Укажите почту'**
+  String get applicantSignupEmailInvalid;
+
+  /// No description provided for @applicantSignupPasswordHelp.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не короче 6 символов. Дальше вход по номеру телефона и этому паролю.'**
+  String get applicantSignupPasswordHelp;
+
+  /// No description provided for @applicantSignupAccountCreated.
+  ///
+  /// In ru, this message translates to:
+  /// **'Учётная запись создана'**
+  String get applicantSignupAccountCreated;
+
+  /// No description provided for @applicantSignupNextStep.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дальше можно входить по номеру {phone}. Остальные данные анкеты можно заполнить сейчас или вернуться к ним позже.'**
+  String applicantSignupNextStep(String phone);
+
+  /// No description provided for @applicantSignupFillNow.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заполнить анкету'**
+  String get applicantSignupFillNow;
+
+  /// No description provided for @commonLater.
+  ///
+  /// In ru, this message translates to:
+  /// **'Позже'**
+  String get commonLater;
+
+  /// No description provided for @applicationPreviewResetZoom.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сбросить масштаб'**
+  String get applicationPreviewResetZoom;
+
+  /// No description provided for @applicationPreviewZoomDescription.
+  ///
+  /// In ru, this message translates to:
+  /// **'Масштаб относительно ширины экрана'**
+  String get applicationPreviewZoomDescription;
+
+  /// No description provided for @admissionEnrolled.
+  ///
+  /// In ru, this message translates to:
+  /// **'Зачислен'**
+  String get admissionEnrolled;
+
+  /// No description provided for @admissionChecklistApplication.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заявление на имя ректора'**
+  String get admissionChecklistApplication;
+
+  /// No description provided for @admissionChecklistPhotos.
+  ///
+  /// In ru, this message translates to:
+  /// **'Фотографии 3×4 — 6 штук'**
+  String get admissionChecklistPhotos;
+
+  /// No description provided for @admissionChecklistMedical.
+  ///
+  /// In ru, this message translates to:
+  /// **'Медицинская справка № 075-У, включая флюорографию'**
+  String get admissionChecklistMedical;
+
+  /// No description provided for @admissionChecklistBachelorEducation.
+  ///
+  /// In ru, this message translates to:
+  /// **'Аттестат или диплом с приложением'**
+  String get admissionChecklistBachelorEducation;
+
+  /// No description provided for @admissionChecklistBachelorIdentity.
+  ///
+  /// In ru, this message translates to:
+  /// **'Копия удостоверения личности'**
+  String get admissionChecklistBachelorIdentity;
+
+  /// No description provided for @admissionChecklistEnt.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сертификат ЕНТ'**
+  String get admissionChecklistEnt;
+
+  /// No description provided for @admissionChecklistDiploma.
+  ///
+  /// In ru, this message translates to:
+  /// **'Диплом с приложениями'**
+  String get admissionChecklistDiploma;
+
+  /// No description provided for @admissionChecklistEmployment.
+  ///
+  /// In ru, this message translates to:
+  /// **'Документ о трудовой деятельности'**
+  String get admissionChecklistEmployment;
+
+  /// No description provided for @admissionChecklistIdentityCopies.
+  ///
+  /// In ru, this message translates to:
+  /// **'Копия удостоверения личности — 2 штуки'**
+  String get admissionChecklistIdentityCopies;
+
+  /// No description provided for @admissionChecklistPublications.
+  ///
+  /// In ru, this message translates to:
+  /// **'Список научных работ'**
+  String get admissionChecklistPublications;
+
+  /// No description provided for @admissionChecklistComprehensiveTest.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сертификат комплексного тестирования'**
+  String get admissionChecklistComprehensiveTest;
+
+  /// No description provided for @admissionChecklistResearch.
+  ///
+  /// In ru, this message translates to:
+  /// **'Публикации за 3 года, план исследования и эссе'**
+  String get admissionChecklistResearch;
+
+  /// No description provided for @admissionChecklistKaztest.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сертификат КАЗТЕСТ'**
+  String get admissionChecklistKaztest;
+
+  /// No description provided for @admissionChecklistRequirementDescription.
+  ///
+  /// In ru, this message translates to:
+  /// **'Требование из оригинального опубликованного перечня.'**
+  String get admissionChecklistRequirementDescription;
+
+  /// No description provided for @applicationPreviewRecipient.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ректору {university}'**
+  String applicationPreviewRecipient(String university);
+
+  /// No description provided for @applicationPreviewApplicant.
+  ///
+  /// In ru, this message translates to:
+  /// **'от {name}'**
+  String applicationPreviewApplicant(String name);
+
+  /// No description provided for @applicationPreviewAddress.
+  ///
+  /// In ru, this message translates to:
+  /// **'Адрес: {value}'**
+  String applicationPreviewAddress(String value);
+
+  /// No description provided for @applicationPreviewPhone.
+  ///
+  /// In ru, this message translates to:
+  /// **'Телефон: {value}'**
+  String applicationPreviewPhone(String value);
+
+  /// No description provided for @applicationPreviewEmail.
+  ///
+  /// In ru, this message translates to:
+  /// **'Email: {value}'**
+  String applicationPreviewEmail(String value);
+
+  /// No description provided for @applicationPreviewBody.
+  ///
+  /// In ru, this message translates to:
+  /// **'Прошу рассмотреть мои документы для предварительной проверки при поступлении в {university}.'**
+  String applicationPreviewBody(String university);
+
+  /// No description provided for @applicationPreviewEducationLine.
+  ///
+  /// In ru, this message translates to:
+  /// **'Уровень образования: {value}.'**
+  String applicationPreviewEducationLine(String value);
+
+  /// No description provided for @applicationPreviewProgramLine.
+  ///
+  /// In ru, this message translates to:
+  /// **'Образовательная программа: {code} — {name}.'**
+  String applicationPreviewProgramLine(String code, String name);
+
+  /// No description provided for @applicationPreviewStudyModeLine.
+  ///
+  /// In ru, this message translates to:
+  /// **'Форма обучения: {value}.'**
+  String applicationPreviewStudyModeLine(String value);
+
+  /// No description provided for @applicationPreviewFundingLine.
+  ///
+  /// In ru, this message translates to:
+  /// **'Основание обучения: {value}.'**
+  String applicationPreviewFundingLine(String value);
+
+  /// No description provided for @applicationPreviewDateLine.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дата: {value}'**
+  String applicationPreviewDateLine(String value);
+
+  /// No description provided for @applicationPreviewSignature.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подпись: __________________'**
+  String get applicationPreviewSignature;
+
+  /// No description provided for @applicationPreviewDocumentTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'ЗАЯВЛЕНИЕ'**
+  String get applicationPreviewDocumentTitle;
+
+  /// No description provided for @applicationPreviewRecipientShort.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ректору университета'**
+  String get applicationPreviewRecipientShort;
+
+  /// No description provided for @applicationPreviewRecipientReference.
+  ///
+  /// In ru, this message translates to:
+  /// **'Официальные сведения — на стр. 2'**
+  String get applicationPreviewRecipientReference;
+
+  /// No description provided for @applicationPreviewApplicantShort.
+  ///
+  /// In ru, this message translates to:
+  /// **'от заявителя'**
+  String get applicationPreviewApplicantShort;
+
+  /// No description provided for @applicationPreviewApplicantReference.
+  ///
+  /// In ru, this message translates to:
+  /// **'Полные сведения — на стр. 2'**
+  String get applicationPreviewApplicantReference;
+
+  /// No description provided for @applicationPreviewDetailsReference.
+  ///
+  /// In ru, this message translates to:
+  /// **'Уровень, образовательная программа, форма и основание обучения указаны на странице 2.'**
+  String get applicationPreviewDetailsReference;
+
+  /// No description provided for @applicationPreviewUniversity.
+  ///
+  /// In ru, this message translates to:
+  /// **'Университет'**
+  String get applicationPreviewUniversity;
+
+  /// No description provided for @applicationPreviewRector.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ректор'**
+  String get applicationPreviewRector;
+
+  /// No description provided for @applicationPreviewName.
+  ///
+  /// In ru, this message translates to:
+  /// **'ФИО заявителя'**
+  String get applicationPreviewName;
+
+  /// No description provided for @applicationPreviewProgramCode.
+  ///
+  /// In ru, this message translates to:
+  /// **'Код программы'**
+  String get applicationPreviewProgramCode;
+
+  /// No description provided for @applicationPreviewContinuation.
+  ///
+  /// In ru, this message translates to:
+  /// **'ПРОДОЛЖЕНИЕ К ЗАЯВЛЕНИЮ'**
+  String get applicationPreviewContinuation;
+
+  /// No description provided for @applicationPreviewContinuationHelp.
+  ///
+  /// In ru, this message translates to:
+  /// **'Данные не сокращены. При особенно длинных значениях эту страницу можно прокручивать внутри листа; будущая серверная генерация должна выполнять постраничную верстку.'**
+  String get applicationPreviewContinuationHelp;
+
+  /// No description provided for @applicationDemoProgramCode.
+  ///
+  /// In ru, this message translates to:
+  /// **'Код программы уточняется (демо)'**
+  String get applicationDemoProgramCode;
+
+  /// No description provided for @housingFitHigh.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отлично подходит'**
+  String get housingFitHigh;
+
+  /// No description provided for @housingFitMedium.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подходит'**
+  String get housingFitMedium;
+
+  /// No description provided for @housingFitLow.
+  ///
+  /// In ru, this message translates to:
+  /// **'Слабо подходит'**
+  String get housingFitLow;
+
+  /// No description provided for @housingFitEmpty.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пустая комната'**
+  String get housingFitEmpty;
+
+  /// No description provided for @housingFitScore.
+  ///
+  /// In ru, this message translates to:
+  /// **'{score}%'**
+  String housingFitScore(int score);
+
+  /// No description provided for @housingFitWhyEmpty.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пока никто не живёт'**
+  String get housingFitWhyEmpty;
+
+  /// No description provided for @housingFitWhyDepartment.
+  ///
+  /// In ru, this message translates to:
+  /// **'{count, plural, one{{count} человек с вашей кафедры} few{{count} человека с вашей кафедры} many{{count} человек с вашей кафедры} other{{count} человека с вашей кафедры}}'**
+  String housingFitWhyDepartment(int count);
+
+  /// No description provided for @housingFitWhyFaculty.
+  ///
+  /// In ru, this message translates to:
+  /// **'{count, plural, one{{count} человек с вашего факультета} few{{count} человека с вашего факультета} many{{count} человек с вашего факультета} other{{count} человека с вашего факультета}}'**
+  String housingFitWhyFaculty(int count);
+
+  /// No description provided for @housingFitWhyOther.
+  ///
+  /// In ru, this message translates to:
+  /// **'{count, plural, one{{count} человек с других факультетов} few{{count} человека с других факультетов} many{{count} человек с других факультетов} other{{count} человека с других факультетов}}'**
+  String housingFitWhyOther(int count);
+
+  /// No description provided for @housingFitCourseAll.
+  ///
+  /// In ru, this message translates to:
+  /// **'курс близкий'**
+  String get housingFitCourseAll;
+
+  /// No description provided for @housingFitCourseNone.
+  ///
+  /// In ru, this message translates to:
+  /// **'курсы сильно отличаются'**
+  String get housingFitCourseNone;
+
+  /// No description provided for @housingFitCourseSome.
+  ///
+  /// In ru, this message translates to:
+  /// **'курс близкий у {near} из {total}'**
+  String housingFitCourseSome(int near, int total);
+
+  /// No description provided for @housingFitRecommended.
+  ///
+  /// In ru, this message translates to:
+  /// **'Рекомендуем'**
+  String get housingFitRecommended;
+
+  /// No description provided for @housingFitRecommendedHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Лучше всего подходят вам по соседям'**
+  String get housingFitRecommendedHint;
+
+  /// No description provided for @housingFitNote.
+  ///
+  /// In ru, this message translates to:
+  /// **'Оценка — только подсказка: выбрать можно любую комнату.'**
+  String get housingFitNote;
+
+  /// No description provided for @housingRoomSexMismatch.
+  ///
+  /// In ru, this message translates to:
+  /// **'В этой комнате живут студенты другого пола. Выберите другую комнату.'**
+  String get housingRoomSexMismatch;
+
+  /// No description provided for @housingChooseAnotherRoom.
+  ///
+  /// In ru, this message translates to:
+  /// **'К списку комнат'**
+  String get housingChooseAnotherRoom;
 }
 
 class _AppLocalizationsDelegate

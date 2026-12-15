@@ -3,6 +3,42 @@ import 'package:flutter/material.dart';
 import '../../../l10n/app_localizations.dart';
 import '../domain/notification_models.dart';
 
+/// UI groups only; server category IDs and preferences stay unchanged.
+enum NotificationSettingsGroup {
+  study,
+  campus,
+  account;
+
+  String label(AppLocalizations l10n) => switch (this) {
+    study => l10n.notificationGroupStudy,
+    campus => l10n.notificationGroupCampus,
+    account => l10n.notificationGroupAccount,
+  };
+}
+
+NotificationSettingsGroup notificationSettingsGroup(int id) =>
+    switch (NotificationCategory.fromId(id)) {
+      NotificationCategory.testing ||
+      NotificationCategory.tasks ||
+      NotificationCategory.vlectures ||
+      NotificationCategory.syllabus ||
+      NotificationCategory.timetable ||
+      NotificationCategory.kpi => NotificationSettingsGroup.study,
+      NotificationCategory.account ||
+      NotificationCategory.support => NotificationSettingsGroup.account,
+      _ => NotificationSettingsGroup.campus,
+    };
+
+/// Compare instants; retain server order for notices with identical timestamps.
+List<AppNotification> notificationsNewestFirst(List<AppNotification> items) {
+  final indexed = items.indexed.toList()
+    ..sort((a, b) {
+      final time = b.$2.at.compareTo(a.$2.at);
+      return time == 0 ? a.$1.compareTo(b.$1) : time;
+    });
+  return [for (final entry in indexed) entry.$2];
+}
+
 /// Название раздела уведомлений на языке приложения.
 String notificationCategoryLabel(AppLocalizations l10n, int categoryId) =>
     switch (NotificationCategory.fromId(categoryId)) {

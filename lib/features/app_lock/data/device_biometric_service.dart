@@ -8,9 +8,10 @@ class DeviceBiometricService implements BiometricService {
     : _auth = authentication ?? LocalAuthentication();
   final LocalAuthentication _auth;
 
-  bool get _mobile => !kIsWeb &&
+  bool get _mobile =>
+      !kIsWeb &&
       (defaultTargetPlatform == TargetPlatform.android ||
-       defaultTargetPlatform == TargetPlatform.iOS);
+          defaultTargetPlatform == TargetPlatform.iOS);
 
   @override
   Future<bool> isAvailable() async {
@@ -28,10 +29,12 @@ class DeviceBiometricService implements BiometricService {
     if (!_mobile) return BiometricResult.unavailable;
     try {
       return await _auth.authenticate(
-        localizedReason: localizedReason,
-        biometricOnly: true,
-        persistAcrossBackgrounding: false,
-      ) ? BiometricResult.success : BiometricResult.canceled;
+            localizedReason: localizedReason,
+            biometricOnly: true,
+            persistAcrossBackgrounding: false,
+          )
+          ? BiometricResult.success
+          : BiometricResult.canceled;
     } on LocalAuthException catch (error) {
       return switch (error.code) {
         LocalAuthExceptionCode.userCanceled ||
@@ -55,6 +58,10 @@ class DeviceBiometricService implements BiometricService {
   @override
   Future<void> cancel() async {
     if (!_mobile) return;
-    try { await _auth.stopAuthentication(); } catch (_) { /* No access granted. */ }
+    try {
+      await _auth.stopAuthentication();
+    } catch (_) {
+      /* No access granted. */
+    }
   }
 }

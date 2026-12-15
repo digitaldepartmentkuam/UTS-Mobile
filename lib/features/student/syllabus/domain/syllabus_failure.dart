@@ -2,17 +2,22 @@
 enum SyllabusFailureKind {
   /// HTTP 401 на protected-запросе: сессия недействительна.
   unauthorized,
+
   /// HTTP 403: нет прав на этот силлабус.
   forbidden,
+
   /// HTTP 404.
   notFound,
+
   /// HTTP 5xx.
   server,
+
   /// Сервер отказал в корректном конверте (`success: false` или другой 4xx).
   rejected,
   network,
   timeout,
   cancelled,
+
   /// Ответ пришёл, но его форма или данные невалидны.
   invalidResponse,
   unknown,
@@ -31,6 +36,7 @@ class SyllabusFailure implements Exception {
   final SyllabusFailureKind kind;
   final int? statusCode;
   final String? requestId;
+
   /// Сообщение сервера. Показывается пользователю только для `rejected`.
   final String? serverMessage;
 

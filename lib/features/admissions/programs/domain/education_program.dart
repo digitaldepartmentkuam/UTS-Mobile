@@ -59,7 +59,8 @@ class EducationProgram {
 
     return EducationProgram(
       admissionId: encoded('admissionProgramID_Enc'),
-      id: encoded('programID_Enc') ??
+      id:
+          encoded('programID_Enc') ??
           encoded('id_Enc') ??
           requiredString('courseID_Enc'),
       courseId: requiredString('courseID_Enc'),
@@ -73,33 +74,22 @@ class EducationProgram {
       languageTrack: json['courseLanguageTrack'] as String?,
       profileSubjects: switch (json['profileSubjects']) {
         final String value => value,
-        final List values when values.every((v) => v is String) => values.join(', '),
+        final List values when values.every((v) => v is String) => values.join(
+          ', ',
+        ),
         final Object value => jsonEncode(value),
         null => null,
-
       },
       examType: json['examType'] as String? ?? '',
       minScorePaid: parseNumber(json['minScorePaid']),
       minScoreGrant: parseNumber(json['minScoreGrant']),
       tuitions: (json['tuitions'] as List? ?? const [])
-          .map((item) => ProgramTuition.fromJson(Map<String, dynamic>.from(item as Map)))
+          .map(
+            (item) =>
+                ProgramTuition.fromJson(Map<String, dynamic>.from(item as Map)),
+          )
           .toList(growable: false),
     );
-  }
-
-  String get educationLevelName {
-    switch (educationLevel.toLowerCase()) {
-      case 'bachelor':
-        return 'Бакалавриат';
-      case 'master':
-        return 'Магистратура';
-      case 'doctorate':
-      case 'doctoral':
-      case 'phd':
-        return 'Докторантура';
-      default:
-        return educationLevel;
-    }
   }
 }
 

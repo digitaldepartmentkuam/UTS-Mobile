@@ -102,9 +102,9 @@ void main() {
       ),
       throwsA(
         isA<ApplicantRegisterException>().having(
-          (error) => error.message,
-          'message',
-          'Аккаунт с этим номером телефона уже есть.',
+          (error) => error.reason,
+          'reason',
+          ApplicantRegistrationFailure.duplicatePhone,
         ),
       ),
     );
@@ -134,7 +134,12 @@ void main() {
     await tester.pumpWidget(
       _scope(
         accounts: accounts,
-        child: const MaterialApp(home: ApplicantSignupScreen()),
+        child: const MaterialApp(
+          locale: Locale('ru'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: ApplicantSignupScreen(),
+        ),
       ),
     );
 
@@ -143,7 +148,13 @@ void main() {
     await tester.pump();
 
     expect(accounts.registerCalls, 0);
-    expect(find.text('Заполните поле'), findsWidgets);
+    expect(
+      find.text(
+        AppLocalizations.of(tester.element(find.byType(ApplicantSignupScreen)))!
+            .admissionDraftRequired,
+      ),
+      findsWidgets,
+    );
   });
 
   testWidgets('registration is paused and never calls the repository', (

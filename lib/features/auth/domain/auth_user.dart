@@ -44,6 +44,8 @@ class AuthUser {
   final List<String> permissions;
 
   bool get isStudent => userType.toUpperCase() == 'STUDENT';
+  bool get isApplicant => userType.toUpperCase() == 'APPLICANT';
+  bool get hasMobileAccess => isStudent || isApplicant;
 
   String get displayName {
     final serverName = fullName?.trim();

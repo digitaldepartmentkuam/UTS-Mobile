@@ -52,11 +52,12 @@ class FirebasePushGateway implements PushGateway {
         await Firebase.initializeApp().timeout(_initTimeout);
       }
       return true;
-    } on TimeoutException {
+    } on TimeoutException catch (_) {
       // May be transient (services still starting): allow a later retry.
       _ready = null;
       return false;
     } catch (_) {
+      _ready = null;
       // No platform config (or no Play services): notifications stay off.
       return false;
     }
@@ -154,6 +155,7 @@ class FirebasePushGateway implements PushGateway {
       link: text(data['link']),
       idEnc: text(data['id']),
       urgent: data['urgent'] == '1',
+      tag: text(data['tag']),
     );
   }
 }

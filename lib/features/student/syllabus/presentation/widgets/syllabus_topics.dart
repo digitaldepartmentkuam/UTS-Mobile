@@ -45,7 +45,7 @@ class _TopicGroup extends StatelessWidget {
   Widget build(BuildContext context) => _GlassTile(
     color: Colors.transparent,
     borderRadius: BorderRadius.zero,
-    child: ExpansionTile(
+    child: AppExpansionTile(
       visualDensity: VisualDensity.compact,
       shape: _noTileBorder,
       collapsedShape: _noTileBorder,
@@ -81,7 +81,7 @@ class _TopicTile extends StatelessWidget {
     return _GlassTile(
       color: Colors.transparent,
       borderRadius: BorderRadius.zero,
-      child: ExpansionTile(
+      child: AppExpansionTile(
         shape: _noTileBorder,
         collapsedShape: _noTileBorder,
         tilePadding: const EdgeInsets.fromLTRB(16, 4, 8, 4),
@@ -144,26 +144,26 @@ class _TopicTile extends StatelessWidget {
                 Align(
                   alignment: Alignment.centerLeft,
                   child: FilledButton.tonalIcon(
-                  style: FilledButton.styleFrom(
-                    visualDensity: VisualDensity.compact,
-                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    padding: const EdgeInsets.symmetric(horizontal: 10),
-                    minimumSize: const Size(0, 32),
-                  ),
-                  onPressed: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => SyllabusMaterialScreen(
-                        topic: topic,
-                        activityType: topic.activityType ?? -1,
+                    style: FilledButton.styleFrom(
+                      visualDensity: VisualDensity.compact,
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                      minimumSize: const Size(0, 32),
+                    ),
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => SyllabusMaterialScreen(
+                          topic: topic,
+                          activityType: topic.activityType ?? -1,
+                        ),
                       ),
                     ),
+                    icon: const Icon(Icons.open_in_new_rounded, size: 16),
+                    label: Text(
+                      l10n.studentUiOpenMaterial,
+                      style: const TextStyle(fontSize: 13),
+                    ),
                   ),
-                  icon: const Icon(Icons.open_in_new_rounded, size: 16),
-                  label: Text(
-                    l10n.studentUiOpenMaterial,
-                    style: const TextStyle(fontSize: 13),
-                  ),
-                ),
                 ),
               ],
             ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/l10n/localization_extensions.dart';
 import 'package:flutter_application_1/shared/widgets/universal_app_bar.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -27,7 +28,7 @@ class _ApplicantSignupScreenState extends ConsumerState<ApplicantSignupScreen> {
   final _password = TextEditingController();
   bool _obscurePassword = true;
   bool _submitting = false;
-  String? _error;
+  bool _showError = false;
 
   @override
   void dispose() {
@@ -45,7 +46,7 @@ class _ApplicantSignupScreenState extends ConsumerState<ApplicantSignupScreen> {
     if (!(_formKey.currentState?.validate() ?? false)) return;
     setState(() {
       _submitting = true;
-      _error = null;
+      _showError = false;
     });
     final middle = _middleName.text.trim();
     try {
@@ -61,8 +62,8 @@ class _ApplicantSignupScreenState extends ConsumerState<ApplicantSignupScreen> {
               password: _password.text,
             ),
           );
-      _password.clear();
       if (!mounted) return;
+      _password.clear();
       Navigator.of(context).pushReplacement(
         MaterialPageRoute<void>(
           builder: (_) => ApplicantNextStepScreen(account: account),
@@ -70,7 +71,7 @@ class _ApplicantSignupScreenState extends ConsumerState<ApplicantSignupScreen> {
       );
     } catch (_) {
       if (!mounted) return;
-      setState(() => _error = applicantServerError(context));
+      setState(() => _showError = true);
     } finally {
       if (mounted) setState(() => _submitting = false);
     }
@@ -78,9 +79,10 @@ class _ApplicantSignupScreenState extends ConsumerState<ApplicantSignupScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: const UniversalAppBar(title: Text('Я абитуриент')),
+      appBar: UniversalAppBar(title: Text(l10n.applicantEntry)),
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -109,7 +111,7 @@ class _ApplicantSignupScreenState extends ConsumerState<ApplicantSignupScreen> {
                     ),
                     const SizedBox(height: 20),
                     Text(
-                      'Данные для входа',
+                      l10n.applicantSignupCredentials,
                       style: Theme.of(context).textTheme.headlineSmall
                           ?.copyWith(
                             fontWeight: FontWeight.w700,
@@ -118,9 +120,12 @@ class _ApplicantSignupScreenState extends ConsumerState<ApplicantSignupScreen> {
                           ),
                     ),
                     const SizedBox(height: 8),
-                    const Text(
-                      'Почта, телефон и ФИО нужны, чтобы создать учётную запись. Остальную анкету можно заполнить сразу или позже.',
-                      style: TextStyle(color: Color(0x9E111111), height: 1.5),
+                    Text(
+                      l10n.applicantSignupIntro,
+                      style: const TextStyle(
+                        color: Color(0x9E111111),
+                        height: 1.5,
+                      ),
                     ),
                     const SizedBox(height: 20),
                     StudentGlassCard(
@@ -129,9 +134,9 @@ class _ApplicantSignupScreenState extends ConsumerState<ApplicantSignupScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            const _SignupSectionTitle(
+                            _SignupSectionTitle(
                               icon: Icons.person_outline,
-                              title: 'ФИО',
+                              title: l10n.studentUiFullName,
                             ),
                             const SizedBox(height: 18),
                             TextFormField(
@@ -141,7 +146,7 @@ class _ApplicantSignupScreenState extends ConsumerState<ApplicantSignupScreen> {
                               textCapitalization: TextCapitalization.words,
                               textInputAction: TextInputAction.next,
                               decoration: _fieldDecoration(
-                                labelText: 'Фамилия',
+                                labelText: l10n.admissionDraftLastName,
                               ),
                               validator: _required,
                             ),
@@ -153,7 +158,7 @@ class _ApplicantSignupScreenState extends ConsumerState<ApplicantSignupScreen> {
                               textCapitalization: TextCapitalization.words,
                               textInputAction: TextInputAction.next,
                               decoration: _fieldDecoration(
-                                labelText: 'Имя',
+                                labelText: l10n.admissionDraftFirstName,
                               ),
                               validator: _required,
                             ),
@@ -165,8 +170,8 @@ class _ApplicantSignupScreenState extends ConsumerState<ApplicantSignupScreen> {
                               textCapitalization: TextCapitalization.words,
                               textInputAction: TextInputAction.next,
                               decoration: _fieldDecoration(
-                                labelText: 'Отчество',
-                                helperText: 'Можно не указывать',
+                                labelText: l10n.admissionDraftMiddleName,
+                                helperText: l10n.applicantSignupOptional,
                               ),
                             ),
                           ],
@@ -180,9 +185,9 @@ class _ApplicantSignupScreenState extends ConsumerState<ApplicantSignupScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            const _SignupSectionTitle(
+                            _SignupSectionTitle(
                               icon: Icons.alternate_email,
-                              title: 'Контакты',
+                              title: l10n.contactsTitle,
                             ),
                             const SizedBox(height: 18),
                             TextFormField(
@@ -195,14 +200,14 @@ class _ApplicantSignupScreenState extends ConsumerState<ApplicantSignupScreen> {
                                 AutofillHints.telephoneNumber,
                               ],
                               decoration: _fieldDecoration(
-                                labelText: 'Телефон',
+                                labelText: l10n.profilePhone,
                                 prefixIcon: Icon(Icons.phone_outlined),
                               ),
                               validator: (value) {
                                 if (normalizeApplicantPhone(value ?? '')
                                         .length <
                                     10) {
-                                  return 'Укажите номер — не меньше 10 цифр';
+                                  return l10n.applicantSignupPhoneInvalid;
                                 }
                                 return null;
                               },
@@ -216,14 +221,14 @@ class _ApplicantSignupScreenState extends ConsumerState<ApplicantSignupScreen> {
                               textInputAction: TextInputAction.next,
                               autofillHints: const [AutofillHints.email],
                               decoration: _fieldDecoration(
-                                labelText: 'Почта',
+                                labelText: l10n.studentUiEmail,
                                 prefixIcon: Icon(Icons.mail_outline),
                               ),
                               validator: (value) {
                                 final email = value?.trim() ?? '';
                                 if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
                                     .hasMatch(email)) {
-                                  return 'Укажите почту';
+                                  return l10n.applicantSignupEmailInvalid;
                                 }
                                 return null;
                               },
@@ -239,9 +244,9 @@ class _ApplicantSignupScreenState extends ConsumerState<ApplicantSignupScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            const _SignupSectionTitle(
+                            _SignupSectionTitle(
                               icon: Icons.lock_outline,
-                              title: 'Данные для входа',
+                              title: l10n.applicantSignupCredentials,
                             ),
                             const SizedBox(height: 18),
                             TextFormField(
@@ -253,14 +258,14 @@ class _ApplicantSignupScreenState extends ConsumerState<ApplicantSignupScreen> {
                               autofillHints: const [AutofillHints.newPassword],
                               onFieldSubmitted: (_) => _submit(),
                               decoration: _fieldDecoration(
-                                labelText: 'Пароль',
-                                helperText: 'Не короче 6 символов. Дальше вход по номеру телефона и этому паролю.',
+                                labelText: l10n.studentUiPassword,
+                                helperText: l10n.applicantSignupPasswordHelp,
                                 helperMaxLines: 3,
                                 prefixIcon: const Icon(Icons.lock_outline),
                                 suffixIcon: IconButton(
                                   tooltip: _obscurePassword
-                                      ? 'Показать пароль'
-                                      : 'Скрыть пароль',
+                                      ? l10n.studentUiShowPassword
+                                      : l10n.studentUiHidePassword,
                                   onPressed: _submitting
                                       ? null
                                       : () => setState(
@@ -275,17 +280,17 @@ class _ApplicantSignupScreenState extends ConsumerState<ApplicantSignupScreen> {
                                 ),
                               ),
                               validator: (value) => (value ?? '').length < 6
-                                  ? 'Пароль должен быть не короче 6 символов'
+                                  ? l10n.profilePasswordTooShort
                                   : null,
                             ),
                           ],
                         ),
                       ),
                     ),
-                    if (_error != null) ...[
+                    if (_showError) ...[
                       const SizedBox(height: 16),
                       Text(
-                        _error!,
+                        applicantServerError(context),
                         key: const Key('applicant-error'),
                         style: TextStyle(
                           color: Theme.of(context).colorScheme.error,
@@ -313,7 +318,7 @@ class _ApplicantSignupScreenState extends ConsumerState<ApplicantSignupScreen> {
                               dimension: 20,
                               child: CircularProgressIndicator(strokeWidth: 2),
                             )
-                          : const Text('Продолжить'),
+                          : Text(l10n.attendanceLocationAllow),
                     ),
                   ],
                 ),
@@ -360,8 +365,9 @@ class _ApplicantSignupScreenState extends ConsumerState<ApplicantSignupScreen> {
     );
   }
 
-  String? _required(String? value) =>
-      value == null || value.trim().isEmpty ? 'Заполните поле' : null;
+  String? _required(String? value) => value == null || value.trim().isEmpty
+      ? context.l10n.admissionDraftRequired
+      : null;
 }
 
 class _SignupSectionTitle extends StatelessWidget {

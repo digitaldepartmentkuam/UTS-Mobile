@@ -10,6 +10,9 @@ import 'package:flutter_application_1/shared/widgets/universal_app_bar.dart';
 
 import '../application/upcoming_sessions.dart';
 import '../../academic_calendar/presentation/academic_calendar_screen.dart';
+import '../../dormitory/presentation/student_dormitory_screen.dart';
+import '../../remote_courses/presentation/remote_courses_screen.dart';
+import '../../teacher_rating/presentation/teacher_rating_screen.dart';
 import '../../attendance/application/attendance_action_controller.dart';
 
 import 'package:flutter/material.dart';
@@ -33,12 +36,16 @@ class StudentDashboardScreen extends ConsumerStatefulWidget {
     required this.openSyllabus,
     required this.openCurriculum,
     this.openAcademicCalendar,
+    this.openRemoteCourses,
+    this.openTeacherRating,
     this.isActive = true,
   });
   final ValueChanged<ScheduleSection> openSchedule;
   final VoidCallback openSyllabus;
   final VoidCallback openCurriculum;
   final VoidCallback? openAcademicCalendar;
+  final VoidCallback? openRemoteCourses;
+  final VoidCallback? openTeacherRating;
   final bool isActive;
 
   @override
@@ -95,12 +102,14 @@ class _StudentDashboardScreenState extends ConsumerState<StudentDashboardScreen>
       final attendance = ref.read(confirmedAttendanceProvider.notifier);
       for (final id in ids) {
         unawaited(
-          attendance.load(id, updateRecent: false).then<void>(
-            (_) {},
-            onError: (Object _, StackTrace _) {
-              // The schedule stays available and cached marks remain last known.
-            },
-          ),
+          attendance
+              .load(id, updateRecent: false)
+              .then<void>(
+                (_) {},
+                onError: (Object _, StackTrace _) {
+                  // The schedule stays available and cached marks remain last known.
+                },
+              ),
         );
       }
     });
@@ -213,6 +222,7 @@ class _StudentDashboardScreenState extends ConsumerState<StudentDashboardScreen>
                       ),
                       const SizedBox(height: 12),
                       EditableDashboardServices(
+                        // Persisted slot indices: append new modules only.
                         modules: [
                           DashboardModule(
                             l10n.scheduleTitle,
@@ -245,6 +255,35 @@ class _StudentDashboardScreenState extends ConsumerState<StudentDashboardScreen>
                                         const AcademicCalendarScreen(),
                                   ),
                                 ),
+                          ),
+                          DashboardModule(
+                            l10n.remoteCourses,
+                            Icons.school_outlined,
+                            widget.openRemoteCourses ??
+                                () => Navigator.of(context).push(
+                                  MaterialPageRoute<void>(
+                                    builder: (_) => const RemoteCoursesScreen(),
+                                  ),
+                                ),
+                          ),
+                          DashboardModule(
+                            l10n.teacherRatingTitle,
+                            Icons.star_border,
+                            widget.openTeacherRating ??
+                                () => Navigator.of(context).push(
+                                  MaterialPageRoute<void>(
+                                    builder: (_) => const TeacherRatingScreen(),
+                                  ),
+                                ),
+                          ),
+                          DashboardModule(
+                            l10n.dormitoryTitle,
+                            Icons.apartment_outlined,
+                            () => Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => const StudentDormitoryScreen(),
+                              ),
+                            ),
                           ),
                         ],
                       ),
@@ -305,11 +344,15 @@ class _StudentDashboardScreenState extends ConsumerState<StudentDashboardScreen>
                 data: (data) {
                   final now = ref.watch(scheduleCampusNowProvider)();
                   var upcoming = _fromCurrentSchedule(data, now);
-                  if (upcoming.isEmpty && data.dates.isNotEmpty) {
-                    final following = ref.watch(
-                      followingUpcomingSessionsProvider,
-                    );
+                  for (final next in followingScheduleWeeks(data)) {
+                    if (upcomingSessionDates(upcoming).length >=
+                        upcomingDayLimit) {
+                      break;
+                    }
+                    final provider = followingUpcomingWeekProvider(next);
+                    final following = ref.watch(provider);
                     if (following.isLoading && !following.hasValue) {
+                      if (upcoming.isNotEmpty) break;
                       return SliverToBoxAdapter(
                         child: AppStateView.loading(
                           title: l10n.scheduleLoading,
@@ -317,21 +360,21 @@ class _StudentDashboardScreenState extends ConsumerState<StudentDashboardScreen>
                       );
                     }
                     if (following.hasError) {
+                      if (upcoming.isNotEmpty) break;
                       return SliverToBoxAdapter(
                         child: AppStateView(
                           icon: Icons.cloud_off_outlined,
                           tone: AppStateTone.error,
                           title: l10n.studentScheduleUnavailable,
                           actionLabel: l10n.studentUiRetry,
-                          onAction: () =>
-                              ref.invalidate(followingUpcomingSessionsProvider),
+                          onAction: () => ref.invalidate(provider),
                         ),
                       );
                     }
-                    upcoming = upcomingSessions(
-                      following.value ?? const [],
-                      now,
-                    );
+                    upcoming = upcomingSessions([
+                      ...upcoming,
+                      ...following.requireValue,
+                    ], now);
                   }
                   _syncUpcomingAttendance(upcoming);
                   if (upcoming.isEmpty) {
@@ -342,25 +385,14 @@ class _StudentDashboardScreenState extends ConsumerState<StudentDashboardScreen>
                       ),
                     );
                   }
-                  final lifecycle = WidgetsBinding.instance.lifecycleState;
-                  if (lifecycle == null ||
-                      lifecycle == AppLifecycleState.resumed) {
+                  if (widget.isActive && _isForeground) {
                     _boundary = Timer(
                       untilUpcomingBoundary(upcoming, now),
                       () => setState(() {}),
                     );
                   }
                   final groups = groupSessionsByServerDates(
-                    upcoming
-                        .map(
-                          (session) => DateTime.utc(
-                            session.date.year,
-                            session.date.month,
-                            session.date.day,
-                          ),
-                        )
-                        .toSet()
-                        .toList(),
+                    upcomingSessionDates(upcoming),
                     upcoming,
                   );
                   return SliverList.list(

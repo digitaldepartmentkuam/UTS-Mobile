@@ -1,5 +1,101 @@
-
 {
+  "notificationGroupStudy": "Учёба",
+  "notificationGroupCampus": "Жизнь университета",
+  "notificationGroupAccount": "Учётная запись и поддержка",
+  "notificationAlwaysOn": "Всегда включены",
+  "notificationsRead": "Прочитано",
+  "remoteOpenOutside": "Открыть через другое приложение",
+  "remotePause": "Пауза",
+  "remotePlay": "Воспроизвести",
+  "remoteCourses": "Дистанционные курсы",
+  "remoteCourse": "Дистанционный курс",
+  "remoteWork": "Задание",
+  "remoteUnknownSubject": "Дисциплина не указана",
+  "remoteMissingSubjects": "Часть названий дисциплин недоступна.",
+  "remoteEmpty": "У вас пока нет дистанционных курсов.",
+  "remoteEmptyWork": "Нет заданий",
+  "remoteComplete": "Все задания приняты",
+  "remoteProgress": "Принято {accepted} из {total} · {percent}%",
+  "@remoteProgress": {"placeholders":{"accepted":{"type":"String"},"total":{"type":"String"},"percent":{"type":"String"}}},
+  "remoteSemester": "Семестр {number}",
+  "@remoteSemester": {"placeholders":{"number":{"type":"String"}}},
+  "remoteWeek": "Неделя {number}",
+  "@remoteWeek": {"placeholders":{"number":{"type":"String"}}},
+  "remoteWindow": "Период выполнения {start} — {end}",
+  "@remoteWindow": {"placeholders":{"start":{"type":"String"},"end":{"type":"String"}}},
+  "remoteDue": "Срок сдачи {date}",
+  "@remoteDue": {"placeholders":{"date":{"type":"String"}}},
+  "remoteOpens": "Откроется {date}",
+  "@remoteOpens": {"placeholders":{"date":{"type":"String"}}},
+  "remotePoints": "Балл {number}",
+  "@remotePoints": {"placeholders":{"number":{"type":"String"}}},
+  "remotePassing": "Проходной балл {number}",
+  "@remotePassing": {"placeholders":{"number":{"type":"String"}}},
+  "remoteClosed": "Ещё не открыто",
+  "remoteOverdue": "Просрочено",
+  "remoteLate": "Сдано после срока",
+  "remoteAssigned": "Назначено",
+  "remoteSubmitted": "На проверке",
+  "remoteReturned": "На доработке",
+  "remoteAwaiting": "Ожидает принятия",
+  "remoteAccepted": "Принято",
+  "remoteSuperseded": "Заменено",
+  "remoteCancelled": "Отменено",
+  "remoteUnknownStatus": "Статус неизвестен",
+  "remoteInstructions": "Условие",
+  "remoteMaterials": "Материалы преподавателя",
+  "remoteAnswer": "Ответ",
+  "remoteAnswerText": "Текст ответа",
+  "remoteAnswerFormat": "Формат ответа",
+  "remotePreview": "Предпросмотр ответа",
+  "remotePlain": "Обычный текст",
+  "remoteMath": "Математика",
+  "remoteChemistry": "Химия",
+  "remotePhysics": "Физика",
+  "remoteCode": "Код",
+  "remoteNeedsFile": "Прикрепите файл",
+  "remoteNeedsText": "Введите ответ",
+  "remoteNeedsEither": "Введите ответ, прикрепите файл или сделайте и то и другое",
+  "remoteChooseFiles": "Выбрать файлы",
+  "remoteRemoveFile": "Убрать файл",
+  "remoteUploadRules": "До {count} файлов, до {megabytes} МБ на файл. Форматы {types}.",
+  "@remoteUploadRules": {"placeholders":{"count":{"type":"String"},"megabytes":{"type":"String"},"types":{"type":"String"}}},
+  "remoteFileSize": "{number} МБ",
+  "@remoteFileSize": {"placeholders":{"number":{"type":"String"}}},
+  "remoteFileRejected": "Проверьте доступность, формат и размер выбранных файлов.",
+  "remoteHistory": "История попыток",
+  "remoteAttempt": "Попытка {number}",
+  "@remoteAttempt": {"placeholders":{"number":{"type":"String"}}},
+  "remoteComment": "Комментарий преподавателя",
+  "remoteDownload": "Скачать",
+  "remoteOpen": "Открыть",
+  "remoteFileUnavailable": "Файл недоступен",
+  "remoteStorage": "Не удалось записать файл. Проверьте свободное место.",
+  "remoteIncomplete": "Файл не скачался полностью. Повторите скачивание.",
+  "remoteSend": "Отправить на проверку",
+  "remoteResend": "Отправить доработку",
+  "remoteSending": "Передаём ответ…",
+  "remoteWaiting": "Ожидаем ответ сервера…",
+  "remoteChecking": "Проверяем статус отправки…",
+  "remoteCheckStatus": "Проверить статус",
+  "remoteUncertain": "Результат операции не подтверждён. Черновик сохранён.",
+  "remoteObserved": "На сервере видна новая попытка с совпадающими данными. Сверьте историю перед следующей отправкой.",
+  "remoteServerAdvanced": "Состояние задания на сервере изменилось. Исход прежней отправки не подтверждён. Черновик сохранён.",
+  "remoteRetryTitle": "Повторить действие?",
+  "remoteRetryWarning": "Последние проверки не показали изменения. Предыдущее действие всё ещё может сохраниться.",
+  "remoteSent": "Ответ отправлен на проверку.",
+  "remoteAccept": "Принять работу",
+  "remoteAcceptPrompt": "Подтвердите принятие проверенной работы.",
+  "remoteWorkAccepted": "Проверенная работа принята.",
+  "remoteUnavailable": "Дистанционные курсы недоступны в мобильном приложении.",
+  "remoteUnauthorized": "Не удалось подтвердить сессию. Обновите данные.",
+  "remoteForbidden": "У вас нет доступа к этому ресурсу или действию.",
+  "remoteNotFound": "Курс, задание или файл больше недоступны.",
+  "remoteInvalid": "Сервер отклонил действие или не удалось прочитать данные. Обновите задание и проверьте ответ.",
+  "remoteTooLarge": "Размер вложений превышает лимит запроса. Уменьшите объём файлов.",
+  "remoteMaintenance": "Идут технические работы. Проверьте статус после восстановления доступа.",
+  "remoteNetwork": "Не удалось подключиться. Проверьте соединение и повторите.",
+  "remoteError": "Не удалось загрузить данные или выполнить действие.",
   "studentLessonDetailsDate": "{date}, {weekday}",
   "attendanceLessonNotStarted": "Занятие ещё не началось",
   "attendanceCheckinTitle": "Отметка посещаемости",
@@ -222,7 +318,6 @@
   "dormitorySubtitle": "Проживание и заселение",
   "contactsTitle": "Контакты",
   "contactsSubtitle": "Приёмная комиссия",
-  "admissionInfo": "Информация о поступлении обновляется после получения официальных данных университета.",
 
   "tuitionSearch": "Поиск образовательной программы",
   "tuitionDemoWarning": "Демонстрационные цены. Не являются официальной стоимостью обучения.",
@@ -242,7 +337,26 @@
   "calendarNoUpcoming": "Ближайших событий нет",
   "calendarLocation": "Место",
   "calendarClose": "Закрыть",
-  "mobileSessionsTitle": "Активные мобильные сеансы", "mobileSessionsRetry": "Повторить", "mobileSessionsEmpty": "Активных сеансов нет", "mobileSessionsLogoutOthers": "Выйти на других устройствах", "mobileSessionsLogoutAll": "Выйти на всех устройствах", "mobileSessionsPassword": "Текущий пароль", "mobileSessionsConfirm": "Подтвердить", "mobileSessionsCurrent": "Это устройство", "mobileSessionsRevoke": "Завершить сеанс", "mobileSessionsActionFailed": "Не удалось обновить сеансы",
+  "mobileSessionsTitle": "Активные сеансы", 
+  "mobileSessionsRetry": "Повторить", 
+  "mobileSessionsEmpty": "Активных сеансов нет", 
+  "mobileSessionsLogoutOthers": "Выйти на других устройствах", 
+  "mobileSessionsLogoutAll": "Выйти на всех устройствах", 
+  "mobileSessionsPassword": "Текущий пароль", 
+  "mobileSessionsConfirm": "Подтвердить", 
+  "mobileSessionsCurrent": "Это устройство", 
+  "mobileSessionsRevoke": "Завершить сеанс", 
+  "mobileSessionsActionFailed": "Не удалось обновить сеансы",
+  "mobileSessionsCurrentDevice": "Текущее устройство",
+  "mobileSessionsOtherDevices": "Другие устройства",
+  "mobileSessionsLastActivity": "Последняя активность: {date}",
+  "@mobileSessionsLastActivity": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "calendarTypeDocuments": "Приём документов",
   "calendarTypeExam": "Вступительные испытания",
   "calendarTypeConsultation": "Консультация",
@@ -311,7 +425,7 @@
   "scheduleInvalidWeekTitle": "Не удалось подтвердить пустую неделю", "scheduleInvalidWeekMessage": "Часть расписания содержит некорректные данные о датах или группах.",
   "studentHomeTab": "Главная", "studentProfile": "Профиль", "studentGreeting": "Здравствуйте", "studentUpcomingLessons": "Ближайшие занятия", "studentOpenSchedule": "Открыть расписание", "studentScheduleUnavailable": "Расписание временно недоступно", "studentNoUpcomingLessons": "Ближайших занятий нет", "studentLesson": "Занятие",
   "studentUniversityServices": "Сервисы университета", "studentScheduleServiceSubtitle": "Занятия и учебные недели", "studentMyAttendance": "Моя посещаемость", "studentAttendanceServiceSubtitle": "Статистика и история",
-  "studentPersonalInfo": "Личная информация", "studentFullName": "ФИО", "studentGroup": "Учебная группа", "studentSettings": "Настройки", "studentSecurity": "Безопасность", "studentServerSession": "Серверная авторизация", "studentServerSessionDescription": "Доступ подтверждается защищённой серверной сессией", "studentLogout": "Выйти", "studentLogoutConfirm": "Выйти из студенческого кабинета?",
+  "studentPersonalInfo": "Личная информация", "studentFullName": "ФИО", "studentGroup": "Учебная группа", "studentSettings": "Настройки", "studentSecurity": "Безопасность", "studentServerSession": "Серверная авторизация", "studentServerSessionDescription": "Управление подключёнными устройствами", "studentLogout": "Выйти", "studentLogoutConfirm": "Выйти из студенческого кабинета?",
   
   "profilePhotoChange": "Изменить фотографию", 
   "profilePhotoChooseGallery": "Выбрать из галереи", 
@@ -335,6 +449,8 @@
   "studentUiCancel": "Отмена",
   "studentUiSave": "Сохранить",
   "studentUiClose": "Закрыть",
+  "appExitTitle": "Закрыть приложение?",
+  "appExitDescription": "Вы уверены, что хотите закрыть приложение?",
   "studentUiEdit": "Редактировать",
   "studentUiShow": "Показать",
   "studentUiHide": "Скрыть",
@@ -1047,6 +1163,8 @@
   "schedulePreviousWeek": "Предыдущая неделя",
   "scheduleNextWeek": "Следующая неделя",
   "admissionDraftHeading": "Онлайн заявка",
+  "admissionShowLogin": "Показать логин",
+  "admissionCopyLogin": "Копировать логин",
   "admissionLocalStatus": "Статус заявки",
   "admissionAccepted": "Принята",
   "admissionAwaitFeedback": "Заявка принята. Ожидайте обратной связи из call-центра.",
@@ -1179,6 +1297,8 @@
 
   "notificationsTitle": "Уведомления",
   "notificationsEmpty": "Уведомлений пока нет",
+  "notificationsEmptyCategory": "В этом разделе нет уведомлений",
+  "notificationsYesterday": "Вчера",
   "notificationsEmptyUnread": "Непрочитанных уведомлений нет",
   "notificationsEmptyConfirm": "Нет уведомлений, требующих ознакомления",
   "notificationsLoadError": "Не удалось загрузить уведомления",
@@ -1187,6 +1307,8 @@
   "notificationsFilterUnread": "Непрочитанные",
   "notificationsFilterConfirm": "Нужно ознакомиться",
   "notificationsAllSections": "Все разделы",
+  "notificationsSections": "Разделы уведомлений",
+  "notificationsClearSection": "Сбросить фильтр по разделу",
   "notificationsMarkAllRead": "Прочитать все",
   "notificationsConfirm": "Ознакомлен(а)",
   "notificationsConfirmed": "Вы ознакомлены",
@@ -1312,5 +1434,241 @@
   "updateAvailableMessage": "Доступна новая версия UTS Mobile. Обновите приложение, чтобы получить последние улучшения.",
   "updateAction": "Обновить",
   "updateLater": "Позже",
-  "updateOpenStoreFailed": "Не удалось открыть магазин. Откройте магазин приложений и обновите UTS Mobile там."
+  "updateOpenStoreFailed": "Не удалось открыть магазин. Откройте магазин приложений и обновите UTS Mobile там.",
+  "studentUiStudies": "Учёба",
+  "dashboardShortcutSaveError": "Не удалось сохранить ярлыки",
+  "dashboardShortcutAddTitle": "Добавить на главную",
+  "dashboardShortcutChoose": "Выберите модуль для быстрого доступа",
+  "dashboardShortcutAllAdded": "Все модули уже добавлены",
+  "dashboardShortcutAdd": "Добавить",
+  "dashboardShortcutRemove": "Удалить ярлык",
+  "authActivationRequired": "Требуется активация аккаунта",
+  "admissionFaqSubtitle": "Ответы о поступлении",
+  "admissionApply": "Подать заявку",
+  "admissionFaqUnavailable": "Раздел пока недоступен",
+  "admissionFaqLoadError": "Не удалось загрузить вопросы",
+  "admissionFaqHero": "О поступлении — понятно",
+  "admissionFaqTopics": "Документы, экзамены и обучение",
+  "admissionFaqSearch": "Найти ответ",
+  "commonClear": "Очистить",
+  "admissionFaqQuestionCount": "Вопросов: {count}",
+  "@admissionFaqQuestionCount": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "admissionFaqEmpty": "Вопросов пока нет",
+  "admissionFaqNoMatches": "По вашему запросу ничего не найдено",
+  "admissionFaqResetSearch": "Сбросить поиск",
+  "admissionFaqMoreQuestions": "Остались вопросы?",
+  "admissionFaqContact": "Связаться с приёмной комиссией",
+  "admissionFaqDisclaimer": "Ответы носят справочный характер. Актуальные требования уточняйте в приёмной комиссии.",
+  "admissionDocumentRequirementsEmpty": "Требования пока не опубликованы",
+  "admissionDocumentOptional": "Необязательно",
+  "admissionDocumentQuantity": "Количество",
+  "admissionDocumentOriginal": "Оригинал",
+  "admissionDocumentCopy": "Копия",
+  "admissionDocumentPreview": "Предпросмотр документа",
+  "admissionDocumentRequirements": "Требования к документу",
+  "admissionDocumentShareError": "Не удалось открыть экспорт",
+  "commonSearch": "Поиск",
+  "commonShare": "Поделиться",
+  "admissionDocumentSearch": "Найти в документе",
+  "admissionDocumentNextMatch": "Следующее совпадение",
+  "admissionDocumentDisplayError": "Не удалось показать документ. Можно повторить или экспортировать файл.",
+  "admissionDocumentPreviousPage": "Предыдущая страница",
+  "admissionDocumentNextPage": "Следующая страница",
+  "admissionDocumentZoomOut": "Уменьшить",
+  "admissionDocumentFitWidth": "По ширине",
+  "admissionDocumentZoomIn": "Увеличить",
+  "admissionCalendarDefaultYear": "Выбранный администрацией",
+  "admissionContractSample": "Образец · № 000",
+  "admissionContractDescription": "Университет оказывает образовательные услуги. Срок обучения и условия оплаты будут указаны в итоговом договоре.",
+  "admissionContractReviewed": "С договором ознакомлен(а)",
+  "admissionActivationHasCode": "У меня есть код активации",
+  "admissionActivationTitle": "Активируйте аккаунт",
+  "admissionActivationInvalid": "Проверьте пароль и данные.",
+  "admissionActivationUnavailable": "Активация недоступна. Обратитесь в приёмную комиссию.",
+  "admissionActivationSetPassword": "Задайте пароль для входа в UTS Mobile.",
+  "admissionActivationApplicationNumber": "Номер заявки",
+  "admissionActivationCode": "Код активации",
+  "admissionActivationPasswordRules": "6–128 символов; не default и не пробелы.",
+  "admissionActivationConfirmPassword": "Подтвердите пароль",
+  "admissionActivationUncertain": "Результат активации неизвестен. Не повторяйте смену пароля. Если логин неизвестен, обратитесь в комиссию за помощью.",
+  "admissionActivationSubmit": "Активировать",
+  "admissionActivationSuccess": "Аккаунт успешно активирован!",
+  "admissionActivationLoginInstructions": "Используйте этот логин и установленный вами пароль для входа в UTS Mobile и на сайт uts.kuam.kz.",
+  "admissionSectionComingSoon": "{section}: Раздел пока в разработке",
+  "@admissionSectionComingSoon": {
+    "placeholders": {
+      "section": {
+        "type": "String"
+      }
+    }
+  },
+  "applicantSignupCredentials": "Данные для входа",
+  "applicantSignupIntro": "Почта, телефон и ФИО нужны, чтобы создать учётную запись. Остальную анкету можно заполнить сразу или позже.",
+  "applicantSignupOptional": "Можно не указывать",
+  "applicantSignupPhoneInvalid": "Укажите номер — не меньше 10 цифр",
+  "applicantSignupEmailInvalid": "Укажите почту",
+  "applicantSignupPasswordHelp": "Не короче 6 символов. Дальше вход по номеру телефона и этому паролю.",
+  "applicantSignupAccountCreated": "Учётная запись создана",
+  "applicantSignupNextStep": "Дальше можно входить по номеру {phone}. Остальные данные анкеты можно заполнить сейчас или вернуться к ним позже.",
+  "@applicantSignupNextStep": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "applicantSignupFillNow": "Заполнить анкету",
+  "commonLater": "Позже",
+  "applicationPreviewResetZoom": "Сбросить масштаб",
+  "applicationPreviewZoomDescription": "Масштаб относительно ширины экрана",
+  "admissionEnrolled": "Зачислен",
+  "admissionChecklistApplication": "Заявление на имя ректора",
+  "admissionChecklistPhotos": "Фотографии 3×4 — 6 штук",
+  "admissionChecklistMedical": "Медицинская справка № 075-У, включая флюорографию",
+  "admissionChecklistBachelorEducation": "Аттестат или диплом с приложением",
+  "admissionChecklistBachelorIdentity": "Копия удостоверения личности",
+  "admissionChecklistEnt": "Сертификат ЕНТ",
+  "admissionChecklistDiploma": "Диплом с приложениями",
+  "admissionChecklistEmployment": "Документ о трудовой деятельности",
+  "admissionChecklistIdentityCopies": "Копия удостоверения личности — 2 штуки",
+  "admissionChecklistPublications": "Список научных работ",
+  "admissionChecklistComprehensiveTest": "Сертификат комплексного тестирования",
+  "admissionChecklistResearch": "Публикации за 3 года, план исследования и эссе",
+  "admissionChecklistKaztest": "Сертификат КАЗТЕСТ",
+  "admissionChecklistRequirementDescription": "Требование из оригинального опубликованного перечня.",
+  "applicationPreviewRecipient": "Ректору {university}",
+  "@applicationPreviewRecipient": {
+    "placeholders": {
+      "university": {
+        "type": "String"
+      }
+    }
+  },
+  "applicationPreviewApplicant": "от {name}",
+  "@applicationPreviewApplicant": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "applicationPreviewAddress": "Адрес: {value}",
+  "@applicationPreviewAddress": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "applicationPreviewPhone": "Телефон: {value}",
+  "@applicationPreviewPhone": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "applicationPreviewEmail": "Email: {value}",
+  "@applicationPreviewEmail": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "applicationPreviewBody": "Прошу рассмотреть мои документы для предварительной проверки при поступлении в {university}.",
+  "@applicationPreviewBody": {
+    "placeholders": {
+      "university": {
+        "type": "String"
+      }
+    }
+  },
+  "applicationPreviewEducationLine": "Уровень образования: {value}.",
+  "@applicationPreviewEducationLine": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "applicationPreviewProgramLine": "Образовательная программа: {code} — {name}.",
+  "@applicationPreviewProgramLine": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "applicationPreviewStudyModeLine": "Форма обучения: {value}.",
+  "@applicationPreviewStudyModeLine": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "applicationPreviewFundingLine": "Основание обучения: {value}.",
+  "@applicationPreviewFundingLine": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "applicationPreviewDateLine": "Дата: {value}",
+  "@applicationPreviewDateLine": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "applicationPreviewSignature": "Подпись: __________________",
+  "applicationPreviewDocumentTitle": "ЗАЯВЛЕНИЕ",
+  "applicationPreviewRecipientShort": "Ректору университета",
+  "applicationPreviewRecipientReference": "Официальные сведения — на стр. 2",
+  "applicationPreviewApplicantShort": "от заявителя",
+  "applicationPreviewApplicantReference": "Полные сведения — на стр. 2",
+  "applicationPreviewDetailsReference": "Уровень, образовательная программа, форма и основание обучения указаны на странице 2.",
+  "applicationPreviewUniversity": "Университет",
+  "applicationPreviewRector": "Ректор",
+  "applicationPreviewName": "ФИО заявителя",
+  "applicationPreviewProgramCode": "Код программы",
+  "applicationPreviewContinuation": "ПРОДОЛЖЕНИЕ К ЗАЯВЛЕНИЮ",
+  "applicationPreviewContinuationHelp": "Данные не сокращены. При особенно длинных значениях эту страницу можно прокручивать внутри листа; будущая серверная генерация должна выполнять постраничную верстку.",
+  "applicationDemoProgramCode": "Код программы уточняется (демо)",
+
+  "housingFitHigh": "Отлично подходит",
+  "housingFitMedium": "Подходит",
+  "housingFitLow": "Слабо подходит",
+  "housingFitEmpty": "Пустая комната",
+  "housingFitScore": "{score}%",
+  "@housingFitScore": {"placeholders": {"score": {"type": "int"}}},
+  "housingFitWhyEmpty": "Пока никто не живёт",
+  "housingFitWhyDepartment": "{count, plural, one{{count} человек с вашей кафедры} few{{count} человека с вашей кафедры} many{{count} человек с вашей кафедры} other{{count} человека с вашей кафедры}}",
+  "@housingFitWhyDepartment": {"placeholders": {"count": {"type": "int"}}},
+  "housingFitWhyFaculty": "{count, plural, one{{count} человек с вашего факультета} few{{count} человека с вашего факультета} many{{count} человек с вашего факультета} other{{count} человека с вашего факультета}}",
+  "@housingFitWhyFaculty": {"placeholders": {"count": {"type": "int"}}},
+  "housingFitWhyOther": "{count, plural, one{{count} человек с других факультетов} few{{count} человека с других факультетов} many{{count} человек с других факультетов} other{{count} человека с других факультетов}}",
+  "@housingFitWhyOther": {"placeholders": {"count": {"type": "int"}}},
+  "housingFitCourseAll": "курс близкий",
+  "housingFitCourseNone": "курсы сильно отличаются",
+  "housingFitCourseSome": "курс близкий у {near} из {total}",
+  "@housingFitCourseSome": {"placeholders": {"near": {"type": "int"}, "total": {"type": "int"}}},
+  "housingFitRecommended": "Рекомендуем",
+  "housingFitRecommendedHint": "Лучше всего подходят вам по соседям",
+  "housingFitNote": "Оценка — только подсказка: выбрать можно любую комнату.",
+  "housingRoomSexMismatch": "В этой комнате живут студенты другого пола. Выберите другую комнату.",
+  "housingChooseAnotherRoom": "К списку комнат"
 }

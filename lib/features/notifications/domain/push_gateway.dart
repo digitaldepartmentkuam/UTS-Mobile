@@ -9,6 +9,7 @@ class PushMessage {
     this.link,
     this.idEnc,
     this.urgent = false,
+    this.tag,
   });
 
   final String title;
@@ -16,6 +17,7 @@ class PushMessage {
   final String? link;
   final String? idEnc;
   final bool urgent;
+  final String? tag;
 }
 
 enum PushPermission { granted, denied, notDetermined }

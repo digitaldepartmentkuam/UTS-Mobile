@@ -21,6 +21,8 @@ class ApplicantAccountController extends AsyncNotifier<ApplicantAccount?> {
 
   Future<ApplicantAccount> register(ApplicantRegistration registration) async {
     // Пока регистрация отложена, не вызываем репозиторий и сетевой POST.
-    throw const ApplicantRegisterException('Регистрация временно недоступна.');
+    throw const ApplicantRegisterException(
+      ApplicantRegistrationFailure.unavailable,
+    );
   }
 }

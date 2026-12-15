@@ -1,4 +1,8 @@
+import 'package:flutter_application_1/l10n/localization_extensions.dart';
+
 import 'dart:async';
+
+import 'package:flutter_application_1/shared/widgets/app_expansion_tile.dart';
 
 import '../data/api_faq_repository.dart';
 
@@ -25,13 +29,6 @@ class _FaqScreenState extends ConsumerState<FaqScreen> {
   DateTime? _retryAt;
   bool get _waiting => _retryAt?.isAfter(DateTime.now().toUtc()) == true;
 
-  String label(String ru, String kk, String en) =>
-      switch (Localizations.localeOf(context).languageCode) {
-        'kk' => kk,
-        'en' => en,
-        _ => ru,
-      };
-
   @override
   void dispose() {
     _retryTimer?.cancel();
@@ -56,24 +53,14 @@ class _FaqScreenState extends ConsumerState<FaqScreen> {
       });
     }
     final message = switch (failure.code) {
-      'not_for_app' => label(
-        'Раздел пока недоступен',
-        'Бөлім әзірге қолжетімсіз',
-        'This section is unavailable',
-      ),
-      'rate_limited' => label(
-        'Слишком много запросов. Повторите позже.',
-        'Сұраулар тым көп. Кейінірек қайталаңыз.',
-        'Too many requests. Try again later.',
-      ),
-      _ => label(
-        'Не удалось загрузить вопросы',
-        'Сұрақтар жүктелмеді',
-        'Could not load questions',
-      ),
+      'not_for_app' => context.l10n.admissionFaqUnavailable,
+      'rate_limited' => context.l10n.admissionRate,
+      _ => context.l10n.admissionFaqLoadError,
     };
     return Padding(
-      padding: EdgeInsets.only(bottom: FloatingGlassDock.clearance(context, spacing: 0)),
+      padding: EdgeInsets.only(
+        bottom: FloatingGlassDock.clearance(context, spacing: 0),
+      ),
       child: AppStateView(
         compact: false,
         icon: failure.code == 'not_for_app'
@@ -81,7 +68,7 @@ class _FaqScreenState extends ConsumerState<FaqScreen> {
             : Icons.error_outline,
         tone: AppStateTone.error,
         title: message,
-        actionLabel: label('Повторить', 'Қайталау', 'Retry'),
+        actionLabel: context.l10n.lockRetry,
         onAction: _waiting ? null : refresh,
       ),
     );
@@ -90,15 +77,7 @@ class _FaqScreenState extends ConsumerState<FaqScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: AppColors.background,
-    appBar: UniversalAppBar(
-      title: Text(
-        label(
-          'Частые вопросы',
-          'Жиі қойылатын сұрақтар',
-          'Frequently asked questions',
-        ),
-      ),
-    ),
+    appBar: UniversalAppBar(title: Text(context.l10n.supportHubFaqTitle)),
     body: ref
         .watch(faqProvider)
         .when(
@@ -165,11 +144,7 @@ class _FaqScreenState extends ConsumerState<FaqScreen> {
                                               CrossAxisAlignment.start,
                                           children: [
                                             Text(
-                                              label(
-                                                'О поступлении — понятно',
-                                                'Оқуға түсу туралы',
-                                                'Admission, explained',
-                                              ),
+                                              context.l10n.admissionFaqHero,
                                               style: const TextStyle(
                                                 fontSize: 16,
                                                 fontWeight: FontWeight.w700,
@@ -177,11 +152,7 @@ class _FaqScreenState extends ConsumerState<FaqScreen> {
                                             ),
                                             const SizedBox(height: 4),
                                             Text(
-                                              label(
-                                                'Документы, экзамены и обучение',
-                                                'Құжаттар, емтихандар және оқу',
-                                                'Documents, exams and study',
-                                              ),
+                                              context.l10n.admissionFaqTopics,
                                               style: const TextStyle(
                                                 fontSize: 12,
                                                 color: AppColors.textMuted,
@@ -197,11 +168,7 @@ class _FaqScreenState extends ConsumerState<FaqScreen> {
                                     controller: _search,
                                     onChanged: (_) => setState(() {}),
                                     decoration: InputDecoration(
-                                      hintText: label(
-                                        'Найти ответ',
-                                        'Жауап іздеу',
-                                        'Find an answer',
-                                      ),
+                                      hintText: context.l10n.admissionFaqSearch,
                                       hintStyle: const TextStyle(
                                         fontSize: 13,
                                         color: AppColors.textMuted,
@@ -214,11 +181,7 @@ class _FaqScreenState extends ConsumerState<FaqScreen> {
                                       suffixIcon: _search.text.isEmpty
                                           ? null
                                           : IconButton(
-                                              tooltip: label(
-                                                'Очистить',
-                                                'Тазалау',
-                                                'Clear',
-                                              ),
+                                              tooltip: context.l10n.commonClear,
                                               icon: const Icon(
                                                 Icons.close_rounded,
                                                 size: 19,
@@ -248,10 +211,8 @@ class _FaqScreenState extends ConsumerState<FaqScreen> {
                           ),
                           const SizedBox(height: 12),
                           Text(
-                            label(
-                              'Вопросов: ${filtered.length}',
-                              'Сұрақтар: ${filtered.length}',
-                              'Questions: ${filtered.length}',
+                            context.l10n.admissionFaqQuestionCount(
+                              filtered.length,
                             ),
                             style: const TextStyle(
                               fontSize: 12,
@@ -265,23 +226,11 @@ class _FaqScreenState extends ConsumerState<FaqScreen> {
                                   ? Icons.inbox_outlined
                                   : Icons.search_off,
                               title: questions.isEmpty
-                                  ? label(
-                                      'Вопросов пока нет',
-                                      'Әзірге сұрақтар жоқ',
-                                      'No questions yet',
-                                    )
-                                  : label(
-                                      'По вашему запросу ничего не найдено',
-                                      'Сұрауыңыз бойынша ештеңе табылмады',
-                                      'No matching questions',
-                                    ),
+                                  ? context.l10n.admissionFaqEmpty
+                                  : context.l10n.admissionFaqNoMatches,
                               actionLabel: questions.isEmpty
                                   ? null
-                                  : label(
-                                      'Сбросить поиск',
-                                      'Іздеуді қалпына келтіру',
-                                      'Reset search',
-                                    ),
+                                  : context.l10n.admissionFaqResetSearch,
                               onAction: questions.isEmpty
                                   ? null
                                   : () => setState(_search.clear),
@@ -290,7 +239,7 @@ class _FaqScreenState extends ConsumerState<FaqScreen> {
                             StudentGlassCard(
                               key: ValueKey(item.id),
                               margin: const EdgeInsets.only(bottom: 10),
-                              child: ExpansionTile(
+                              child: AppExpansionTile(
                                 key: PageStorageKey('faq-${item.id}'),
                                 shape: const Border(),
                                 collapsedShape: const Border(),
@@ -350,22 +299,14 @@ class _FaqScreenState extends ConsumerState<FaqScreen> {
                                 color: AppColors.primary,
                               ),
                               title: Text(
-                                label(
-                                  'Остались вопросы?',
-                                  'Сұрақтарыңыз қалды ма?',
-                                  'Still have questions?',
-                                ),
+                                context.l10n.admissionFaqMoreQuestions,
                                 style: const TextStyle(
                                   fontSize: 14,
                                   fontWeight: FontWeight.w600,
                                 ),
                               ),
                               subtitle: Text(
-                                label(
-                                  'Связаться с приёмной комиссией',
-                                  'Қабылдау комиссиясына хабарласу',
-                                  'Contact admissions',
-                                ),
+                                context.l10n.admissionFaqContact,
                                 style: const TextStyle(
                                   fontSize: 12,
                                   color: AppColors.textMuted,
@@ -384,11 +325,7 @@ class _FaqScreenState extends ConsumerState<FaqScreen> {
                           ),
                           const SizedBox(height: 14),
                           Text(
-                            label(
-                              'Ответы носят справочный характер. Актуальные требования уточняйте в приёмной комиссии.',
-                              'Жауаптар анықтамалық сипатта берілген. Өзекті талаптарды қабылдау комиссиясынан нақтылаңыз.',
-                              'Answers are for reference. Confirm current requirements with admissions.',
-                            ),
+                            context.l10n.admissionFaqDisclaimer,
                             style: const TextStyle(
                               fontSize: 11,
                               height: 1.5,

@@ -209,6 +209,9 @@ class ApiClient {
     onError: (error, handler) async {
       final request = error.requestOptions;
       final policy = request.extra[sessionPolicyExtraKey];
+      if (error.response?.data is ResponseBody) {
+        error = await readApiStreamError(error);
+      }
       if (_isCurrent) _maintenanceHttp?.observe(error.response);
       if (!_isCurrent ||
           error.response?.statusCode != 401 ||

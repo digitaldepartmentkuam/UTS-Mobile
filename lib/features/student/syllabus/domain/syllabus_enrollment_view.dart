@@ -5,6 +5,7 @@ class SyllabusEnrollmentType {
   const SyllabusEnrollmentType({required this.idEnc, required this.name});
 
   final String idEnc;
+
   /// Имя из ответа, если оно присутствует. Иначе `null`, и UI показывает номер варианта.
   final String? name;
 }
@@ -49,20 +50,24 @@ class SyllabusEnrollmentView {
         if (entry.enrollmentTypeIdEnc == id) entry,
     ]..sort(_comparePlanEntries);
 
-    final topics = [
-      for (final topic in details.topics)
-        // Тема без нагрузки не привязана к другому типу, поэтому остаётся в плане.
-        if (topic.allocations.isEmpty ||
-            topic.allocations.any((a) => a.enrollmentTypeIdEnc == id))
-          SyllabusTopicPlan(
-            topic: topic,
-            allocations: [
-              for (final allocation in topic.allocations)
-                if (allocation.enrollmentTypeIdEnc == id) allocation,
-            ],
+    final topics =
+        [
+          for (final topic in details.topics)
+            // Тема без нагрузки не привязана к другому типу, поэтому остаётся в плане.
+            if (topic.allocations.isEmpty ||
+                topic.allocations.any((a) => a.enrollmentTypeIdEnc == id))
+              SyllabusTopicPlan(
+                topic: topic,
+                allocations: [
+                  for (final allocation in topic.allocations)
+                    if (allocation.enrollmentTypeIdEnc == id) allocation,
+                ],
+              ),
+        ]..sort(
+          (a, b) => (a.topic.displayOrder ?? _unordered).compareTo(
+            b.topic.displayOrder ?? _unordered,
           ),
-    ]..sort((a, b) => (a.topic.displayOrder ?? _unordered)
-        .compareTo(b.topic.displayOrder ?? _unordered));
+        );
 
     return SyllabusEnrollmentView._(
       types: types,
@@ -92,11 +97,15 @@ class SyllabusEnrollmentView {
     }
 
     final plan = [...details.planEntries]..sort(_comparePlanEntries);
-    final topics = [
-      for (final topic in details.topics)
-        SyllabusTopicPlan(topic: topic, allocations: topic.allocations),
-    ]..sort((a, b) => (a.topic.displayOrder ?? _unordered)
-        .compareTo(b.topic.displayOrder ?? _unordered));
+    final topics =
+        [
+          for (final topic in details.topics)
+            SyllabusTopicPlan(topic: topic, allocations: topic.allocations),
+        ]..sort(
+          (a, b) => (a.topic.displayOrder ?? _unordered).compareTo(
+            b.topic.displayOrder ?? _unordered,
+          ),
+        );
 
     return SyllabusEnrollmentView._(
       types: types,
@@ -109,8 +118,10 @@ class SyllabusEnrollmentView {
 
   /// Все типы зачисления силлабуса в порядке появления.
   final List<SyllabusEnrollmentType> types;
+
   /// Значение, переданное из навигации или выбранное в UI, как есть.
   final String? requestedId;
+
   /// Активный тип. `null`, если не выбран или недоступен.
   final String? selectedId;
   final List<SyllabusPlanEntry> planEntries;
@@ -156,6 +167,7 @@ class SyllabusTopicPlan {
   const SyllabusTopicPlan({required this.topic, required this.allocations});
 
   final SyllabusTopic topic;
+
   /// Только нагрузки выбранного типа. Пусто, если для него нагрузки нет.
   final List<SyllabusAllocation> allocations;
 }

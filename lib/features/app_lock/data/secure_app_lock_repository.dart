@@ -19,14 +19,20 @@ class DeviceAppLockStorage implements AppLockStorage {
   static const key = 'uts.app_lock.v1';
   DeviceAppLockStorage({
     FlutterSecureStorage Function(AndroidOptions, IOSOptions)? storageFactory,
-  }) : _storage = (storageFactory ?? ((android, ios) => FlutterSecureStorage(
-         aOptions: android, iOptions: ios,
-       )))(
-         // Same backend as the existing TokenStore/DeviceIdentity. Mixing modes
-         // makes the plugin migrate a PIN out from under subsequent legacy reads.
-         const AndroidOptions(encryptedSharedPreferences: true, resetOnError: false),
-         const IOSOptions(accessibility: KeychainAccessibility.first_unlock_this_device),
-       );
+  }) : _storage =
+           (storageFactory ??
+           ((android, ios) =>
+               FlutterSecureStorage(aOptions: android, iOptions: ios)))(
+             // Same backend as the existing TokenStore/DeviceIdentity. Mixing modes
+             // makes the plugin migrate a PIN out from under subsequent legacy reads.
+             const AndroidOptions(
+               encryptedSharedPreferences: true,
+               resetOnError: false,
+             ),
+             const IOSOptions(
+               accessibility: KeychainAccessibility.first_unlock_this_device,
+             ),
+           );
   final FlutterSecureStorage _storage;
   @override
   Future<String?> read() => _storage.read(key: key);
@@ -59,7 +65,9 @@ class SecureAppLockRepository implements AppLockRepository {
   }
 
   Future<_Record> _read(String account) async {
-    if (account.trim().isEmpty) throw ArgumentError('Missing account identifier');
+    if (account.trim().isEmpty) {
+      throw ArgumentError('Missing account identifier');
+    }
     final raw = await _storage.read();
     if (raw == null) return _Record.empty(account);
     final record = _Record.decode(raw);
@@ -81,10 +89,15 @@ class SecureAppLockRepository implements AppLockRepository {
   });
 
   @override
-  Future<String> bindSession({required bool passwordLogin, bool protectionExpected = false}) => _serial(() async {
+  Future<String> bindSession({
+    required bool passwordLogin,
+    bool protectionExpected = false,
+  }) => _serial(() async {
     final raw = await _storage.read();
     final record = raw == null ? null : _Record.decode(raw);
-    if (!passwordLogin && protectionExpected && record?.settings.pinEnabled != true) {
+    if (!passwordLogin &&
+        protectionExpected &&
+        record?.settings.pinEnabled != true) {
       throw StateError('Expected protected app lock record is unavailable');
     }
     // Ciphertext is not an account identity. Retain the existing opaque owner
@@ -92,8 +105,8 @@ class SecureAppLockRepository implements AppLockRepository {
     // A new password-authenticated session never inherits the previous PIN.
     if (!passwordLogin && record != null) return record.account;
     final random = Random.secure();
-    final account = 'local-session:${base64UrlEncode(
-      List<int>.generate(_saltBytes, (_) => random.nextInt(256)))}';
+    final account =
+        'local-session:${base64UrlEncode(List<int>.generate(_saltBytes, (_) => random.nextInt(256)))}';
     await _write(_Record.empty(account));
     return account;
   });
@@ -110,28 +123,35 @@ class SecureAppLockRepository implements AppLockRepository {
   });
 
   @override
-  Future<AppLockSettings> savePin(String account, String pin) => _serial(() async {
-    if (!RegExp(r'^\d{4}$').hasMatch(pin)) throw ArgumentError('Invalid PIN length');
-    await _read(account);
-    final random = Random.secure();
-    final salt = List<int>.generate(_saltBytes, (_) => random.nextInt(256));
-    final hash = await _derive(pin, salt);
-    return _write(_Record({
-      'version': 1,
-      'account': account,
-      'setupHandled': true,
-      'salt': base64Encode(salt),
-      'hash': base64Encode(hash),
-      'iterations': iterations,
-      'biometric': false,
-      'failures': 0,
-      'blockedUntil': null,
-    }));
-  });
+  Future<AppLockSettings> savePin(String account, String pin) =>
+      _serial(() async {
+        if (!RegExp(r'^\d{4}$').hasMatch(pin)) {
+          throw ArgumentError('Invalid PIN length');
+        }
+        await _read(account);
+        final random = Random.secure();
+        final salt = List<int>.generate(_saltBytes, (_) => random.nextInt(256));
+        final hash = await _derive(pin, salt);
+        return _write(
+          _Record({
+            'version': 1,
+            'account': account,
+            'setupHandled': true,
+            'salt': base64Encode(salt),
+            'hash': base64Encode(hash),
+            'iterations': iterations,
+            'biometric': false,
+            'failures': 0,
+            'blockedUntil': null,
+          }),
+        );
+      });
 
   Future<List<int>> _derive(String pin, List<int> salt) async {
     final key = await Pbkdf2(
-      macAlgorithm: Hmac.sha256(), iterations: iterations, bits: _hashBits,
+      macAlgorithm: Hmac.sha256(),
+      iterations: iterations,
+      bits: _hashBits,
     ).deriveKeyFromPassword(password: pin, nonce: salt);
     try {
       return List<int>.from(await key.extractBytes());
@@ -141,51 +161,59 @@ class SecureAppLockRepository implements AppLockRepository {
   }
 
   @override
-  Future<PinCheckResult> verify(String account, String pin) => _serial(() async {
-    final record = await _read(account);
-    final settings = record.settings;
-    if (!settings.pinEnabled) throw StateError('PIN is not configured');
-    if (settings.isBlocked(_now().toUtc())) {
-      return PinCheckResult(PinCheck.blocked, settings);
-    }
-    if (!RegExp(r'^\d{4}$').hasMatch(pin)) {
-      return PinCheckResult(PinCheck.rejected, settings);
-    }
-    // Reserve an attempt durably before doing work: killing the process must
-    // never give a free attempt. Failed writes cannot grant access.
-    final attempts = settings.failedAttempts + 1;
-    record.json['failures'] = attempts;
-    if (attempts % _attemptsPerSeries == 0) {
-      final series = (attempts ~/ _attemptsPerSeries - 1).clamp(0, 5);
-      final seconds = min(30 * (1 << series), _maximumDelaySeconds);
-      record.json['blockedUntil'] = _now().toUtc()
-          .add(Duration(seconds: seconds)).toIso8601String();
-    }
-    await _write(record);
-    final actual = await _derive(pin, base64Decode(record.json['salt'] as String));
-    final expected = base64Decode(record.json['hash'] as String);
-    final accepted = constantTimeBytesEquality.equals(actual, expected);
-    actual.fillRange(0, actual.length, 0);
-    expected.fillRange(0, expected.length, 0);
-    if (accepted) {
-      record.json['failures'] = 0;
-      record.json['blockedUntil'] = null;
-      return PinCheckResult(PinCheck.accepted, await _write(record));
-    }
-    return PinCheckResult(PinCheck.rejected, record.settings);
-  });
+  Future<PinCheckResult> verify(String account, String pin) => _serial(
+    () async {
+      final record = await _read(account);
+      final settings = record.settings;
+      if (!settings.pinEnabled) throw StateError('PIN is not configured');
+      if (settings.isBlocked(_now().toUtc())) {
+        return PinCheckResult(PinCheck.blocked, settings);
+      }
+      if (!RegExp(r'^\d{4}$').hasMatch(pin)) {
+        return PinCheckResult(PinCheck.rejected, settings);
+      }
+      // Reserve an attempt durably before doing work: killing the process must
+      // never give a free attempt. Failed writes cannot grant access.
+      final attempts = settings.failedAttempts + 1;
+      record.json['failures'] = attempts;
+      if (attempts % _attemptsPerSeries == 0) {
+        final series = (attempts ~/ _attemptsPerSeries - 1).clamp(0, 5);
+        final seconds = min(30 * (1 << series), _maximumDelaySeconds);
+        record.json['blockedUntil'] = _now()
+            .toUtc()
+            .add(Duration(seconds: seconds))
+            .toIso8601String();
+      }
+      await _write(record);
+      final actual = await _derive(
+        pin,
+        base64Decode(record.json['salt'] as String),
+      );
+      final expected = base64Decode(record.json['hash'] as String);
+      final accepted = constantTimeBytesEquality.equals(actual, expected);
+      actual.fillRange(0, actual.length, 0);
+      expected.fillRange(0, expected.length, 0);
+      if (accepted) {
+        record.json['failures'] = 0;
+        record.json['blockedUntil'] = null;
+        return PinCheckResult(PinCheck.accepted, await _write(record));
+      }
+      return PinCheckResult(PinCheck.rejected, record.settings);
+    },
+  );
 
   @override
-  Future<AppLockSettings> setBiometric(String account, bool enabled) => _serial(() async {
-    final record = await _read(account);
-    if (!record.settings.pinEnabled) throw StateError('PIN is required');
-    record.json['biometric'] = enabled;
-    if (enabled) {
-      record.json['failures'] = 0;
-      record.json['blockedUntil'] = null;
-    }
-    return _write(record);
-  });
+  Future<AppLockSettings> setBiometric(String account, bool enabled) =>
+      _serial(() async {
+        final record = await _read(account);
+        if (!record.settings.pinEnabled) throw StateError('PIN is required');
+        record.json['biometric'] = enabled;
+        if (enabled) {
+          record.json['failures'] = 0;
+          record.json['blockedUntil'] = null;
+        }
+        return _write(record);
+      });
 
   @override
   Future<AppLockSettings> disable(String account) => _serial(() async {
@@ -195,7 +223,10 @@ class SecureAppLockRepository implements AppLockRepository {
 
   @override
   Future<void> clear(String account) => _serial(() async {
-    if (account == '*') { await _storage.delete(); return; }
+    if (account == '*') {
+      await _storage.delete();
+      return;
+    }
     final raw = await _storage.read();
     // A malformed record also needs to be removable after server logout.
     if (raw == null) return;
@@ -213,28 +244,46 @@ class SecureAppLockRepository implements AppLockRepository {
 class _Record {
   _Record(this.json);
   factory _Record.empty(String account) => _Record({
-    'version': 1, 'account': account, 'setupHandled': false,
-    'salt': null, 'hash': null, 'iterations': SecureAppLockRepository.iterations,
-    'biometric': false, 'failures': 0, 'blockedUntil': null,
+    'version': 1,
+    'account': account,
+    'setupHandled': false,
+    'salt': null,
+    'hash': null,
+    'iterations': SecureAppLockRepository.iterations,
+    'biometric': false,
+    'failures': 0,
+    'blockedUntil': null,
   });
   factory _Record.decode(String raw) {
     final json = Map<String, dynamic>.from(jsonDecode(raw) as Map);
     final salt = json['salt'];
     final hash = json['hash'];
     if (!json.keys.toSet().containsAll(const {
-          'version', 'account', 'setupHandled', 'salt', 'hash', 'iterations',
-          'biometric', 'failures', 'blockedUntil',
+          'version',
+          'account',
+          'setupHandled',
+          'salt',
+          'hash',
+          'iterations',
+          'biometric',
+          'failures',
+          'blockedUntil',
         }) ||
-        json['version'] != 1 || json['account'] is! String ||
+        json['version'] != 1 ||
+        json['account'] is! String ||
         (json['account'] as String).trim().isEmpty ||
-        json['setupHandled'] is! bool || json['biometric'] is! bool ||
-        json['failures'] is! int || (json['failures'] as int) < 0 ||
+        json['setupHandled'] is! bool ||
+        json['biometric'] is! bool ||
+        json['failures'] is! int ||
+        (json['failures'] as int) < 0 ||
         json['iterations'] != SecureAppLockRepository.iterations ||
         (salt == null) != (hash == null) ||
         (hash == null && json['biometric'] == true) ||
-        (hash == null && (json['failures'] != 0 || json['blockedUntil'] != null)) ||
-        (hash != null && (base64Decode(hash as String).length != 32 ||
-            base64Decode(salt as String).length != 32)) ||
+        (hash == null &&
+            (json['failures'] != 0 || json['blockedUntil'] != null)) ||
+        (hash != null &&
+            (base64Decode(hash as String).length != 32 ||
+                base64Decode(salt as String).length != 32)) ||
         (json['blockedUntil'] != null &&
             DateTime.tryParse(json['blockedUntil'] as String) == null)) {
       throw const FormatException('Invalid app lock record');

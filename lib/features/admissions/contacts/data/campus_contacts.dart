@@ -19,10 +19,15 @@ class CampusContacts {
     return CampusContacts(
       callCenter: callCenter == null
           ? null
-          : CampusCallCenter.fromJson(Map<String, dynamic>.from(callCenter as Map)),
+          : CampusCallCenter.fromJson(
+              Map<String, dynamic>.from(callCenter as Map),
+            ),
       phones: phones.cast<String>().toList(),
       places: places
-          .map((place) => CampusPlace.fromJson(Map<String, dynamic>.from(place as Map)))
+          .map(
+            (place) =>
+                CampusPlace.fromJson(Map<String, dynamic>.from(place as Map)),
+          )
           .toList(),
     );
   }

@@ -565,7 +565,10 @@ void main() {
             find.byType(UniversalAppBar),
           );
           expect(header.showNotifications, isFalse);
-          expect(find.byKey(const Key('universal-header-back')), findsOneWidget);
+          expect(
+            find.byKey(const Key('universal-header-back')),
+            findsOneWidget,
+          );
           expect(
             tester.widget<Icon>(find.byIcon(Icons.schedule_outlined)).color,
             dark ? AppColors.warningContainer : AppColors.warningText,
