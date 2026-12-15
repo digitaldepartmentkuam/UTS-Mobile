@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../../shared/widgets/account_profile.dart';
+import '../../../../app/account_profile.dart';
 
 class StudentProfileScreen extends StatelessWidget {
   const StudentProfileScreen({

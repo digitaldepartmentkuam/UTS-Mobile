@@ -15,7 +15,7 @@ import '../../../../shared/widgets/student_glass_card.dart';
 import '../../../../shared/widgets/floating_glass_dock.dart';
 import '../../../../shared/widgets/universal_app_bar.dart';
 import '../../../auth/application/auth_controller.dart';
-import '../../../auth/presentation/login_screen.dart';
+import '../../../auth/presentation/login_route_scope.dart';
 import '../../../notifications/application/push_controller.dart';
 import '../../../notifications/presentation/notifications_screen.dart';
 import '../../../notifications/presentation/incoming_push_banner.dart';
@@ -251,13 +251,24 @@ class _ApplicantShellState extends ConsumerState<AuthenticatedApplicantShell>
         auth.user?.isApplicant != true) {
       if (!_redirecting) {
         _redirecting = true;
+        final sessions = ref.read(sessionCoordinatorProvider);
+        final generation = sessions.generation;
         WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted) {
-            Navigator.of(context, rootNavigator: true).pushAndRemoveUntil(
-              MaterialPageRoute<void>(builder: (_) => const LoginScreen()),
-              (_) => false,
-            );
+          if (!mounted) return;
+          final current = ref.read(authStateProvider);
+          if (current.status == AuthStatus.authenticated &&
+              current.user?.isApplicant == true) {
+            _redirecting = false;
+            return;
           }
+          if (!sessions.isCurrent(generation)) {
+            setState(() => _redirecting = false);
+            return;
+          }
+          Navigator.of(
+            context,
+            rootNavigator: true,
+          ).pushAndRemoveUntil(LoginRouteScope.routeOf(context), (_) => false);
         });
       }
       return const Scaffold(body: Center(child: CircularProgressIndicator()));

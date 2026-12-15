@@ -1,3 +1,5 @@
+import 'package:flutter_application_1/app/app_header_actions.dart';
+
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -225,6 +227,7 @@ Future<(ProviderContainer, _Auth, _OrderedRepo, FakePushGateway)> _pumpShell(
     UncontrolledProviderScope(
       container: container,
       child: MaterialApp(
+        builder: (_, child) => AppHeaderActions(child: child!),
         locale: const Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,

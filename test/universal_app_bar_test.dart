@@ -1,3 +1,4 @@
+import 'package:flutter_application_1/app/app_header_actions.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_application_1/features/auth/application/auth_controller.dart';
 import 'package:flutter_application_1/features/auth/domain/auth_user.dart';
@@ -33,6 +34,7 @@ Widget _app(
     ),
   ],
   child: MaterialApp(
+    builder: (_, child) => AppHeaderActions(child: child!),
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
     home: Scaffold(

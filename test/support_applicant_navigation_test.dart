@@ -30,6 +30,61 @@ class _Auth extends lifecycle.ApplicantAuth {
 
 void main() {
   testWidgets(
+    'guest support login opens the target once inside the applicant shell',
+    (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      final auth = _Auth();
+      final container = ProviderContainer(
+        overrides: [
+          authRepositoryProvider.overrideWithValue(auth),
+          applicantSelfProvider.overrideWith((ref) async => []),
+          supportRepositoryProvider.overrideWithValue(FakeSupportRepository()),
+          pushGatewayProvider.overrideWithValue(
+            FakePushGateway(available: false),
+          ),
+          notificationsRepositoryProvider.overrideWithValue(
+            FakeNotificationsRepository(),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+      await container.read(authStateProvider.notifier).checkSession();
+      await tester.pumpWidget(
+        localizedTestApp(container: container, home: const SupportHubScreen()),
+      );
+
+      await tester.tap(find.byKey(const Key('support-hub-chat')));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const Key('auth-username-field')),
+        'applicant',
+      );
+      await tester.enterText(
+        find.byKey(const Key('auth-password-field')),
+        'password',
+      );
+      final submit = find.byKey(const Key('auth-login-button'));
+      await tester.ensureVisible(submit);
+      await tester.tap(submit);
+      await tester.pumpAndSettle();
+
+      expect(auth.logins, ['applicant']);
+      expect(find.byType(AuthenticatedApplicantShell), findsOneWidget);
+      expect(find.byType(SupportHubScreen), findsOneWidget);
+      expect(container.read(notificationNavigationProvider), isNull);
+      final support = tester.element(find.byType(SupportHubScreen));
+      expect(
+        Navigator.of(support),
+        isNot(same(Navigator.of(support, rootNavigator: true))),
+      );
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byType(SupportHubScreen), findsNothing);
+      expect(find.byType(AuthenticatedApplicantShell), findsOneWidget);
+    },
+  );
+
+  testWidgets(
     'Applicant support entry, profile, badge and session-checked Push share Student routes',
     (tester) async {
       SharedPreferences.setMockInitialValues({});

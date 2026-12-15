@@ -1,13 +1,28 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_application_1/core/constants/app_colors.dart';
-import 'package:flutter_application_1/features/auth/application/auth_controller.dart';
-import 'package:flutter_application_1/features/notifications/presentation/notification_bell.dart';
-import 'package:flutter_application_1/features/support/presentation/support_entry_button.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// Shared page header. Student actions follow the confirmed session, not the route.
-class UniversalAppBar extends ConsumerWidget implements PreferredSizeWidget {
+/// Supplies optional header actions from the application's widget composition.
+class UniversalAppBarActions extends InheritedWidget {
+  const UniversalAppBarActions({
+    super.key,
+    this.notifications,
+    this.support,
+    required super.child,
+  });
+
+  final WidgetBuilder? notifications;
+  final WidgetBuilder? support;
+
+  static UniversalAppBarActions? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<UniversalAppBarActions>();
+
+  @override
+  bool updateShouldNotify(UniversalAppBarActions oldWidget) =>
+      notifications != oldWidget.notifications || support != oldWidget.support;
+}
+
+class UniversalAppBar extends StatelessWidget implements PreferredSizeWidget {
   const UniversalAppBar({
     super.key,
     required this.title,
@@ -35,10 +50,12 @@ class UniversalAppBar extends ConsumerWidget implements PreferredSizeWidget {
   Size get preferredSize => Size.fromHeight(toolbarHeight);
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final auth = showNotifications || showSupport
-        ? ref.watch(authStateProvider)
+  Widget build(BuildContext context) {
+    final scope = showNotifications || showSupport
+        ? UniversalAppBarActions.maybeOf(context)
         : null;
+    final support = showSupport ? scope?.support : null;
+    final notifications = showNotifications ? scope?.notifications : null;
     final theme = Theme.of(context);
     final dark = theme.brightness == Brightness.dark;
     final background = dark ? theme.colorScheme.surface : AppColors.background;
@@ -47,9 +64,6 @@ class UniversalAppBar extends ConsumerWidget implements PreferredSizeWidget {
         : dark
         ? theme.colorScheme.onSurface
         : AppColors.text;
-    final isStudent =
-        auth?.status == AuthStatus.authenticated &&
-        auth?.user?.hasMobileAccess == true;
     return AppBar(
       automaticallyImplyLeading: false,
       centerTitle: true,
@@ -114,14 +128,14 @@ class UniversalAppBar extends ConsumerWidget implements PreferredSizeWidget {
       ),
       actions: [
         ...actions,
-        if (isStudent)
+        if (support != null || notifications != null)
           Padding(
             padding: const EdgeInsetsDirectional.only(end: 8),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                if (showSupport) const SupportEntryButton(),
-                if (showNotifications) const NotificationBell(),
+                if (support != null) Builder(builder: support),
+                if (notifications != null) Builder(builder: notifications),
               ],
             ),
           )

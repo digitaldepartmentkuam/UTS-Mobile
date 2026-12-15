@@ -9,7 +9,6 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/providers/api_providers.dart';
 import '../../auth/application/auth_controller.dart';
-import 'support_hub_screen.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../l10n/localization_extensions.dart';
 import '../../../shared/widgets/floating_glass_dock.dart';
@@ -19,15 +18,12 @@ import '../application/support_providers.dart';
 import '../domain/support_models.dart';
 import '../domain/support_repository.dart';
 
-Route<void> supportChatRoute() => MaterialPageRoute<void>(
-  settings: const RouteSettings(name: '/support/chat'),
-  builder: (_) => const SupportChatScreen(),
-);
-
 /// Чат с колл-центром. Опрашивает сервер, пока экран на виду; пока он закрыт,
 /// о новом ответе сообщает push.
 class SupportChatScreen extends ConsumerStatefulWidget {
-  const SupportChatScreen({super.key});
+  const SupportChatScreen({super.key, required this.signedOut});
+
+  final Widget signedOut;
 
   @override
   ConsumerState<SupportChatScreen> createState() => _SupportChatScreenState();
@@ -111,7 +107,7 @@ class _SupportChatScreenState extends ConsumerState<SupportChatScreen>
   @override
   Widget build(BuildContext context) {
     if (ref.watch(authStateProvider).status != AuthStatus.authenticated) {
-      return const SupportHubScreen();
+      return widget.signedOut;
     }
     final l10n = context.l10n;
     final chat = ref.watch(supportChatProvider);

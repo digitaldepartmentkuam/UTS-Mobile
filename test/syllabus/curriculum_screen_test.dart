@@ -1,3 +1,4 @@
+import 'package:flutter_application_1/app/app_header_actions.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -137,7 +138,7 @@ Future<void> _pumpPlan(
             textScaler: TextScaler.linear(textScale),
             disableAnimations: disableAnimations,
           ),
-          child: child!,
+          child: AppHeaderActions(child: child!),
         ),
         home: CurriculumScreen(onBack: () {}),
       ),

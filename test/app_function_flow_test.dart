@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -5,6 +7,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_application_1/app/app.dart';
 import 'package:flutter_application_1/core/constants/app_colors.dart';
 import 'package:flutter_application_1/core/providers/locale_provider.dart';
+import 'package:flutter_application_1/core/providers/api_providers.dart';
+import 'package:flutter_application_1/features/notifications/application/push_controller.dart';
 import 'package:flutter_application_1/features/admissions/application/application/admissions_draft_providers.dart';
 import 'package:flutter_application_1/features/admissions/application/domain/admissions_draft.dart';
 import 'package:flutter_application_1/features/admissions/application/presentation/admission_notice_dialog.dart';
@@ -35,6 +39,7 @@ import 'package:flutter_application_1/features/notifications/domain/notification
 
 import 'admissions/draft_fixture.dart';
 import 'app_lock/lock_fixture.dart';
+import 'support/notifications_fakes.dart';
 
 class _NoApplicantAccount extends ApplicantAccountController {
   @override
@@ -47,6 +52,17 @@ class _UnauthenticatedAuth extends AuthController {
 
   @override
   Future<void> checkSession() async {}
+}
+
+class _PendingDraft extends MemoryAdmissionsDraftRepository {
+  final result = Completer<AdmissionsDraft>();
+  bool reading = false;
+
+  @override
+  Future<AdmissionsDraft> read() {
+    reading = true;
+    return result.future;
+  }
 }
 
 class _HomeCarousel implements PublicContentRepository {
@@ -74,6 +90,64 @@ ServerApplication _stored(String status) =>
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  testWidgets(
+    'a new guest push opens without waiting for a route from the old session',
+    (tester) async {
+      final draft = _PendingDraft();
+      final container = ProviderContainer(
+        overrides: [
+          localeProvider.overrideWith(_RussianLocaleNotifier.new),
+          authStateProvider.overrideWith(_UnauthenticatedAuth.new),
+          appLockRepositoryProvider.overrideWithValue(FakeLockRepository()),
+          admissionsDraftRepositoryProvider.overrideWithValue(draft),
+          publicContentRepositoryProvider.overrideWithValue(_HomeCarousel()),
+          pushGatewayProvider.overrideWithValue(
+            FakePushGateway(available: false),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+      await tester.pumpWidget(
+        UncontrolledProviderScope(container: container, child: const UtsApp()),
+      );
+      await tester.pumpAndSettle();
+
+      final navigation = container.read(
+        notificationNavigationProvider.notifier,
+      );
+      navigation.request(const InboxTarget());
+      await tester.pump();
+      expect(draft.reading, isTrue);
+
+      final sessions = container.read(sessionCoordinatorProvider);
+      sessions.advance(sessions.generation);
+      navigation.request(const SupportTarget());
+      await tester.pumpAndSettle();
+      final login = find.byType(LoginScreen);
+      expect(login, findsOneWidget);
+      expect(
+        tester.widget<LoginScreen>(login).initialNotificationTarget,
+        isA<SupportTarget>(),
+      );
+      expect(appNavigatorKey.currentState!.canPop(), isTrue);
+
+      draft.result.complete(AdmissionsDraft(history: [_stored('submitted')]));
+      await tester.pumpAndSettle();
+      expect(find.byType(ApplicationStatusScreen), findsNothing);
+      expect(
+        tester.widget<LoginScreen>(login).initialNotificationTarget,
+        isA<SupportTarget>(),
+      );
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<LoginScreen>(login).initialNotificationTarget,
+        isNull,
+      );
+      expect(appNavigatorKey.currentState!.canPop(), isFalse);
+    },
+  );
 
   group('unit: application rules', () {
     test('an empty card still has sixteen unfinished groups', () {

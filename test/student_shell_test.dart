@@ -1,3 +1,4 @@
+import 'package:flutter_application_1/app/app_header_actions.dart';
 import 'package:flutter_application_1/features/student/attendance/data/attendance_dto.dart';
 import 'package:flutter_application_1/features/student/schedule/data/schedule_dto.dart';
 import 'package:flutter_application_1/features/student/attendance/domain/attendance_checkin_repository.dart';
@@ -12,7 +13,7 @@ import 'package:flutter_application_1/features/student/academic_calendar/present
 import 'academic_calendar/calendar_fixture.dart';
 
 import 'package:flutter/material.dart';
-import 'package:flutter_application_1/shared/widgets/account_profile.dart';
+import 'package:flutter_application_1/app/account_profile.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -349,6 +350,7 @@ Future<(ProviderContainer, _AuthRepo, _ScheduleRepo, _SummaryRepo)> _pumpShell(
       container: container,
       child: Consumer(
         builder: (context, ref, _) => MaterialApp(
+          builder: (_, child) => AppHeaderActions(child: child!),
           locale: ref.watch(localeProvider),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,

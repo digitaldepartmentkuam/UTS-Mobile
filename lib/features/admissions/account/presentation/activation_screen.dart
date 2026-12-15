@@ -8,7 +8,7 @@ import '../../../../l10n/localization_extensions.dart';
 import '../../../../shared/widgets/student_glass_card.dart';
 import '../../../../shared/widgets/universal_app_bar.dart';
 import '../../../../shared/widgets/floating_glass_dock.dart';
-import '../../../auth/presentation/login_screen.dart';
+import '../../../auth/presentation/login_route_scope.dart';
 import '../../application/application/admissions_draft_providers.dart';
 import '../../application/data/mobile_admissions_repository.dart';
 import '../../contacts/presentation/contacts_screen.dart';
@@ -402,9 +402,9 @@ class ActivationSuccessScreen extends StatelessWidget {
                               context,
                               rootNavigator: true,
                             ).pushAndRemoveUntil(
-                              MaterialPageRoute<void>(
-                                builder: (_) =>
-                                    LoginScreen(initialUsername: login),
+                              LoginRouteScope.routeOf(
+                                context,
+                                initialUsername: login,
                               ),
                               (_) => false,
                             ),

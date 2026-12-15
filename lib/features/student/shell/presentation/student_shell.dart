@@ -341,7 +341,16 @@ class _StudentShellState extends ConsumerState<StudentShell> {
     ref.listen<AuthState>(authStateProvider, (previous, next) {
       if (next.status == AuthStatus.unauthenticated ||
           next.status == AuthStatus.error) {
-        WidgetsBinding.instance.addPostFrameCallback((_) => _openLogin());
+        final sessions = ref.read(sessionCoordinatorProvider);
+        final generation = sessions.generation;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted || !sessions.isCurrent(generation)) return;
+          final status = ref.read(authStateProvider).status;
+          if (status == AuthStatus.unauthenticated ||
+              status == AuthStatus.error) {
+            _openLogin();
+          }
+        });
       }
     });
     final auth = ref.watch(authStateProvider);

@@ -1,6 +1,6 @@
 import 'dart:typed_data';
 
-import 'quick_settings_sheet.dart';
+import '../shared/widgets/quick_settings_sheet.dart';
 
 import 'package:flutter_application_1/features/app_lock/presentation/app_lock_settings_section.dart';
 

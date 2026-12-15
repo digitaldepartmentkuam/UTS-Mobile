@@ -9,7 +9,7 @@ import '../../../shared/widgets/universal_app_bar.dart';
 import '../../admissions/contacts/presentation/contacts_screen.dart';
 import '../../admissions/faq/presentation/faq_screen.dart';
 import '../../auth/application/auth_controller.dart';
-import '../../auth/presentation/login_screen.dart';
+import '../../auth/presentation/login_route_scope.dart';
 import '../../notifications/domain/notification_link.dart';
 import '../application/support_providers.dart';
 import 'support_chat_screen.dart';
@@ -20,6 +20,11 @@ const kSupportRouteName = '/support';
 Route<void> supportRoute() => MaterialPageRoute<void>(
   settings: const RouteSettings(name: kSupportRouteName),
   builder: (_) => const SupportHubScreen(),
+);
+
+Route<void> supportChatRoute() => MaterialPageRoute<void>(
+  settings: const RouteSettings(name: '/support/chat'),
+  builder: (_) => const SupportChatScreen(signedOut: SupportHubScreen()),
 );
 
 /// «Служба поддержки»: частые вопросы, чат с колл-центром и телефон.
@@ -77,10 +82,9 @@ class SupportHubScreen extends ConsumerWidget {
                 title: l10n.supportHubChatTitle,
                 subtitle: l10n.supportHubChatSignIn,
                 onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => const LoginScreen(
-                      initialNotificationTarget: SupportTarget(),
-                    ),
+                  LoginRouteScope.routeOf(
+                    context,
+                    initialNotificationTarget: const SupportTarget(),
                   ),
                 ),
               ),

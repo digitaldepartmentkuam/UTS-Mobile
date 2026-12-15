@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/app/app_login_routes.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -59,6 +60,7 @@ Future<void> _pump(
         notificationsLangProvider.overrideWithValue('ru'),
       ],
       child: MaterialApp(
+        builder: (_, child) => AppLoginRoutes(child: child!),
         locale: locale,
         theme: ThemeData(brightness: brightness),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -99,7 +101,20 @@ void main() {
     tester,
   ) async {
     final repo = _chat();
-    await _pump(tester, const SupportHubScreen(), repo: repo, signedIn: false);
+    final nested = GlobalKey<NavigatorState>();
+    await _pump(
+      tester,
+      NavigatorPopHandler<Object?>(
+        onPopWithResult: (result) => nested.currentState!.pop(result),
+        child: Navigator(
+          key: nested,
+          onGenerateRoute: (_) =>
+              MaterialPageRoute<void>(builder: (_) => const SupportHubScreen()),
+        ),
+      ),
+      repo: repo,
+      signedIn: false,
+    );
     await tester.tap(find.byKey(const Key('support-hub-chat')));
     await tester.pumpAndSettle();
     expect(
@@ -108,6 +123,13 @@ void main() {
           .initialNotificationTarget,
       isA<SupportTarget>(),
     );
+    expect(nested.currentState!.canPop(), isTrue);
+    final login = tester.element(find.byType(LoginScreen));
+    expect(Navigator.of(login, rootNavigator: true).canPop(), isFalse);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.byType(LoginScreen), findsNothing);
+    expect(find.byType(SupportHubScreen), findsOneWidget);
     expect(repo.stateCalls, 0);
     expect(repo.threadCursors, isEmpty);
   });
@@ -291,7 +313,11 @@ void main() {
     testWidgets('shows the person\'s lines, support\'s and the auto-reply', (
       tester,
     ) async {
-      await _pump(tester, const SupportChatScreen(), repo: _chat());
+      await _pump(
+        tester,
+        const SupportChatScreen(signedOut: SupportHubScreen()),
+        repo: _chat(),
+      );
 
       expect(find.text('Как получить справку?'), findsOneWidget);
       expect(find.text('Закажите её в личном кабинете'), findsOneWidget);
@@ -313,7 +339,7 @@ void main() {
     ) async {
       await _pump(
         tester,
-        const SupportChatScreen(),
+        const SupportChatScreen(signedOut: SupportHubScreen()),
         repo: FakeSupportRepository(),
       );
       expect(
@@ -327,7 +353,11 @@ void main() {
       tester,
     ) async {
       final repo = _chat();
-      await _pump(tester, const SupportChatScreen(), repo: repo);
+      await _pump(
+        tester,
+        const SupportChatScreen(signedOut: SupportHubScreen()),
+        repo: repo,
+      );
 
       final send = find.byKey(const Key('support-send'));
       expect(tester.widget<IconButton>(send).onPressed, isNull);
@@ -354,7 +384,11 @@ void main() {
       tester,
     ) async {
       final repo = _chat();
-      await _pump(tester, const SupportChatScreen(), repo: repo);
+      await _pump(
+        tester,
+        const SupportChatScreen(signedOut: SupportHubScreen()),
+        repo: repo,
+      );
       await _type(tester, '<b>жирный</b> & <script>x()</script>');
       await tester.tap(find.byKey(const Key('support-send')));
       await tester.pumpAndSettle();
@@ -368,7 +402,11 @@ void main() {
           ..sendFailures.add(
             const SupportFailure(kind: SupportFailureKind.network),
           );
-        await _pump(tester, const SupportChatScreen(), repo: repo);
+        await _pump(
+          tester,
+          const SupportChatScreen(signedOut: SupportHubScreen()),
+          repo: repo,
+        );
 
         await _type(tester, 'Алло');
         await tester.tap(find.byKey(const Key('support-send')));
@@ -401,7 +439,11 @@ void main() {
           ),
           const SupportFailure(kind: SupportFailureKind.invalidText),
         ]);
-      await _pump(tester, const SupportChatScreen(), repo: repo);
+      await _pump(
+        tester,
+        const SupportChatScreen(signedOut: SupportHubScreen()),
+        repo: repo,
+      );
 
       await _type(tester, 'раз');
       await tester.tap(find.byKey(const Key('support-send')));
@@ -424,7 +466,11 @@ void main() {
       'a closed conversation says so and the next line starts a new one',
       (tester) async {
         final repo = _chat(status: SupportStatus.closed);
-        await _pump(tester, const SupportChatScreen(), repo: repo);
+        await _pump(
+          tester,
+          const SupportChatScreen(signedOut: SupportHubScreen()),
+          repo: repo,
+        );
 
         expect(
           find.text(
@@ -457,7 +503,11 @@ void main() {
 
     testWidgets('ending the conversation asks first', (tester) async {
       final repo = _chat();
-      await _pump(tester, const SupportChatScreen(), repo: repo);
+      await _pump(
+        tester,
+        const SupportChatScreen(signedOut: SupportHubScreen()),
+        repo: repo,
+      );
 
       await tester.tap(find.byKey(const Key('support-menu')));
       await tester.pumpAndSettle();
@@ -494,7 +544,11 @@ void main() {
       tester,
     ) async {
       final repo = _chat(state: supportState(enabled: false));
-      await _pump(tester, const SupportChatScreen(), repo: repo);
+      await _pump(
+        tester,
+        const SupportChatScreen(signedOut: SupportHubScreen()),
+        repo: repo,
+      );
 
       expect(find.byKey(const Key('support-off')), findsOneWidget);
       expect(find.text('+7 700 000 00 00'), findsOneWidget);
@@ -512,7 +566,11 @@ void main() {
           ..threadFailures.add(
             const SupportFailure(kind: SupportFailureKind.network),
           );
-        await _pump(tester, const SupportChatScreen(), repo: repo);
+        await _pump(
+          tester,
+          const SupportChatScreen(signedOut: SupportHubScreen()),
+          repo: repo,
+        );
 
         expect(find.byKey(const Key('support-load-failed')), findsOneWidget);
         expect(find.text('Не удалось загрузить переписку'), findsOneWidget);
@@ -533,7 +591,11 @@ void main() {
               statusCode: 401,
             ),
           );
-        await _pump(tester, const SupportChatScreen(), repo: repo);
+        await _pump(
+          tester,
+          const SupportChatScreen(signedOut: SupportHubScreen()),
+          repo: repo,
+        );
 
         expect(find.text('Войдите в аккаунт заново.'), findsOneWidget);
         expect(find.byKey(const Key('support-load-retry')), findsNothing);
