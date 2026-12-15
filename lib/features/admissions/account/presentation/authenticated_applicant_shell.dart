@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter/services.dart';
 
 import '../../../../core/config/app_config.dart';
 import '../../../../core/providers/api_providers.dart';
@@ -22,6 +23,8 @@ import '../../application/presentation/application_status_screen.dart';
 import '../../documents/presentation/documents_screen.dart';
 import 'applicant_profile_content.dart';
 import '../application/applicant_self_provider.dart';
+import '../../calendar/presentation/admission_calendar_screen.dart';
+import '../../../../core/constants/app_colors.dart';
 
 import 'package:intl/intl.dart';
 
@@ -195,6 +198,12 @@ class _ApplicantShellState extends ConsumerState<AuthenticatedApplicantShell>
             if (tab == 0) ...[
               const SizedBox(height: 12),
               _tile(
+                l.calendarTitle,
+                Icons.calendar_month_outlined,
+                () => _open(const AdmissionCalendarScreen()),
+                subtitle: l.calendarSubtitle,
+              ),
+              _tile(
                 l.applicationDocumentsTitle,
                 Icons.article_outlined,
                 () => _open(const DocumentsScreen()),
@@ -266,10 +275,21 @@ class _ApplicantShellState extends ConsumerState<AuthenticatedApplicantShell>
                 onGenerateRoute: (_) => MaterialPageRoute<void>(
                   builder: (context) => ValueListenableBuilder<int>(
                     valueListenable: _tab,
-                    builder: (context, tab, _) => Scaffold(
-                      appBar: UniversalAppBar(title: Text(titles[tab])),
-                      body: _body(context, tab),
-                    ),
+                    builder: (context, tab, _) {
+                      final l = context.l10n;
+
+                      final title = switch (tab) {
+                        0 => l.studentHomeTab,
+                        1 => l.applicantApplicationsTab,
+                        2 => l.studentProfile,
+                        _ => l.studentHomeTab,
+                      };
+
+                      return Scaffold(
+                        appBar: UniversalAppBar(title: Text(title)),
+                        body: _body(context, tab),
+                      );
+                    },
                   ),
                 ),
               ),
@@ -316,49 +336,264 @@ class _ApplicantShellState extends ConsumerState<AuthenticatedApplicantShell>
 
 class _ApplicantApplicationDetails extends StatelessWidget {
   const _ApplicantApplicationDetails(this.application);
+
   final ApplicantSelfApplication application;
+
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final dark = theme.brightness == Brightness.dark;
+
     final date = DateFormat.yMMMd(
       Localizations.localeOf(context).toLanguageTag(),
     ).add_Hm();
+
+    final status = admissionStatusLabel(l, application.status);
+    final accepted = application.status.toLowerCase() == 'accepted';
+
+    final statusColor = accepted ? AppColors.success : colors.primary;
+
+    final statusBackground = accepted
+        ? AppColors.successContainer
+        : AppColors.primaryContainer;
+
     return Scaffold(
-      appBar: UniversalAppBar(title: Text(application.number)),
+      backgroundColor: dark ? colors.surface : AppColors.background,
+      appBar: UniversalAppBar(
+        title: Text(l.applicantApplicationsTab),
+        showNotifications: false,
+        showSupport: false,
+      ),
       body: ListView(
         padding: EdgeInsets.fromLTRB(
           20,
           12,
           20,
-          FloatingGlassDock.clearance(context),
+          FloatingGlassDock.clearance(context, spacing: 24),
         ),
         children: [
-          StudentGlassCard(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    application.programmeName,
-                    style: Theme.of(context).textTheme.titleLarge,
+          _card(
+            context,
+            Row(
+              children: [
+                Container(
+                  width: 48,
+                  height: 48,
+                  decoration: BoxDecoration(
+                    color: statusBackground,
+                    borderRadius: BorderRadius.circular(14),
                   ),
-                  const SizedBox(height: 12),
-                  Text(admissionStatusLabel(l, application.status)),
-                  Text(application.academicYear),
-                  const SizedBox(height: 12),
-                  Text(
-                    '${l.applicationCreatedAt}: ${date.format(application.submittedAt.toLocal())}',
+                  child: Icon(
+                    accepted
+                        ? Icons.check_circle_outline_rounded
+                        : Icons.assignment_outlined,
+                    color: statusColor,
+                    size: 26,
                   ),
-                  Text(
-                    '${l.admissionUpdated}: ${date.format(application.updatedAt.toLocal())}',
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        status,
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w700,
+                          color: dark ? colors.onSurface : statusColor,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        '${l.admissionUpdated}: '
+                        '${date.format(application.updatedAt.toLocal())}',
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: colors.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
                   ),
-                ],
-              ),
+                ),
+              ],
+            ),
+          ),
+
+          const SizedBox(height: 16),
+
+          _card(
+            context,
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      width: 44,
+                      height: 44,
+                      decoration: BoxDecoration(
+                        color: AppColors.primaryContainer,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: const Icon(
+                        Icons.school_outlined,
+                        color: AppColors.primary,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        application.programmeName,
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                _divider(context),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Icon(
+                      Icons.calendar_today_outlined,
+                      size: 18,
+                      color: colors.onSurfaceVariant,
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        application.academicYear,
+                        style: theme.textTheme.bodyMedium,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+
+          const SizedBox(height: 16),
+
+          _card(
+            context,
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    Icon(
+                      Icons.assignment_outlined,
+                      color: colors.primary,
+                      size: 20,
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: SelectableText(
+                        application.number,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: MaterialLocalizations.of(context)
+                          .copyButtonLabel,
+                      icon: const Icon(Icons.copy_outlined, size: 20),
+                      onPressed: () => Clipboard.setData(
+                        ClipboardData(text: application.number),
+                      ),
+                    ),
+                  ],
+                ),
+
+                const SizedBox(height: 8),
+                _divider(context),
+                const SizedBox(height: 16),
+
+                _detailRow(
+                  context,
+                  icon: Icons.event_outlined,
+                  label: l.applicationCreatedAt,
+                  value: date.format(application.submittedAt.toLocal()),
+                ),
+
+                const SizedBox(height: 16),
+                _divider(context),
+                const SizedBox(height: 16),
+
+                _detailRow(
+                  context,
+                  icon: Icons.update_rounded,
+                  label: l.admissionUpdated,
+                  value: date.format(application.updatedAt.toLocal()),
+                ),
+              ],
             ),
           ),
         ],
       ),
+    );
+  }
+
+  Widget _card(BuildContext context, Widget child) {
+    final theme = Theme.of(context);
+    final dark = theme.brightness == Brightness.dark;
+
+    return StudentGlassCard(
+      color: dark ? theme.colorScheme.surfaceContainerHigh : null,
+      borderColor: dark ? theme.colorScheme.outlineVariant : null,
+      child: Padding(padding: const EdgeInsets.all(16), child: child),
+    );
+  }
+
+  Widget _divider(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return Divider(
+      height: 1,
+      color: theme.brightness == Brightness.dark
+          ? theme.colorScheme.outlineVariant
+          : AppColors.divider,
+    );
+  }
+
+  Widget _detailRow(
+    BuildContext context, {
+    required IconData icon,
+    required String label,
+    required String value,
+  }) {
+    final theme = Theme.of(context);
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(icon, size: 20, color: theme.colorScheme.onSurfaceVariant),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                label,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                value,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }
