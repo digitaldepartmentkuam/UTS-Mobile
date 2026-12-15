@@ -440,7 +440,13 @@ class AccountProfile extends ConsumerWidget {
       if (file == null || !context.mounted) return;
       final success = await ref
           .read(profilePhotoControllerProvider.notifier)
-          .upload(file);
+          .upload(
+            file,
+            previousPhotoUrl: ref.read(authStateProvider).user?.photoUrl,
+            refreshUser: ref
+                .read(authStateProvider.notifier)
+                .refreshCurrentUser,
+          );
       if (!context.mounted) return;
       if (success) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -479,7 +485,10 @@ class AccountProfile extends ConsumerWidget {
     if (confirmed != true || !context.mounted) return;
     final success = await ref
         .read(profilePhotoControllerProvider.notifier)
-        .delete();
+        .delete(
+          previousPhotoUrl: ref.read(authStateProvider).user?.photoUrl,
+          refreshUser: ref.read(authStateProvider.notifier).refreshCurrentUser,
+        );
     if (!context.mounted) return;
     if (success) {
       ScaffoldMessenger.of(context)

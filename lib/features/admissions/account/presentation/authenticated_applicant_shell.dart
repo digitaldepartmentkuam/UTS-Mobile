@@ -46,9 +46,13 @@ class _ApplicantShellState extends ConsumerState<AuthenticatedApplicantShell>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    final sessions = ref.read(sessionCoordinatorProvider);
+    final generation = sessions.generation;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      unawaited(ref.read(pushControllerProvider.notifier).start());
+      if (!mounted || !sessions.isCurrent(generation)) return;
+      unawaited(
+        ref.read(pushControllerProvider.notifier).start(isApplicant: true),
+      );
       if (ref.read(notificationNavigationProvider) != null) {
         _handleNotificationTarget(ref.read(notificationNavigationProvider)!);
       }

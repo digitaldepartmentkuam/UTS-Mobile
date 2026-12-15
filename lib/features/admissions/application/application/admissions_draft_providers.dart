@@ -19,7 +19,6 @@ import '../data/secure_admissions_draft_repository.dart';
 import '../data/mobile_admissions_repository.dart';
 import '../domain/admissions_draft.dart';
 import '../../../student/profile/domain/person_card.dart' show RefItem;
-import '../../../notifications/application/push_controller.dart';
 import '../../../student/profile/data/person_card_dto.dart' show RefItemDto;
 
 final applicantReferencesProvider = FutureProvider.autoDispose<List<RefItem>>((
@@ -237,7 +236,6 @@ class AdmissionsDraftController extends AsyncNotifier<AdmissionsDraft> {
           pushHandedOff: false,
         ),
       );
-      unawaited(ref.read(pushControllerProvider.notifier).startGuest());
     } on SubmissionFailure catch (error) {
       // A definite validation rejection can be corrected. Uncertain outcomes stay locked.
       if (error.status == 400) await _save(current.copy(clearPending: true));

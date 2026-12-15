@@ -2,8 +2,7 @@ import 'package:flutter_application_1/features/student/attendance/application/at
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../notifications/application/notifications_providers.dart';
-import '../../notifications/application/push_controller.dart';
-import 'mobile_sessions_controller.dart';
+import 'mobile_sessions_provider.dart';
 import '../../support/application/support_providers.dart';
 import '../../admissions/account/application/applicant_self_provider.dart';
 import '../../student/academic_calendar/application/academic_calendar_controller.dart';

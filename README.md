@@ -9,7 +9,7 @@
 - `firebase_core` и `firebase_messaging` для Push. `local_auth` для биометрии. `mobile_scanner`, `app_links` и `geolocator` для QR, входящих ссылок и геолокации при отметке.
 - Для Android нужны Android SDK и JDK 17. Проект берёт версии Android SDK и NDK из Flutter. Для сборки iOS нужны macOS и Xcode. Deployment target проекта — iOS 15.0. Версии зависимостей зафиксированы в [pubspec.lock](pubspec.lock).
 
-Структура `lib/app`, `lib/core`, `lib/features`, `lib/shared` и `lib/l10n` описана в [архитектуре](docs/architecture.md).
+Структура `lib/app`, `lib/core`, `lib/features`, `lib/shared` и `lib/l10n` описана в [архитектуре](docs/architecture.md). Слой `app` связывает подтверждённую отправку гостевой заявки с регистрацией Push. Auth сохраняет последовательность выхода и сброса пользовательского кеша.
 
 ## Роли и модули
 

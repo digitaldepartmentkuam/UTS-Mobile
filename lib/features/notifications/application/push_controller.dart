@@ -12,8 +12,14 @@ import 'push_permission_coordinator.dart';
 import '../domain/notification_link.dart';
 import '../domain/push_gateway.dart';
 import 'notifications_providers.dart';
-import '../../auth/application/auth_controller.dart';
 import '../../admissions/application/application/admissions_draft_providers.dart';
+
+export 'notifications_providers.dart'
+    show
+        IncomingPushNotifier,
+        NotificationNavigation,
+        incomingPushProvider,
+        notificationNavigationProvider;
 
 /// Состояние push на этом телефоне.
 enum PushStatus {
@@ -39,40 +45,15 @@ final pushPermissionCoordinatorProvider = Provider(
   (ref) => PushPermissionCoordinator(ref.watch(pushGatewayProvider)),
 );
 
-/// Входящее push, пока приложение открыто: оболочка показывает баннер.
-final incomingPushProvider =
-    NotifierProvider<IncomingPushNotifier, PushMessage?>(
-      IncomingPushNotifier.new,
-    );
-
-class IncomingPushNotifier extends Notifier<PushMessage?> {
-  @override
-  PushMessage? build() => null;
-  void show(PushMessage message) => state = message;
-  void clear() => state = null;
-}
-
-/// Запрос на переход (нажатие на push или на уведомление); исполняет оболочка студента.
-final notificationNavigationProvider =
-    NotifierProvider<NotificationNavigation, NotificationTarget?>(
-      NotificationNavigation.new,
-    );
-
-class NotificationNavigation extends Notifier<NotificationTarget?> {
-  @override
-  NotificationTarget? build() => null;
-  void request(NotificationTarget target) => state = target;
-  void clear() => state = null;
-}
-
 final pushControllerProvider = NotifierProvider<PushController, PushStatus>(
   PushController.new,
 );
 
 final class _PushScope {
-  _PushScope(this.generation);
+  _PushScope(this.generation, {this.isApplicant = false});
 
   final int generation;
+  final bool isApplicant;
 }
 
 /// Регистрация этого телефона для push и реакция на сообщения.
@@ -111,10 +92,10 @@ class PushController extends Notifier<PushStatus> {
   }
 
   // Cancel Push work on a mode change or logout, before Auth advances the session.
-  _PushScope _replaceScope(int generation) {
+  _PushScope _replaceScope(int generation, {bool isApplicant = false}) {
     _cancelListeners();
     _publicQueue = Future<void>.value();
-    return _scope = _PushScope(generation);
+    return _scope = _PushScope(generation, isApplicant: isApplicant);
   }
 
   @override
@@ -132,11 +113,11 @@ class PushController extends Notifier<PushStatus> {
     return PushStatus.off;
   }
 
-  /// Вызывается оболочкой студента после входа. Повторные вызовы безопасны.
-  Future<void> start() async {
+  /// Запускается оболочкой подтверждённой роли после входа.
+  Future<void> start({bool isApplicant = false}) async {
     var scope = _sessionScope();
-    if (_publicMode || _suspended) {
-      scope = _replaceScope(scope.generation);
+    if (_publicMode || _suspended || scope.isApplicant != isApplicant) {
+      scope = _replaceScope(scope.generation, isApplicant: isApplicant);
       _started = false;
       _publicMode = false;
       _suspended = false;
@@ -358,7 +339,7 @@ class PushController extends Notifier<PushStatus> {
     }
     if (!_started) return;
     if (state == PushStatus.unavailable) {
-      await start();
+      await start(isApplicant: scope.isApplicant);
       return;
     }
     try {
@@ -533,7 +514,7 @@ class PushController extends Notifier<PushStatus> {
       if (!_isCurrent(scope)) return;
       _registeredToken = token;
       try {
-        if (ref.read(authStateProvider).user?.isApplicant == true) {
+        if (scope.isApplicant) {
           await ref.read(admissionsDraftProvider.future);
         }
         if (!_isCurrent(scope)) return;
@@ -545,7 +526,7 @@ class PushController extends Notifier<PushStatus> {
         }
       } catch (_) {}
       if (!_isCurrent(scope)) return;
-      if (ref.read(authStateProvider).user?.isApplicant != true) {
+      if (!scope.isApplicant) {
         ref.invalidate(notificationPrefsProvider);
       }
       state = PushStatus.on;

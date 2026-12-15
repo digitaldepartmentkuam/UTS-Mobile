@@ -14,7 +14,6 @@ import '../../../core/config/app_config.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../l10n/app_localizations.dart';
 import '../application/notifications_providers.dart';
-import '../application/push_controller.dart';
 import '../domain/notification_link.dart';
 import '../domain/notification_models.dart';
 import 'notification_category_ui.dart';

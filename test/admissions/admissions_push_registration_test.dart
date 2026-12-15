@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:flutter_application_1/app/admissions_submission.dart';
 import 'package:flutter_application_1/core/constants/app_storage_keys.dart';
 import 'package:flutter_application_1/core/network/api_handler.dart';
 import 'package:flutter_application_1/core/providers/api_providers.dart';
@@ -26,6 +29,7 @@ void main() {
     required MobileAdmissionsRepository api,
     MemoryAdmissionsDraftRepository? drafts,
     FakeNotificationsRepository? notifications,
+    ApiHandler? submissionHandler,
   }) {
     final c = ProviderContainer(
       overrides: [
@@ -36,6 +40,8 @@ void main() {
               ),
         ),
         mobileAdmissionsRepositoryProvider.overrideWithValue(api),
+        if (submissionHandler != null)
+          apiHandlerProvider.overrideWithValue(submissionHandler),
         pushGatewayProvider.overrideWithValue(gateway),
         notificationsRepositoryProvider.overrideWithValue(
           notifications ?? FakeNotificationsRepository(),
@@ -114,15 +120,43 @@ void main() {
     await c.read(admissionsDraftProvider.future);
     await c.read(authStateProvider.notifier).login('server-login', 'password');
     final push = c.read(pushControllerProvider.notifier);
-    await push.start();
+    await push.start(isApplicant: true);
     expect(c.read(pushControllerProvider), PushStatus.off);
     expect(drafts.draft.pushHandedOff, isFalse);
     notifications.failRegister = false;
-    await push.start();
+    await push.start(isApplicant: true);
     expect(c.read(pushControllerProvider), PushStatus.on);
     expect(drafts.draft.pushHandedOff, isTrue);
     await push.suspendForSessionEnd();
   });
+
+  test(
+    'an applicant retry after unavailable Firebase keeps its handoff mode',
+    () async {
+      final gateway = FakePushGateway(available: false);
+      final drafts = MemoryAdmissionsDraftRepository(
+        initial: lifecycle.submittedDraft(),
+      );
+      final c = open(
+        gateway: gateway,
+        api: lifecycle.LifecycleApi(),
+        drafts: drafts,
+      );
+      await c
+          .read(authStateProvider.notifier)
+          .login('server-login', 'password');
+      final push = c.read(pushControllerProvider.notifier);
+      await push.start(isApplicant: true);
+      expect(c.read(pushControllerProvider), PushStatus.unavailable);
+      expect(drafts.draft.pushHandedOff, isFalse);
+
+      gateway.available = true;
+      await push.refreshPermission();
+
+      expect(c.read(pushControllerProvider), PushStatus.on);
+      expect(drafts.draft.pushHandedOff, isTrue);
+    },
+  );
 
   for (final reason in [
     'handedOff',
@@ -188,6 +222,73 @@ void main() {
     expect(adapter.requests.first.data, adapter.requests.last.data);
     expect(adapter.requests.first.headers['Authorization'], isNull);
   });
+
+  for (final changesSession in [false, true]) {
+    test(
+      'a confirmed submission starts guest push only in its session (changed=$changesSession)',
+      () async {
+        final drafts = MemoryAdmissionsDraftRepository(
+          initial: submission.readyDraft(),
+        );
+        final gateway = FakePushGateway();
+        final submitted = Completer<void>();
+        final release = Completer<void>();
+        final registered = Completer<void>();
+        final adapter = submission.ScriptedAdapter([
+          (request, _) async {
+            submitted.complete();
+            await release.future;
+            return submission.envelope(
+              200,
+              submission.confirmation(request.data),
+            );
+          },
+          (request, _) async {
+            expect(
+              request.path,
+              '/api/admissions/public/applications/mobile/push',
+            );
+            expect(
+              drafts.draft.history.single.number,
+              (request.data as Map)['number'],
+            );
+            registered.complete();
+            return submission.envelope(200, true);
+          },
+        ]);
+        final dio = Dio()..httpClientAdapter = adapter;
+        addTearDown(dio.close);
+        final handler = ApiHandler(dio);
+        final c = open(
+          gateway: gateway,
+          api: MobileAdmissionsRepository(handler),
+          drafts: drafts,
+          submissionHandler: handler,
+        );
+        await c.read(admissionsDraftProvider.future);
+        final send = c.read(submitAdmissionsApplicationProvider)();
+        await Future.any([send, submitted.future]);
+        expect(submitted.isCompleted, isTrue);
+        if (changesSession) {
+          final sessions = c.read(sessionCoordinatorProvider);
+          sessions.advance(sessions.generation);
+        }
+        release.complete();
+        await send;
+        expect(drafts.draft.history, hasLength(1));
+
+        if (changesSession) {
+          expect(gateway.initializeCalls, 0);
+          expect(adapter.requests, hasLength(1));
+        } else {
+          await registered.future;
+          await c.read(pushControllerProvider.notifier).registerApplication();
+          expect(adapter.requests, hasLength(2));
+          expect(drafts.draft.pushSubscription?['acknowledged'], isTrue);
+        }
+      },
+    );
+  }
 
   test('new submission resets handoff from the previous application', () async {
     final drafts = MemoryAdmissionsDraftRepository(

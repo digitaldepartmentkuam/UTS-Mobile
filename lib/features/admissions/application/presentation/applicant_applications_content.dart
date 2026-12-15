@@ -1,3 +1,5 @@
+import '../../../../app/admissions_submission.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_application_1/shared/widgets/app_state_view.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -472,7 +474,7 @@ class _ApplicantApplicationsContentState
     if (_saving) return;
     setState(() => _saving = true);
     try {
-      await ref.read(admissionsDraftProvider.notifier).submit();
+      await ref.read(submitAdmissionsApplicationProvider)();
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(

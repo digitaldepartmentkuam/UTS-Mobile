@@ -356,8 +356,12 @@ class _StudentShellState extends ConsumerState<StudentShell> {
     if (!_pushStarted) {
       // Once signed in: register this phone for push (a no-op when Firebase is not configured).
       _pushStarted = true;
+      final sessions = ref.read(sessionCoordinatorProvider);
+      final generation = sessions.generation;
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) ref.read(pushControllerProvider.notifier).start();
+        if (mounted && sessions.isCurrent(generation)) {
+          ref.read(pushControllerProvider.notifier).start();
+        }
       });
     }
     final l10n = context.l10n;
