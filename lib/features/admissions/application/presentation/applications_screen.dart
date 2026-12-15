@@ -49,11 +49,6 @@ class _ApplicationsScreenState extends ConsumerState<ApplicationsScreen> {
               keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
               padding: const EdgeInsets.all(20),
               children: [
-                Text(
-                  l10n.applicationSectionDescription,
-                  style: Theme.of(context).textTheme.bodyLarge,
-                ),
-                const SizedBox(height: 12),
                 _ModeNotice(l10n: l10n),
                 const SizedBox(height: 20),
                 FilledButton.icon(
