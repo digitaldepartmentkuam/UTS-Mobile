@@ -4666,4 +4666,85 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get applicationDemoProgramCode => 'Program code pending (demo)';
+
+  @override
+  String get housingFitHigh => 'Great fit';
+
+  @override
+  String get housingFitMedium => 'Good fit';
+
+  @override
+  String get housingFitLow => 'Weak fit';
+
+  @override
+  String get housingFitEmpty => 'Empty room';
+
+  @override
+  String housingFitScore(int score) {
+    return '$score%';
+  }
+
+  @override
+  String get housingFitWhyEmpty => 'Nobody lives here yet';
+
+  @override
+  String housingFitWhyDepartment(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count people from your department',
+      one: '$count person from your department',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String housingFitWhyFaculty(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count people from your faculty',
+      one: '$count person from your faculty',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String housingFitWhyOther(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count people from other faculties',
+      one: '$count person from other faculties',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get housingFitCourseAll => 'similar year of study';
+
+  @override
+  String get housingFitCourseNone => 'years of study differ a lot';
+
+  @override
+  String housingFitCourseSome(int near, int total) {
+    return 'similar year for $near of $total';
+  }
+
+  @override
+  String get housingFitRecommended => 'Recommended';
+
+  @override
+  String get housingFitRecommendedHint => 'Best match for you by roommates';
+
+  @override
+  String get housingFitNote =>
+      'The rating is only a hint: you can choose any room.';
+
+  @override
+  String get housingRoomSexMismatch =>
+      'Students of the other sex live in this room. Choose another room.';
+
+  @override
+  String get housingChooseAnotherRoom => 'Back to the rooms';
 }

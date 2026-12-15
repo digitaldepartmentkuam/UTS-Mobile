@@ -1484,5 +1484,23 @@
   "applicationPreviewProgramCode": "Бағдарлама коды",
   "applicationPreviewContinuation": "ӨТІНІШТІҢ ЖАЛҒАСЫ",
   "applicationPreviewContinuationHelp": "Деректер қысқартылмаған. Ұзын мәндерді көру үшін парақтың ішін айналдырыңыз.",
-  "applicationDemoProgramCode": "Бағдарлама коды нақтылануда (демо)"
+  "applicationDemoProgramCode": "Бағдарлама коды нақтылануда (демо)",
+
+  "housingFitHigh": "Өте жақсы сәйкес",
+  "housingFitMedium": "Сәйкес келеді",
+  "housingFitLow": "Аз сәйкес",
+  "housingFitEmpty": "Бос бөлме",
+  "housingFitScore": "{score}%",
+  "housingFitWhyEmpty": "Әзірге ешкім тұрмайды",
+  "housingFitWhyDepartment": "{count, plural, other{сіздің кафедрадан {count} адам}}",
+  "housingFitWhyFaculty": "{count, plural, other{сіздің факультеттен {count} адам}}",
+  "housingFitWhyOther": "{count, plural, other{басқа факультеттерден {count} адам}}",
+  "housingFitCourseAll": "курс жақын",
+  "housingFitCourseNone": "курстар қатты ерекшеленеді",
+  "housingFitCourseSome": "{total} адамның {near}-інде курс жақын",
+  "housingFitRecommended": "Ұсынамыз",
+  "housingFitRecommendedHint": "Көршілері бойынша сізге ең жақсы сәйкес келеді",
+  "housingFitNote": "Баға тек кеңес: кез келген бөлмені таңдауға болады.",
+  "housingRoomSexMismatch": "Бұл бөлмеде басқа жыныстағы студенттер тұрады. Басқа бөлме таңдаңыз.",
+  "housingChooseAnotherRoom": "Бөлмелер тізіміне"
 }

@@ -4631,4 +4631,83 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get applicationDemoProgramCode => 'Бағдарлама коды нақтылануда (демо)';
+
+  @override
+  String get housingFitHigh => 'Өте жақсы сәйкес';
+
+  @override
+  String get housingFitMedium => 'Сәйкес келеді';
+
+  @override
+  String get housingFitLow => 'Аз сәйкес';
+
+  @override
+  String get housingFitEmpty => 'Бос бөлме';
+
+  @override
+  String housingFitScore(int score) {
+    return '$score%';
+  }
+
+  @override
+  String get housingFitWhyEmpty => 'Әзірге ешкім тұрмайды';
+
+  @override
+  String housingFitWhyDepartment(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'сіздің кафедрадан $count адам',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String housingFitWhyFaculty(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'сіздің факультеттен $count адам',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String housingFitWhyOther(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'басқа факультеттерден $count адам',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get housingFitCourseAll => 'курс жақын';
+
+  @override
+  String get housingFitCourseNone => 'курстар қатты ерекшеленеді';
+
+  @override
+  String housingFitCourseSome(int near, int total) {
+    return '$total адамның $near-інде курс жақын';
+  }
+
+  @override
+  String get housingFitRecommended => 'Ұсынамыз';
+
+  @override
+  String get housingFitRecommendedHint =>
+      'Көршілері бойынша сізге ең жақсы сәйкес келеді';
+
+  @override
+  String get housingFitNote =>
+      'Баға тек кеңес: кез келген бөлмені таңдауға болады.';
+
+  @override
+  String get housingRoomSexMismatch =>
+      'Бұл бөлмеде басқа жыныстағы студенттер тұрады. Басқа бөлме таңдаңыз.';
+
+  @override
+  String get housingChooseAnotherRoom => 'Бөлмелер тізіміне';
 }

@@ -10,6 +10,7 @@ import 'package:flutter_application_1/shared/widgets/universal_app_bar.dart';
 
 import '../application/upcoming_sessions.dart';
 import '../../academic_calendar/presentation/academic_calendar_screen.dart';
+import '../../dormitory/presentation/student_dormitory_screen.dart';
 import '../../remote_courses/presentation/remote_courses_screen.dart';
 import '../../teacher_rating/presentation/teacher_rating_screen.dart';
 import '../../attendance/application/attendance_action_controller.dart';
@@ -274,6 +275,15 @@ class _StudentDashboardScreenState extends ConsumerState<StudentDashboardScreen>
                                     builder: (_) => const TeacherRatingScreen(),
                                   ),
                                 ),
+                          ),
+                          DashboardModule(
+                            l10n.dormitoryTitle,
+                            Icons.apartment_outlined,
+                            () => Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => const StudentDormitoryScreen(),
+                              ),
+                            ),
                           ),
                         ],
                       ),

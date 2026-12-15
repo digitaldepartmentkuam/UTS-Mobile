@@ -19,6 +19,8 @@ import 'package:flutter_application_1/features/admissions/contacts/application/c
 import 'package:flutter_application_1/features/admissions/contacts/data/campus_contacts.dart';
 import 'package:flutter_application_1/features/admissions/contacts/presentation/contacts_screen.dart';
 import 'package:flutter_application_1/features/admissions/documents/presentation/documents_screen.dart';
+import 'package:flutter_application_1/features/admissions/dormitory/application/dormitory_providers.dart';
+import 'package:flutter_application_1/features/admissions/dormitory/presentation/dormitory_screen.dart';
 import 'package:flutter_application_1/features/admissions/faq/application/faq_providers.dart';
 import 'package:flutter_application_1/features/admissions/faq/presentation/faq_screen.dart';
 import 'package:flutter_application_1/features/admissions/presentation/admissions_home_screen.dart';
@@ -329,6 +331,7 @@ void main() {
             publicDocumentsProvider('bachelor').overrideWith((ref) async => []),
             admissionYearsProvider.overrideWith((ref) async => []),
             publicCalendarProvider(null).overrideWith((ref) async => []),
+          dormitoryBuildingsProvider.overrideWith((ref) async => []),
             campusContactsProvider.overrideWith(
               (ref) async => const CampusContacts(
                 callCenter: null,
@@ -428,17 +431,7 @@ void main() {
       await open('Календарь поступления', AdmissionCalendarScreen);
       await open('Необходимые документы', DocumentsScreen);
 
-      await tester.scrollUntilVisible(
-        find.text('Общежитие'),
-        200,
-        scrollable: find.byType(Scrollable).first,
-      );
-      await tester.tap(find.text('Общежитие').hitTestable());
-      await tester.pump();
-      expect(find.textContaining('Раздел пока в разработке'), findsOneWidget);
-      ScaffoldMessenger.of(tester.element(find.byType(AdmissionsHomeScreen)))
-          .hideCurrentSnackBar();
-      await tester.pumpAndSettle();
+      await open('Общежитие', DormitoryScreen);
 
       await open('Контакты', ContactsScreen);
       await open('Частые вопросы', FaqScreen);

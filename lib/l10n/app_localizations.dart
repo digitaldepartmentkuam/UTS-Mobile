@@ -8421,6 +8421,108 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Код программы уточняется (демо)'**
   String get applicationDemoProgramCode;
+
+  /// No description provided for @housingFitHigh.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отлично подходит'**
+  String get housingFitHigh;
+
+  /// No description provided for @housingFitMedium.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подходит'**
+  String get housingFitMedium;
+
+  /// No description provided for @housingFitLow.
+  ///
+  /// In ru, this message translates to:
+  /// **'Слабо подходит'**
+  String get housingFitLow;
+
+  /// No description provided for @housingFitEmpty.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пустая комната'**
+  String get housingFitEmpty;
+
+  /// No description provided for @housingFitScore.
+  ///
+  /// In ru, this message translates to:
+  /// **'{score}%'**
+  String housingFitScore(int score);
+
+  /// No description provided for @housingFitWhyEmpty.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пока никто не живёт'**
+  String get housingFitWhyEmpty;
+
+  /// No description provided for @housingFitWhyDepartment.
+  ///
+  /// In ru, this message translates to:
+  /// **'{count, plural, one{{count} человек с вашей кафедры} few{{count} человека с вашей кафедры} many{{count} человек с вашей кафедры} other{{count} человека с вашей кафедры}}'**
+  String housingFitWhyDepartment(int count);
+
+  /// No description provided for @housingFitWhyFaculty.
+  ///
+  /// In ru, this message translates to:
+  /// **'{count, plural, one{{count} человек с вашего факультета} few{{count} человека с вашего факультета} many{{count} человек с вашего факультета} other{{count} человека с вашего факультета}}'**
+  String housingFitWhyFaculty(int count);
+
+  /// No description provided for @housingFitWhyOther.
+  ///
+  /// In ru, this message translates to:
+  /// **'{count, plural, one{{count} человек с других факультетов} few{{count} человека с других факультетов} many{{count} человек с других факультетов} other{{count} человека с других факультетов}}'**
+  String housingFitWhyOther(int count);
+
+  /// No description provided for @housingFitCourseAll.
+  ///
+  /// In ru, this message translates to:
+  /// **'курс близкий'**
+  String get housingFitCourseAll;
+
+  /// No description provided for @housingFitCourseNone.
+  ///
+  /// In ru, this message translates to:
+  /// **'курсы сильно отличаются'**
+  String get housingFitCourseNone;
+
+  /// No description provided for @housingFitCourseSome.
+  ///
+  /// In ru, this message translates to:
+  /// **'курс близкий у {near} из {total}'**
+  String housingFitCourseSome(int near, int total);
+
+  /// No description provided for @housingFitRecommended.
+  ///
+  /// In ru, this message translates to:
+  /// **'Рекомендуем'**
+  String get housingFitRecommended;
+
+  /// No description provided for @housingFitRecommendedHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Лучше всего подходят вам по соседям'**
+  String get housingFitRecommendedHint;
+
+  /// No description provided for @housingFitNote.
+  ///
+  /// In ru, this message translates to:
+  /// **'Оценка — только подсказка: выбрать можно любую комнату.'**
+  String get housingFitNote;
+
+  /// No description provided for @housingRoomSexMismatch.
+  ///
+  /// In ru, this message translates to:
+  /// **'В этой комнате живут студенты другого пола. Выберите другую комнату.'**
+  String get housingRoomSexMismatch;
+
+  /// No description provided for @housingChooseAnotherRoom.
+  ///
+  /// In ru, this message translates to:
+  /// **'К списку комнат'**
+  String get housingChooseAnotherRoom;
 }
 
 class _AppLocalizationsDelegate

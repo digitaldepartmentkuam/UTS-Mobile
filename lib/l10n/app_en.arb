@@ -1484,5 +1484,23 @@
   "applicationPreviewProgramCode": "Program code",
   "applicationPreviewContinuation": "APPLICATION CONTINUED",
   "applicationPreviewContinuationHelp": "All data is shown in full. Scroll within the page to read longer entries.",
-  "applicationDemoProgramCode": "Program code pending (demo)"
+  "applicationDemoProgramCode": "Program code pending (demo)",
+
+  "housingFitHigh": "Great fit",
+  "housingFitMedium": "Good fit",
+  "housingFitLow": "Weak fit",
+  "housingFitEmpty": "Empty room",
+  "housingFitScore": "{score}%",
+  "housingFitWhyEmpty": "Nobody lives here yet",
+  "housingFitWhyDepartment": "{count, plural, one{{count} person from your department} other{{count} people from your department}}",
+  "housingFitWhyFaculty": "{count, plural, one{{count} person from your faculty} other{{count} people from your faculty}}",
+  "housingFitWhyOther": "{count, plural, one{{count} person from other faculties} other{{count} people from other faculties}}",
+  "housingFitCourseAll": "similar year of study",
+  "housingFitCourseNone": "years of study differ a lot",
+  "housingFitCourseSome": "similar year for {near} of {total}",
+  "housingFitRecommended": "Recommended",
+  "housingFitRecommendedHint": "Best match for you by roommates",
+  "housingFitNote": "The rating is only a hint: you can choose any room.",
+  "housingRoomSexMismatch": "Students of the other sex live in this room. Choose another room.",
+  "housingChooseAnotherRoom": "Back to the rooms"
 }

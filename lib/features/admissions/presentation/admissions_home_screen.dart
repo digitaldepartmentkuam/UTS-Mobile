@@ -12,6 +12,7 @@ import 'package:flutter_application_1/core/constants/app_colors.dart';
 import 'package:flutter_application_1/features/admissions/documents/presentation/documents_screen.dart';
 import 'package:flutter_application_1/features/admissions/calendar/presentation/admission_calendar_screen.dart';
 import 'package:flutter_application_1/features/admissions/contacts/presentation/contacts_screen.dart';
+import 'package:flutter_application_1/features/admissions/dormitory/presentation/dormitory_screen.dart';
 import 'package:flutter_application_1/features/admissions/faq/presentation/faq_screen.dart';
 import 'package:flutter_application_1/features/admissions/programs/presentation/programs_screen.dart';
 import 'package:flutter_application_1/l10n/app_localizations.dart';
@@ -269,30 +270,22 @@ class _AdmissionsHomeScreenState extends State<AdmissionsHomeScreen> {
   }
 
   Future<void> _openSection(BuildContext context, _Section section) async {
-    final Widget? screen = switch (section.section) {
+    final Widget screen = switch (section.section) {
       AdmissionsSection.programs => const ProgramsScreen(),
       AdmissionsSection.contacts => const ContactsScreen(),
       AdmissionsSection.documents => const DocumentsScreen(),
       AdmissionsSection.calendar => const AdmissionCalendarScreen(),
       AdmissionsSection.faq => const FaqScreen(),
-      AdmissionsSection.dormitory => null,
+      AdmissionsSection.dormitory => const DormitoryScreen(),
     };
-    if (screen != null) {
-      final applied = await _navigatorKey.currentState!.push<bool>(
-        MaterialPageRoute<bool>(builder: (_) => screen),
-      );
-      if (mounted &&
-          applied == true &&
-          section.section == AdmissionsSection.programs) {
-        _selectTab(1);
-      }
-      return;
-    }
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(context.l10n.admissionSectionComingSoon(section.title)),
-      ),
+    final applied = await _navigatorKey.currentState!.push<bool>(
+      MaterialPageRoute<bool>(builder: (_) => screen),
     );
+    if (mounted &&
+        applied == true &&
+        section.section == AdmissionsSection.programs) {
+      _selectTab(1);
+    }
   }
 }
 

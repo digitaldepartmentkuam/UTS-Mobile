@@ -4678,4 +4678,91 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get applicationDemoProgramCode => 'Код программы уточняется (демо)';
+
+  @override
+  String get housingFitHigh => 'Отлично подходит';
+
+  @override
+  String get housingFitMedium => 'Подходит';
+
+  @override
+  String get housingFitLow => 'Слабо подходит';
+
+  @override
+  String get housingFitEmpty => 'Пустая комната';
+
+  @override
+  String housingFitScore(int score) {
+    return '$score%';
+  }
+
+  @override
+  String get housingFitWhyEmpty => 'Пока никто не живёт';
+
+  @override
+  String housingFitWhyDepartment(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count человека с вашей кафедры',
+      many: '$count человек с вашей кафедры',
+      few: '$count человека с вашей кафедры',
+      one: '$count человек с вашей кафедры',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String housingFitWhyFaculty(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count человека с вашего факультета',
+      many: '$count человек с вашего факультета',
+      few: '$count человека с вашего факультета',
+      one: '$count человек с вашего факультета',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String housingFitWhyOther(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count человека с других факультетов',
+      many: '$count человек с других факультетов',
+      few: '$count человека с других факультетов',
+      one: '$count человек с других факультетов',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get housingFitCourseAll => 'курс близкий';
+
+  @override
+  String get housingFitCourseNone => 'курсы сильно отличаются';
+
+  @override
+  String housingFitCourseSome(int near, int total) {
+    return 'курс близкий у $near из $total';
+  }
+
+  @override
+  String get housingFitRecommended => 'Рекомендуем';
+
+  @override
+  String get housingFitRecommendedHint => 'Лучше всего подходят вам по соседям';
+
+  @override
+  String get housingFitNote =>
+      'Оценка — только подсказка: выбрать можно любую комнату.';
+
+  @override
+  String get housingRoomSexMismatch =>
+      'В этой комнате живут студенты другого пола. Выберите другую комнату.';
+
+  @override
+  String get housingChooseAnotherRoom => 'К списку комнат';
 }
