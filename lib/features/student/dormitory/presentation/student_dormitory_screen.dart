@@ -474,9 +474,9 @@ class _WishCardState extends ConsumerState<_WishCard> {
             AppColors.primaryContainer,
             AppColors.primaryText,
             t(
-              'Это пожелание, а не бронь. Комендант увидит ваш выбор и окончательно назначит место при заселении.',
-              'Бұл бронь емес, тілек. Комендант таңдауыңызды көріп, қоныстандыру кезінде орынды түпкілікті тағайындайды.',
-              'This is a wish, not a booking. The warden sees your choice and assigns the place at check-in.',
+              'При заселении место назначит комендант.',
+              'Қоныстанғанда орынды комендант тағайындайды.',
+              'The warden assigns your bed at check-in.',
             ),
           )
         : (
@@ -576,9 +576,9 @@ class _RoomChooserState extends ConsumerState<_RoomChooser> {
         SnackBar(
           content: Text(
             t(
-              'Выбор сохранён. Место назначит комендант',
-              'Таңдау сақталды. Орынды комендант тағайындайды',
-              'Choice saved. The warden assigns the place',
+              'Выбор сохранён',
+              'Таңдау сақталды',
+              'Choice saved',
             ),
           ),
         ),
@@ -642,11 +642,6 @@ class _RoomChooserState extends ConsumerState<_RoomChooser> {
               return AppStateView(
                 icon: Icons.bed_outlined,
                 title: t('Свободных мест нет', 'Бос орын жоқ', 'No free places'),
-                description: t(
-                  'Сейчас на подходящих вам этажах нет свободных мест. Загляните позже.',
-                  'Қазір сізге сәйкес қабаттарда бос орын жоқ. Кейінірек қараңыз.',
-                  'There are no free places on floors that suit you right now. Check later.',
-                ),
                 scrollable: false,
               );
             }
@@ -1209,9 +1204,9 @@ class _RoomSheetState extends ConsumerState<_RoomSheet> {
                   const SizedBox(height: 16),
                   Text(
                     t(
-                      'Это пожелание, а не бронь: комендант увидит ваш выбор, но место назначает он. Выбор можно изменить в любой момент.',
-                      'Бұл бронь емес, тілек: комендант таңдауыңызды көреді, бірақ орынды ол тағайындайды. Таңдауды кез келген уақытта өзгертуге болады.',
-                      'This is a wish, not a booking: the warden sees your choice but assigns the place. You can change it at any time.',
+                      'Выбор можно изменить до заселения. Место назначит комендант.',
+                      'Қоныстанғанға дейін таңдауды өзгерте аласыз. Орынды комендант тағайындайды.',
+                      'You can change your choice before check-in. The warden assigns the bed.',
                     ),
                     style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
                   ),

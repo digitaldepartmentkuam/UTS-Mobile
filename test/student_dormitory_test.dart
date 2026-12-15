@@ -346,7 +346,7 @@ void main() {
     expect(repo.wished, ['enc-bed-3']);
     expect(find.byKey(const Key('housing-wish')), findsOneWidget);
     expect(find.text('Ваш выбор'), findsOneWidget);
-    expect(find.textContaining('не бронь'), findsOneWidget);
+    expect(find.textContaining('место назначит комендант'), findsOneWidget);
     // The wish can be changed: the rooms are still there.
     expect(find.text('Изменить выбор'), findsOneWidget);
   });
