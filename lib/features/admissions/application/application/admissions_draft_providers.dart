@@ -269,12 +269,13 @@ class AdmissionsDraftController extends AsyncNotifier<AdmissionsDraft> {
     return entry;
   });
 
-  Future<void> _save(AdmissionsDraft next) async {
+  Future<void> _save(AdmissionsDraft next, {bool Function()? isCurrent}) async {
+    if (isCurrent?.call() == false) return;
     await ref
         .read(admissionsDraftRepositoryProvider)
         .write(next)
         .timeout(_draftOperationTimeout);
-    if (ref.mounted) state = AsyncData(next);
+    if (ref.mounted && isCurrent?.call() != false) state = AsyncData(next);
   }
 
   Future<void> consumeActivation(String number, {String? login}) =>
@@ -307,13 +308,20 @@ class AdmissionsDraftController extends AsyncNotifier<AdmissionsDraft> {
           ),
         );
       });
-  Future<void> savePushSubscription(Map<String, dynamic> subscription) =>
-      _exclusive((draft) async {
-        await _save(draft.copy(pushSubscription: subscription));
-      });
-  Future<void> completePushHandoff() => _exclusive((draft) async {
-    await _save(draft.copy(clearPush: true, pushHandedOff: true));
-  });
+  Future<void> savePushSubscription(
+    Map<String, dynamic> subscription, {
+    bool Function()? isCurrent,
+  }) => _exclusive(
+    (draft) =>
+        _save(draft.copy(pushSubscription: subscription), isCurrent: isCurrent),
+  );
+
+  Future<void> completePushHandoff({bool Function()? isCurrent}) => _exclusive(
+    (draft) => _save(
+      draft.copy(clearPush: true, pushHandedOff: true),
+      isCurrent: isCurrent,
+    ),
+  );
   Future<void> resetDraft() => _exclusive((draft) async {
     if (!draft.canResetDraft) {
       throw StateError('Draft reset is not allowed');

@@ -989,10 +989,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get contactsSubtitle => 'Admissions office';
 
   @override
-  String get admissionInfo =>
-      'Admission information will be updated when official university data becomes available.';
-
-  @override
   String get tuitionSearch => 'Search educational programs';
 
   @override
@@ -3506,19 +3502,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get admissionDraftHeading => 'Online application';
 
   @override
-  String get admissionDraftClear => 'Clear data';
-
-  @override
-  String get admissionDraftClearQuestion => 'Clear application data?';
-
-  @override
-  String get admissionDraftClearBody =>
-      'The selected program and completed personal card will be deleted.';
-
-  @override
-  String get admissionDraftCancel => 'Cancel';
-
-  @override
   String get admissionShowLogin => 'Show login';
 
   @override
@@ -3686,6 +3669,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get admissionDraftNotReady => 'Not ready yet';
+
+  @override
+  String get admissionDraftClear => 'Clear data';
+
+  @override
+  String get admissionDraftClearQuestion => 'Clear application data?';
+
+  @override
+  String get admissionDraftClearBody =>
+      'The selected program and completed personal card will be deleted.';
+
+  @override
+  String get admissionDraftCancel => 'Cancel';
 
   @override
   String get admissionDraftDelete => 'Delete';
@@ -4283,4 +4279,391 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get supportChatOlder => 'Showing the latest messages';
+
+  @override
+  String get studentUiStudies => 'Studies';
+
+  @override
+  String get dashboardShortcutSaveError => 'Could not save shortcuts';
+
+  @override
+  String get dashboardShortcutAddTitle => 'Add to home';
+
+  @override
+  String get dashboardShortcutChoose => 'Choose a module for quick access';
+
+  @override
+  String get dashboardShortcutAllAdded => 'All modules are already added';
+
+  @override
+  String get dashboardShortcutAdd => 'Add';
+
+  @override
+  String get dashboardShortcutRemove => 'Remove shortcut';
+
+  @override
+  String get authActivationRequired => 'Account activation required';
+
+  @override
+  String get admissionFaqSubtitle => 'Answers about admission';
+
+  @override
+  String get admissionApply => 'Apply';
+
+  @override
+  String get admissionFaqUnavailable => 'This section is unavailable';
+
+  @override
+  String get admissionFaqLoadError => 'Could not load questions';
+
+  @override
+  String get admissionFaqHero => 'Admission, explained';
+
+  @override
+  String get admissionFaqTopics => 'Documents, exams and study';
+
+  @override
+  String get admissionFaqSearch => 'Find an answer';
+
+  @override
+  String get commonClear => 'Clear';
+
+  @override
+  String admissionFaqQuestionCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Questions: $countString';
+  }
+
+  @override
+  String get admissionFaqEmpty => 'No questions yet';
+
+  @override
+  String get admissionFaqNoMatches => 'No matching questions';
+
+  @override
+  String get admissionFaqResetSearch => 'Reset search';
+
+  @override
+  String get admissionFaqMoreQuestions => 'Still have questions?';
+
+  @override
+  String get admissionFaqContact => 'Contact admissions';
+
+  @override
+  String get admissionFaqDisclaimer =>
+      'Answers are for reference. Confirm current requirements with admissions.';
+
+  @override
+  String get admissionDocumentRequirementsEmpty =>
+      'Requirements have not been published yet';
+
+  @override
+  String get admissionDocumentOptional => 'Optional';
+
+  @override
+  String get admissionDocumentQuantity => 'Quantity';
+
+  @override
+  String get admissionDocumentOriginal => 'Original';
+
+  @override
+  String get admissionDocumentCopy => 'Copy';
+
+  @override
+  String get admissionDocumentPreview => 'Preview document';
+
+  @override
+  String get admissionDocumentRequirements => 'Document requirements';
+
+  @override
+  String get admissionDocumentShareError => 'Could not open sharing';
+
+  @override
+  String get commonSearch => 'Search';
+
+  @override
+  String get commonShare => 'Share';
+
+  @override
+  String get admissionDocumentSearch => 'Find in document';
+
+  @override
+  String get admissionDocumentNextMatch => 'Next match';
+
+  @override
+  String get admissionDocumentDisplayError =>
+      'Could not display the document. Retry or export the file.';
+
+  @override
+  String get admissionDocumentPreviousPage => 'Previous page';
+
+  @override
+  String get admissionDocumentNextPage => 'Next page';
+
+  @override
+  String get admissionDocumentZoomOut => 'Zoom out';
+
+  @override
+  String get admissionDocumentFitWidth => 'Fit width';
+
+  @override
+  String get admissionDocumentZoomIn => 'Zoom in';
+
+  @override
+  String get admissionCalendarDefaultYear => 'Selected by administration';
+
+  @override
+  String get admissionContractSample => 'Sample · No. 000';
+
+  @override
+  String get admissionContractDescription =>
+      'The university provides educational services. The final agreement will specify the study period and payment terms.';
+
+  @override
+  String get admissionContractReviewed => 'I have read the agreement';
+
+  @override
+  String get admissionActivationHasCode => 'I have an activation code';
+
+  @override
+  String get admissionActivationTitle => 'Activate your account';
+
+  @override
+  String get admissionActivationInvalid => 'Check the password and details.';
+
+  @override
+  String get admissionActivationUnavailable =>
+      'Activation unavailable. Contact admissions.';
+
+  @override
+  String get admissionActivationSetPassword =>
+      'Set a password to sign in to UTS Mobile.';
+
+  @override
+  String get admissionActivationApplicationNumber => 'Application number';
+
+  @override
+  String get admissionActivationCode => 'Activation code';
+
+  @override
+  String get admissionActivationPasswordRules =>
+      '6–128 characters; not default or whitespace.';
+
+  @override
+  String get admissionActivationConfirmPassword => 'Confirm password';
+
+  @override
+  String get admissionActivationUncertain =>
+      'Activation outcome unknown. Do not reset the password again. Contact admissions if your login is unknown.';
+
+  @override
+  String get admissionActivationSubmit => 'Activate';
+
+  @override
+  String get admissionActivationSuccess => 'Account successfully activated!';
+
+  @override
+  String get admissionActivationLoginInstructions =>
+      'Use this login and the password you set to sign in to UTS Mobile and uts.kuam.kz.';
+
+  @override
+  String admissionSectionComingSoon(String section) {
+    return '$section: Coming soon';
+  }
+
+  @override
+  String get applicantSignupCredentials => 'Sign-in details';
+
+  @override
+  String get applicantSignupIntro =>
+      'You need an email address, a phone number and your full name to create an account. You can complete the rest of the form now or later.';
+
+  @override
+  String get applicantSignupOptional => 'Optional';
+
+  @override
+  String get applicantSignupPhoneInvalid =>
+      'Enter a phone number with at least 10 digits';
+
+  @override
+  String get applicantSignupEmailInvalid => 'Enter an email address';
+
+  @override
+  String get applicantSignupPasswordHelp =>
+      'Use at least six characters. You will sign in with your phone number and this password.';
+
+  @override
+  String get applicantSignupAccountCreated => 'Account created';
+
+  @override
+  String applicantSignupNextStep(String phone) {
+    return 'You can now sign in with $phone. Complete the rest of the form now or come back to it later.';
+  }
+
+  @override
+  String get applicantSignupFillNow => 'Complete the form';
+
+  @override
+  String get commonLater => 'Later';
+
+  @override
+  String get applicationPreviewResetZoom => 'Reset zoom';
+
+  @override
+  String get applicationPreviewZoomDescription =>
+      'Zoom relative to screen width';
+
+  @override
+  String get admissionEnrolled => 'Enrolled';
+
+  @override
+  String get admissionChecklistApplication => 'Application to the rector';
+
+  @override
+  String get admissionChecklistPhotos => 'Six 3×4 photographs';
+
+  @override
+  String get admissionChecklistMedical =>
+      'Medical certificate No. 075-U, including fluorography';
+
+  @override
+  String get admissionChecklistBachelorEducation =>
+      'School certificate or diploma with supplement';
+
+  @override
+  String get admissionChecklistBachelorIdentity => 'Copy of identity document';
+
+  @override
+  String get admissionChecklistEnt => 'UNT certificate';
+
+  @override
+  String get admissionChecklistDiploma => 'Diploma with supplements';
+
+  @override
+  String get admissionChecklistEmployment => 'Employment record';
+
+  @override
+  String get admissionChecklistIdentityCopies => 'Two identity document copies';
+
+  @override
+  String get admissionChecklistPublications => 'List of academic works';
+
+  @override
+  String get admissionChecklistComprehensiveTest =>
+      'Comprehensive testing certificate';
+
+  @override
+  String get admissionChecklistResearch =>
+      'Publications for 3 years, research plan and essay';
+
+  @override
+  String get admissionChecklistKaztest => 'KAZTEST certificate';
+
+  @override
+  String get admissionChecklistRequirementDescription =>
+      'Requirement from the original published list.';
+
+  @override
+  String applicationPreviewRecipient(String university) {
+    return 'To the Rector of $university';
+  }
+
+  @override
+  String applicationPreviewApplicant(String name) {
+    return 'from $name';
+  }
+
+  @override
+  String applicationPreviewAddress(String value) {
+    return 'Address: $value';
+  }
+
+  @override
+  String applicationPreviewPhone(String value) {
+    return 'Phone: $value';
+  }
+
+  @override
+  String applicationPreviewEmail(String value) {
+    return 'Email: $value';
+  }
+
+  @override
+  String applicationPreviewBody(String university) {
+    return 'Please review my documents as part of the preliminary admission process at $university.';
+  }
+
+  @override
+  String applicationPreviewEducationLine(String value) {
+    return 'Level of education: $value.';
+  }
+
+  @override
+  String applicationPreviewProgramLine(String code, String name) {
+    return 'Degree program: $code — $name.';
+  }
+
+  @override
+  String applicationPreviewStudyModeLine(String value) {
+    return 'Mode of study: $value.';
+  }
+
+  @override
+  String applicationPreviewFundingLine(String value) {
+    return 'Funding type: $value.';
+  }
+
+  @override
+  String applicationPreviewDateLine(String value) {
+    return 'Date: $value';
+  }
+
+  @override
+  String get applicationPreviewSignature => 'Signature: __________________';
+
+  @override
+  String get applicationPreviewDocumentTitle => 'APPLICATION';
+
+  @override
+  String get applicationPreviewRecipientShort => 'To the University Rector';
+
+  @override
+  String get applicationPreviewRecipientReference =>
+      'See page 2 for official details';
+
+  @override
+  String get applicationPreviewApplicantShort => 'from the applicant';
+
+  @override
+  String get applicationPreviewApplicantReference =>
+      'See page 2 for full details';
+
+  @override
+  String get applicationPreviewDetailsReference =>
+      'The level, degree program, mode of study and funding type are listed on page 2.';
+
+  @override
+  String get applicationPreviewUniversity => 'University';
+
+  @override
+  String get applicationPreviewRector => 'Rector';
+
+  @override
+  String get applicationPreviewName => 'Applicant’s full name';
+
+  @override
+  String get applicationPreviewProgramCode => 'Program code';
+
+  @override
+  String get applicationPreviewContinuation => 'APPLICATION CONTINUED';
+
+  @override
+  String get applicationPreviewContinuationHelp =>
+      'All data is shown in full. Scroll within the page to read longer entries.';
+
+  @override
+  String get applicationDemoProgramCode => 'Program code pending (demo)';
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/l10n/localization_extensions.dart';
 import 'package:flutter_application_1/shared/widgets/universal_app_bar.dart';
-import 'package:flutter_application_1/app/app_navigator_observer.dart';
+import 'package:flutter_application_1/app/app_route_names.dart';
 
 import 'package:flutter_application_1/core/constants/app_colors.dart';
 import 'package:flutter_application_1/features/admissions/account/domain/applicant_account.dart';
@@ -32,22 +33,21 @@ class ApplicantNextStepScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: const UniversalAppBar(title: Text('Абитуриент')),
+      appBar: UniversalAppBar(title: Text(l10n.applicant)),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
           children: [
             Text(
-              'Учётная запись создана',
+              l10n.applicantSignupAccountCreated,
               style: Theme.of(context).textTheme.headlineSmall
                   ?.copyWith(fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 8),
-            Text(
-              'Дальше можно входить по номеру ${account.phone}. Остальные данные анкеты можно заполнить сейчас или вернуться к ним позже.',
-            ),
+            Text(l10n.applicantSignupNextStep(account.phone)),
             const SizedBox(height: 20),
             StudentGlassCard(
               child: ListTile(
@@ -65,13 +65,13 @@ class ApplicantNextStepScreen extends StatelessWidget {
             FilledButton(
               key: const Key('applicant-fill-now'),
               onPressed: () => _continue(context, fillNow: true),
-              child: const Text('Заполнить анкету'),
+              child: Text(l10n.applicantSignupFillNow),
             ),
             const SizedBox(height: 8),
             TextButton(
               key: const Key('applicant-fill-later'),
               onPressed: () => _continue(context, fillNow: false),
-              child: const Text('Позже'),
+              child: Text(l10n.commonLater),
             ),
           ],
         ),

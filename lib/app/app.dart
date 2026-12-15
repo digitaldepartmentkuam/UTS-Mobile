@@ -13,7 +13,6 @@ import 'package:flutter_application_1/core/providers/locale_provider.dart';
 import 'package:flutter_application_1/features/auth/presentation/login_screen.dart';
 import 'package:flutter_application_1/l10n/app_localizations.dart';
 
-import 'app_navigator_observer.dart';
 import 'app_theme.dart';
 import '../core/config/app_config.dart';
 import '../core/network/session_coordinator.dart';
@@ -50,7 +49,6 @@ class UtsApp extends ConsumerStatefulWidget {
 }
 
 class _UtsAppState extends ConsumerState<UtsApp> with WidgetsBindingObserver {
-  late final AppNavigatorObserver _navigatorObserver;
   late final SessionCoordinator _sessions;
   late final StreamSubscription<int> _sessionChanges;
   late final MaintenanceController _maintenance;
@@ -70,7 +68,6 @@ class _UtsAppState extends ConsumerState<UtsApp> with WidgetsBindingObserver {
   @override
   void initState() {
     super.initState();
-    _navigatorObserver = AppNavigatorObserver();
     WidgetsBinding.instance.addObserver(this);
     _maintenance = ref.read(maintenanceProvider.notifier);
     ref.listenManual(maintenanceProvider.select((state) => state.isActive), (
@@ -214,7 +211,6 @@ class _UtsAppState extends ConsumerState<UtsApp> with WidgetsBindingObserver {
     unawaited(_linkSubscription?.cancel());
     unawaited(_sessionChanges.cancel());
     _clearAttendance();
-    _navigatorObserver.dispose();
     super.dispose();
   }
 
@@ -499,7 +495,6 @@ class _UtsAppState extends ConsumerState<UtsApp> with WidgetsBindingObserver {
       theme: buildAppTheme(),
 
       navigatorKey: appNavigatorKey,
-      navigatorObservers: [_navigatorObserver],
 
       home: authenticated
           ? const StudentHomeScreen()

@@ -169,12 +169,7 @@ class _StudentShellState extends ConsumerState<StudentShell> {
     }
   }
 
-  String _moreLabel(BuildContext context) =>
-      switch (Localizations.localeOf(context).languageCode) {
-        'kk' => 'Оқу',
-        'en' => 'Studies',
-        _ => 'Учёба',
-      };
+  String _moreLabel(BuildContext context) => context.l10n.studentUiStudies;
 
   Widget _moreModules(BuildContext context) {
     final l = context.l10n;

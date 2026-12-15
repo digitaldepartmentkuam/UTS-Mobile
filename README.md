@@ -1,150 +1,75 @@
 # UTS Mobile
 
-Кроссплатформенное Flutter-приложение университета для абитуриентов и студентов. часть функций поступления пока работает с локальными или Mock-данными.
+Мобильное Flutter-приложение университета для студентов и абитуриентов. Гостевой режим открывает материалы приёмной комиссии и сценарий подачи заявки. Для личного кабинета используются мобильная авторизация и подтверждённая сервером роль.
 
-## Технологии
+## Технологии и окружение
 
-- Flutter, Dart, Material 3.
-- `flutter_riverpod` — состояние и зависимости.
-- `dio`, `dio_cookie_manager`, `cookie_jar` — HTTP и серверная cookie-сессия.
-- `flutter_secure_storage` — защищённое хранение cookie между запусками.
-- `shared_preferences` — локальные настройки и чек-листы.
-- `mobile_scanner` — QR-сканер.
-- `intl`, Flutter gen-l10n — даты и переводы RU/KK/EN.
-- `url_launcher` — внешние ссылки.
+- Flutter, Dart и Material 3. Версию Dart определяет ограничение `sdk` в [pubspec.yaml](pubspec.yaml) (от 3.13.7 до 4.0.0). Установите совместимый Flutter SDK и проверьте окружение командой `flutter doctor -v`.
+- `flutter_riverpod` для состояния и внедрения зависимостей, `dio` для запросов к gateway, `flutter_secure_storage` для токенов и защищённых локальных данных, `shared_preferences` для настроек устройства.
+- `firebase_core` и `firebase_messaging` для Push. `local_auth` для биометрии. `mobile_scanner`, `app_links` и `geolocator` для QR, входящих ссылок и геолокации при отметке.
+- Для Android нужны Android SDK и JDK 17. Проект берёт версии Android SDK и NDK из Flutter. Для сборки iOS нужны macOS и Xcode. Deployment target проекта — iOS 15.0. Версии зависимостей зафиксированы в [pubspec.lock](pubspec.lock).
 
-Актуальные версии см. в `pubspec.yaml` и `pubspec.lock`.
+Структура `lib/app`, `lib/core`, `lib/features`, `lib/shared` и `lib/l10n` описана в [архитектуре](docs/architecture.md).
 
-## Структура проекта
+## Роли и модули
 
-```text
-lib/
-├── app/                         # MaterialApp, общая конфигурация
-├── core/
-│   ├── config/                  # API_BASE_URL и конфигурация
-│   ├── constants/               # AppColors, AppAssets, AppStorageKeys
-│   ├── navigation/
-│   ├── network/                 # единый Dio, cookie, secure storage
-│   └── providers/
-├── features/
-│   ├── welcome/
-│   ├── auth/                    # серверный вход и выход
-│   ├── admissions/              # поступление
-│   │   ├── application/         # заявления и A4-предпросмотр
-│   │   ├── programs/
-│   │   ├── documents/
-│   │   ├── calendar/
-│   │   ├── tuition/
-│   │   ├── faq/
-│   │   ├── contacts/
-│   │   └── presentation/
-│   └── student/
-│       ├── shell/               # нижняя навигация
-│       ├── home/                # Dashboard
-│       ├── schedule/            # расписание, справочники, QR/PIN
-│       └── profile/
-├── l10n/                        # app_ru.arb, app_kk.arb, app_en.arb
-└── shared/widgets/
-```
-
-Подмодули при необходимости разделяются на `domain` (модели и контракты), `data` (API/Mock-репозитории), `application` (Riverpod) и `presentation` (UI). Небольшие модули могут использовать упрощённую структуру.
-
-## Реализованные функции
-
-### Абитуриент (Admissions)
-
-| Функция | Источник / статус |
+| Роль | Что доступно |
 | --- | --- |
-| Выбор роли, навигация | Реализовано |
-| Образовательные программы и тарифы | Admin API через общий gateway |
-| Стоимость обучения, календарь, FAQ | Mock |
-| Документы и чек-лист | Локальные данные, SharedPreferences |
-| Предварительное заявление | In-memory Mock |
-| Предпросмотр заявления | Лист A4, масштабирование; без PDF/DOCX |
-| Контакты | GET `/api/admissions/public/contacts` через gateway |
+| **Student** | Главная, расписание, посещаемость и сводка, отметка через QR или код, силлабус, учебный план, академический календарь, дистанционные курсы и задания, оценивание преподавателей, профиль и управление сеансами. |
+| **Applicant** | Личный кабинет с серверными заявками абитуриента, статусами, профилем, уведомлениями и поддержкой. Активация доступа доступна для соответствующих заявок. |
+| **Guest** | Каталог программ и доступные тарифы, календарь и документы приёмной кампании, FAQ и контакты. Можно подготовить черновик, отправить его через доступный серверный сценарий и просматривать статус по сохранённым данным заявки. |
 
-Mock-разделы не являются официальными сведениями приёмной комиссии.
-
-### Студент
-
-`StudentShell` содержит три вкладки Material 3: **Главная**, **Расписание**, **Профиль**. `IndexedStack` сохраняет выбранный день, неделю и состояние вкладок при переключении.
-
-- **Главная:** сведения авторизованного студента, группа, до трёх ближайших занятий из существующего `scheduleProvider`, переход к расписанию.
-- **Расписание:** семестры, учебные недели и серверные даты, занятия группы и подгрупп, объединённые занятия, отмены и переносы, карточки и подробности.
-- **Справочники:** названия дисциплин, преподавателей, аудиторий и групп по зашифрованным ID; независимая загрузка, кеширование на время кабинета, повторная попытка при ошибке.
-- **Посещаемость:** собственный статус, QR-сканирование и ввод четырёхзначного кода преподавателя. Результат проверяется сервером; после отметки статус перечитывается.
-- **Профиль:** подтверждённые данные, группа, переключение RU/KK/EN, сведения о приложении и выход с подтверждением.
-
-Список ФИО участников занятия, финансы, оценки, задания и биометрическая разблокировка **пока не реализованы**.
+Защищённые кабинеты используют Inbox, настройки уведомлений и чат поддержки при доступности сервиса. Самостоятельная регистрация аккаунта абитуриента приостановлена. Общежитие открывает информационное сообщение. Отдельные тестируемые формы предпросмотра не заменяют серверную отправку заявки.
 
 ## Конфигурация и запуск
 
 ```bash
 flutter pub get
 flutter gen-l10n
-flutter run
+flutter run --dart-define=API_BASE_URL=https://staging-mobile.uts.kuam.kz
 ```
 
-Для публичного API:
+| Среда | `API_BASE_URL` |
+| --- | --- |
+| Staging Mobile | `https://staging-mobile.uts.kuam.kz` |
+| Production, значение по умолчанию | `https://uts.kuam.kz` |
+| Локальный gateway из Android Emulator | `http://10.0.2.2:5000` |
+
+Публичные разделы и кабинеты обращаются к одному gateway. `QR_ORIGIN` по умолчанию совпадает с `API_BASE_URL` и задаёт доверенный origin для встроенного сканера. Изменение `dart-define` требует полного перезапуска. Локальный HTTP используется в Android debug. Для USB-устройства настройте `adb reverse tcp:5000 tcp:5000` и укажите `http://127.0.0.1:5000` как API origin.
+
+`MOBILE_REFRESH_REPEAT_WINDOW_SECONDS` по умолчанию равен `0`. Значение для staging и production меняют отдельно после подтверждения конфигурации развёрнутого сервера.
+
+### Android и iOS
 
 ```bash
-flutter run --dart-define=API_BASE_URL=https://uts.kuam.kz
+flutter build apk --debug --dart-define=API_BASE_URL=https://staging-mobile.uts.kuam.kz
+flutter build appbundle --release --dart-define=API_BASE_URL=https://uts.kuam.kz
+flutter build ipa --release --dart-define=API_BASE_URL=https://uts.kuam.kz
 ```
 
-Каталог и контакты всегда используют общий gateway, отдельный admissions-api не нужен. Production: `https://uts.kuam.kz` (мобильное руководство UTS-MS). Android Emulator: `flutter run --dart-define=API_BASE_URL=http://10.0.2.2:5000`; на хосте gateway доступен как `http://localhost:5000`. Для USB-устройства используйте `adb reverse` ниже.
+Сборка IPA выполняется на macOS. Android release в текущем Gradle-файле использует debug-подпись. Для публикации нужны утверждённая подпись Android и профиль подписи iOS. Идентификатор Android и iOS — `kz.kuam.uts.mobile`.
 
-Каталог: `GET /api/admissions/public/catalog?pageNumber=1&pageSize=20&academicYearIdEnc=...`. Без года сервер выбирает настроенный год приёма либо текущий учебный год. `ProgramsScreen(academicYearId: encryptedYear)` позволяет передать выбранный год без подстановки числового ID. Пагинация считает группы, UI показывает их языковые варианты. Поиск и фильтры UI применяются к текущей странице. Детали: `GET /api/admissions/public/catalog/get?courseIdEnc=...&academicYearIdEnc=...`; передаются ID курса и год из каталога, а не ID admission_program. Отсутствующие тарифы не превращаются в нулевую стоимость.
+### Push, защита и ссылки
 
-Публичные запросы приложения не требуют Authorization. При явном мобильном токене доступ определяет таблица `mobile_api_path`; 403 `not_for_app` не означает истечение сессии и не вызывает refresh/logout. 400/404/429/503 сохраняют `details.code`; ошибки каталога показываются с возможностью ручного повтора. В существующей локальной БД перед мобильной проверкой нужен добавочный `UTS-MS/docs/db/admin-admissions/04-mobile-api-paths.sql` после схемы mobile-access. Не переимпортировать БД и не удалять volumes.
-
-Опциональная проверка живого локального gateway: `flutter test --no-pub test/admissions/gateway_contract_test.dart --dart-define=LIVE_ADMISSIONS=true --dart-define=LIVE_USERNAME=<test-user> --dart-define=LIVE_PASSWORD=<test-password>`. Нужна тестовая учётка, которой разрешён мобильный вход и не требуется смена пароля; тест завершает только созданную им сессию. Без флага live-тест пропускается.
-
-Для Android устройства с USB-отладкой:
-
-```powershell
-& "C:\Android\platform-tools\adb.exe" reverse tcp:5000 tcp:5000
-& "C:\Android\platform-tools\adb.exe" reverse --list
-```
-
-Пример запуска при QR преподавателя с `http://localhost:5173/checkin`:
-
-```powershell
-flutter run --debug `
-  --dart-define=API_BASE_URL=http://127.0.0.1:5000 `
-  --dart-define=QR_ORIGIN=http://localhost:5173
-```
-
-`API_BASE_URL` — куда Dio отправляет запросы; `QR_ORIGIN` — откуда разрешено принимать QR-ссылки. При изменении `dart-define` нужен полный перезапуск приложения. Локальный HTTP — только для изолированной debug-среды с соответствующей Android-конфигурацией; для production используйте HTTPS и проверку TLS.
-
-### Окно повтора мобильного refresh
-
-`MOBILE_REFRESH_REPEAT_WINDOW_SECONDS` задаётся при сборке приложения и по умолчанию равно `0`. Указывайте только значение, подтверждённое для развёрнутого Backend конкретного окружения. Значение в репозитории Backend само по себе не подтверждает конфигурацию развёртывания.
-
-Запуск staging-mobile в PowerShell. Сохраните `0`, пока окно staging не подтверждено.
-
-```powershell
-$stagingRefreshRepeatSeconds = 0
-flutter run --dart-define=API_BASE_URL=https://staging-mobile.uts.kuam.kz --dart-define=MOBILE_REFRESH_REPEAT_WINDOW_SECONDS=$stagingRefreshRepeatSeconds
-```
-
-Для production используйте `https://uts.kuam.kz` и отдельно подтверждённое production-значение. Клиент допускает один безопасный повтор внутри окна с запасом в две секунды. За пределами окна для неопределённой ротации требуется новый вход.
+- **Firebase Cloud Messaging.** Конфигурация Firebase подключается при наличии локального файла `android/app/google-services.json` или `ios/Runner/GoogleService-Info.plist`. Файлы исключены из Git. Без конфигурации приложение запускается, а Push недоступен. Разрешение ОС действует на установку приложения. Регистрация токена для аккаунта защищена поколением сессии. Для гостевой заявки предусмотрена отдельная регистрация.
+- **PIN и биометрия.** App Lock закрывает доступ к защищённому интерфейсу и поддерживает биометрию при наличии PIN и поддержки устройства. Серверный вход по-прежнему обязателен для кабинета.
+- **App Links и Universal Links.** Входящие ссылки посещаемости используют HTTPS-путь `/checkin`. Клиент принимает внешнюю ссылку для выбранного окружения, когда `API_BASE_URL` и `QR_ORIGIN` согласованы. [Проверка ассоциаций доменов](docs/attendance-app-links.md).
+- **Maintenance Mode.** Состояние из gateway блокирует обычные сценарии на время обслуживания. Корневой экран показывает статус и запускает восстановление сессии после выхода из обслуживания.
 
 ## Дизайн и локализация
 
-- Material 3, фирменный цвет `#2456B8`.
-- Цветовые токены централизованы в `lib/core/constants/app_colors.dart` (`AppColors`); поверхности, границы и текст берутся преимущественно из `ThemeData` / `ColorScheme`.
-- Не дублируйте HEX-цвета в виджетах.
-- Переводы: `lib/l10n/app_ru.arb`, `app_kk.arb`, `app_en.arb`.
-- Генерация: `flutter gen-l10n`.
-- На WelcomeScreen глобальная смена языка доступна отдельно; внутри `StudentShell` настройки находятся в профиле.
+Студенческие поверхности используют `AppColors`, `StudentGlassCard`, `UniversalAppBar` и `FloatingGlassDock`. Общий выбор RU/KK/EN доступен через кнопку языка и быстрые настройки профиля. Строки находятся в ARB в `lib/l10n/`. После правки запустите `flutter gen-l10n`. Сгенерированные Dart-файлы не редактируют вручную.
 
-## Проверки
+## Проверки и ограничения
 
 ```bash
-dart format lib test
-flutter gen-l10n
 flutter analyze
-flutter test
-flutter build apk --debug
+flutter test --reporter expanded
 git diff --check
 ```
+
+Обычный прогон использует тестовые адаптеры и fake-репозитории. Четыре live-проверки Admissions Gateway, FAQ, календаря и документов включаются отдельно флагами `LIVE_ADMISSIONS`, `LIVE_FAQ`, `LIVE_CALENDAR` и `LIVE_DOCUMENTS`. Проверку gateway запускайте только с тестовой учётной записью в предназначенной для этого среде.
+
+На staging для дистанционных курсов наблюдался HTTP 404. Клиент сохраняет его как ошибку. Развёрнутый маршрут и allowlist gateway требуют отдельной проверки. [Контракт дистанционных курсов](docs/api/REMOTE_COURSES_API_CONTRACT.md).
+
+Перед публикацией требуется ручная проверка Android и iOS, включая подпись, FCM, ассоциации ссылок, биометрию, камеру и разрешения геолокации. Автоматизированные проверки не подтверждают доступность развёрнутых сервисов.

@@ -108,6 +108,24 @@ void main() {
     },
   );
 
+  test(
+    'remote courses collection keeps HTTP 404 distinct from an empty list',
+    () async {
+      adapter.replies.add(() => ResponseBody.fromString('Not Found', 404));
+      await expectLater(
+        repository.courses(RemoteCancellation()),
+        throwsA(
+          isA<RemoteFailure>().having(
+            (failure) => failure.kind,
+            'kind',
+            RemoteFailureKind.notFound,
+          ),
+        ),
+      );
+      expect(adapter.requests.single.path, '/api/tasks/remote/my');
+    },
+  );
+
   test('HTTP 401 refreshes the token without replaying the mutation', () async {
     await api.acceptTokens(
       accessToken: 'before',

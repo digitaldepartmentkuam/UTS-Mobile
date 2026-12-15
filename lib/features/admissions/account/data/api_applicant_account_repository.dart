@@ -56,9 +56,9 @@ class ApiApplicantAccountRepository implements ApplicantAccountRepository {
       );
       return _account(registration, envelope.data);
     } on ApiEnvelopeException catch (error) {
-      throw ApplicantRegisterException(applicantRegisterMessage(error.message));
+      throw ApplicantRegisterException(_registrationFailure(error.message));
     } on ApiTransportException catch (error) {
-      throw ApplicantRegisterException(_transportMessage(error));
+      throw ApplicantRegisterException(_transportFailure(error));
     }
   }
 
@@ -80,18 +80,16 @@ class ApiApplicantAccountRepository implements ApplicantAccountRepository {
     );
   }
 
-  String _transportMessage(ApiTransportException error) {
-    final server = applicantRegisterMessage(error.message);
-    if (error.message != null && error.message!.trim().isNotEmpty) {
-      return server;
+  ApplicantRegistrationFailure _transportFailure(ApiTransportException error) {
+    if (error.message?.trim().isNotEmpty ?? false) {
+      return _registrationFailure(error.message);
     }
     return switch (error.kind) {
-      ApiTransportFailureKind.connection => 'Нет подключения к серверу UTS.',
-      ApiTransportFailureKind.timeout =>
-        'Сервер не ответил вовремя. Проверьте сеть.',
-      ApiTransportFailureKind.tls =>
-        'Не удалось установить защищённое соединение.',
-      _ => server,
+      ApiTransportFailureKind.connection =>
+        ApplicantRegistrationFailure.connection,
+      ApiTransportFailureKind.timeout => ApplicantRegistrationFailure.timeout,
+      ApiTransportFailureKind.tls => ApplicantRegistrationFailure.tls,
+      _ => ApplicantRegistrationFailure.rejected,
     };
   }
 }
@@ -100,4 +98,22 @@ String? _text(Object? value) {
   if (value is! String) return null;
   final trimmed = value.trim();
   return trimmed.isEmpty ? null : trimmed;
+}
+
+ApplicantRegistrationFailure _registrationFailure(String? message) {
+  final text = message?.trim().toLowerCase() ?? '';
+  if (text.contains('already exists')) {
+    return ApplicantRegistrationFailure.duplicatePhone;
+  }
+  if (text.contains('password')) {
+    return ApplicantRegistrationFailure.invalidPassword;
+  }
+  if (text.contains('phone')) return ApplicantRegistrationFailure.invalidPhone;
+  if (text.contains('first') && text.contains('last')) {
+    return ApplicantRegistrationFailure.invalidName;
+  }
+  if (text.contains('could not create')) {
+    return ApplicantRegistrationFailure.server;
+  }
+  return ApplicantRegistrationFailure.rejected;
 }

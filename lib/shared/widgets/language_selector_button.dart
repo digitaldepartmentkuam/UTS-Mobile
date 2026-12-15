@@ -11,7 +11,8 @@ class LanguageSelectorButton extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final code = ref.watch(localeProvider)?.languageCode ??
+    final code =
+        ref.watch(localeProvider)?.languageCode ??
         Localizations.localeOf(context).languageCode;
     final colors = Theme.of(context).colorScheme;
     final dark = Theme.of(context).brightness == Brightness.dark;
@@ -41,9 +42,19 @@ class LanguageSelectorButton extends ConsumerWidget {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(Icons.language_rounded, size: 20, color: colors.primary),
+                      Icon(
+                        Icons.language_rounded,
+                        size: 20,
+                        color: colors.primary,
+                      ),
                       const SizedBox(width: 4),
-                      Text(code.toUpperCase(), style: TextStyle(color: colors.primary, fontWeight: FontWeight.w700)),
+                      Text(
+                        code.toUpperCase(),
+                        style: TextStyle(
+                          color: colors.primary,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
                     ],
                   ),
                 ),

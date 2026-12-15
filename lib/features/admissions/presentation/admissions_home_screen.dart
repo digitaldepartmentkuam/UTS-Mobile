@@ -1,3 +1,4 @@
+import 'package:flutter_application_1/l10n/localization_extensions.dart';
 import 'package:flutter/material.dart';
 
 import '../../../shared/widgets/language_selector_button.dart';
@@ -260,16 +261,8 @@ class _AdmissionsHomeScreenState extends State<AdmissionsHomeScreen> {
       ),
       _Section(
         section: AdmissionsSection.faq,
-        title: switch (Localizations.localeOf(context).languageCode) {
-          'kk' => 'Жиі қойылатын сұрақтар',
-          'en' => 'Frequently asked questions',
-          _ => 'Частые вопросы',
-        },
-        subtitle: switch (Localizations.localeOf(context).languageCode) {
-          'kk' => 'Оқуға түсу туралы жауаптар',
-          'en' => 'Answers about admission',
-          _ => 'Ответы о поступлении',
-        },
+        title: context.l10n.supportHubFaqTitle,
+        subtitle: context.l10n.admissionFaqSubtitle,
         icon: Icons.help_outline_rounded,
       ),
     ];
@@ -295,14 +288,11 @@ class _AdmissionsHomeScreenState extends State<AdmissionsHomeScreen> {
       }
       return;
     }
-    final language = Localizations.localeOf(context).languageCode;
-    final message = switch (language) {
-      'kk' => 'Бөлім әзірленуде',
-      'en' => 'Coming soon',
-      _ => 'Раздел пока в разработке',
-    };
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text('${section.title}: $message')));
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(context.l10n.admissionSectionComingSoon(section.title)),
+      ),
+    );
   }
 }
 

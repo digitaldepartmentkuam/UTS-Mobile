@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_application_1/shared/widgets/account_profile.dart';
+import 'package:flutter_application_1/shared/widgets/quick_settings_sheet.dart';
 import 'package:flutter_application_1/core/constants/app_colors.dart';
 import 'package:flutter_application_1/features/student/profile/presentation/profile_detail_screens.dart'
     show ProfileContactsScreen;
@@ -204,7 +205,7 @@ void main() {
         );
         expect(find.byType(SwitchListTile), findsNothing);
         expect(
-          find.byKey(const Key('applicant-profile-language')).hitTestable(),
+          find.byKey(const Key('profile-language')).hitTestable(),
           findsNothing,
         );
         expect(
@@ -212,10 +213,7 @@ void main() {
           findsNothing,
         );
         await expand(tester, 'applicant-profile-settings');
-        expect(
-          find.byKey(const Key('applicant-profile-language')),
-          findsOneWidget,
-        );
+        expect(find.byKey(const Key('profile-language')), findsOneWidget);
         await expand(tester, 'applicant-profile-security');
         expect(
           find.byKey(const Key('applicant-profile-password')),
@@ -257,11 +255,18 @@ void main() {
   ) async {
     final session = await mount(tester);
     await expand(tester, 'applicant-profile-settings');
-    await tester.ensureVisible(find.text('EN'));
+    final language = find.byKey(const Key('profile-language'));
+    await tester.ensureVisible(language);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('EN'));
+    await tester.tap(language.hitTestable());
     await tester.pumpAndSettle();
+    expect(find.byType(QuickSettingsSheet), findsOneWidget);
+    expect(find.byType(BottomSheet), findsOneWidget);
+    await tester.tap(find.byKey(const Key('language-en')).hitTestable());
+    await tester.pumpAndSettle();
+    expect(find.byType(QuickSettingsSheet), findsNothing);
     expect(session.container.read(localeProvider)?.languageCode, 'en');
+    expect(find.text('App language'), findsOneWidget);
     await expand(tester, 'applicant-profile-security');
     await tester.ensureVisible(
       find.byKey(const Key('applicant-profile-password')),

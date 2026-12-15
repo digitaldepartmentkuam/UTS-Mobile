@@ -21,17 +21,27 @@ class _StudentAuth extends AuthController {
       const AuthState.authenticated(AuthUser(userType: 'STUDENT'));
 }
 
-Widget _app(AuthController Function() auth) => ProviderScope(
+Widget _app(
+  AuthController Function() auth, {
+  bool showNotifications = true,
+  bool showSupport = true,
+}) => ProviderScope(
   overrides: [
     authStateProvider.overrideWith(auth),
     notificationsRepositoryProvider.overrideWithValue(
       FakeNotificationsRepository()..unreadOverride = 7,
     ),
   ],
-  child: const MaterialApp(
+  child: MaterialApp(
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
-    home: Scaffold(appBar: UniversalAppBar(title: Text('Page'))),
+    home: Scaffold(
+      appBar: UniversalAppBar(
+        title: const Text('Page'),
+        showNotifications: showNotifications,
+        showSupport: showSupport,
+      ),
+    ),
   ),
 );
 
@@ -40,6 +50,34 @@ void main() {
     await tester.pumpWidget(_app(_GuestAuth.new));
     expect(find.byKey(const Key('notification-bell')), findsNothing);
   });
+
+  for (final (notifications, support) in [
+    (true, false),
+    (false, true),
+    (false, false),
+  ]) {
+    testWidgets(
+      'header honors notifications=$notifications and support=$support independently',
+      (tester) async {
+        await tester.pumpWidget(
+          _app(
+            _StudentAuth.new,
+            showNotifications: notifications,
+            showSupport: support,
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(
+          find.byKey(const Key('notification-bell')).hitTestable(),
+          findsNWidgets(notifications ? 1 : 0),
+        );
+        expect(
+          find.byKey(const Key('support-entry')).hitTestable(),
+          findsNWidgets(support ? 1 : 0),
+        );
+      },
+    );
+  }
 
   testWidgets('students see the unread count and can open the inbox', (
     tester,

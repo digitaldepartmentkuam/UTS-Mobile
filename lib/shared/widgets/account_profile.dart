@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_application_1/shared/widgets/floating_glass_dock.dart';
 import 'package:flutter_application_1/shared/widgets/app_state_view.dart';
 import 'package:flutter_application_1/core/constants/app_colors.dart';
+import 'package:flutter_application_1/core/providers/app_version_provider.dart';
 import 'package:flutter_application_1/core/providers/locale_provider.dart';
 import 'package:flutter_application_1/features/auth/application/auth_controller.dart';
 import 'package:flutter_application_1/features/notifications/presentation/notification_settings_screen.dart';
@@ -308,10 +309,13 @@ class AccountProfile extends ConsumerWidget {
               ),
               onTap: () => _confirmLogout(context, ref),
             ),
-            const ListTile(
-              leading: Icon(Icons.info_outline),
-              title: Text('UTS Mobile'),
-              subtitle: Text('1.0.0'),
+            ListTile(
+              leading: const Icon(Icons.info_outline),
+              title: const Text('UTS Mobile'),
+              subtitle: switch (ref.watch(appVersionProvider).value) {
+                final version? when version.isNotEmpty => Text(version),
+                _ => null,
+              },
             ),
           ],
         ),

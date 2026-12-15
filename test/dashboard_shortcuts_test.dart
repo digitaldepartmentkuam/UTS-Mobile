@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/l10n/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_application_1/features/student/home/presentation/editable_dashboard_services.dart';
@@ -12,6 +13,8 @@ void main() {
       SharedPreferences.setMockInitialValues({storageKey: saved});
       var opened = -1;
       Widget app() => MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
           body: EditableDashboardServices(
             modules: List.generate(
@@ -62,6 +65,8 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     var opened = 0;
     Widget app() => MaterialApp(
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       home: Scaffold(
         body: EditableDashboardServices(
           modules: List.generate(

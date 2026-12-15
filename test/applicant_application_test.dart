@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_application_1/features/admissions/documents/application/document_checklist_provider.dart';
 import 'package:flutter_application_1/features/admissions/documents/presentation/documents_screen.dart';
-import 'package:flutter_application_1/features/admissions/documents/data/admission_document_catalog.dart';
+import 'package:flutter_application_1/features/admissions/documents/presentation/admission_document_catalog.dart';
 import 'package:flutter_application_1/features/admissions/documents/domain/admission_document.dart';
 import 'package:flutter_application_1/features/admissions/application/data/mock_application_repository.dart';
 import 'package:flutter_application_1/features/admissions/application/domain/applicant_application.dart';
@@ -57,11 +57,34 @@ Widget _app({
 void main() {
   test('catalog keeps distinct official lists for all levels', () {
     const catalog = AdmissionDocumentCatalog();
-    expect(catalog.documents(EducationLevel.bachelor, 'ru'), hasLength(6));
-    expect(catalog.documents(EducationLevel.master, 'ru'), hasLength(8));
-    expect(catalog.documents(EducationLevel.doctorate, 'ru'), hasLength(8));
     expect(
-      catalog.documents(EducationLevel.bachelor, 'ru').map((e) => e.id),
+      catalog.documents(
+        EducationLevel.bachelor,
+        lookupAppLocalizations(const Locale('ru')),
+      ),
+      hasLength(6),
+    );
+    expect(
+      catalog.documents(
+        EducationLevel.master,
+        lookupAppLocalizations(const Locale('ru')),
+      ),
+      hasLength(8),
+    );
+    expect(
+      catalog.documents(
+        EducationLevel.doctorate,
+        lookupAppLocalizations(const Locale('ru')),
+      ),
+      hasLength(8),
+    );
+    expect(
+      catalog
+          .documents(
+            EducationLevel.bachelor,
+            lookupAppLocalizations(const Locale('ru')),
+          )
+          .map((e) => e.id),
       isNot(contains('doctorate_kaztest')),
     );
   });

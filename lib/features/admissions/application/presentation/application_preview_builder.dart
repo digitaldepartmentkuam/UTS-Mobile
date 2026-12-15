@@ -1,6 +1,7 @@
+import 'package:flutter_application_1/l10n/app_localizations.dart';
 import 'package:flutter_application_1/features/admissions/application/domain/application_preview_data.dart';
 
-/// UI-independent representation of the Russian application document.
+/// UI-independent representation of the localized application document.
 class ApplicationPreviewDocument {
   const ApplicationPreviewDocument({
     required this.recipientLines,
@@ -28,40 +29,44 @@ class ApplicationPreviewDocument {
 class ApplicationPreviewBuilder {
   const ApplicationPreviewBuilder._();
 
-  static ApplicationPreviewDocument buildDocument(ApplicationPreviewData data) {
+  static ApplicationPreviewDocument buildDocument(
+    ApplicationPreviewData data,
+    AppLocalizations l10n,
+  ) {
     final formattedDate = formatDate(data.applicationDate);
     final recipientLines = <String>[
-      'Ректору ${data.university}',
+      l10n.applicationPreviewRecipient(data.university),
       data.rectorFullName,
     ];
     final applicantLines = <String>[
-      'от ${data.fullName}',
-      'Адрес: ${data.address}',
-      'Телефон: ${data.phone}',
-      if (data.email.trim().isNotEmpty) 'Email: ${data.email}',
+      l10n.applicationPreviewApplicant(data.fullName),
+      l10n.applicationPreviewAddress(data.address),
+      l10n.applicationPreviewPhone(data.phone),
+      if (data.email.trim().isNotEmpty)
+        l10n.applicationPreviewEmail(data.email),
     ];
     final bodyParagraphs = <String>[
-      'Прошу рассмотреть мои документы для предварительной проверки при поступлении в ${data.university}.',
+      l10n.applicationPreviewBody(data.university),
     ];
     final detailLines = <String>[
-      'Уровень образования: ${data.educationLevel}.',
-      'Образовательная программа: ${data.programCode} — ${data.programName}.',
-      'Форма обучения: ${data.studyMode}.',
-      'Основание обучения: ${data.fundingType}.',
+      l10n.applicationPreviewEducationLine(data.educationLevel),
+      l10n.applicationPreviewProgramLine(data.programCode, data.programName),
+      l10n.applicationPreviewStudyModeLine(data.studyMode),
+      l10n.applicationPreviewFundingLine(data.fundingType),
     ];
     final sections = <String>[
       ...recipientLines,
       '',
       ...applicantLines,
       '',
-      'ЗАЯВЛЕНИЕ',
+      l10n.applicationPreviewDocumentTitle,
       '',
       ...bodyParagraphs,
       '',
       ...detailLines,
       '',
-      'Дата: $formattedDate',
-      'Подпись: __________________',
+      l10n.applicationPreviewDateLine(formattedDate),
+      l10n.applicationPreviewSignature,
     ];
     final values = <String>[
       data.university,
@@ -77,11 +82,11 @@ class ApplicationPreviewBuilder {
     return ApplicationPreviewDocument(
       recipientLines: List.unmodifiable(recipientLines),
       applicantLines: List.unmodifiable(applicantLines),
-      title: 'ЗАЯВЛЕНИЕ',
+      title: l10n.applicationPreviewDocumentTitle,
       bodyParagraphs: List.unmodifiable(bodyParagraphs),
       detailLines: List.unmodifiable(detailLines),
       formattedDate: formattedDate,
-      signatureLabel: 'Подпись: __________________',
+      signatureLabel: l10n.applicationPreviewSignature,
       plainText: sections.join('\n'),
       requiresContinuation:
           values.any((value) => value.length > 90) ||
@@ -89,8 +94,8 @@ class ApplicationPreviewBuilder {
     );
   }
 
-  static String build(ApplicationPreviewData data) =>
-      buildDocument(data).plainText;
+  static String build(ApplicationPreviewData data, AppLocalizations l10n) =>
+      buildDocument(data, l10n).plainText;
 
   static String formatDate(DateTime date) =>
       '${date.day.toString().padLeft(2, '0')}.'

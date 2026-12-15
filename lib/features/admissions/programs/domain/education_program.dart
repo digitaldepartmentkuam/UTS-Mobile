@@ -91,21 +91,6 @@ class EducationProgram {
           .toList(growable: false),
     );
   }
-
-  String get educationLevelName {
-    switch (educationLevel.toLowerCase()) {
-      case 'bachelor':
-        return 'Бакалавриат';
-      case 'master':
-        return 'Магистратура';
-      case 'doctorate':
-      case 'doctoral':
-      case 'phd':
-        return 'Докторантура';
-      default:
-        return educationLevel;
-    }
-  }
 }
 
 class ProgramTuition {

@@ -19,7 +19,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:flutter_application_1/core/providers/locale_provider.dart';
 import 'package:flutter_application_1/core/platform/mobile_host_channel.dart';
-import 'package:flutter_application_1/app/app_navigator_observer.dart';
+import 'package:flutter_application_1/app/app_route_names.dart';
 import 'package:flutter_application_1/features/auth/application/auth_controller.dart';
 import 'package:flutter_application_1/features/auth/domain/auth_repository.dart';
 import 'package:flutter_application_1/features/auth/domain/auth_user.dart';

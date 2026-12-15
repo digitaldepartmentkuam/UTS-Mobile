@@ -1,3 +1,4 @@
+import 'package:flutter_application_1/l10n/localization_extensions.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_application_1/shared/widgets/floating_glass_dock.dart';
 import 'package:flutter_application_1/shared/widgets/app_state_view.dart';
@@ -186,12 +187,7 @@ class _ProgramContentState extends ConsumerState<_ProgramContent> {
                     ? null
                     : _apply,
                 icon: const Icon(Icons.description_outlined),
-                label: Text(switch (Localizations.localeOf(context)
-                    .languageCode) {
-                  'kk' => 'Өтінім беру',
-                  'en' => 'Apply',
-                  _ => 'Подать заявку',
-                }),
+                label: Text(context.l10n.admissionApply),
               ),
               const SizedBox(height: 16),
               ProgramTuitionView(program: program),

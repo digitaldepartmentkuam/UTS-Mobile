@@ -421,7 +421,6 @@ void main() {
       expect(program.code, '6B001');
       expect(program.name, 'Test program');
       expect(program.educationLevel, 'bachelor');
-      expect(program.educationLevelName, 'Бакалавриат');
       expect(program.languageTrack, 'EN');
       expect(program.academicYear, '2026-2027');
 

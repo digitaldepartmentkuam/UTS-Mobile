@@ -278,12 +278,15 @@ class _TeacherRatingScreenState extends ConsumerState<TeacherRatingScreen> {
                     ),
                   ),
                   if (pair.canRate)
-                    TextButton(
-                      onPressed: () => _openForm(round, pair),
-                      child: Text(
-                        pair.mine == null
-                            ? l10n.teacherRatingAction
-                            : l10n.teacherRatingEdit,
+                    Flexible(
+                      child: TextButton(
+                        onPressed: () => _openForm(round, pair),
+                        child: Text(
+                          pair.mine == null
+                              ? l10n.teacherRatingAction
+                              : l10n.teacherRatingEdit,
+                          textAlign: TextAlign.end,
+                        ),
                       ),
                     ),
                 ],

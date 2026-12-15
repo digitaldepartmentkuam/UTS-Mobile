@@ -119,14 +119,20 @@ void main() {
       await tapVisible(tester, 'admission-contract-card');
       expect(
         find.descendant(
-          of: find.byType(AlertDialog),
+          of: find.byType(BottomSheet),
           matching: find.textContaining('Образец · № 000'),
         ),
         findsOneWidget,
       );
       await tester.tap(find.byType(CheckboxListTile));
       await tester.pumpAndSettle();
-      await tester.tap(find.text(labels(tester).admissionDraftClose));
+      final save = find.widgetWithText(
+        FilledButton,
+        labels(tester).profileSave,
+      );
+      await tester.ensureVisible(save);
+      await tester.pumpAndSettle();
+      await tester.tap(save.hitTestable());
       await tester.pumpAndSettle();
       expect(repo.draft.contractReviewed, isTrue);
       expect(
@@ -233,7 +239,13 @@ void main() {
     await tester.tap(find.text(labels(tester).admissionDraftContinueEditing));
     await tester.pumpAndSettle();
     expect(find.text('Не сохранять'), findsOneWidget);
-    await tapVisible(tester, 'personal-card-close');
+    final back = find.byTooltip(
+      MaterialLocalizations.of(
+        tester.element(find.byType(ApplicantPersonalCardEditor)),
+      ).backButtonTooltip,
+    );
+    await tester.tap(back.hitTestable());
+    await tester.pumpAndSettle();
     await tester.tap(find.text(labels(tester).admissionDraftDiscard).last);
     await tester.pumpAndSettle();
     expect(find.byType(ApplicantPersonalCardEditor), findsNothing);

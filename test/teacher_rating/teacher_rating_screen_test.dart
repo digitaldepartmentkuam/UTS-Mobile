@@ -5,6 +5,7 @@ import 'package:flutter_application_1/features/student/teacher_rating/applicatio
 import 'package:flutter_application_1/features/student/teacher_rating/data/teacher_ratings_dto.dart';
 import 'package:flutter_application_1/features/student/teacher_rating/domain/teacher_rating_repository.dart';
 import 'package:flutter_application_1/features/student/teacher_rating/domain/teacher_ratings.dart';
+import 'package:flutter_application_1/features/student/teacher_rating/presentation/teacher_rating_form.dart';
 import 'package:flutter_application_1/features/student/teacher_rating/presentation/teacher_rating_screen.dart';
 import 'package:flutter_application_1/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -80,6 +81,13 @@ Future<void> _tap(WidgetTester tester, Finder finder) async {
 Finder _score(int value, [String criterion = 'question']) =>
     find.byKey(ValueKey((criterion, value)));
 
+bool? _scoreSelected(WidgetTester tester, Finder score) {
+  final semantics = tester.widget<Semantics>(
+    find.ancestor(of: score, matching: find.byType(Semantics)).first,
+  );
+  return semantics.properties.selected;
+}
+
 void main() {
   testWidgets('distinguishes an empty list from unavailable pairs', (
     tester,
@@ -133,7 +141,7 @@ void main() {
       final repository = _Repository()..pendingSave = pending.future;
       await _show(tester, repository);
       await _tap(tester, find.text('Rate teacher'));
-      expect(tester.widget<ChoiceChip>(_score(5)).selected, isFalse);
+      expect(_scoreSelected(tester, _score(5)), isFalse);
       await _tap(tester, find.text('Save'));
       expect(find.text('Select a score for every criterion.'), findsOneWidget);
       expect(repository.submissions, isEmpty);
@@ -176,12 +184,12 @@ void main() {
       ..saveFailure = const RatingFailure(RatingFailureKind.network);
     await _show(tester, repository);
     await _tap(tester, find.text('Edit rating'));
-    expect(tester.widget<ChoiceChip>(_score(4)).selected, isTrue);
+    expect(_scoreSelected(tester, _score(4)), isTrue);
     expect(find.text('Existing draft'), findsOneWidget);
     await _tap(tester, _score(3));
     await tester.enterText(find.byType(TextField), 'New comment');
     await _tap(tester, find.text('Save'));
-    expect(tester.widget<ChoiceChip>(_score(3)).selected, isTrue);
+    expect(_scoreSelected(tester, _score(3)), isTrue);
     expect(find.text('New comment'), findsOneWidget);
     expect(find.text('Could not connect to the UTS server'), findsOneWidget);
     expect(repository.loads, 1);
@@ -200,7 +208,7 @@ void main() {
     await _tap(tester, find.text('Rate teacher'));
     await _tap(tester, _score(3));
     await _tap(tester, find.text('Save'));
-    expect(tester.widget<ChoiceChip>(_score(3)).selected, isTrue);
+    expect(_scoreSelected(tester, _score(3)), isTrue);
     expect(
       tester.widget<TextField>(find.byType(TextField)).decoration!.errorText,
       'Add a comment for the low score.',
@@ -223,10 +231,7 @@ void main() {
     await _tap(tester, find.text('Save'));
     expect(repository.loads, 2);
     expect(_score(3), findsNothing);
-    expect(
-      tester.widget<ChoiceChip>(_score(3, 'new-question')).selected,
-      isFalse,
-    );
+    expect(_scoreSelected(tester, _score(3, 'new-question')), isFalse);
     expect(find.text('Keep this'), findsOneWidget);
     await _tap(tester, _score(4, 'new-question'));
     repository
@@ -288,9 +293,26 @@ void main() {
       expect(tester.takeException(), isNull);
       final context = tester.element(find.byType(TeacherRatingScreen));
       final l10n = AppLocalizations.of(context)!;
-      await tester.scrollUntilVisible(find.text(l10n.teacherRatingAction), 180);
-      await _tap(tester, find.text(l10n.teacherRatingAction));
-      expect(_score(1), findsOneWidget);
+      final rate = find.widgetWithText(TextButton, l10n.teacherRatingAction);
+      await tester.scrollUntilVisible(rate, 180);
+      await Scrollable.ensureVisible(tester.element(rate), alignment: .30);
+      await tester.pumpAndSettle();
+      expect(rate.hitTestable(), findsOneWidget);
+      await tester.tap(rate.hitTestable());
+      await tester.pumpAndSettle();
+      expect(find.byType(TeacherRatingForm), findsOneWidget);
+      await tester.scrollUntilVisible(
+        _score(1),
+        100,
+        scrollable: find
+            .descendant(
+              of: find.byType(TeacherRatingForm),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
+      await _tap(tester, _score(1));
+      expect(_scoreSelected(tester, _score(1)), isTrue);
       expect(tester.takeException(), isNull);
     });
   }

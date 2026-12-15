@@ -13,13 +13,6 @@ import '../../application/application/admissions_draft_providers.dart';
 import '../../application/data/mobile_admissions_repository.dart';
 import '../../contacts/presentation/contacts_screen.dart';
 
-String lifecycleText(BuildContext context, String ru, String kk, String en) =>
-    switch (Localizations.localeOf(context).languageCode) {
-      'kk' => kk,
-      'en' => en,
-      _ => ru,
-    };
-
 class ActivationScreen extends ConsumerStatefulWidget {
   const ActivationScreen({super.key, this.number, this.token});
   final String? number, token;
@@ -36,7 +29,8 @@ class _ActivationScreenState extends ConsumerState<ActivationScreen> {
   bool _obscurePassword = true;
   bool _obscureConfirmation = true;
   bool _obscureCode = true;
-  String? _login, _message;
+  String? _login;
+  bool? _invalidActivationDetails;
   String? _attemptKey;
   @override
   void initState() {
@@ -64,7 +58,7 @@ class _ActivationScreenState extends ConsumerState<ActivationScreen> {
     if (_busy || !(_form.currentState?.validate() ?? false)) return;
     setState(() {
       _busy = true;
-      _message = null;
+      _invalidActivationDetails = null;
     });
     final password = _password.text;
     final number = _number.text.trim();
@@ -117,21 +111,7 @@ class _ActivationScreenState extends ConsumerState<ActivationScreen> {
         }
       }
       if (mounted) {
-        setState(
-          () => _message = status == 400
-              ? lifecycleText(
-                  context,
-                  'Проверьте пароль и данные.',
-                  'Құпиясөз бен деректерді тексеріңіз.',
-                  'Check the password and details.',
-                )
-              : lifecycleText(
-                  context,
-                  'Активация недоступна. Обратитесь в приёмную комиссию.',
-                  'Белсендіру қолжетімсіз. Қабылдау комиссиясына хабарласыңыз.',
-                  'Activation unavailable. Contact admissions.',
-                ),
-        );
+        setState(() => _invalidActivationDetails = status == 400);
       }
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -155,12 +135,7 @@ class _ActivationScreenState extends ConsumerState<ActivationScreen> {
                     .activationAttempts
                     .contains(_attemptKey) ??
                 false));
-    final title = lifecycleText(
-      context,
-      'Активируйте аккаунт',
-      'Аккаунтты белсендіріңіз',
-      'Activate your account',
-    );
+    final title = context.l10n.admissionActivationTitle;
     return Scaffold(
       backgroundColor: Theme.of(context).brightness == Brightness.dark
           ? Theme.of(context).colorScheme.surface
@@ -193,25 +168,15 @@ class _ActivationScreenState extends ConsumerState<ActivationScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Text(
-                          lifecycleText(
-                            context,
-                            'Задайте пароль для входа в UTS Mobile.',
-                            'UTS Mobile жүйесіне кіру үшін құпиясөз орнатыңыз.',
-                            'Set a password to sign in to UTS Mobile.',
-                          ),
-                        ),
+                        Text(context.l10n.admissionActivationSetPassword),
                         const SizedBox(height: 20),
                         if (widget.token == null) ...[
                           TextFormField(
                             controller: _number,
                             decoration: InputDecoration(
-                              labelText: lifecycleText(
-                                context,
-                                'Номер заявки',
-                                'Өтінім нөмірі',
-                                'Application number',
-                              ),
+                              labelText: context
+                                  .l10n
+                                  .admissionActivationApplicationNumber,
                             ),
                             validator: (v) =>
                                 v!.trim().isEmpty ? l.admissionBadFields : null,
@@ -238,12 +203,7 @@ class _ActivationScreenState extends ConsumerState<ActivationScreen> {
                                       : Icons.visibility_off_outlined,
                                 ),
                               ),
-                              labelText: lifecycleText(
-                                context,
-                                'Код активации',
-                                'Белсендіру коды',
-                                'Activation code',
-                              ),
+                              labelText: context.l10n.admissionActivationCode,
                             ),
                             validator: (v) =>
                                 v!.trim().isEmpty ? l.admissionBadFields : null,
@@ -270,21 +230,11 @@ class _ActivationScreenState extends ConsumerState<ActivationScreen> {
                                     : Icons.visibility_off_outlined,
                               ),
                             ),
-                            labelText: lifecycleText(
-                              context,
-                              'Новый пароль',
-                              'Жаңа құпиясөз',
-                              'New password',
-                            ),
+                            labelText: context.l10n.profileNewPassword,
                           ),
                           validator: (v) => validActivationPassword(v ?? '')
                               ? null
-                              : lifecycleText(
-                                  context,
-                                  '6–128 символов; не default и не пробелы.',
-                                  '6–128 таңба; default немесе бос орын болмауы керек.',
-                                  '6–128 characters; not default or whitespace.',
-                                ),
+                              : context.l10n.admissionActivationPasswordRules,
                         ),
                         const SizedBox(height: 16),
                         TextFormField(
@@ -307,37 +257,27 @@ class _ActivationScreenState extends ConsumerState<ActivationScreen> {
                                     : Icons.visibility_off_outlined,
                               ),
                             ),
-                            labelText: lifecycleText(
-                              context,
-                              'Подтвердите пароль',
-                              'Құпиясөзді растаңыз',
-                              'Confirm password',
-                            ),
+                            labelText:
+                                context.l10n.admissionActivationConfirmPassword,
                           ),
                           validator: (v) => v == _password.text
                               ? null
-                              : lifecycleText(
-                                  context,
-                                  'Пароли не совпадают',
-                                  'Құпиясөздер сәйкес келмейді',
-                                  'Passwords do not match',
-                                ),
+                              : context.l10n.profilePasswordsDoNotMatch,
                         ),
-                        if (_message != null)
+                        if (_invalidActivationDetails != null)
                           Padding(
                             padding: const EdgeInsets.symmetric(vertical: 12),
-                            child: SelectableText(_message!),
+                            child: SelectableText(
+                              _invalidActivationDetails!
+                                  ? context.l10n.admissionActivationInvalid
+                                  : context.l10n.admissionActivationUnavailable,
+                            ),
                           ),
                         if (uncertain)
                           Padding(
                             padding: const EdgeInsets.symmetric(vertical: 12),
                             child: Text(
-                              lifecycleText(
-                                context,
-                                'Результат активации неизвестен. Не повторяйте смену пароля. Если логин неизвестен, обратитесь в комиссию за помощью.',
-                                'Белсендіру нәтижесі белгісіз. Құпиясөзді қайта өзгертпеңіз. Логин белгісіз болса, комиссияға хабарласыңыз.',
-                                'Activation outcome unknown. Do not reset the password again. Contact admissions if your login is unknown.',
-                              ),
+                              context.l10n.admissionActivationUncertain,
                             ),
                           ),
                         const SizedBox(height: 24),
@@ -349,12 +289,7 @@ class _ActivationScreenState extends ConsumerState<ActivationScreen> {
                                 ? '…'
                                 : _login != null
                                 ? l.studentUiLoginTitle
-                                : lifecycleText(
-                                    context,
-                                    'Активировать',
-                                    'Белсендіру',
-                                    'Activate',
-                                  ),
+                                : context.l10n.admissionActivationSubmit,
                           ),
                         ),
                         if (widget.token != null)
@@ -369,12 +304,7 @@ class _ActivationScreenState extends ConsumerState<ActivationScreen> {
                                     ),
                                   ),
                             child: Text(
-                              lifecycleText(
-                                context,
-                                'У меня есть код активации',
-                                'Менде белсендіру коды бар',
-                                'I have an activation code',
-                              ),
+                              context.l10n.admissionActivationHasCode,
                             ),
                           ),
                         TextButton(
@@ -406,12 +336,7 @@ class ActivationSuccessScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final title = lifecycleText(
-      context,
-      'Аккаунт успешно активирован!',
-      'Аккаунт сәтті белсендірілді!',
-      'Account successfully activated!',
-    );
+    final title = context.l10n.admissionActivationSuccess;
     return Scaffold(
       appBar: UniversalAppBar(
         title: Text(title),
@@ -465,24 +390,10 @@ class ActivationSuccessScreen extends StatelessWidget {
                           await Clipboard.setData(ClipboardData(text: login));
                         },
                         icon: const Icon(Icons.copy_outlined),
-                        label: Text(
-                          lifecycleText(
-                            context,
-                            'Копировать логин',
-                            'Логинді көшіру',
-                            'Copy login',
-                          ),
-                        ),
+                        label: Text(context.l10n.admissionCopyLogin),
                       ),
                       const SizedBox(height: 20),
-                      Text(
-                        lifecycleText(
-                          context,
-                          'Используйте этот логин и установленный вами пароль для входа в UTS Mobile и на сайт uts.kuam.kz.',
-                          'UTS Mobile қолданбасына және uts.kuam.kz сайтына кіру үшін осы логин мен өзіңіз орнатқан құпиясөзді пайдаланыңыз.',
-                          'Use this login and the password you set to sign in to UTS Mobile and uts.kuam.kz.',
-                        ),
-                      ),
+                      Text(context.l10n.admissionActivationLoginInstructions),
                       const SizedBox(height: 24),
                       FilledButton(
                         key: const Key('activation-continue'),
@@ -497,14 +408,7 @@ class ActivationSuccessScreen extends StatelessWidget {
                               ),
                               (_) => false,
                             ),
-                        child: Text(
-                          lifecycleText(
-                            context,
-                            'Продолжить',
-                            'Жалғастыру',
-                            'Continue',
-                          ),
-                        ),
+                        child: Text(context.l10n.attendanceLocationAllow),
                       ),
                     ],
                   ),

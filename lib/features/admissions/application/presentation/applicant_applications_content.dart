@@ -131,24 +131,9 @@ class _ApplicantApplicationsContentState
     final program = draft.program;
     final fullName = draft.card.fullName;
 
-    final sample = lifecycleText(
-      context,
-      'Образец · № 000',
-      'Үлгі · № 000',
-      'Sample · No. 000',
-    );
+    final sample = context.l10n.admissionContractSample;
 
-    final description = lifecycleText(
-      context,
-      'Университет оказывает образовательные услуги. '
-          'Срок обучения и условия оплаты будут указаны '
-          'в итоговом договоре.',
-      'Университет білім беру қызметтерін көрсетеді. '
-          'Оқу мерзімі мен төлем шарттары соңғы шартта көрсетіледі.',
-      'The university provides educational services. '
-          'The final agreement will specify the study period '
-          'and payment terms.',
-    );
+    final description = context.l10n.admissionContractDescription;
 
     var reviewed = draft.contractReviewed;
 
@@ -323,12 +308,7 @@ class _ApplicantApplicationsContentState
                       controlAffinity: ListTileControlAffinity.leading,
                       activeColor: colors.primary,
                       title: Text(
-                        lifecycleText(
-                          context,
-                          'С договором ознакомлен(а)',
-                          'Шартпен таныстым',
-                          'I have read the agreement',
-                        ),
+                        context.l10n.admissionContractReviewed,
                         style: theme.textTheme.bodyMedium?.copyWith(
                           fontWeight: FontWeight.w600,
                           color: reviewed
@@ -352,9 +332,7 @@ class _ApplicantApplicationsContentState
                     onPressed: reviewed != draft.contractReviewed
                         ? () => Navigator.pop(sheetContext, reviewed)
                         : null,
-                    child: Text(
-                      lifecycleText(context, 'Сохранить', 'Сақтау', 'Save'),
-                    ),
+                    child: Text(context.l10n.profileSave),
                   ),
 
                   const SizedBox(height: 12),
@@ -782,14 +760,7 @@ class _ApplicantApplicationsContentState
                           builder: (_) => const ActivationScreen(),
                         ),
                       ),
-                      child: Text(
-                        lifecycleText(
-                          context,
-                          'У меня есть код активации',
-                          'Менде белсендіру коды бар',
-                          'I have an activation code',
-                        ),
-                      ),
+                      child: Text(context.l10n.admissionActivationHasCode),
                     ),
                     if (draft.legacy) Text(l.admissionLegacy),
                     if (_saving || _refreshing) const LinearProgressIndicator(),

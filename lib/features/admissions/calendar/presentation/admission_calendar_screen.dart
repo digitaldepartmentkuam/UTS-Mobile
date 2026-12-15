@@ -1,3 +1,5 @@
+import 'package:flutter_application_1/l10n/localization_extensions.dart';
+
 import 'dart:async';
 
 import '../../../../core/constants/app_colors.dart';
@@ -40,13 +42,6 @@ class _AdmissionCalendarScreenState
     _visibleMonth = DateTime(now.year, now.month);
     _selectedDate = DateTime(now.year, now.month, now.day);
   }
-
-  String label(String ru, String kk, String en) =>
-      switch (Localizations.localeOf(context).languageCode) {
-        'kk' => kk,
-        'en' => en,
-        _ => ru,
-      };
 
   @override
   void dispose() {
@@ -118,13 +113,7 @@ class _AdmissionCalendarScreenState
                 items: [
                   DropdownMenuItem(
                     value: '',
-                    child: Text(
-                      label(
-                        'Выбранный администрацией',
-                        'Әкімшілік таңдаған',
-                        'Selected by administration',
-                      ),
-                    ),
+                    child: Text(context.l10n.admissionCalendarDefaultYear),
                   ),
                   for (final year in years)
                     if (year.name?.trim().isNotEmpty == true)

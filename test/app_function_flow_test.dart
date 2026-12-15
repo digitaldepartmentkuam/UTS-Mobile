@@ -206,8 +206,9 @@ void main() {
         );
         final position = tester.state<ScrollableState>(scrollable).position;
         final dock = find.byKey(const Key('admissions-navigation-bar'));
-        final last = find.text(
-          AppLocalizations.of(tester.element(list))!.admissionInfo,
+        final last = find.widgetWithText(
+          ListTile,
+          AppLocalizations.of(tester.element(list))!.supportHubFaqTitle,
         );
 
         Future<void> expectClearance() async {
@@ -215,7 +216,7 @@ void main() {
           await tester.pumpAndSettle();
           expect(
             tester.getTopLeft(dock).dy - tester.getBottomLeft(last).dy,
-            closeTo(16, 1),
+            closeTo(26, 1),
           );
           expect(last.hitTestable(), findsOneWidget);
         }
@@ -326,8 +327,8 @@ void main() {
         of: find.byKey(const PageStorageKey<String>('admissions-home-scroll')),
         matching: find.byType(StudentGlassCard),
       );
-      expect(homeCards, findsNWidgets(7));
-      for (var i = 0; i < 7; i++) {
+      expect(homeCards, findsNWidgets(6));
+      for (var i = 0; i < 6; i++) {
         expect(tester.getSize(homeCards.at(i)).height, kApplicantCardHeight);
       }
 
@@ -367,14 +368,13 @@ void main() {
 
       await open('Контакты', ContactsScreen);
       await open('Частые вопросы', FaqScreen);
-      // An applicant who is not signed in gets the questions and the contacts; the chat needs an account.
-      await open('Служба поддержки', SupportHubScreen);
-      await tester.scrollUntilVisible(
-        find.text('Служба поддержки'),
-        200,
-        scrollable: find.byType(Scrollable).first,
-      );
-      await tester.tap(find.text('Служба поддержки').hitTestable());
+      await tester.tap(find.byKey(const Key('universal-header-back')));
+      await tester.pumpAndSettle();
+      expect(find.byType(LoginScreen), findsOneWidget);
+
+      // Exercise the public support route with the same signed-out session.
+      Navigator.of(tester.element(find.byType(LoginScreen)))
+          .push(supportRoute());
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('support-hub-faq')), findsOneWidget);
       expect(find.byKey(const Key('support-hub-contacts')), findsOneWidget);
@@ -401,8 +401,6 @@ void main() {
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
 
-      await tester.tap(find.byKey(const Key('universal-header-back')));
-      await tester.pumpAndSettle();
       expect(find.byType(LoginScreen), findsOneWidget);
     },
   );

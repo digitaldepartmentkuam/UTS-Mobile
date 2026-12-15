@@ -7,11 +7,11 @@ import 'auth_error_localization.dart';
 import '../../admissions/account/presentation/activation_screen.dart';
 import '../../../shared/widgets/language_selector_button.dart';
 
-import 'package:package_info_plus/package_info_plus.dart';
+import 'package:flutter_application_1/core/providers/app_version_provider.dart';
 
 import 'package:flutter_application_1/shared/widgets/universal_app_bar.dart';
 import 'package:flutter_application_1/shared/widgets/app_state_view.dart';
-import 'package:flutter_application_1/app/app_navigator_observer.dart';
+import 'package:flutter_application_1/app/app_route_names.dart';
 import 'package:flutter_application_1/features/admissions/account/presentation/applicant_entry.dart';
 import 'package:flutter_application_1/features/auth/application/auth_controller.dart';
 import 'package:flutter_application_1/features/auth/presentation/student_home_screen.dart';
@@ -39,14 +39,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
   final _usernameController = TextEditingController();
   final _passwordController = TextEditingController();
-  late final Future<PackageInfo> _packageInfo;
   bool _obscurePassword = true;
   bool _showPasswordAfterRecovery = false;
 
   @override
   void initState() {
     super.initState();
-    _packageInfo = PackageInfo.fromPlatform();
     _usernameController.text = widget.initialUsername ?? '';
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted &&
@@ -150,12 +148,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       AuthMessage.sessionExpired => l10n.profileSessionEnded,
       AuthMessage.notStudent => l10n.studentUiLoginStudentOnly,
       AuthMessage.passwordChangeRequired => l10n.authPasswordChangeRequired,
-      AuthMessage.activationRequired => lifecycleText(
-        context,
-        'Требуется активация аккаунта',
-        'Аккаунтты белсендіру қажет',
-        'Account activation required',
-      ),
+      AuthMessage.activationRequired => context.l10n.authActivationRequired,
       AuthMessage.clientInvalid => l10n.authClientInvalid,
       AuthMessage.mobileSignInUnavailable => l10n.authMobileSignInUnavailable,
       AuthMessage.recoveryRequired => l10n.authRecoveryRequired,
@@ -392,22 +385,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 ),
               ),
             if (showApplicant)
-              FutureBuilder<PackageInfo>(
-                future: _packageInfo,
-                builder: (context, snapshot) {
-                  final info = snapshot.data;
-                  if (info == null || info.version.isEmpty) {
-                    return const SizedBox.shrink();
-                  }
-                  return Padding(
-                    padding: const EdgeInsets.only(bottom: 12),
-                    child: Text(
-                      'UTS Mobile · ${info.version}',
-                      style: Theme.of(context).textTheme.bodySmall,
-                    ),
-                  );
-                },
-              ),
+              if (ref.watch(appVersionProvider).value case final version?
+                  when version.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: Text(
+                    'UTS Mobile · $version',
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ),
           ],
         ),
       ),

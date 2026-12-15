@@ -1,3 +1,5 @@
+import 'package:flutter_application_1/l10n/localization_extensions.dart';
+
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -32,13 +34,6 @@ class _EditableDashboardServicesState extends State<EditableDashboardServices>
     vsync: this,
     duration: const Duration(milliseconds: 900),
   );
-  String _label(String ru, String kk, String en) =>
-      switch (Localizations.localeOf(context).languageCode) {
-        'kk' => kk,
-        'en' => en,
-        _ => ru,
-      };
-
   @override
   void initState() {
     super.initState();
@@ -74,15 +69,7 @@ class _EditableDashboardServicesState extends State<EditableDashboardServices>
       } catch (_) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(
-                _label(
-                  'Не удалось сохранить ярлыки',
-                  'Таңбашалар сақталмады',
-                  'Could not save shortcuts',
-                ),
-              ),
-            ),
+            SnackBar(content: Text(context.l10n.dashboardShortcutSaveError)),
           );
         }
       }
@@ -126,17 +113,13 @@ class _EditableDashboardServicesState extends State<EditableDashboardServices>
                     const SizedBox(width: 12),
                     Expanded(
                       child: Text(
-                        _label(
-                          'Добавить на главную',
-                          'Басты бетке қосу',
-                          'Add to home',
-                        ),
+                        context.l10n.dashboardShortcutAddTitle,
                         style: Theme.of(dialogContext).textTheme.titleMedium
                             ?.copyWith(fontWeight: FontWeight.w700),
                       ),
                     ),
                     IconButton(
-                      tooltip: _label('Закрыть', 'Жабу', 'Close'),
+                      tooltip: context.l10n.calendarClose,
                       onPressed: () => Navigator.pop(dialogContext),
                       icon: const Icon(Icons.close_rounded),
                     ),
@@ -144,11 +127,7 @@ class _EditableDashboardServicesState extends State<EditableDashboardServices>
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  _label(
-                    'Выберите модуль для быстрого доступа',
-                    'Жылдам қол жеткізу үшін модульді таңдаңыз',
-                    'Choose a module for quick access',
-                  ),
+                  context.l10n.dashboardShortcutChoose,
                   style: const TextStyle(
                     color: AppColors.textMuted,
                     fontSize: 13,
@@ -159,11 +138,7 @@ class _EditableDashboardServicesState extends State<EditableDashboardServices>
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 24),
                     child: Text(
-                      _label(
-                        'Все модули уже добавлены',
-                        'Барлық модульдер қосылған',
-                        'All modules are already added',
-                      ),
+                      context.l10n.dashboardShortcutAllAdded,
                       textAlign: TextAlign.center,
                     ),
                   )
@@ -237,7 +212,7 @@ class _EditableDashboardServicesState extends State<EditableDashboardServices>
       Widget slot(int index, bool wide) {
         final id = _slots[index];
         final module = id < 0 ? null : widget.modules[id];
-        final title = module?.title ?? _label('Добавить', 'Қосу', 'Add');
+        final title = module?.title ?? context.l10n.dashboardShortcutAdd;
         return SizedBox(
           key: Key(
             const [
@@ -323,11 +298,7 @@ class _EditableDashboardServicesState extends State<EditableDashboardServices>
                     top: -10,
                     right: -8,
                     child: IconButton.filled(
-                      tooltip: _label(
-                        'Удалить ярлык',
-                        'Таңбашаны жою',
-                        'Remove shortcut',
-                      ),
+                      tooltip: context.l10n.dashboardShortcutRemove,
                       style: IconButton.styleFrom(
                         minimumSize: const Size(32, 32),
                       ),
@@ -349,7 +320,7 @@ class _EditableDashboardServicesState extends State<EditableDashboardServices>
               alignment: Alignment.centerRight,
               child: TextButton(
                 onPressed: () => _edit(false),
-                child: Text(_label('Готово', 'Дайын', 'Done')),
+                child: Text(context.l10n.attendanceDone),
               ),
             ),
           Row(

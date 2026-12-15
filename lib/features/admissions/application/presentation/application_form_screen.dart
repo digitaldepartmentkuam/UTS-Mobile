@@ -5,7 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:flutter_application_1/l10n/app_localizations.dart';
 import 'package:flutter_application_1/core/config/app_config.dart';
-import 'package:flutter_application_1/features/admissions/documents/data/admission_document_catalog.dart';
+import 'package:flutter_application_1/features/admissions/documents/presentation/admission_document_catalog.dart';
 import 'package:flutter_application_1/features/admissions/documents/domain/admission_document.dart';
 import 'package:flutter_application_1/features/admissions/application/application/application_providers.dart';
 import 'package:flutter_application_1/features/admissions/account/domain/applicant_account.dart';
@@ -75,10 +75,7 @@ class _ApplicationFormScreenState extends ConsumerState<ApplicationFormScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final documents = const AdmissionDocumentCatalog().documents(
-      _level,
-      Localizations.localeOf(context).languageCode,
-    );
+    final documents = const AdmissionDocumentCatalog().documents(_level, l10n);
     return Scaffold(
       appBar: UniversalAppBar(title: Text(l10n.applicationCreate)),
       body: Form(
@@ -319,7 +316,7 @@ class _ApplicationFormScreenState extends ConsumerState<ApplicationFormScreen> {
                     key: const Key('application-preview-button'),
                     onPressed: _openPreview,
                     icon: const Icon(Icons.visibility_outlined),
-                    label: const Text('Предпросмотр заявления'),
+                    label: Text(l10n.applicationPreview),
                   ),
                 ],
               ),
@@ -388,7 +385,7 @@ class _ApplicationFormScreenState extends ConsumerState<ApplicationFormScreen> {
       address: _address.text.trim(),
       educationLevel: _levelName(_level, l10n),
       programName: _program!,
-      programCode: 'Код программы уточняется (демо)',
+      programCode: l10n.applicationDemoProgramCode,
       studyMode: _studyModeName(_studyMode, l10n),
       fundingType: _fundingTypeName(_fundingType, l10n),
       applicationDate: DateTime.now(),

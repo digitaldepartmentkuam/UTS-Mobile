@@ -50,9 +50,7 @@ class MobileSessionsScreen extends ConsumerWidget {
           final others = items.where((s) => !s.isCurrent).toList();
 
           return RefreshIndicator(
-            onRefresh: () async {
-              await ref.refresh(mobileSessionsProvider.future);
-            },
+            onRefresh: () => ref.refresh(mobileSessionsProvider.future),
             child: ListView(
               physics: const AlwaysScrollableScrollPhysics(),
               padding: EdgeInsets.fromLTRB(

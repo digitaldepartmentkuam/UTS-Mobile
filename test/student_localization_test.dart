@@ -23,6 +23,7 @@ import 'package:flutter_application_1/features/student/syllabus/presentation/syl
 import 'package:flutter_application_1/features/student/syllabus/presentation/syllabus_material_screen.dart';
 import 'package:flutter_application_1/l10n/app_localizations.dart';
 import 'package:flutter_application_1/l10n/localized_formatters.dart';
+import 'package:flutter_application_1/core/constants/app_storage_keys.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -92,6 +93,22 @@ Widget _app(Locale locale, Widget home, {bool authenticated = false}) =>
     );
 
 void main() {
+  test(
+    'a saved startup locale cannot overwrite an in-session choice',
+    () async {
+      SharedPreferences.setMockInitialValues({AppStorageKeys.locale: 'ru'});
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
+      final notifier = container.read(localeProvider.notifier);
+      final restoring = notifier.loadLocale();
+      await notifier.changeLocale(const Locale('kk'));
+      await restoring;
+      expect(container.read(localeProvider), const Locale('kk'));
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getString(AppStorageKeys.locale), 'kk');
+    },
+  );
+
   for (final language in ['ru', 'kk', 'en']) {
     final locale = Locale(language);
     final l10n = lookupAppLocalizations(locale);

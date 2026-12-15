@@ -22,11 +22,7 @@ String admissionStatusLabel(AppLocalizations l, String status) =>
       'rejected' => l.admissionRejected,
       'accepted' => l.admissionAccepted,
       'awaiting_contact' => l.admissionAccepted,
-      'enrolled' => switch (l.localeName) {
-        'kk' => 'Оқуға қабылданды',
-        'en' => 'Enrolled',
-        _ => 'Зачислен',
-      },
+      'enrolled' => l.admissionEnrolled,
       _ => status,
     };
 
@@ -242,12 +238,7 @@ class _ApplicationStatusScreenState
                               !entry.isActivated)
                             _ActionTile(
                               icon: Icons.lock_open_outlined,
-                              title: lifecycleText(
-                                context,
-                                'Активируйте аккаунт',
-                                'Аккаунтты белсендіріңіз',
-                                'Activate your account',
-                              ),
+                              title: context.l10n.admissionActivationTitle,
                               onTap: () => Navigator.of(context).push(
                                 MaterialPageRoute<void>(
                                   builder: (_) => ActivationScreen(

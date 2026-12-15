@@ -1,4 +1,3 @@
-
 {
   "notificationGroupStudy": "Учёба",
   "notificationGroupCampus": "Жизнь университета",
@@ -319,7 +318,6 @@
   "dormitorySubtitle": "Проживание и заселение",
   "contactsTitle": "Контакты",
   "contactsSubtitle": "Приёмная комиссия",
-  "admissionInfo": "Информация о поступлении обновляется после получения официальных данных университета.",
 
   "tuitionSearch": "Поиск образовательной программы",
   "tuitionDemoWarning": "Демонстрационные цены. Не являются официальной стоимостью обучения.",
@@ -1165,10 +1163,6 @@
   "schedulePreviousWeek": "Предыдущая неделя",
   "scheduleNextWeek": "Следующая неделя",
   "admissionDraftHeading": "Онлайн заявка",
-  "admissionDraftClear": "Сбросить анкету",
-  "admissionDraftClearQuestion": "Сбросить анкету?",
-  "admissionDraftClearBody": "Все заполненные данные черновика будут удалены. Отправленные заявки сохранятся.",
-  "admissionDraftCancel": "Отмена",
   "admissionShowLogin": "Показать логин",
   "admissionCopyLogin": "Копировать логин",
   "admissionLocalStatus": "Статус заявки",
@@ -1433,5 +1427,218 @@
   "supportChatInvalidText": "Проверьте сообщение: оно пустое или слишком длинное.",
   "supportChatSendError": "Сообщение не отправлено. Проверьте соединение и повторите.",
   "supportChatSessionError": "Войдите в аккаунт заново.",
-  "supportChatOlder": "Показаны последние сообщения"
+  "supportChatOlder": "Показаны последние сообщения",
+  "studentUiStudies": "Учёба",
+  "dashboardShortcutSaveError": "Не удалось сохранить ярлыки",
+  "dashboardShortcutAddTitle": "Добавить на главную",
+  "dashboardShortcutChoose": "Выберите модуль для быстрого доступа",
+  "dashboardShortcutAllAdded": "Все модули уже добавлены",
+  "dashboardShortcutAdd": "Добавить",
+  "dashboardShortcutRemove": "Удалить ярлык",
+  "authActivationRequired": "Требуется активация аккаунта",
+  "admissionFaqSubtitle": "Ответы о поступлении",
+  "admissionApply": "Подать заявку",
+  "admissionFaqUnavailable": "Раздел пока недоступен",
+  "admissionFaqLoadError": "Не удалось загрузить вопросы",
+  "admissionFaqHero": "О поступлении — понятно",
+  "admissionFaqTopics": "Документы, экзамены и обучение",
+  "admissionFaqSearch": "Найти ответ",
+  "commonClear": "Очистить",
+  "admissionFaqQuestionCount": "Вопросов: {count}",
+  "@admissionFaqQuestionCount": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "admissionFaqEmpty": "Вопросов пока нет",
+  "admissionFaqNoMatches": "По вашему запросу ничего не найдено",
+  "admissionFaqResetSearch": "Сбросить поиск",
+  "admissionFaqMoreQuestions": "Остались вопросы?",
+  "admissionFaqContact": "Связаться с приёмной комиссией",
+  "admissionFaqDisclaimer": "Ответы носят справочный характер. Актуальные требования уточняйте в приёмной комиссии.",
+  "admissionDocumentRequirementsEmpty": "Требования пока не опубликованы",
+  "admissionDocumentOptional": "Необязательно",
+  "admissionDocumentQuantity": "Количество",
+  "admissionDocumentOriginal": "Оригинал",
+  "admissionDocumentCopy": "Копия",
+  "admissionDocumentPreview": "Предпросмотр документа",
+  "admissionDocumentRequirements": "Требования к документу",
+  "admissionDocumentShareError": "Не удалось открыть экспорт",
+  "commonSearch": "Поиск",
+  "commonShare": "Поделиться",
+  "admissionDocumentSearch": "Найти в документе",
+  "admissionDocumentNextMatch": "Следующее совпадение",
+  "admissionDocumentDisplayError": "Не удалось показать документ. Можно повторить или экспортировать файл.",
+  "admissionDocumentPreviousPage": "Предыдущая страница",
+  "admissionDocumentNextPage": "Следующая страница",
+  "admissionDocumentZoomOut": "Уменьшить",
+  "admissionDocumentFitWidth": "По ширине",
+  "admissionDocumentZoomIn": "Увеличить",
+  "admissionCalendarDefaultYear": "Выбранный администрацией",
+  "admissionContractSample": "Образец · № 000",
+  "admissionContractDescription": "Университет оказывает образовательные услуги. Срок обучения и условия оплаты будут указаны в итоговом договоре.",
+  "admissionContractReviewed": "С договором ознакомлен(а)",
+  "admissionActivationHasCode": "У меня есть код активации",
+  "admissionActivationTitle": "Активируйте аккаунт",
+  "admissionActivationInvalid": "Проверьте пароль и данные.",
+  "admissionActivationUnavailable": "Активация недоступна. Обратитесь в приёмную комиссию.",
+  "admissionActivationSetPassword": "Задайте пароль для входа в UTS Mobile.",
+  "admissionActivationApplicationNumber": "Номер заявки",
+  "admissionActivationCode": "Код активации",
+  "admissionActivationPasswordRules": "6–128 символов; не default и не пробелы.",
+  "admissionActivationConfirmPassword": "Подтвердите пароль",
+  "admissionActivationUncertain": "Результат активации неизвестен. Не повторяйте смену пароля. Если логин неизвестен, обратитесь в комиссию за помощью.",
+  "admissionActivationSubmit": "Активировать",
+  "admissionActivationSuccess": "Аккаунт успешно активирован!",
+  "admissionActivationLoginInstructions": "Используйте этот логин и установленный вами пароль для входа в UTS Mobile и на сайт uts.kuam.kz.",
+  "admissionSectionComingSoon": "{section}: Раздел пока в разработке",
+  "@admissionSectionComingSoon": {
+    "placeholders": {
+      "section": {
+        "type": "String"
+      }
+    }
+  },
+  "applicantSignupCredentials": "Данные для входа",
+  "applicantSignupIntro": "Почта, телефон и ФИО нужны, чтобы создать учётную запись. Остальную анкету можно заполнить сразу или позже.",
+  "applicantSignupOptional": "Можно не указывать",
+  "applicantSignupPhoneInvalid": "Укажите номер — не меньше 10 цифр",
+  "applicantSignupEmailInvalid": "Укажите почту",
+  "applicantSignupPasswordHelp": "Не короче 6 символов. Дальше вход по номеру телефона и этому паролю.",
+  "applicantSignupAccountCreated": "Учётная запись создана",
+  "applicantSignupNextStep": "Дальше можно входить по номеру {phone}. Остальные данные анкеты можно заполнить сейчас или вернуться к ним позже.",
+  "@applicantSignupNextStep": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "applicantSignupFillNow": "Заполнить анкету",
+  "commonLater": "Позже",
+  "applicationPreviewResetZoom": "Сбросить масштаб",
+  "applicationPreviewZoomDescription": "Масштаб относительно ширины экрана",
+  "admissionEnrolled": "Зачислен",
+  "admissionChecklistApplication": "Заявление на имя ректора",
+  "admissionChecklistPhotos": "Фотографии 3×4 — 6 штук",
+  "admissionChecklistMedical": "Медицинская справка № 075-У, включая флюорографию",
+  "admissionChecklistBachelorEducation": "Аттестат или диплом с приложением",
+  "admissionChecklistBachelorIdentity": "Копия удостоверения личности",
+  "admissionChecklistEnt": "Сертификат ЕНТ",
+  "admissionChecklistDiploma": "Диплом с приложениями",
+  "admissionChecklistEmployment": "Документ о трудовой деятельности",
+  "admissionChecklistIdentityCopies": "Копия удостоверения личности — 2 штуки",
+  "admissionChecklistPublications": "Список научных работ",
+  "admissionChecklistComprehensiveTest": "Сертификат комплексного тестирования",
+  "admissionChecklistResearch": "Публикации за 3 года, план исследования и эссе",
+  "admissionChecklistKaztest": "Сертификат КАЗТЕСТ",
+  "admissionChecklistRequirementDescription": "Требование из оригинального опубликованного перечня.",
+  "applicationPreviewRecipient": "Ректору {university}",
+  "@applicationPreviewRecipient": {
+    "placeholders": {
+      "university": {
+        "type": "String"
+      }
+    }
+  },
+  "applicationPreviewApplicant": "от {name}",
+  "@applicationPreviewApplicant": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "applicationPreviewAddress": "Адрес: {value}",
+  "@applicationPreviewAddress": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "applicationPreviewPhone": "Телефон: {value}",
+  "@applicationPreviewPhone": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "applicationPreviewEmail": "Email: {value}",
+  "@applicationPreviewEmail": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "applicationPreviewBody": "Прошу рассмотреть мои документы для предварительной проверки при поступлении в {university}.",
+  "@applicationPreviewBody": {
+    "placeholders": {
+      "university": {
+        "type": "String"
+      }
+    }
+  },
+  "applicationPreviewEducationLine": "Уровень образования: {value}.",
+  "@applicationPreviewEducationLine": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "applicationPreviewProgramLine": "Образовательная программа: {code} — {name}.",
+  "@applicationPreviewProgramLine": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "applicationPreviewStudyModeLine": "Форма обучения: {value}.",
+  "@applicationPreviewStudyModeLine": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "applicationPreviewFundingLine": "Основание обучения: {value}.",
+  "@applicationPreviewFundingLine": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "applicationPreviewDateLine": "Дата: {value}",
+  "@applicationPreviewDateLine": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "applicationPreviewSignature": "Подпись: __________________",
+  "applicationPreviewDocumentTitle": "ЗАЯВЛЕНИЕ",
+  "applicationPreviewRecipientShort": "Ректору университета",
+  "applicationPreviewRecipientReference": "Официальные сведения — на стр. 2",
+  "applicationPreviewApplicantShort": "от заявителя",
+  "applicationPreviewApplicantReference": "Полные сведения — на стр. 2",
+  "applicationPreviewDetailsReference": "Уровень, образовательная программа, форма и основание обучения указаны на странице 2.",
+  "applicationPreviewUniversity": "Университет",
+  "applicationPreviewRector": "Ректор",
+  "applicationPreviewName": "ФИО заявителя",
+  "applicationPreviewProgramCode": "Код программы",
+  "applicationPreviewContinuation": "ПРОДОЛЖЕНИЕ К ЗАЯВЛЕНИЮ",
+  "applicationPreviewContinuationHelp": "Данные не сокращены. При особенно длинных значениях эту страницу можно прокручивать внутри листа; будущая серверная генерация должна выполнять постраничную верстку.",
+  "applicationDemoProgramCode": "Код программы уточняется (демо)"
 }
