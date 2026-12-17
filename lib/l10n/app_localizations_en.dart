@@ -873,7 +873,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get catalogReset => 'Reset filters';
 
   @override
-  String get appTitle => 'UTS Mobile';
+  String get appTitle => 'KUAM University';
 
   @override
   String get applicant => 'Applicant';

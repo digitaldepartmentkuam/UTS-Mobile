@@ -311,7 +311,7 @@ class AccountProfile extends ConsumerWidget {
             ),
             ListTile(
               leading: const Icon(Icons.info_outline),
-              title: const Text('UTS Mobile'),
+              title: Text(l10n.appTitle),
               subtitle: switch (ref.watch(appVersionProvider).value) {
                 final version? when version.isNotEmpty => Text(version),
                 _ => null,

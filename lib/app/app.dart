@@ -6,6 +6,7 @@ import 'package:cryptography/cryptography.dart';
 import 'package:cryptography/dart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_application_1/l10n/localization_extensions.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
@@ -499,7 +500,7 @@ class _UtsAppState extends ConsumerState<UtsApp> with WidgetsBindingObserver {
     _scheduleAttendance();
 
     return MaterialApp(
-      title: 'UTS Mobile',
+      onGenerateTitle: (context) => context.l10n.appTitle,
       debugShowCheckedModeBanner: false,
 
       locale: locale,

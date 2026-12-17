@@ -878,7 +878,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get catalogReset => 'Сбросить фильтры';
 
   @override
-  String get appTitle => 'UTS Mobile';
+  String get appTitle => 'KUAM University';
 
   @override
   String get applicant => 'Абитуриент';

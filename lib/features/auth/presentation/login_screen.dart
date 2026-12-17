@@ -390,7 +390,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 Padding(
                   padding: const EdgeInsets.only(bottom: 12),
                   child: Text(
-                    'UTS Mobile · $version',
+                    '${l10n.appTitle} · $version',
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
                 ),

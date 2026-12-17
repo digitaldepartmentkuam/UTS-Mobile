@@ -873,7 +873,7 @@ class AppLocalizationsKk extends AppLocalizations {
   String get catalogReset => 'Сүзгілерді тазарту';
 
   @override
-  String get appTitle => 'UTS Mobile';
+  String get appTitle => 'KUAM University';
 
   @override
   String get applicant => 'Талапкер';
