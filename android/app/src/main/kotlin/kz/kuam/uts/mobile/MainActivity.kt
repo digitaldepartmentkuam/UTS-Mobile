@@ -80,24 +80,30 @@ class MainActivity : FlutterFragmentActivity() {
     private fun setProfilePrivacy(enabled: Boolean) {
         if (profilePrivacy == enabled) return
         profilePrivacy = enabled
+
+        val secure = WindowManager.LayoutParams.FLAG_SECURE
+
+        if (enabled && window.attributes.flags and secure == 0) {
+            window.addFlags(secure)
+            addedSecureFlag = true
+        } else if (!enabled && addedSecureFlag) {
+            window.clearFlags(secure)
+            addedSecureFlag = false
+        }
+
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             if (enabled) {
                 setBlackTaskDescription()
                 setRecentsScreenshotEnabled(false)
             } else {
                 setRecentsScreenshotEnabled(true)
-                super.setTaskDescription(normalTaskDescription ?: ActivityManager.TaskDescription.Builder().build())
-            }
-        } else {
-            val secure = WindowManager.LayoutParams.FLAG_SECURE
-            if (enabled && window.attributes.flags and secure == 0) {
-                window.addFlags(secure)
-                addedSecureFlag = true
-            } else if (!enabled && addedSecureFlag) {
-                window.clearFlags(secure)
-                addedSecureFlag = false
+                super.setTaskDescription(
+                    normalTaskDescription
+                        ?: ActivityManager.TaskDescription.Builder().build()
+                )
             }
         }
+
         if (enabled && !resumed) coverProfile()
         if (!enabled && resumed) uncoverProfile()
     }
