@@ -15,6 +15,7 @@ class NotificationsRealtime {
   final Future<String?> Function() accessToken;
   final bool Function() isCurrent;
   final Duration retryDelay;
+  final _client = _WebSocketHttpClient();
   late final _events = StreamController<void>.broadcast(onListen: _connect);
   Stream<void> get events => _events.stream;
   WebSocket? _socket;
@@ -36,6 +37,7 @@ class NotificationsRealtime {
           await WebSocket.connect(
                 endpoint.toString(),
                 headers: {HttpHeaders.authorizationHeader: 'Bearer $token'},
+                customClient: _client,
               )
               .then((socket) {
                 if (timedOut) unawaited(socket.close());
@@ -137,6 +139,25 @@ class NotificationsRealtime {
     final socket = _socket;
     _socket = null;
     if (socket != null) unawaited(socket.close());
+    _client.close(force: true);
     unawaited(_events.close());
   }
+}
+
+/// WebSocket.connect delegates the HTTP upgrade to openUrl. Disable redirects
+/// on that request before the SDK attaches its Authorization header.
+class _WebSocketHttpClient implements HttpClient {
+  final _inner = HttpClient();
+
+  @override
+  Future<HttpClientRequest> openUrl(String method, Uri url) async {
+    final request = await _inner.openUrl(method, url);
+    return request..followRedirects = false;
+  }
+
+  @override
+  void close({bool force = false}) => _inner.close(force: force);
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

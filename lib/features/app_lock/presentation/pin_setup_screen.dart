@@ -139,7 +139,7 @@ class _PinSetupScreenState extends ConsumerState<PinSetupScreen> {
             PinEntry(
               onCompleted: _submit,
               busy: state.busy,
-              blockedUntil: state.settings.blockedUntil,
+              cooldown: state.settings.cooldown,
               message: _mismatch
                   ? l10n.lockMismatch
                   : appLockIssueText(context, state.issue),

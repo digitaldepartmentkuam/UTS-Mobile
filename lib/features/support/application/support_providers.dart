@@ -36,11 +36,8 @@ final supportRealtimeProvider = StreamProvider.autoDispose<int>((ref) {
   }
   final sessions = ref.watch(sessionCoordinatorProvider);
   final generation = sessions.generation;
-  final base = Uri.parse(AppConfig.apiBaseUrl);
   final live = NotificationsRealtime(
-    endpoint: base
-        .resolve('/hubs/notifications')
-        .replace(scheme: base.scheme == 'https' ? 'wss' : 'ws'),
+    endpoint: AppConfig.endpoints.notificationsRealtime,
     accessToken: () async =>
         (await client.restoreAccessToken()).tokens?.accessToken,
     isCurrent: () => ref.mounted && sessions.isCurrent(generation),

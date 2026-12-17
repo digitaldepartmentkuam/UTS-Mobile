@@ -5,16 +5,28 @@ class AppLockSettings {
     this.pinEnabled = false,
     this.biometricEnabled = false,
     this.failedAttempts = 0,
-    this.blockedUntil,
+    this.cooldown,
   });
 
   final bool setupHandled;
   final bool pinEnabled;
   final bool biometricEnabled;
   final int failedAttempts;
-  final DateTime? blockedUntil;
+  final PinCooldown? cooldown;
+}
 
-  bool isBlocked(DateTime now) => blockedUntil?.isAfter(now) ?? false;
+class PinCooldown {
+  PinCooldown(Duration duration, Duration Function() elapsed)
+    : _elapsed = elapsed,
+      _deadline = elapsed() + duration;
+
+  final Duration Function() _elapsed;
+  final Duration _deadline;
+
+  Duration get remaining {
+    final duration = _deadline - _elapsed();
+    return duration.isNegative ? Duration.zero : duration;
+  }
 }
 
 enum PinCheck { accepted, rejected, blocked }

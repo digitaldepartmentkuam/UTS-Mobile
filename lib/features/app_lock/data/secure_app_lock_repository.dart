@@ -45,18 +45,29 @@ class DeviceAppLockStorage implements AppLockStorage {
 /// One versioned secure record; queue survives controller disposal and serializes
 /// logout after any in-flight derivation/write. No tokens or preferences involved.
 class SecureAppLockRepository implements AppLockRepository {
-  SecureAppLockRepository({AppLockStorage? storage, DateTime Function()? now})
+  SecureAppLockRepository({
+    AppLockStorage? storage,
+    Duration Function()? elapsed,
+  })
     : _storage = storage ?? DeviceAppLockStorage(),
-      _now = now ?? DateTime.now;
+      _elapsed = elapsed ?? (() => _processClock.elapsed);
 
+  static final _processClock = Stopwatch()..start();
   static const iterations = 600000;
   static const _saltBytes = 32;
   static const _hashBits = 256;
   static const _attemptsPerSeries = 5;
   static const _maximumDelaySeconds = 15 * 60;
   final AppLockStorage _storage;
-  final DateTime Function() _now;
+  final Duration Function() _elapsed;
+  ({String account, int failures, PinCooldown timer})? _cooldown;
   Future<void> _tail = Future<void>.value();
+
+  static int _penaltySeconds(int attempts) {
+    if (attempts < _attemptsPerSeries) return 0;
+    final series = (attempts ~/ _attemptsPerSeries - 1).clamp(0, 5);
+    return min(30 * (1 << series), _maximumDelaySeconds);
+  }
 
   Future<T> _serial<T>(Future<T> Function() work) {
     final result = _tail.then((_) => work());
@@ -74,12 +85,30 @@ class SecureAppLockRepository implements AppLockRepository {
     if (record.account != account) {
       throw StateError('App lock session binding mismatch');
     }
+    if (record.migrated) await _storage.write(jsonEncode(record.json));
     return record;
+  }
+
+  AppLockSettings _settings(_Record record) {
+    final active = _cooldown;
+    if (record.cooldownSeconds == 0) {
+      _cooldown = null;
+    } else if (active?.account != record.account ||
+        active?.failures != record.failures) {
+      // A restarted process cannot prove elapsed time from the previous one.
+      // Restart just the bounded cooldown and keep the durable attempt count.
+      _cooldown = (
+        account: record.account,
+        failures: record.failures,
+        timer: PinCooldown(Duration(seconds: record.cooldownSeconds), _elapsed),
+      );
+    }
+    return record.settings(cooldown: _cooldown?.timer);
   }
 
   Future<AppLockSettings> _write(_Record record) async {
     await _storage.write(jsonEncode(record.json));
-    return record.settings;
+    return _settings(record);
   }
 
   Future<bool> hasStoredBinding() =>
@@ -88,7 +117,7 @@ class SecureAppLockRepository implements AppLockRepository {
   @override
   Future<bool> hasProtection() => _serial(() async {
     final raw = await _storage.read();
-    return raw != null && _Record.decode(raw).settings.pinEnabled;
+    return raw != null && _Record.decode(raw).pinEnabled;
   });
 
   @override
@@ -100,7 +129,7 @@ class SecureAppLockRepository implements AppLockRepository {
     final record = raw == null ? null : _Record.decode(raw);
     if (!passwordLogin &&
         protectionExpected &&
-        record?.settings.pinEnabled != true) {
+        record?.pinEnabled != true) {
       throw StateError('Expected protected app lock record is unavailable');
     }
     // Ciphertext is not an account identity. Retain the existing opaque owner
@@ -115,8 +144,15 @@ class SecureAppLockRepository implements AppLockRepository {
   });
 
   @override
-  Future<AppLockSettings> load(String account) =>
-      _serial(() async => (await _read(account)).settings);
+  Future<AppLockSettings> load(String account) => _serial(() async {
+    final record = await _read(account);
+    final settings = _settings(record);
+    if (settings.cooldown?.remaining == Duration.zero) {
+      record.json['cooldownSeconds'] = 0;
+      return _write(record);
+    }
+    return settings;
+  });
 
   @override
   Future<AppLockSettings> skipSetup(String account) => _serial(() async {
@@ -137,7 +173,7 @@ class SecureAppLockRepository implements AppLockRepository {
         final hash = await _derive(pin, salt);
         return _write(
           _Record({
-            'version': 1,
+            'version': 2,
             'account': account,
             'setupHandled': true,
             'salt': base64Encode(salt),
@@ -145,7 +181,7 @@ class SecureAppLockRepository implements AppLockRepository {
             'iterations': iterations,
             'biometric': false,
             'failures': 0,
-            'blockedUntil': null,
+            'cooldownSeconds': 0,
           }),
         );
       });
@@ -167,9 +203,9 @@ class SecureAppLockRepository implements AppLockRepository {
   Future<PinCheckResult> verify(String account, String pin) => _serial(
     () async {
       final record = await _read(account);
-      final settings = record.settings;
+      final settings = _settings(record);
       if (!settings.pinEnabled) throw StateError('PIN is not configured');
-      if (settings.isBlocked(_now().toUtc())) {
+      if ((settings.cooldown?.remaining ?? Duration.zero) > Duration.zero) {
         return PinCheckResult(PinCheck.blocked, settings);
       }
       if (!RegExp(r'^\d{4}$').hasMatch(pin)) {
@@ -179,15 +215,10 @@ class SecureAppLockRepository implements AppLockRepository {
       // never give a free attempt. Failed writes cannot grant access.
       final attempts = settings.failedAttempts + 1;
       record.json['failures'] = attempts;
-      if (attempts % _attemptsPerSeries == 0) {
-        final series = (attempts ~/ _attemptsPerSeries - 1).clamp(0, 5);
-        final seconds = min(30 * (1 << series), _maximumDelaySeconds);
-        record.json['blockedUntil'] = _now()
-            .toUtc()
-            .add(Duration(seconds: seconds))
-            .toIso8601String();
-      }
-      await _write(record);
+      record.json['cooldownSeconds'] = attempts % _attemptsPerSeries == 0
+          ? _penaltySeconds(attempts)
+          : 0;
+      final reserved = await _write(record);
       final actual = await _derive(
         pin,
         base64Decode(record.json['salt'] as String),
@@ -198,10 +229,10 @@ class SecureAppLockRepository implements AppLockRepository {
       expected.fillRange(0, expected.length, 0);
       if (accepted) {
         record.json['failures'] = 0;
-        record.json['blockedUntil'] = null;
+        record.json['cooldownSeconds'] = 0;
         return PinCheckResult(PinCheck.accepted, await _write(record));
       }
-      return PinCheckResult(PinCheck.rejected, record.settings);
+      return PinCheckResult(PinCheck.rejected, reserved);
     },
   );
 
@@ -209,11 +240,11 @@ class SecureAppLockRepository implements AppLockRepository {
   Future<AppLockSettings> setBiometric(String account, bool enabled) =>
       _serial(() async {
         final record = await _read(account);
-        if (!record.settings.pinEnabled) throw StateError('PIN is required');
+        if (!record.pinEnabled) throw StateError('PIN is required');
         record.json['biometric'] = enabled;
         if (enabled) {
           record.json['failures'] = 0;
-          record.json['blockedUntil'] = null;
+          record.json['cooldownSeconds'] = 0;
         }
         return _write(record);
       });
@@ -228,6 +259,7 @@ class SecureAppLockRepository implements AppLockRepository {
   Future<void> clear(String account) => _serial(() async {
     if (account == '*') {
       await _storage.delete();
+      _cooldown = null;
       return;
     }
     final raw = await _storage.read();
@@ -241,13 +273,14 @@ class SecureAppLockRepository implements AppLockRepository {
       }
     }
     await _storage.delete();
+    _cooldown = null;
   });
 }
 
 class _Record {
-  _Record(this.json);
+  _Record(this.json, {this.migrated = false});
   factory _Record.empty(String account) => _Record({
-    'version': 1,
+    'version': 2,
     'account': account,
     'setupHandled': false,
     'salt': null,
@@ -255,12 +288,13 @@ class _Record {
     'iterations': SecureAppLockRepository.iterations,
     'biometric': false,
     'failures': 0,
-    'blockedUntil': null,
+    'cooldownSeconds': 0,
   });
   factory _Record.decode(String raw) {
     final json = Map<String, dynamic>.from(jsonDecode(raw) as Map);
     final salt = json['salt'];
     final hash = json['hash'];
+    final version = json['version'];
     if (!json.keys.toSet().containsAll(const {
           'version',
           'account',
@@ -270,9 +304,8 @@ class _Record {
           'iterations',
           'biometric',
           'failures',
-          'blockedUntil',
         }) ||
-        json['version'] != 1 ||
+        (version != 1 && version != 2) ||
         json['account'] is! String ||
         (json['account'] as String).trim().isEmpty ||
         json['setupHandled'] is! bool ||
@@ -282,24 +315,47 @@ class _Record {
         json['iterations'] != SecureAppLockRepository.iterations ||
         (salt == null) != (hash == null) ||
         (hash == null && json['biometric'] == true) ||
-        (hash == null &&
-            (json['failures'] != 0 || json['blockedUntil'] != null)) ||
+        (hash == null && json['failures'] != 0) ||
         (hash != null &&
             (base64Decode(hash as String).length != 32 ||
-                base64Decode(salt as String).length != 32)) ||
-        (json['blockedUntil'] != null &&
-            DateTime.tryParse(json['blockedUntil'] as String) == null)) {
+                base64Decode(salt as String).length != 32))) {
       throw const FormatException('Invalid app lock record');
+    }
+    final penalty = SecureAppLockRepository._penaltySeconds(
+      json['failures'] as int,
+    );
+    if (version == 1) {
+      final deadline = json['blockedUntil'];
+      if (!json.containsKey('blockedUntil') ||
+          (deadline != null &&
+              (deadline is! String ||
+                  DateTime.tryParse(deadline) == null ||
+                  penalty == 0))) {
+        throw const FormatException('Invalid legacy PIN cooldown');
+      }
+      // A wall-clock date can say a cooldown existed, never that it expired.
+      json.remove('blockedUntil');
+      json['version'] = 2;
+      json['cooldownSeconds'] = deadline == null ? 0 : penalty;
+      return _Record(json, migrated: true);
+    }
+    final seconds = json['cooldownSeconds'];
+    if (seconds is! int || (seconds != 0 && seconds != penalty)) {
+      throw const FormatException('Invalid PIN cooldown');
     }
     return _Record(json);
   }
+  final bool migrated;
   final Map<String, dynamic> json;
   String get account => json['account'] as String;
-  AppLockSettings get settings => AppLockSettings(
+  bool get pinEnabled => json['hash'] != null;
+  int get failures => json['failures'] as int;
+  int get cooldownSeconds => json['cooldownSeconds'] as int;
+  AppLockSettings settings({PinCooldown? cooldown}) => AppLockSettings(
     setupHandled: json['setupHandled'] as bool,
-    pinEnabled: json['hash'] != null,
+    pinEnabled: pinEnabled,
     biometricEnabled: json['biometric'] as bool,
-    failedAttempts: json['failures'] as int,
-    blockedUntil: DateTime.tryParse(json['blockedUntil'] as String? ?? ''),
+    failedAttempts: failures,
+    cooldown: cooldown,
   );
 }

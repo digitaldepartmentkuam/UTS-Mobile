@@ -74,7 +74,7 @@ class _AppLockScreenState extends ConsumerState<AppLockScreen> {
         children: [
           PinEntry(
             busy: state.busy,
-            blockedUntil: state.settings.blockedUntil,
+            cooldown: state.settings.cooldown,
             message: appLockIssueText(context, state.issue),
             onCompleted: (pin) async {
               final accepted = await controller.checkPin(

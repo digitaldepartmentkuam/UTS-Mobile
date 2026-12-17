@@ -142,8 +142,7 @@ class SecureTokenStore extends TokenStore {
              ),
            );
   factory SecureTokenStore.forCurrentEnvironment() {
-    final environment = AppConfig.apiEnvironmentId(AppConfig.apiBaseUrl);
-    if (environment == null) throw StateError('Invalid API environment');
+    final environment = AppConfig.endpoints.api.origin;
     return SecureTokenStore(environmentId: environment);
   }
 

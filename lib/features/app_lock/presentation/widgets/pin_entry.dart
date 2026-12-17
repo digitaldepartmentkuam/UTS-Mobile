@@ -8,6 +8,7 @@ import '../../../../../core/constants/app_assets.dart';
 import '../../../../../core/constants/app_colors.dart';
 import '../../../../../l10n/localization_extensions.dart';
 import '../../application/app_lock_controller.dart';
+import '../../domain/app_lock_settings.dart';
 
 String? appLockIssueText(BuildContext context, AppLockIssue? issue) {
   final l10n = context.l10n;
@@ -81,13 +82,13 @@ class PinEntry extends StatefulWidget {
     super.key,
     required this.onCompleted,
     this.busy = false,
-    this.blockedUntil,
+    this.cooldown,
     this.message,
     this.onBiometric,
   });
   final Future<void> Function(String) onCompleted;
   final bool busy;
-  final DateTime? blockedUntil;
+  final PinCooldown? cooldown;
   final String? message;
   final VoidCallback? onBiometric;
 
@@ -101,8 +102,8 @@ class _PinEntryState extends State<PinEntry> {
   Timer? _timer;
   int get _seconds => math.max(
     0,
-    ((widget.blockedUntil?.difference(DateTime.now()).inMilliseconds ?? 0) /
-            1000)
+    ((widget.cooldown?.remaining.inMicroseconds ?? 0) /
+            Duration.microsecondsPerSecond)
         .ceil(),
   );
 

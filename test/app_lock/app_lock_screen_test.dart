@@ -150,7 +150,10 @@ void main() {
           repository.settings = AppLockSettings(
             setupHandled: true,
             pinEnabled: true,
-            blockedUntil: DateTime.now().add(const Duration(seconds: 30)),
+            cooldown: PinCooldown(
+              const Duration(seconds: 30),
+              () => Duration.zero,
+            ),
           );
           await controller.attach('A', 1, passwordLogin: false);
           await tester.pumpWidget(

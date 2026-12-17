@@ -1,12 +1,27 @@
+import 'package:flutter/foundation.dart';
+
+class AppEndpoints {
+  const AppEndpoints._(this.api);
+
+  final Uri api;
+
+  Uri get notificationsRealtime => api
+      .resolve('/hubs/notifications')
+      .replace(scheme: api.scheme == 'https' ? 'wss' : 'ws');
+}
+
 class AppConfig {
   static const productionOrigin = 'https://uts.kuam.kz';
   static const stagingOrigin = 'https://staging-mobile.uts.kuam.kz';
 
   static const _trustedOrigins = [productionOrigin, stagingOrigin];
 
-  static final _trustedHosts = Set<String>.unmodifiable(
-    _trustedOrigins.map((origin) => Uri.parse(origin).host),
-  );
+  static const _debugOrigins = [
+    'http://127.0.0.1:5000',
+    'http://10.0.2.2:5000',
+    'http://localhost:5000',
+    'http://localhost:5173',
+  ];
 
   /// Verified deployment repeat window; zero disables ambiguous-token replay.
   static const refreshRepeatSeconds = int.fromEnvironment(
@@ -23,68 +38,50 @@ class AppConfig {
     defaultValue: apiBaseUrl,
   );
 
-  /// Include a gateway path, if configured, so paths on one host are distinct.
-  static String? apiEnvironmentId(String url) {
-    if (url.codeUnits.any(
-      (unit) => unit <= 0x20 || unit >= 0x7f || unit == 92,
-    )) {
-      return null;
+  static final AppEndpoints endpoints =
+      resolveEndpoints(apiUrl: apiBaseUrl, qrUrl: qrOrigin) ??
+      (throw StateError('Invalid API environment'));
+
+  static AppEndpoints? resolveEndpoints({
+    String apiUrl = apiBaseUrl,
+    String? qrUrl,
+    bool debug = kDebugMode,
+  }) {
+    final api = _allowedOrigin(apiUrl, debug: debug);
+    final qr = _allowedOrigin(qrUrl ?? apiUrl, debug: debug);
+    return api != null && qr == api ? AppEndpoints._(api) : null;
+  }
+
+  static Uri? _allowedOrigin(String url, {required bool debug}) {
+    if (url.codeUnits.any((unit) => unit <= 0x20 || unit >= 0x7f)) return null;
+    final raw = url.toLowerCase();
+    // Match the original spelling before URI normalization can hide a path,
+    // user info or another non-origin part.
+    for (final origin in _trustedOrigins) {
+      if (raw == origin ||
+          raw == '$origin/' ||
+          raw == '$origin:443' ||
+          raw == '$origin:443/') {
+        return Uri.parse(origin);
+      }
     }
-    final uri = Uri.tryParse(url);
-    if (uri == null ||
-        (uri.scheme != 'https' && uri.scheme != 'http') ||
-        uri.host.isEmpty ||
-        uri.authority.contains('@') ||
-        uri.hasQuery ||
-        uri.hasFragment) {
-      return null;
+    if (debug) {
+      for (final origin in _debugOrigins) {
+        if (raw == origin || raw == '$origin/') return Uri.parse(origin);
+      }
     }
-    return uri
-        .replace(path: uri.path.replaceFirst(RegExp(r'/+$'), ''))
-        .toString();
+    return null;
   }
 
   static Uri? attendanceQrScanOrigin({
     String apiUrl = apiBaseUrl,
     String qrUrl = qrOrigin,
-  }) {
-    final api = apiEnvironmentId(apiUrl);
-    final qr = apiEnvironmentId(qrUrl);
-
-    if (api == null || qr == null) return null;
-
-    final apiUri = Uri.parse(api);
-    final qrUri = Uri.parse(qr);
-
-    if (_trustedHosts.contains(apiUri.host) ||
-        _trustedHosts.contains(qrUri.host)) {
-      return attendanceAppLinkOrigin(apiUrl: apiUrl, qrUrl: qrUrl);
-    }
-
-    // Local gateways still support QR,
-    // with the same origin as the API.
-    return apiUri.origin == qrUri.origin && qrUri.path.isEmpty ? qrUri : null;
-  }
+  }) => resolveEndpoints(apiUrl: apiUrl, qrUrl: qrUrl)?.api;
 
   static Uri? attendanceAppLinkOrigin({
     String apiUrl = apiBaseUrl,
     String qrUrl = qrOrigin,
-  }) {
-    if (apiUrl.codeUnits.any((unit) => unit > 0x7f) ||
-        qrUrl.codeUnits.any((unit) => unit > 0x7f)) {
-      return null;
-    }
-    final api = apiUrl.toLowerCase();
-    final qr = qrUrl.toLowerCase();
-    for (final origin in _trustedOrigins) {
-      // Match the raw origin so URI normalization cannot hide an extra path.
-      final spellings = [origin, '$origin/', '$origin:443', '$origin:443/'];
-      if (spellings.contains(api) && spellings.contains(qr)) {
-        return Uri.parse(origin);
-      }
-    }
-    return null;
-  }
+  }) => resolveEndpoints(apiUrl: apiUrl, qrUrl: qrUrl, debug: false)?.api;
 
   static const admissionsUniversityName = String.fromEnvironment(
     'ADMISSIONS_UNIVERSITY_NAME',

@@ -17,18 +17,24 @@ import '../features/student/remote_courses/data/remote_course_file_store.dart';
 /// Runs before any feature can inspect a session or subscribe to push events.
 class EnvironmentGuard {
   EnvironmentGuard({
-    String apiUrl = AppConfig.apiBaseUrl,
+    String? apiUrl,
+    String? qrUrl,
     required this._resetPush,
     SecureTokenStore? tokens,
     SecureAppLockRepository? appLock,
     Future<SharedPreferences> Function()? preferences,
     Future<Directory> Function()? temporaryDirectory,
-  }) : _environment = AppConfig.apiEnvironmentId(apiUrl),
+  }) : _environment = AppConfig.resolveEndpoints(
+         apiUrl: apiUrl ?? AppConfig.apiBaseUrl,
+         qrUrl: qrUrl ?? apiUrl ?? AppConfig.qrOrigin,
+       )?.api.origin,
        _preferences = preferences ?? SharedPreferences.getInstance,
        _temporaryDirectory = temporaryDirectory ?? getTemporaryDirectory,
        _tokens = tokens ?? SecureTokenStore(preferences: preferences),
        _appLock = appLock ?? SecureAppLockRepository(),
-       _admissionsDraft = SecureAdmissionsDraftRepository(baseUrl: apiUrl);
+       _admissionsDraft = SecureAdmissionsDraftRepository(
+         baseUrl: apiUrl ?? AppConfig.apiBaseUrl,
+       );
 
   final String? _environment;
   final Future<void> Function() _resetPush;

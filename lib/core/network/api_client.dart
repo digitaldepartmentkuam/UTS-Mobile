@@ -100,7 +100,8 @@ class ApiClient {
   }
 
   static BaseOptions _baseOptions() => BaseOptions(
-    baseUrl: AppConfig.apiBaseUrl,
+    baseUrl: AppConfig.endpoints.api.origin,
+    followRedirects: false,
     connectTimeout: const Duration(seconds: 15),
     receiveTimeout: const Duration(seconds: 15),
     sendTimeout: const Duration(seconds: 15),
@@ -173,6 +174,17 @@ class ApiClient {
         handler.reject(_staleRequest(options));
         return;
       }
+      if (!_isApiRequest(options)) {
+        handler.reject(
+          DioException(
+            requestOptions: options,
+            type: DioExceptionType.cancel,
+            error: 'Untrusted API request origin',
+          ),
+        );
+        return;
+      }
+      options.followRedirects = false;
       options.extra[sessionGenerationExtraKey] = generation;
       final policy = options.extra[sessionPolicyExtraKey];
       if (policy == SessionRequestPolicy.public) {
@@ -299,6 +311,19 @@ class ApiClient {
       }
     },
   );
+
+  static bool _isApiRequest(RequestOptions options) {
+    final api = AppConfig.endpoints.api;
+    try {
+      final uri = options.uri;
+      return uri.scheme == api.scheme &&
+          uri.host == api.host &&
+          uri.port == api.port &&
+          !uri.authority.contains('@');
+    } on FormatException {
+      return false;
+    }
+  }
 
   Future<RefreshResult> restoreAccessToken() async {
     try {
@@ -542,7 +567,9 @@ class ApiClient {
               sendTimeout: timeout,
               receiveTimeout: timeout,
             ).compose(
-              _refreshDio.options,
+              _refreshDio.options.copyWith(
+                baseUrl: AppConfig.endpoints.api.origin,
+              ),
               '/api/auth/mobile/refresh',
               data: {'refreshToken': old.refreshToken},
               cancelToken: cancel,
