@@ -324,7 +324,7 @@ class DraftProgram {
       throw const FormatException('Invalid program identity');
     }
     return DraftProgram(
-      admissionId: raw['admissionId'] as String?,
+      admissionId: _text(raw['admissionId']),
       id: raw['id'] as String,
       courseId: raw['courseId'] as String,
       yearId: raw['yearId'] as String,
@@ -336,56 +336,108 @@ class DraftProgram {
 }
 
 class ServerApplication {
-  ServerApplication(
+  factory ServerApplication(
+    String secret,
+    Map<String, dynamic> data, {
+    String? applicationToken,
+    DateTime? expiresAt,
+  }) {
+    final entry = ServerApplication._(
+      secret,
+      _summary(data),
+      applicationToken: applicationToken,
+      expiresAt: expiresAt,
+    );
+    if (entry.program.isEmpty ||
+        entry.status.isEmpty ||
+        entry.submittedAt == null ||
+        data['contractReviewed'] != true) {
+      throw const FormatException('Invalid application');
+    }
+    return entry;
+  }
+
+  ServerApplication._(
     this.secret,
     this.data, {
     this.applicationToken,
     this.expiresAt,
-    this.activatedLogin,
-  }) : card = ApplicantPersonalCard.fromJson(data['card']) {
-    if (number.isEmpty ||
-        program.isEmpty ||
-        status.isEmpty ||
-        data['contractReviewed'] != true) {
-      throw const FormatException('Invalid application');
+    this.isActivated = false,
+  });
+
+  static Map<String, dynamic> _summary(Map data) {
+    final application = data['application'];
+    if (application is! Map ||
+        _text(application['number'])?.trim().isNotEmpty != true) {
+      throw const FormatException('Invalid application number');
     }
-    DateTime.parse(application['submittedAt'] as String);
+    return Map.unmodifiable({
+      'application': Map<String, String>.unmodifiable({
+        for (final key in [
+          'number',
+          'programmeName',
+          'status',
+          'submittedAt',
+          'updatedAt',
+        ])
+          key: ?_text(application[key]),
+      }),
+    });
   }
+
   final String secret;
   final String? applicationToken;
   final DateTime? expiresAt;
-  final String? activatedLogin;
-  bool get isActivated => activatedLogin?.trim().isNotEmpty == true;
+  final bool isActivated;
   bool get canActivate =>
       {'accepted', 'awaiting_contact', 'enrolled'}.contains(status);
   final Map<String, dynamic> data;
-  final ApplicantPersonalCard card;
   Map get application => data['application'] as Map;
   String get number => application['number'] as String;
-  String get program => application['programmeName'] as String;
-  String get status => application['status'] as String;
-  DateTime get submittedAt =>
-      DateTime.parse(application['submittedAt'] as String);
-  DateTime? get updatedAt {
-    final raw = application['updatedAt'];
-    return raw is String ? DateTime.tryParse(raw) : null;
-  }
+  String get program => _text(application['programmeName']) ?? '';
+  String get status => _text(application['status']) ?? '';
+  DateTime? get submittedAt => _date(application['submittedAt']);
+  DateTime? get updatedAt => _date(application['updatedAt']);
+
+  ServerApplication withActivation({
+    String? token,
+    DateTime? expiresAt,
+    required bool activated,
+  }) => ServerApplication._(
+    secret,
+    data,
+    applicationToken: activated ? null : token,
+    expiresAt: activated ? null : expiresAt,
+    isActivated: activated,
+  );
 
   Map<String, dynamic> toJson() => {
     'secret': secret,
     'data': data,
     'applicationToken': applicationToken,
     'expiresAt': expiresAt?.toUtc().toIso8601String(),
-    'activatedLogin': activatedLogin,
+    'activated': isActivated,
   };
-  factory ServerApplication.fromJson(dynamic json) => ServerApplication(
-    json['secret'] as String,
-    json['data'] as Map<String, dynamic>,
-    applicationToken: json['applicationToken'] as String?,
-    expiresAt: DateTime.tryParse(json['expiresAt'] as String? ?? ''),
-    activatedLogin: json['activatedLogin'] as String?,
-  );
+  factory ServerApplication.fromJson(Object? json) {
+    if (json is! Map || json['data'] is! Map) {
+      throw const FormatException('Invalid stored application');
+    }
+    final activated =
+        json['activated'] == true ||
+        _text(json['activatedLogin'])?.trim().isNotEmpty == true;
+    return ServerApplication._(
+      _text(json['secret']) ?? '',
+      _summary(json['data'] as Map),
+      applicationToken: activated ? null : _text(json['applicationToken']),
+      expiresAt: activated ? null : _date(json['expiresAt']),
+      isActivated: activated,
+    );
+  }
 }
+
+String? _text(Object? value) => value is String ? value : null;
+
+DateTime? _date(Object? value) => DateTime.tryParse(_text(value) ?? '');
 
 class AdmissionsDraft {
   AdmissionsDraft({
@@ -478,44 +530,87 @@ class AdmissionsDraft {
   );
 
   Map<String, Object?> toJson() => {
-    'version': 2,
-    'card': card.toJson(),
+    'version': 3,
     'program': program?.toJson(),
     'history': history.map((entry) => entry.toJson()).toList(),
     'pending': pending,
     'activationAttempts': activationAttempts,
-    'pushSubscription': pushSubscription,
+    'pushSubscription': _pushJson(pushSubscription),
     'pushHandedOff': pushHandedOff,
     'legacy': legacy,
     'reapplying': reapplying,
     'contractReviewed': contractReviewed,
     'savedAt': savedAt?.toUtc().toIso8601String(),
   };
+
+  static Map<String, dynamic>? _pushJson(Object? value) {
+    if (value is! Map) return null;
+    return {
+      for (final key in [
+        'number',
+        'token',
+        'deviceKey',
+        'remove',
+        'fcmToken',
+        'platform',
+        'locale',
+        'version',
+        'acknowledged',
+      ])
+        if (value[key] case final String field)
+          key: field
+        else if (value[key] case final bool field)
+          key: field
+        else if (value[key] case final int field)
+          key: field,
+    };
+  }
+
   factory AdmissionsDraft.fromJson(Object? raw) {
-    if (raw is! Map || !{1, 2}.contains(raw['version'])) {
+    if (raw is! Map || !{1, 2, 3}.contains(raw['version'])) {
       throw const FormatException('Invalid draft');
     }
-    final entries = raw['history'] as List? ?? const [];
+    final pending = raw['pending'];
+    if (pending != null && pending is! Map<String, dynamic>) {
+      throw const FormatException('Invalid pending submission');
+    }
+    final entries = raw['history'];
+    final history = <ServerApplication>[];
+    if (entries is List) {
+      for (final entry in entries) {
+        try {
+          history.add(ServerApplication.fromJson(entry));
+        } on FormatException {
+          // A damaged entry must not prevent recovery of other submissions.
+        }
+      }
+    }
+    DraftProgram? program;
+    try {
+      if (raw['program'] != null) {
+        program = DraftProgram.fromJson(raw['program']);
+      }
+    } on FormatException {
+      // A user can select the program again without replacing a pending request.
+    }
+    final attempts = raw['activationAttempts'];
     return AdmissionsDraft(
-      card: ApplicantPersonalCard.fromJson(raw['card']),
-      program: raw['program'] == null
-          ? null
-          : DraftProgram.fromJson(raw['program']),
-      history: raw['version'] == 1
-          ? []
-          : entries.map(ServerApplication.fromJson).toList(),
+      program: program,
+      history: history,
       legacy:
-          raw['legacy'] == true || (raw['version'] == 1 && entries.isNotEmpty),
+          raw['legacy'] == true ||
+          (raw['version'] == 1 &&
+              entries is List &&
+              entries.length != history.length),
       reapplying: raw['reapplying'] == true,
-      pending: raw['pending'] as Map<String, dynamic>?,
-      activationAttempts: (raw['activationAttempts'] as List? ?? [])
-          .cast<String>(),
-      pushSubscription: raw['pushSubscription'] as Map<String, dynamic>?,
+      pending: pending as Map<String, dynamic>?,
+      activationAttempts: attempts is List
+          ? attempts.whereType<String>().toList()
+          : const [],
+      pushSubscription: _pushJson(raw['pushSubscription']),
       pushHandedOff: raw['pushHandedOff'] == true,
       contractReviewed: raw['contractReviewed'] == true,
-      savedAt: raw['savedAt'] == null
-          ? null
-          : DateTime.parse(raw['savedAt'] as String),
+      savedAt: _date(raw['savedAt']),
     );
   }
 }

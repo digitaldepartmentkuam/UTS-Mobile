@@ -1163,6 +1163,7 @@
   "schedulePreviousWeek": "Предыдущая неделя",
   "scheduleNextWeek": "Следующая неделя",
   "admissionDraftHeading": "Онлайн заявка",
+  "admissionDraftSessionNotice": "Незавершённая анкета доступна, пока приложение открыто. Если полностью закрыть приложение до отправки, анкету нужно будет заполнить заново.",
   "admissionShowLogin": "Показать логин",
   "admissionCopyLogin": "Копировать логин",
   "admissionLocalStatus": "Статус заявки",

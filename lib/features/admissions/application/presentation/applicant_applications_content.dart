@@ -411,40 +411,45 @@ class _ApplicantApplicationsContentState
                   height: 1.5,
                 ),
               ),
-              const SizedBox(height: 20),
-              StudentGlassCard(
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      _ReadinessRow(
-                        ready: draft.program?.admissionId != null,
-                        label: l.admissionDraftChecklistProgram,
-                      ),
-                      if (draft.program != null)
+              if (draft.editable) ...[
+                const SizedBox(height: 20),
+                StudentGlassCard(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        _ReadinessRow(
+                          ready: draft.program?.admissionId != null,
+                          label: l.admissionDraftChecklistProgram,
+                        ),
+                        if (draft.program != null)
+                          Padding(
+                            padding: const EdgeInsets.only(
+                              left: 32,
+                              bottom: 12,
+                            ),
+                            child: Text(draft.program!.label),
+                          ),
+                        _ReadinessRow(
+                          ready: draft.card.isComplete,
+                          label: l.admissionDraftChecklistCard,
+                        ),
                         Padding(
                           padding: const EdgeInsets.only(left: 32, bottom: 12),
-                          child: Text(draft.program!.label),
+                          child: Text(
+                            l.admissionDraftProgress(draft.card.completedCount),
+                          ),
                         ),
-                      _ReadinessRow(
-                        ready: draft.card.isComplete,
-                        label: l.admissionDraftChecklistCard,
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.only(left: 32, bottom: 12),
-                        child: Text(
-                          l.admissionDraftProgress(draft.card.completedCount),
+                        _ReadinessRow(
+                          ready: draft.contractReviewed,
+                          label: l.admissionPaidContract,
                         ),
-                      ),
-                      _ReadinessRow(
-                        ready: draft.contractReviewed,
-                        label: l.admissionPaidContract,
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
-              ),
+              ],
               const SizedBox(height: 16),
 
               FilledButton(
@@ -766,7 +771,22 @@ class _ApplicantApplicationsContentState
                     ),
                     if (draft.legacy) Text(l.admissionLegacy),
                     if (_saving || _refreshing) const LinearProgressIndicator(),
-                    if (draft.showDraftForm) ...[
+                    if (draft.pending != null) ...[
+                      _DraftActionCard(
+                        key: const Key('admission-send-card'),
+                        icon: Icons.send_outlined,
+                        title: l.admissionSendApplication,
+                        subtitle: l.admissionPending,
+                        onTap: _saving ? null : () => _summary(draft),
+                      ),
+                    ] else if (draft.editable) ...[
+                      Text(
+                        l.admissionDraftSessionNotice,
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
                       _DraftActionCard(
                         key: const Key('admission-contract-card'),
                         icon: draft.contractReviewed

@@ -3470,6 +3470,10 @@ class AppLocalizationsKk extends AppLocalizations {
   String get admissionDraftHeading => 'Онлайн өтінім';
 
   @override
+  String get admissionDraftSessionNotice =>
+      'Аяқталмаған сауалнама қолданба ашық тұрғанда ғана сақталады. Жібермей тұрып қолданбаны толық жапсаңыз, сауалнаманы қайта толтыру қажет болады.';
+
+  @override
   String get admissionShowLogin => 'Логинді көрсету';
 
   @override

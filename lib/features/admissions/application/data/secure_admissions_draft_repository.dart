@@ -30,19 +30,23 @@ class SecureAdmissionsDraftRepository implements AdmissionsDraftRepository {
   }
 
   @override
-  Future<AdmissionsDraft> read() async {
-    final raw = await _storage.read(key: await _key);
-    return raw == null
-        ? AdmissionsDraft()
-        : AdmissionsDraft.fromJson(jsonDecode(raw));
+  Future<AdmissionsDraft> read() => _enqueue(_readAndMigrate);
+
+  Future<AdmissionsDraft> _readAndMigrate() async {
+    final key = await _key;
+    final raw = await _storage.read(key: key);
+    if (raw == null) return AdmissionsDraft();
+    final draft = AdmissionsDraft.fromJson(jsonDecode(raw));
+    final sanitized = jsonEncode(draft.toJson());
+    if (sanitized != raw) {
+      await _storage.write(key: key, value: sanitized);
+    }
+    return draft;
   }
 
-  Future<void> _enqueue(Future<void> Function() operation) {
-    final next = _writes.then(
-      (_) => operation(),
-      onError: (Object _, StackTrace _) => operation(),
-    );
-    _writes = next;
+  Future<T> _enqueue<T>(Future<T> Function() operation) {
+    final next = _writes.then((_) => operation());
+    _writes = next.then<void>((_) {}, onError: (Object _, StackTrace _) {});
     return next;
   }
 
@@ -54,7 +58,7 @@ class SecureAdmissionsDraftRepository implements AdmissionsDraftRepository {
   /// An acknowledged subscription may have been revoked while away. Keep the
   /// application and any completed account handoff, and register afresh.
   Future<void> resetPushRegistration() => _enqueue(() async {
-    final draft = await read();
+    final draft = await _readAndMigrate();
     final subscription = draft.pushSubscription;
     if (subscription == null) return;
     final version = subscription['version'];

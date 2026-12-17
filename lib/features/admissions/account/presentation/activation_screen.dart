@@ -93,8 +93,7 @@ class _ActivationScreenState extends ConsumerState<ActivationScreen> {
         _password.clear();
         _confirmation.clear();
         _code.clear();
-        await drafts.consumeActivation(number, login: activated.login);
-        await drafts.markActivationAttempt(key, uncertain: false);
+        await drafts.consumeActivation(number, attemptKey: key);
       }
     } catch (error) {
       final status = error is ApiTransportException

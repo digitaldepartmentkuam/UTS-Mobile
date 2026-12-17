@@ -3502,6 +3502,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get admissionDraftHeading => 'Онлайн заявка';
 
   @override
+  String get admissionDraftSessionNotice =>
+      'Незавершённая анкета доступна, пока приложение открыто. Если полностью закрыть приложение до отправки, анкету нужно будет заполнить заново.';
+
+  @override
   String get admissionShowLogin => 'Показать логин';
 
   @override

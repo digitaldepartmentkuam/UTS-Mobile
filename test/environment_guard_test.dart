@@ -224,7 +224,13 @@ void main() {
           baseUrl: old,
           storage: _storage,
         );
-        await sourceDraft.write(AdmissionsDraft(card: completePersonalCard()));
+        await sourceDraft.write(
+          AdmissionsDraft(
+            card: completePersonalCard(),
+            program: DraftProgram.fromProgram(draftCatalogProgram('source')),
+            contractReviewed: true,
+          ),
+        );
         final cachePaths = [
           for (final name in [
             DocumentTemplateStore.temporaryFolder,
@@ -259,12 +265,18 @@ void main() {
         expect(prefs.getString(AppStorageKeys.locale), 'ru');
         expect(prefs.getBool(AppStorageKeys.pushEnabled), isFalse);
         expect(prefs.getBool(AppStorageKeys.pushPermissionRequested), isTrue);
-        expect((await sourceDraft.read()).card.completedCount, greaterThan(0));
+        final returningDraft = await sourceDraft.read();
+        expect(returningDraft.program?.id, 'source');
+        expect(returningDraft.contractReviewed, isTrue);
+        expect(returningDraft.card.values, isEmpty);
         final targetDraft = SecureAdmissionsDraftRepository(
           baseUrl: next,
           storage: _storage,
         );
-        expect((await targetDraft.read()).card.completedCount, 0);
+        final switchedDraft = await targetDraft.read();
+        expect(switchedDraft.program, isNull);
+        expect(switchedDraft.contractReviewed, isFalse);
+        expect(switchedDraft.card.values, isEmpty);
         for (final cache in cachePaths) {
           expect(await cache.exists(), isFalse);
         }

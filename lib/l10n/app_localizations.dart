@@ -6358,6 +6358,12 @@ abstract class AppLocalizations {
   /// **'Онлайн заявка'**
   String get admissionDraftHeading;
 
+  /// No description provided for @admissionDraftSessionNotice.
+  ///
+  /// In ru, this message translates to:
+  /// **'Незавершённая анкета доступна, пока приложение открыто. Если полностью закрыть приложение до отправки, анкету нужно будет заполнить заново.'**
+  String get admissionDraftSessionNotice;
+
   /// No description provided for @admissionShowLogin.
   ///
   /// In ru, this message translates to:

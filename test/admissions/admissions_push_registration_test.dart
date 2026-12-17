@@ -172,9 +172,7 @@ void main() {
       if (reason == 'emptyHistory') draft = AdmissionsDraft();
       if (reason == 'noToken') {
         final entry = draft.history.single;
-        draft = draft.copy(
-          history: [ServerApplication(entry.secret, entry.data)],
-        );
+        draft = draft.copy(history: [entry.withActivation(activated: false)]);
       }
       if (reason == 'disabled') {
         SharedPreferences.setMockInitialValues({

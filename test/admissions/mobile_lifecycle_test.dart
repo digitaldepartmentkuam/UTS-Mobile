@@ -96,11 +96,10 @@ AdmissionsDraft submittedDraft() {
   );
   return AdmissionsDraft(
     history: [
-      ServerApplication(
-        entry.secret,
-        entry.data,
-        applicationToken: capability,
+      entry.withActivation(
+        token: capability,
         expiresAt: DateTime.utc(2027, 8),
+        activated: false,
       ),
     ],
   );
@@ -426,10 +425,9 @@ void main() {
       await mount(tester, drafts, api);
       await enterPassword(tester);
       expect(api.activations, hasLength(1));
-      expect(
-        jsonEncode(drafts.draft.toJson()),
-        isNot(contains('new-password')),
-      );
+      final stored = jsonEncode(drafts.draft.toJson());
+      expect(stored, isNot(contains('new-password')));
+      expect(stored, isNot(contains('commission-code')));
       await mount(tester, drafts, api);
       expect(
         tester
@@ -488,7 +486,9 @@ void main() {
     testWidgets(
       '$accountType activation copies backend login and continues to login with empty password',
       (tester) async {
-        final drafts = MemoryAdmissionsDraftRepository();
+        final drafts = MemoryAdmissionsDraftRepository(
+          initial: submittedDraft(),
+        );
         final api = LifecycleApi()..accountType = accountType;
         final auth = ApplicantAuth();
         String? copied;
@@ -512,10 +512,12 @@ void main() {
         expect(auth.logins, isEmpty);
         expect(find.text('Аккаунт успешно активирован!'), findsWidgets);
         expect(find.text('new-password'), findsNothing);
-        expect(
-          jsonEncode(drafts.draft.toJson()),
-          isNot(contains('new-password')),
-        );
+        final stored = jsonEncode(drafts.draft.toJson());
+        expect(stored, isNot(contains('new-password')));
+        expect(stored, isNot(contains('server-login')));
+        expect(drafts.draft.history.single.isActivated, isTrue);
+        expect(drafts.draft.history.single.applicationToken, isNull);
+        expect(drafts.draft.activationAttempts, isEmpty);
         await tester.ensureVisible(
           find.byKey(const Key('copy-activated-login')),
         );

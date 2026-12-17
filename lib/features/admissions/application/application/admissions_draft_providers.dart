@@ -46,9 +46,14 @@ final applicantReferencesProvider = FutureProvider.autoDispose<List<RefItem>>((
 });
 
 class SubmissionFailure implements Exception {
-  const SubmissionFailure(this.status, [this.retryAfter]);
+  const SubmissionFailure(
+    this.status, [
+    this.retryAfter,
+    this.rejected = false,
+  ]);
   final int status;
   final int? retryAfter;
+  final bool rejected;
 }
 
 const _draftOperationTimeout = Duration(seconds: 10);
@@ -74,10 +79,20 @@ final admissionsDraftProvider =
 
 class AdmissionsDraftController extends AsyncNotifier<AdmissionsDraft> {
   @override
-  Future<AdmissionsDraft> build() => ref
-      .read(admissionsDraftRepositoryProvider)
-      .read()
-      .timeout(_draftOperationTimeout);
+  Future<AdmissionsDraft> build() {
+    final sessions = ref.watch(sessionCoordinatorProvider);
+    final subscription = sessions.generations.listen((_) {
+      final draft = state.asData?.value;
+      if (draft != null) {
+        state = AsyncData(draft.copy(card: ApplicantPersonalCard()));
+      }
+    });
+    ref.onDispose(() => unawaited(subscription.cancel()));
+    return ref
+        .read(admissionsDraftRepositoryProvider)
+        .read()
+        .timeout(_draftOperationTimeout);
+  }
 
   DateTime? _retryAt;
   Future<void> _queue = Future<void>.value();
@@ -98,8 +113,17 @@ class AdmissionsDraftController extends AsyncNotifier<AdmissionsDraft> {
         if (!current.editable) throw StateError('Submission locked');
         await _save(update(current).copy(savedAt: DateTime.now().toUtc()));
       });
-  Future<void> saveCard(ApplicantPersonalCard card) =>
-      _edit((d) => d.copy(card: card));
+  Future<void> saveCard(ApplicantPersonalCard card) {
+    final sessions = ref.read(sessionCoordinatorProvider);
+    final generation = sessions.generation;
+    return _exclusive((draft) async {
+      if (!sessions.isCurrent(generation) || !draft.editable) {
+        throw StateError('Submission locked');
+      }
+      state = AsyncData(draft.copy(card: card));
+    });
+  }
+
   Future<void> selectProgram(DraftProgram program) => _edit(
     (d) => d.copy(
       program: program,
@@ -170,17 +194,21 @@ class AdmissionsDraftController extends AsyncNotifier<AdmissionsDraft> {
       }
       return result.data;
     } on ApiTransportException catch (e) {
-      throw _failure(e.statusCode, e.details.retryAfter);
+      throw _failure(e.statusCode, e.details.retryAfter, e.responseData);
     } on ApiEnvelopeException catch (e) {
-      throw _failure(e.statusCode, e.details.retryAfter);
+      throw _failure(e.statusCode, e.details.retryAfter, e.responseData);
     }
   }
 
-  SubmissionFailure _failure(int? status, int? delay) {
+  SubmissionFailure _failure(int? status, int? delay, Object? body) {
     if (status == 429 && delay != null) {
       _retryAt = DateTime.now().add(Duration(seconds: delay));
     }
-    return SubmissionFailure(status ?? 0, delay);
+    return SubmissionFailure(
+      status ?? 0,
+      delay,
+      status == 400 && body is Map && body['success'] == false,
+    );
   }
 
   Future<void> submit() => _exclusive((draft) async {
@@ -235,26 +263,31 @@ class AdmissionsDraftController extends AsyncNotifier<AdmissionsDraft> {
           clearPush: true,
           pushHandedOff: false,
         ),
+        clearCard: true,
       );
     } on SubmissionFailure catch (error) {
-      // A definite validation rejection can be corrected. Uncertain outcomes stay locked.
-      if (error.status == 400) await _save(current.copy(clearPending: true));
+      if (error.rejected && draft.pending == null) {
+        await _save(current.copy(clearPending: true));
+      } else if (error.status == 400) {
+        // A validation error on a replay might concern an expired capability,
+        // so it does not establish what happened to the earlier request.
+        throw const SubmissionFailure(0);
+      }
       rethrow;
     }
   });
 
   Future<ServerApplication> refresh(String number) => _exclusive((draft) async {
     final old = draft.history.firstWhere((entry) => entry.number == number);
+    if (old.secret.isEmpty) return old;
     final response = await _post('read', {
       'number': number,
       'secretCode': old.secret,
     });
-    final entry = ServerApplication(
-      old.secret,
-      response.data,
-      applicationToken: old.applicationToken,
+    final entry = response.withActivation(
+      token: old.applicationToken,
       expiresAt: old.expiresAt,
-      activatedLogin: old.activatedLogin,
+      activated: old.isActivated,
     );
     await _save(
       draft.copy(
@@ -267,28 +300,36 @@ class AdmissionsDraftController extends AsyncNotifier<AdmissionsDraft> {
     return entry;
   });
 
-  Future<void> _save(AdmissionsDraft next, {bool Function()? isCurrent}) async {
+  Future<void> _save(
+    AdmissionsDraft next, {
+    bool Function()? isCurrent,
+    bool clearCard = false,
+  }) async {
     if (isCurrent?.call() == false) return;
+    final saved = next.copy(card: ApplicantPersonalCard());
     await ref
         .read(admissionsDraftRepositoryProvider)
-        .write(next)
+        .write(saved)
         .timeout(_draftOperationTimeout);
-    if (ref.mounted && isCurrent?.call() != false) state = AsyncData(next);
+    if (ref.mounted && isCurrent?.call() != false) {
+      final card = clearCard ? null : state.asData?.value.card;
+      state = AsyncData(card == null ? saved : saved.copy(card: card));
+    }
   }
 
-  Future<void> consumeActivation(String number, {String? login}) =>
+  Future<void> consumeActivation(String number, {required String attemptKey}) =>
       _exclusive((draft) async {
         await _save(
           draft.copy(
             history: [
               for (final entry in draft.history)
                 entry.number == number
-                    ? ServerApplication(
-                        entry.secret,
-                        entry.data,
-                        activatedLogin: login ?? entry.activatedLogin,
-                      )
+                    ? entry.withActivation(activated: true)
                     : entry,
+            ],
+            activationAttempts: [
+              for (final key in draft.activationAttempts)
+                if (key != attemptKey) key,
             ],
             clearPush: true,
             pushHandedOff: true,
@@ -325,7 +366,7 @@ class AdmissionsDraftController extends AsyncNotifier<AdmissionsDraft> {
       throw StateError('Draft reset is not allowed');
     }
 
-    await _save(draft.resetDraft());
+    await _save(draft.resetDraft(), clearCard: true);
   });
   Future<void> clear() async {
     await ref

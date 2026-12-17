@@ -1116,6 +1116,7 @@
   "schedulePreviousWeek": "Previous week",
   "scheduleNextWeek": "Next week",
   "admissionDraftHeading": "Online application",
+  "admissionDraftSessionNotice": "Your unfinished form is kept only while the app is open. If you close the app completely before sending it, you’ll need to fill it out again.",
   "admissionShowLogin": "Show login",
   "admissionCopyLogin": "Copy login",
   "admissionLocalStatus": "Application status",

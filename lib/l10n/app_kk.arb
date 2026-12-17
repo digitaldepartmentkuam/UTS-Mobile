@@ -1116,6 +1116,7 @@
   "schedulePreviousWeek": "Алдыңғы апта",
   "scheduleNextWeek": "Келесі апта",
   "admissionDraftHeading": "Онлайн өтінім",
+  "admissionDraftSessionNotice": "Аяқталмаған сауалнама қолданба ашық тұрғанда ғана сақталады. Жібермей тұрып қолданбаны толық жапсаңыз, сауалнаманы қайта толтыру қажет болады.",
   "admissionShowLogin": "Логинді көрсету",
   "admissionCopyLogin": "Логинді көшіру",
   "admissionLocalStatus": "Өтінім мәртебесі",

@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:flutter_application_1/core/network/api_client.dart';
@@ -14,6 +15,7 @@ import 'package:flutter_application_1/core/network/session_coordinator.dart';
 import 'package:flutter_application_1/core/network/token_store.dart';
 import 'package:flutter_application_1/core/providers/api_providers.dart';
 import 'package:flutter_application_1/features/admissions/application/application/admissions_draft_providers.dart';
+import 'package:flutter_application_1/features/admissions/application/data/secure_admissions_draft_repository.dart';
 import 'package:flutter_application_1/features/admissions/application/domain/admissions_draft.dart';
 import 'package:flutter_application_1/features/admissions/application/presentation/applicant_applications_content.dart';
 import 'package:flutter_application_1/features/admissions/application/presentation/personal_card_editor.dart';
@@ -173,6 +175,18 @@ class ScriptedAdapter implements HttpClientAdapter {
   void close({bool force = false}) {}
 }
 
+class _FailConfirmationRepository extends SecureAdmissionsDraftRepository {
+  _FailConfirmationRepository({required super.baseUrl});
+
+  @override
+  Future<void> write(AdmissionsDraft draft) {
+    if (draft.history.isNotEmpty) {
+      throw StateError('Process ended before the receipt was saved');
+    }
+    return super.write(draft);
+  }
+}
+
 Future<ResponseBody> hang(RequestOptions options, Future<void>? cancel) {
   final pending = Completer<ResponseBody>();
   cancel?.then((_) {
@@ -192,10 +206,7 @@ Future<
     ScriptedAdapter adapter,
   })
 >
-openController(
-  MemoryAdmissionsDraftRepository repo,
-  ScriptedAdapter adapter,
-) async {
+openController(AdmissionsDraftRepository repo, ScriptedAdapter adapter) async {
   final dio = Dio()..httpClientAdapter = adapter;
   addTearDown(dio.close);
   final container = ProviderContainer(
@@ -337,7 +348,16 @@ void main() {
       expect(repo.draft.history.single.number, 'APP-2026-000001');
       expect(repo.draft.history.single.secret, secret);
       expect(repo.draft.history.single.status, 'submitted');
-      expect(repo.draft.card.value(PersonalCardField.lastName), 'Примеров');
+      expect(repo.draft.card.values, isEmpty);
+      expect(
+        session.container
+            .read(admissionsDraftProvider)
+            .requireValue
+            .card
+            .values,
+        isEmpty,
+      );
+      expect(repo.draft.history.single.data.keys, ['application']);
     },
   );
 
@@ -370,7 +390,7 @@ void main() {
       );
       final pending = Map<String, dynamic>.from(repo.draft.pending!);
       expect(repo.draft.history, isEmpty);
-      expect(repo.draft.card.isComplete, isTrue);
+      expect(repo.draft.card.values, isEmpty);
 
       final restarted = ProviderContainer(
         overrides: [
@@ -379,9 +399,13 @@ void main() {
         ],
       );
       addTearDown(restarted.dispose);
-      await restarted.read(admissionsDraftProvider.future);
+      expect(
+        (await restarted.read(admissionsDraftProvider.future)).card.values,
+        isEmpty,
+      );
       await restarted.read(admissionsDraftProvider.notifier).submit();
       expect(adapter.requests, hasLength(2));
+      expect(adapter.requests.last.data, adapter.requests.first.data);
       expect(
         (adapter.requests.last.data as Map)['requestId'],
         pending['requestId'],
@@ -398,6 +422,72 @@ void main() {
       expect(repo.draft.pending, isNull);
       expect(repo.draft.history.single.number, 'APP-2026-000002');
       expect(repo.draft.history.single.secret, pending['secretCode']);
+    },
+  );
+
+  test(
+    'a lost confirmation write can be recovered from secure storage',
+    () async {
+      FlutterSecureStorage.setMockInitialValues({});
+      const origin = 'https://recovery.example.test';
+      final repo = _FailConfirmationRepository(baseUrl: origin);
+      await repo.write(readyDraft(card: ApplicantPersonalCard()));
+      final adapter = ScriptedAdapter([
+        for (var i = 0; i < 2; i++)
+          (options, _) async => envelope(200, confirmation(options.data)),
+      ]);
+      final first = await openController(repo, adapter);
+      await first.controller.saveCard(applicationCard());
+      expect((await repo.read()).card.values, isEmpty);
+      await expectLater(first.controller.submit(), throwsStateError);
+      final restarted = SecureAdmissionsDraftRepository(baseUrl: origin);
+      final recovered = await openController(restarted, adapter);
+      final pending = await restarted.read();
+      expect(pending.card.values, isEmpty);
+      expect(pending.pending?['card'], isNotNull);
+      await recovered.controller.submit();
+      expect(adapter.preparations, hasLength(1));
+      expect(adapter.requests.last.data, adapter.requests.first.data);
+      final confirmed = await restarted.read();
+      expect(confirmed.pending, isNull);
+      expect(confirmed.card.values, isEmpty);
+      expect(confirmed.history.single.number, 'APP-2026-000001');
+      expect(confirmed.history.single.data.keys, ['application']);
+      final raw = await const FlutterSecureStorage().readAll();
+      expect(raw.values.single, isNot(contains('"card"')));
+    },
+  );
+
+  test(
+    'a confirmed rejection permits editing and another submission',
+    () async {
+      final repo = MemoryAdmissionsDraftRepository(initial: readyDraft());
+      final session = await openController(
+        repo,
+        ScriptedAdapter([
+          (_, _) async => envelope(400, null),
+          (options, _) async => envelope(200, confirmation(options.data)),
+        ]),
+      );
+      await expectLater(
+        session.controller.submit(),
+        throwsA(
+          isA<SubmissionFailure>().having((e) => e.rejected, 'rejected', true),
+        ),
+      );
+      expect(repo.draft.pending, isNull);
+      expect(repo.draft.card.values, isEmpty);
+      expect(
+        session.container.read(admissionsDraftProvider).requireValue.editable,
+        isTrue,
+      );
+      await session.controller.saveCard(applicationCard());
+      await session.controller.submit();
+      expect(session.adapter.preparations, hasLength(2));
+      expect(
+        session.adapter.requests.last.data['requestId'],
+        isNot(session.adapter.requests.first.data['requestId']),
+      );
     },
   );
 
@@ -424,7 +514,7 @@ void main() {
       );
       expect(repo.draft.pending, isNotNull);
       expect(repo.draft.history, isEmpty);
-      expect(repo.draft.card.isComplete, isTrue);
+      expect(repo.draft.card.values, isEmpty);
       await expectLater(
         session.controller.submit(),
         throwsA(isA<SubmissionFailure>()),
@@ -438,6 +528,33 @@ void main() {
         (session.adapter.requests.first.data as Map)['secretCode'],
         (session.adapter.requests.last.data as Map)['secretCode'],
       );
+    },
+  );
+
+  test(
+    'a 400 on replay cannot discard an earlier uncertain submission',
+    () async {
+      final repo = MemoryAdmissionsDraftRepository(initial: readyDraft());
+      final session = await openController(
+        repo,
+        ScriptedAdapter([hang, (_, _) async => envelope(400, null)]),
+      );
+      await expectLater(
+        session.controller.submit(),
+        throwsA(isA<SubmissionFailure>()),
+      );
+      final pending = repo.draft.pending;
+      expect(pending, isNotNull);
+      await expectLater(
+        session.controller.submit(),
+        throwsA(isA<SubmissionFailure>().having((e) => e.status, 'status', 0)),
+      );
+      expect(repo.draft.pending, pending);
+      expect(
+        session.adapter.requests.last.data,
+        session.adapter.requests.first.data,
+      );
+      expect(session.adapter.preparations, hasLength(1));
     },
   );
 
@@ -622,7 +739,7 @@ void main() {
     );
     expect(repo.draft.pending, isNotNull);
     expect(repo.draft.history, isEmpty);
-    expect(repo.draft.card.isComplete, isTrue);
+    expect(repo.draft.card.values, isEmpty);
   });
 
   test('public submit does not refresh a student session', () async {
@@ -716,6 +833,7 @@ void main() {
   ) async {
     final repo = MemoryAdmissionsDraftRepository(
       initial: readyDraft(
+        card: ApplicantPersonalCard(),
         history: [
           storedApplication('APP-OLD', 'dialog-secret', status: 'rejected'),
         ],
@@ -750,7 +868,7 @@ void main() {
     await tester.tap(find.text('Заполнить заново'));
     await tester.pumpAndSettle();
     expect(find.byType(ApplicantPersonalCardEditor), findsOneWidget);
-    expect(find.text('Примеров'), findsOneWidget);
+    expect(find.text('Примеров'), findsNothing);
     expect(repo.draft.reapplying, isTrue);
   });
 
@@ -786,6 +904,7 @@ void main() {
       findsOneWidget,
     );
     expect(repo.draft.history.single.status, 'accepted');
+    expect(repo.draft.history.single.data.keys, ['application']);
     await tester.fling(find.byType(ListView), const Offset(0, 400), 1200);
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
@@ -806,11 +925,17 @@ void main() {
       },
     );
     await pumpApplicant(tester, repo, ScriptedAdapter([]));
+    expect(find.byKey(const Key('admission-personal-card')), findsNothing);
     await tester.ensureVisible(find.byKey(const Key('admission-send-card')));
     await tester.tap(find.byKey(const Key('admission-send-card')));
     await tester.pumpAndSettle();
     expect(
-      find.text('Отправка не подтверждена. Повторите тот же запрос.'),
+      find.descendant(
+        of: find.byType(BottomSheet),
+        matching: find.text(
+          'Отправка не подтверждена. Повторите тот же запрос.',
+        ),
+      ),
       findsOneWidget,
     );
     expect(
@@ -866,7 +991,7 @@ void main() {
 
     expect(jsonEncode(repo.draft.toJson()), before);
     expect(repo.draft.pending, isNotNull);
-    expect(repo.draft.card.isComplete, isTrue);
+    expect(repo.draft.card.values, isEmpty);
   });
 
   test('reset preserves application history and push subscription', () async {

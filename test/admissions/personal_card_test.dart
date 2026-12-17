@@ -121,20 +121,20 @@ void main() {
     final restored = AdmissionsDraft.fromJson(
       jsonDecode(jsonEncode(draft.toJson())),
     );
-    expect(restored.card.isComplete, isTrue);
+    expect(restored.card.values, isEmpty);
     expect(restored.program!.id, 'opaque+/=');
     expect(restored.program!.key, draft.program!.key);
     expect(restored.savedAt, draft.savedAt);
     expect(
-      () => AdmissionsDraft.fromJson({'version': 2}),
+      () => AdmissionsDraft.fromJson({'version': 999}),
       throwsFormatException,
     );
     expect(
-      () => AdmissionsDraft.fromJson({
+      AdmissionsDraft.fromJson({
         'version': 1,
         'card': {'values': []},
-      }),
-      throwsFormatException,
+      }).card.values,
+      isEmpty,
     );
   });
 }

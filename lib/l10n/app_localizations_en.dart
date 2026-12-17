@@ -3502,6 +3502,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get admissionDraftHeading => 'Online application';
 
   @override
+  String get admissionDraftSessionNotice =>
+      'Your unfinished form is kept only while the app is open. If you close the app completely before sending it, you’ll need to fill it out again.';
+
+  @override
   String get admissionShowLogin => 'Show login';
 
   @override

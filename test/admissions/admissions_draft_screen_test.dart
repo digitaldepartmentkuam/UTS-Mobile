@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:flutter_application_1/core/providers/api_providers.dart';
 import 'package:flutter_application_1/features/admissions/application/application/admissions_draft_providers.dart';
 import 'package:flutter_application_1/features/admissions/application/domain/admissions_draft.dart';
 import 'package:flutter_application_1/features/admissions/application/presentation/applicant_applications_content.dart';
@@ -47,6 +48,13 @@ Future<void> showDraft(
   );
   await tester.pumpAndSettle();
 }
+
+ProviderContainer draftScope(WidgetTester tester) => ProviderScope.containerOf(
+  tester.element(find.byType(ApplicantApplicationsContent)),
+);
+
+ApplicantPersonalCard currentCard(WidgetTester tester) =>
+    draftScope(tester).read(admissionsDraftProvider).requireValue.card;
 
 Future<void> tapVisible(WidgetTester tester, String key) async {
   FocusManager.instance.primaryFocus?.unfocus();
@@ -147,7 +155,7 @@ void main() {
   );
 
   testWidgets(
-    'partial card is saved once and restored after reopening the screen',
+    'partial card survives editor navigation but disappears on cold start',
     (tester) async {
       final repo = MemoryAdmissionsDraftRepository();
       await showDraft(tester, repo, programsError: true);
@@ -162,13 +170,20 @@ void main() {
       );
       await tapVisible(tester, 'personal-card-save-draft');
       expect(find.byType(ApplicantPersonalCardEditor), findsNothing);
-      expect(repo.writes, 1);
-      expect(repo.draft.card.completedCount, 2);
-      await tester.pumpWidget(const SizedBox());
-      await showDraft(tester, repo, programsError: true);
+      expect(repo.writes, 0);
+      expect(currentCard(tester).completedCount, 2);
+      expect(
+        find.text(labels(tester).admissionDraftSessionNotice),
+        findsOneWidget,
+      );
       await tapVisible(tester, 'admission-personal-card');
       expect(find.text('Тестовая'), findsOneWidget);
       expect(find.text('Анкета'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+      await showDraft(tester, repo, programsError: true);
+      expect(currentCard(tester).values, isEmpty);
+      await tapVisible(tester, 'admission-personal-card');
+      expect(find.text('Тестовая'), findsNothing);
       expect(repo.reads, 2);
       expect(tester.takeException(), isNull);
     },
@@ -212,11 +227,11 @@ void main() {
     await tapVisible(tester, 'personal-card-social-orphan');
     await tapVisible(tester, 'personal-card-next');
     expect(find.byType(ApplicantPersonalCardEditor), findsNothing);
-    expect(repo.draft.card.isComplete, isTrue);
-    expect(repo.draft.card.completedCount, 16);
-    expect(repo.draft.card.value(PersonalCardField.lastName), 'Новая');
-    expect(repo.draft.card.socialStatuses, {ApplicantSocialStatus.orphan});
-    expect(repo.writes, 1);
+    expect(currentCard(tester).isComplete, isTrue);
+    expect(currentCard(tester).completedCount, 16);
+    expect(currentCard(tester).value(PersonalCardField.lastName), 'Новая');
+    expect(currentCard(tester).socialStatuses, {ApplicantSocialStatus.orphan});
+    expect(repo.writes, 0);
     expect(tester.takeException(), isNull);
   });
 
@@ -254,9 +269,11 @@ void main() {
   });
 
   testWidgets(
-    'failed save keeps entered values and permits a successful retry',
+    'a session change clears the in-memory card and keeps guest preferences',
     (tester) async {
-      final repo = MemoryAdmissionsDraftRepository()..saveError = true;
+      final repo = MemoryAdmissionsDraftRepository(
+        initial: AdmissionsDraft(contractReviewed: true),
+      );
       await showDraft(tester, repo);
       await tapVisible(tester, 'admission-personal-card');
       await tester.enterText(
@@ -264,16 +281,20 @@ void main() {
         'Сохранить позже',
       );
       await tapVisible(tester, 'personal-card-save-draft');
-      expect(find.text(labels(tester).admissionDraftSaveError), findsOneWidget);
-      expect(find.byType(ApplicantPersonalCardEditor), findsOneWidget);
-      repo.saveError = false;
-      await tapVisible(tester, 'personal-card-save-draft');
       expect(
-        repo.draft.card.value(PersonalCardField.lastName),
+        currentCard(tester).value(PersonalCardField.lastName),
         'Сохранить позже',
       );
-      expect(repo.writes, 2);
-      expect(find.byType(ApplicantPersonalCardEditor), findsNothing);
+      final scope = draftScope(tester);
+      final sessions = scope.read(sessionCoordinatorProvider);
+      sessions.advance(sessions.generation);
+      await tester.pumpAndSettle();
+      expect(currentCard(tester).values, isEmpty);
+      expect(
+        scope.read(admissionsDraftProvider).requireValue.contractReviewed,
+        isTrue,
+      );
+      expect(repo.writes, 0);
     },
   );
 
@@ -311,7 +332,7 @@ void main() {
         'Test',
       );
       await tapVisible(tester, 'personal-card-save-draft');
-      expect(repo.draft.card.value(PersonalCardField.lastName), 'Test');
+      expect(currentCard(tester).value(PersonalCardField.lastName), 'Test');
       expect(find.byType(ApplicantPersonalCardEditor), findsNothing);
       expect(tester.takeException(), isNull);
     });
