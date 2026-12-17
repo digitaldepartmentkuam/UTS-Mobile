@@ -82,6 +82,9 @@ class SecureAppLockRepository implements AppLockRepository {
     return record.settings;
   }
 
+  Future<bool> hasStoredBinding() =>
+      _serial(() async => await _storage.read() != null);
+
   @override
   Future<bool> hasProtection() => _serial(() async {
     final raw = await _storage.read();

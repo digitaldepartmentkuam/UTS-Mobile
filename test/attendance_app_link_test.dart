@@ -473,7 +473,7 @@ void main() {
   });
 
   test('in-app scanner follows QR_ORIGIN and keeps checking the lesson', () {
-    final trustedOrigin = Uri.parse(AppConfig.qrOrigin);
+    final trustedOrigin = AppConfig.attendanceQrScanOrigin()!;
     expect(trustedOrigin, Uri.parse(_environment));
     expect(
       AttendanceQrPayload.parse(
@@ -488,6 +488,31 @@ void main() {
         raw: _foreignLink.toString(),
         trustedOrigin: trustedOrigin,
         expectedSessionId: 'foreign',
+      ),
+      isNull,
+    );
+  });
+
+  test('scanner disables trust when release API and QR disagree', () {
+    for (final (api, qr) in const [
+      (_productionOrigin, _stagingOrigin),
+      (_stagingOrigin, _productionOrigin),
+      (_productionOrigin, 'https://uts.kuam.kz/checkin'),
+      (_productionOrigin, 'http://127.0.0.1:5000'),
+    ]) {
+      expect(AppConfig.attendanceQrScanOrigin(apiUrl: api, qrUrl: qr), isNull);
+    }
+    expect(
+      AppConfig.attendanceQrScanOrigin(
+        apiUrl: 'http://localhost:5173',
+        qrUrl: 'http://localhost:5173/',
+      ),
+      Uri.parse('http://localhost:5173'),
+    );
+    expect(
+      AppConfig.attendanceQrScanOrigin(
+        apiUrl: 'http://localhost:5173',
+        qrUrl: 'http://localhost:5000',
       ),
       isNull,
     );

@@ -50,6 +50,28 @@ class SecureAdmissionsDraftRepository implements AdmissionsDraftRepository {
   Future<void> write(AdmissionsDraft draft) => _enqueue(() async {
     await _storage.write(key: await _key, value: jsonEncode(draft.toJson()));
   });
+
+  /// An acknowledged subscription may have been revoked while away. Keep the
+  /// application and any completed account handoff, and register afresh.
+  Future<void> resetPushRegistration() => _enqueue(() async {
+    final draft = await read();
+    final subscription = draft.pushSubscription;
+    if (subscription == null) return;
+    final version = subscription['version'];
+    // Preserve ordering on the server while discarding the previous payload.
+    final checkpoint = version is int
+        ? {'version': version, 'acknowledged': true}
+        : null;
+    await _storage.write(
+      key: await _key,
+      value: jsonEncode(
+        draft
+            .copy(clearPush: checkpoint == null, pushSubscription: checkpoint)
+            .toJson(),
+      ),
+    );
+  });
+
   @override
   Future<void> clear() =>
       _enqueue(() async => _storage.delete(key: await _key));

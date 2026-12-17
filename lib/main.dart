@@ -4,14 +4,24 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'app/app.dart';
+import 'app/app_startup.dart';
+import 'app/environment_guard.dart';
 import 'core/providers/locale_provider.dart';
 import 'features/app_update/application/app_update_controller.dart';
 import 'features/maintenance/application/maintenance_controller.dart';
+import 'features/notifications/application/push_controller.dart';
+import 'features/notifications/data/firebase_push_gateway.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  final container = ProviderContainer();
+  final pushGateway = FirebasePushGateway();
+  final container = ProviderContainer(
+    overrides: [pushGatewayProvider.overrideWithValue(pushGateway)],
+  );
+  final environment = EnvironmentGuard(
+    resetPush: pushGateway.resetForEnvironmentChange,
+  );
 
   final mobile =
       !kIsWeb &&
@@ -20,15 +30,20 @@ Future<void> main() async {
   final attendanceLinks = mobile
       ? AppLinks().uriLinkStream
       : const Stream<Uri>.empty();
-  await Future.wait([
-    container.read(localeProvider.notifier).loadLocale(),
-    container.read(maintenanceProvider.notifier).check(),
-    container.read(appUpdateProvider.notifier).check(force: true),
-  ]);
   runApp(
     UncontrolledProviderScope(
       container: container,
-      child: UtsApp(attendanceLinks: attendanceLinks),
+      child: AppStartup(
+        prepare: () async {
+          await container.read(localeProvider.notifier).loadLocale();
+          await environment.prepare();
+          await Future.wait([
+            container.read(maintenanceProvider.notifier).check(),
+            container.read(appUpdateProvider.notifier).check(force: true),
+          ]);
+        },
+        child: UtsApp(attendanceLinks: attendanceLinks),
+      ),
     ),
   );
 }

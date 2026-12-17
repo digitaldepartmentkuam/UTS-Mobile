@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../core/constants/app_colors.dart';
+import '../../../../core/constants/app_storage_keys.dart';
 import '../../../../shared/widgets/student_glass_card.dart';
 
 class DashboardModule {
@@ -25,7 +26,7 @@ class EditableDashboardServices extends StatefulWidget {
 
 class _EditableDashboardServicesState extends State<EditableDashboardServices>
     with SingleTickerProviderStateMixin {
-  static const _storageKey = 'dashboard-service-slots-v1';
+  static const _storageKey = AppStorageKeys.dashboardServiceSlots;
   List<int> _slots = [0, 1, 2, 3, 4];
   bool _editing = false;
   bool _ready = false;

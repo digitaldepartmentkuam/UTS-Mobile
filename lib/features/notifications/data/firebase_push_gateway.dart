@@ -34,6 +34,7 @@ class FirebasePushGateway implements PushGateway {
   static const _tokenTimeout = Duration(seconds: 15);
 
   Future<bool>? _ready;
+  bool _discardInitialMessage = false;
 
   @override
   String get platform => Platform.isIOS ? 'ios' : 'android';
@@ -128,6 +129,19 @@ class FirebasePushGateway implements PushGateway {
 
   @override
   Future<PushMessage?> initialMessage() async {
+    if (_discardInitialMessage) return null;
+    return _readInitialMessage();
+  }
+
+  Future<void> resetForEnvironmentChange() async {
+    _discardInitialMessage = true;
+    if (!await initialize()) return;
+    // Consume a launch notification without routing it. Token deletion can
+    // only address the Firebase project in the current build.
+    await Future.wait([_readInitialMessage(), deleteToken()]);
+  }
+
+  Future<PushMessage?> _readInitialMessage() async {
     try {
       final message = await _fcm.getInitialMessage().timeout(_callTimeout);
       return message == null ? null : _message(message);

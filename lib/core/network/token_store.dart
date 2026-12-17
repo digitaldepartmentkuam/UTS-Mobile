@@ -4,6 +4,8 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter/foundation.dart' show visibleForTesting;
 
+import '../config/app_config.dart';
+
 /// One durable rotation record. Null expiry/access is allowed only for v1 migration.
 class TokenRecord {
   const TokenRecord({
@@ -129,6 +131,7 @@ class SecureTokenStore extends TokenStore {
   SecureTokenStore({
     FlutterSecureStorage? storage,
     Future<SharedPreferences> Function()? preferences,
+    this._environmentId,
   }) : _preferences = preferences ?? SharedPreferences.getInstance,
        _storage =
            storage ??
@@ -138,12 +141,22 @@ class SecureTokenStore extends TokenStore {
                accessibility: KeychainAccessibility.first_unlock_this_device,
              ),
            );
+  factory SecureTokenStore.forCurrentEnvironment() {
+    final environment = AppConfig.apiEnvironmentId(AppConfig.apiBaseUrl);
+    if (environment == null) throw StateError('Invalid API environment');
+    return SecureTokenStore(environmentId: environment);
+  }
+
+  final String? _environmentId;
   final FlutterSecureStorage _storage;
   final Future<SharedPreferences> Function() _preferences;
   static final _scope = Object();
   static const _recordKey = 'uts.mobile.tokens.v2';
   static const _legacyKey = 'uts.mobile.refresh_token.v1';
   static const _logoutKey = 'uts.mobile.local_logout.v1';
+  static const _legacyCookiesKey = 'uts.secure.session.cookies.v1';
+  static const _clearedRecord = '{"cleared":true}';
+  static const _environmentField = 'apiEnvironment';
   static bool _logoutPending = false;
   @visibleForTesting
   static void debugResetProcessBarrier() {
@@ -151,7 +164,29 @@ class SecureTokenStore extends TokenStore {
   }
 
   @override
-  Object get scope => _scope;
+  Object get scope => (_scope, _environmentId);
+
+  /// Inspect old storage without resurrecting or migrating its credentials.
+  Future<bool> hasStoredSessionState() async =>
+      await _storage.read(key: _recordKey) != null ||
+      await _storage.read(key: _legacyKey) != null ||
+      await _storage.read(key: _legacyCookiesKey) != null ||
+      (await _preferences()).containsKey(_logoutKey);
+
+  /// Migration must remove old credentials even when a logout barrier alone
+  /// would prevent normal restoration.
+  Future<void> clearForEnvironmentChange() async {
+    await clearRefreshToken();
+    final record = await _storage.read(key: _recordKey);
+    if (record != null && record != _clearedRecord) {
+      await _storage.delete(key: _recordKey);
+    }
+    for (final key in [_legacyKey, _legacyCookiesKey]) {
+      if (await _storage.read(key: key) != null) {
+        await _storage.delete(key: key);
+      }
+    }
+  }
 
   @override
   Future<TokenRecord?> readRecord() async {
@@ -163,8 +198,13 @@ class SecureTokenStore extends TokenStore {
     if (raw != null) {
       final map = jsonDecode(raw) as Map<String, dynamic>;
       if (map['cleared'] == true) return null;
+      if (_environmentId != null && map[_environmentField] != _environmentId) {
+        return null;
+      }
       return TokenRecord.fromJson(map);
     }
+    // An origin-scoped client must never adopt an unbound v1 token.
+    if (_environmentId != null) return null;
     final legacy = await _storage.read(key: _legacyKey);
     if (legacy == null || legacy.isEmpty) return null;
     final record = TokenRecord(refreshToken: legacy);
@@ -172,6 +212,11 @@ class SecureTokenStore extends TokenStore {
     await writeRecord(record);
     return record;
   }
+
+  String _encodeRecord(TokenRecord record) => jsonEncode({
+    ...record.toJson(),
+    if (_environmentId != null) _environmentField: _environmentId,
+  });
 
   @override
   Future<void> writeRecord(TokenRecord record) async {
@@ -181,7 +226,7 @@ class SecureTokenStore extends TokenStore {
     if (_logoutPending || preferences.getBool(_logoutKey) == true) {
       throw StateError('Local session has ended');
     }
-    await _storage.write(key: _recordKey, value: jsonEncode(record.toJson()));
+    await _storage.write(key: _recordKey, value: _encodeRecord(record));
     try {
       await _storage.delete(key: _legacyKey);
     } catch (_) {
@@ -192,7 +237,7 @@ class SecureTokenStore extends TokenStore {
   @override
   Future<void> beginSession(TokenRecord record) async {
     if (record.refreshToken.isEmpty) throw ArgumentError('Empty refresh token');
-    await _storage.write(key: _recordKey, value: jsonEncode(record.toJson()));
+    await _storage.write(key: _recordKey, value: _encodeRecord(record));
     final preferences = await _preferences();
     if (!await preferences.remove(_logoutKey)) {
       throw StateError('Could not acknowledge new local session');
@@ -216,7 +261,7 @@ class SecureTokenStore extends TokenStore {
       /* Try the independent secure barrier below. */
     }
     try {
-      await _storage.write(key: _recordKey, value: '{"cleared":true}');
+      await _storage.write(key: _recordKey, value: _clearedRecord);
       durable = true;
     } catch (_) {
       // Deleting both formats is a fallback when the tombstone cannot be written.
@@ -234,7 +279,7 @@ class SecureTokenStore extends TokenStore {
       /* tombstone wins */
     }
     try {
-      await _storage.delete(key: 'uts.secure.session.cookies.v1');
+      await _storage.delete(key: _legacyCookiesKey);
     } catch (_) {
       /* obsolete */
     }

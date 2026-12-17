@@ -42,7 +42,7 @@ class ApiClient {
     Duration? repeatWindow,
     DateTime Function()? now,
     this._maintenanceHttp,
-  }) : tokenStore = tokenStore ?? SecureTokenStore(),
+  }) : tokenStore = tokenStore ?? SecureTokenStore.forCurrentEnvironment(),
        coordinator = coordinator ?? SessionCoordinator.process,
        _refreshDio = refreshDio ?? Dio(_baseOptions()),
        _now = now ?? _utcNow,

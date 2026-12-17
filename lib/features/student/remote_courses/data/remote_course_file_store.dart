@@ -11,6 +11,7 @@ class RemoteCourseFileStore {
   RemoteCourseFileStore({Future<Directory> Function()? temporaryDirectory})
     : _temporaryDirectory = temporaryDirectory ?? getTemporaryDirectory;
 
+  static const temporaryFolder = 'uts-remote-courses';
   final Future<Directory> Function() _temporaryDirectory;
   static final _sweepByRoot = <String, Future<void>>{};
   final _writes = <Future<String>>{};
@@ -21,7 +22,7 @@ class RemoteCourseFileStore {
 
   Future<Directory> _open() async {
     final temporary = await _temporaryDirectory();
-    final root = Directory('${temporary.path}/uts-remote-courses');
+    final root = Directory('${temporary.path}/$temporaryFolder');
     await root.create(recursive: true);
     await _sweepByRoot.putIfAbsent(root.path, () async {
       await for (final entity in root.list(followLinks: false)) {

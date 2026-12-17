@@ -150,11 +150,14 @@ class _AttendanceQrScannerState extends ConsumerState<AttendanceQrScanner>
         _gate.alreadyHandled(raw)) {
       return;
     }
-    final payload = AttendanceQrPayload.parse(
-      raw: raw,
-      trustedOrigin: Uri.parse(AppConfig.qrOrigin),
-      expectedSessionId: widget.sessionId,
-    );
+    final origin = AppConfig.attendanceQrScanOrigin();
+    final payload = origin == null
+        ? null
+        : AttendanceQrPayload.parse(
+            raw: raw,
+            trustedOrigin: origin,
+            expectedSessionId: widget.sessionId,
+          );
     if (payload == null) {
       _gate.remember(raw);
       if (mounted) setState(() => _invalid = true);
