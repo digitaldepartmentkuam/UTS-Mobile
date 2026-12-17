@@ -34,6 +34,7 @@ import '../../../../core/providers/api_providers.dart';
 import '../../academic_calendar/presentation/academic_calendar_screen.dart';
 import '../../attendance/application/attendance_action_controller.dart';
 import '../../attendance/application/attendance_summary_provider.dart';
+import '../../profile/presentation/profile_preview_privacy.dart';
 import '../../remote_courses/presentation/remote_courses_screen.dart';
 
 class StudentShell extends ConsumerStatefulWidget {
@@ -46,6 +47,7 @@ class _StudentShellState extends ConsumerState<StudentShell> {
   final GlobalKey<NavigatorState> _moduleNavigatorKey =
       GlobalKey<NavigatorState>();
   final ValueNotifier<int> _moduleVersion = ValueNotifier<int>(0);
+  final _outsideProfile = _OutsideProfileRoutes();
   late final StreamSubscription<int> _sessionChanges;
 
   void _refreshModule() {
@@ -82,6 +84,7 @@ class _StudentShellState extends ConsumerState<StudentShell> {
   void dispose() {
     unawaited(_sessionChanges.cancel());
     _moduleVersion.dispose();
+    _outsideProfile.dispose();
     super.dispose();
   }
 
@@ -382,7 +385,7 @@ class _StudentShellState extends ConsumerState<StudentShell> {
       });
     }
     final l10n = context.l10n;
-    return AppExitScope(
+    final shell = AppExitScope(
       canPop: _index == 0 && !_moduleHandlesBack,
       onPopInvokedWithResult: _handleBack,
       child: Scaffold(
@@ -404,6 +407,7 @@ class _StudentShellState extends ConsumerState<StudentShell> {
                     child: NestedNavigatorTransitionScope(
                       child: Navigator(
                         key: _moduleNavigatorKey,
+                        observers: [_outsideProfile],
                         onGenerateRoute: (_) => MaterialPageRoute<void>(
                           builder: (_) => ValueListenableBuilder<int>(
                             valueListenable: _moduleVersion,
@@ -505,5 +509,74 @@ class _StudentShellState extends ConsumerState<StudentShell> {
         ),
       ),
     );
+    return ListenableBuilder(
+      listenable: _outsideProfile,
+      child: shell,
+      builder: (context, child) => ProfilePreviewPrivacy(
+        // Maintenance also disables the navigator's TickerMode while it is offstage.
+        enabled:
+            _index == 2 &&
+            !_outsideProfile.isOpen &&
+            TickerMode.valuesOf(context).enabled,
+        child: child!,
+      ),
+    );
+  }
+}
+
+// The inbox and support can overlay any student tab without changing its index.
+class _OutsideProfileRoutes extends NavigatorObserver with ChangeNotifier {
+  final _routes = <Route<dynamic>, Animation<double>?>{};
+  bool _isOpen = false;
+
+  bool get isOpen => _isOpen;
+
+  void _update({Route<dynamic>? add, Route<dynamic>? remove}) {
+    _routes.remove(remove)?.removeStatusListener(_animationChanged);
+    if (add != null &&
+        (add.settings.name == kNotificationsRouteName ||
+            add.settings.name == kSupportRouteName)) {
+      final animation = add is TransitionRoute<dynamic> ? add.animation : null;
+      _routes[add] = animation;
+      animation?.addStatusListener(_animationChanged);
+    }
+    _refresh();
+  }
+
+  void _animationChanged(AnimationStatus _) => _refresh();
+
+  void _refresh() {
+    // Keep protecting the profile while it is visible in a route transition.
+    final open = _routes.values.any(
+      (animation) => animation == null || animation.isCompleted,
+    );
+    if (open == _isOpen) return;
+    _isOpen = open;
+    notifyListeners();
+  }
+
+  @override
+  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) =>
+      _update(add: route);
+
+  @override
+  void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) =>
+      _update(remove: route);
+
+  @override
+  void didRemove(Route<dynamic> route, Route<dynamic>? previousRoute) =>
+      _update(remove: route);
+
+  @override
+  void didReplace({Route<dynamic>? newRoute, Route<dynamic>? oldRoute}) =>
+      _update(add: newRoute, remove: oldRoute);
+
+  @override
+  void dispose() {
+    for (final animation in _routes.values) {
+      animation?.removeStatusListener(_animationChanged);
+    }
+    _routes.clear();
+    super.dispose();
   }
 }

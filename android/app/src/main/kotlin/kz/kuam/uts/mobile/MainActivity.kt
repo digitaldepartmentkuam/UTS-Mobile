@@ -1,18 +1,105 @@
 package kz.kuam.uts.mobile
 
+import android.app.ActivityManager
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
+import android.view.View
+import android.view.ViewGroup
+import android.view.WindowManager
 import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
 // FlutterFragmentActivity (not FlutterActivity): local_auth's biometric prompt requires a FragmentActivity.
 class MainActivity : FlutterFragmentActivity() {
+    private var profilePrivacy = false
+    private var resumed = false
+    private var addedSecureFlag = false
+    private var previewCover: View? = null
+    private var normalTaskDescription: ActivityManager.TaskDescription? = null
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         createNotificationChannels()
+    }
+
+    override fun onPause() {
+        resumed = false
+        if (profilePrivacy) coverProfile()
+        super.onPause()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        resumed = true
+        if (!profilePrivacy) uncoverProfile()
+    }
+
+    private fun coverProfile() {
+        if (previewCover != null) return
+        val decor = window.decorView as ViewGroup
+        val cover = View(this).apply {
+            setBackgroundColor(Color.BLACK)
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        }
+        decor.addView(cover, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+        previewCover = cover
+    }
+
+    private fun uncoverProfile() {
+        val cover = previewCover ?: return
+        (cover.parent as? ViewGroup)?.removeView(cover)
+        previewCover = null
+    }
+
+    override fun setTaskDescription(taskDescription: ActivityManager.TaskDescription) {
+        normalTaskDescription = taskDescription
+        if (profilePrivacy && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            setBlackTaskDescription()
+        } else {
+            super.setTaskDescription(taskDescription)
+        }
+    }
+
+    @android.annotation.TargetApi(Build.VERSION_CODES.TIRAMISU)
+    private fun setBlackTaskDescription() {
+        super.setTaskDescription(
+            ActivityManager.TaskDescription.Builder()
+                .setLabel(normalTaskDescription?.label ?: applicationInfo.loadLabel(packageManager).toString())
+                .setPrimaryColor(Color.BLACK)
+                .setBackgroundColor(Color.BLACK)
+                .setStatusBarColor(Color.BLACK)
+                .setNavigationBarColor(Color.BLACK)
+                .build()
+        )
+    }
+
+    private fun setProfilePrivacy(enabled: Boolean) {
+        if (profilePrivacy == enabled) return
+        profilePrivacy = enabled
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            if (enabled) {
+                setBlackTaskDescription()
+                setRecentsScreenshotEnabled(false)
+            } else {
+                setRecentsScreenshotEnabled(true)
+                super.setTaskDescription(normalTaskDescription ?: ActivityManager.TaskDescription.Builder().build())
+            }
+        } else {
+            val secure = WindowManager.LayoutParams.FLAG_SECURE
+            if (enabled && window.attributes.flags and secure == 0) {
+                window.addFlags(secure)
+                addedSecureFlag = true
+            } else if (!enabled && addedSecureFlag) {
+                window.clearFlags(secure)
+                addedSecureFlag = false
+            }
+        }
+        if (enabled && !resumed) coverProfile()
+        if (!enabled && resumed) uncoverProfile()
     }
 
     // Channels the server's pushes address by id: normal ones, and urgent ones (heads-up). Created on
@@ -50,6 +137,19 @@ class MainActivity : FlutterFragmentActivity() {
                     }
                     "finishAndRemoveTask" -> {
                         finishAndRemoveTask()
+                        result.success(null)
+                    }
+                    "setProfilePrivacy" -> {
+                        val enabled = call.arguments as? Boolean
+                        if (enabled == null) {
+                            result.error("invalid_argument", "Expected a boolean", null)
+                        } else {
+                            setProfilePrivacy(enabled)
+                            result.success(null)
+                        }
+                    }
+                    "profilePrivacyFrameReady" -> {
+                        if (resumed) uncoverProfile()
                         result.success(null)
                     }
                     else -> result.notImplemented()

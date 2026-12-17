@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_application_1/app/app_header_actions.dart';
 import 'package:flutter_application_1/features/student/attendance/data/attendance_dto.dart';
 import 'package:flutter_application_1/features/student/schedule/data/schedule_dto.dart';
@@ -20,6 +22,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:flutter_application_1/core/providers/locale_provider.dart';
 import 'package:flutter_application_1/core/platform/mobile_host_channel.dart';
+import 'package:flutter_application_1/core/config/app_config_repository.dart';
 import 'package:flutter_application_1/app/app_route_names.dart';
 import 'package:flutter_application_1/features/auth/application/auth_controller.dart';
 import 'package:flutter_application_1/features/auth/domain/auth_repository.dart';
@@ -27,6 +30,8 @@ import 'package:flutter_application_1/features/auth/domain/auth_user.dart';
 import 'package:flutter_application_1/features/auth/domain/mobile_session.dart';
 import 'package:flutter_application_1/features/notifications/application/notifications_providers.dart';
 import 'package:flutter_application_1/features/notifications/presentation/notifications_screen.dart';
+import 'package:flutter_application_1/features/maintenance/application/maintenance_controller.dart';
+import 'package:flutter_application_1/features/maintenance/presentation/maintenance_gate.dart';
 import 'package:flutter_application_1/features/student/attendance/application/attendance_summary_provider.dart';
 import 'package:flutter_application_1/features/student/attendance/application/attendance_action_controller.dart';
 import 'package:flutter_application_1/features/student/attendance/domain/attendance_summary.dart';
@@ -40,6 +45,7 @@ import 'package:flutter_application_1/features/student/profile/application/profi
 import 'package:flutter_application_1/features/student/profile/domain/profile_photo.dart';
 import 'package:flutter_application_1/features/student/profile/domain/profile_photo_repository.dart';
 import 'package:flutter_application_1/features/student/profile/presentation/student_profile_screen.dart';
+import 'package:flutter_application_1/features/student/profile/presentation/profile_detail_screens.dart';
 import 'package:flutter_application_1/features/student/profile/presentation/mobile_sessions_screen.dart';
 import 'package:flutter_application_1/features/student/shell/presentation/floating_glass_dock.dart';
 import 'package:flutter_application_1/features/student/attendance/domain/attendance_models.dart';
@@ -309,11 +315,24 @@ class _PhotoRepo implements ProfilePhotoRepository {
   Future<void> upload(ProfilePhotoFile file) async {}
 }
 
+class _PrivacyMaintenance extends MaintenanceController {
+  @override
+  MaintenanceState build() => const MaintenanceState();
+
+  void setActive(bool active) {
+    state = MaintenanceState(
+      phase: active ? MaintenancePhase.active : MaintenancePhase.open,
+      window: MaintenanceWindow(isActive: active),
+    );
+  }
+}
+
 Future<(ProviderContainer, _AuthRepo, _ScheduleRepo, _SummaryRepo)> _pumpShell(
   WidgetTester tester, {
   bool calendar = false,
   List<Map<String, Object?>> scheduleRows = const [],
   FakeRemoteCoursesRepository? remoteCourses,
+  _PrivacyMaintenance? maintenance,
 }) async {
   SharedPreferences.setMockInitialValues({});
   final auth = _AuthRepo();
@@ -331,6 +350,8 @@ Future<(ProviderContainer, _AuthRepo, _ScheduleRepo, _SummaryRepo)> _pumpShell(
         ),
       ],
       authRepositoryProvider.overrideWithValue(auth),
+      if (maintenance != null)
+        maintenanceProvider.overrideWith(() => maintenance),
       notificationsRepositoryProvider.overrideWithValue(
         FakeNotificationsRepository(),
       ),
@@ -350,7 +371,11 @@ Future<(ProviderContainer, _AuthRepo, _ScheduleRepo, _SummaryRepo)> _pumpShell(
       container: container,
       child: Consumer(
         builder: (context, ref, _) => MaterialApp(
-          builder: (_, child) => AppHeaderActions(child: child!),
+          builder: (_, child) => AppHeaderActions(
+            child: maintenance == null
+                ? child!
+                : MaintenanceGate(recovering: false, child: child!),
+          ),
           locale: ref.watch(localeProvider),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
@@ -368,6 +393,142 @@ Future<(ProviderContainer, _AuthRepo, _ScheduleRepo, _SummaryRepo)> _pumpShell(
 }
 
 void main() {
+  testWidgets(
+    'preview privacy follows the profile and keeps its nested route',
+    (tester) async {
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      final calls = <MethodCall>[];
+      final messenger = tester.binding.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(mobileHostChannel, (call) async {
+        calls.add(call);
+        return null;
+      });
+      addTearDown(
+        () => messenger.setMockMethodCallHandler(mobileHostChannel, null),
+      );
+      final maintenance = _PrivacyMaintenance();
+      final (container, _, _, _) = await _pumpShell(
+        tester,
+        maintenance: maintenance,
+      );
+      addTearDown(container.dispose);
+      Iterable<Object?> settings() => calls
+          .where((call) => call.method == 'setProfilePrivacy')
+          .map((call) => call.arguments);
+      expect(settings(), isEmpty);
+
+      await tester.tap(find.byKey(const Key('student-tab-profile')));
+      await tester.pumpAndSettle();
+      expect(settings(), [true]);
+
+      final document = find.byKey(const Key('profile-identity-document'));
+      await tester.scrollUntilVisible(
+        document,
+        220,
+        scrollable: find
+            .descendant(
+              of: find.byType(StudentProfileScreen),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
+      await Scrollable.ensureVisible(tester.element(document), alignment: .4);
+      await tester.pumpAndSettle();
+      await tester.tap(document);
+      await tester.pumpAndSettle();
+      final screen = tester.element(find.byType(ProfileDocumentScreen));
+      expect(settings(), [true]);
+
+      void background() {
+        for (final state in [
+          AppLifecycleState.inactive,
+          AppLifecycleState.hidden,
+          AppLifecycleState.paused,
+        ]) {
+          tester.binding.handleAppLifecycleStateChanged(state);
+        }
+      }
+
+      void foreground() {
+        for (final state in [
+          AppLifecycleState.hidden,
+          AppLifecycleState.inactive,
+          AppLifecycleState.resumed,
+        ]) {
+          tester.binding.handleAppLifecycleStateChanged(state);
+        }
+      }
+
+      for (var i = 0; i < 2; i++) {
+        calls.clear();
+        background();
+        expect(calls, isEmpty);
+        foreground();
+        await tester.pumpAndSettle();
+        expect(calls.map((call) => call.method), ['profilePrivacyFrameReady']);
+        expect(
+          tester.element(find.byType(ProfileDocumentScreen)),
+          same(screen),
+        );
+      }
+
+      final root = Navigator.of(screen, rootNavigator: true);
+      unawaited(
+        showDialog<void>(
+          context: screen,
+          builder: (_) => const AlertDialog(content: Text('Profile dialog')),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(settings(), isEmpty);
+      root.pop();
+      await tester.pumpAndSettle();
+
+      unawaited(
+        root.push<void>(
+          MaterialPageRoute(
+            builder: (_) => const Scaffold(body: Text('Other page')),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(settings(), [false]);
+      root.pop();
+      await tester.pumpAndSettle();
+      expect(settings(), [false, true]);
+      expect(tester.element(find.byType(ProfileDocumentScreen)), same(screen));
+
+      final module = Navigator.of(screen);
+      unawaited(module.push(notificationsRoute()));
+      await tester.pumpAndSettle();
+      expect(settings(), [false, true, false]);
+      module.pop();
+      await tester.pumpAndSettle();
+      expect(settings(), [false, true, false, true]);
+
+      maintenance.setActive(true);
+      await tester.pumpAndSettle();
+      expect(find.byType(MaintenanceScreen), findsOneWidget);
+      expect(settings(), [false, true, false, true, false]);
+      maintenance.setActive(false);
+      await tester.pumpAndSettle();
+      expect(tester.element(find.byType(ProfileDocumentScreen)), same(screen));
+      expect(settings(), [false, true, false, true, false, true]);
+
+      await tester.tap(find.byKey(const Key('student-tab-home')));
+      await tester.pumpAndSettle();
+      expect(settings(), [false, true, false, true, false, true, false]);
+      calls.clear();
+      background();
+      foreground();
+      await tester.pumpAndSettle();
+      expect(
+        calls.where((call) => call.method.startsWith('profilePrivacy')),
+        isEmpty,
+      );
+    },
+  );
+
   testWidgets('system Back returns from root tabs and confirms exit at Home', (
     tester,
   ) async {

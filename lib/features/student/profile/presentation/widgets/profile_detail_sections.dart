@@ -292,9 +292,32 @@ class _RevealRow extends StatefulWidget {
   State<_RevealRow> createState() => _RevealRowState();
 }
 
-class _RevealRowState extends State<_RevealRow> {
+class _RevealRowState extends State<_RevealRow> with WidgetsBindingObserver {
   String? _full;
   bool _busy = false;
+  int _revealRevision = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed || (_full == null && !_busy)) return;
+    _revealRevision++;
+    setState(() {
+      _full = null;
+      _busy = false;
+    });
+  }
 
   Future<void> _toggle() async {
     if (_full != null) {
@@ -303,24 +326,26 @@ class _RevealRowState extends State<_RevealRow> {
     }
     final reveal = widget.onReveal;
     if (reveal == null) return;
+    final revision = ++_revealRevision;
+    bool current() => revision == _revealRevision;
     setState(() => _busy = true);
     final l10n = context.l10n;
     try {
       final value = await reveal();
-      if (mounted) setState(() => _full = value);
+      if (mounted && current()) setState(() => _full = value);
     } on PersonCardFailure catch (failure) {
-      if (mounted) {
+      if (mounted && current()) {
         ScaffoldMessenger.of(
           context,
         ).showSnackBar(SnackBar(content: Text(cardFailureText(failure, l10n))));
       }
     } catch (_) {
-      if (mounted) {
+      if (mounted && current()) {
         ScaffoldMessenger.of(context)
             .showSnackBar(SnackBar(content: Text(l10n.studentUiRevealFailed)));
       }
     } finally {
-      if (mounted) setState(() => _busy = false);
+      if (mounted && current()) setState(() => _busy = false);
     }
   }
 

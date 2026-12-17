@@ -23,18 +23,25 @@ class _Auth extends AuthController {
 }
 
 class _Card extends PersonCardController {
-  _Card(this.json);
+  _Card(this.json, {this.onReveal});
 
   final Map<String, Object?> json;
+  final Future<String> Function(String)? onReveal;
 
   @override
   Future<PersonCard> build() async => PersonCardDto.fromJson(json);
+
+  @override
+  Future<String> reveal(String field) =>
+      onReveal?.call(field) ?? super.reveal(field);
 }
 
 Future<void> _pump(
   WidgetTester tester,
   Map<String, Object?> json, {
   Future<Map<String, List<RefItem>>>? references,
+  Future<String> Function(String)? onReveal,
+  Widget screen = const ProfilePersonalDataScreen(),
 }) async {
   final container = ProviderContainer(
     overrides: [
@@ -42,7 +49,7 @@ Future<void> _pump(
       cardListsProvider.overrideWith(
         (ref) async => references == null ? {} : await references,
       ),
-      personCardProvider.overrideWith(() => _Card(json)),
+      personCardProvider.overrideWith(() => _Card(json, onReveal: onReveal)),
     ],
   );
   addTearDown(container.dispose);
@@ -50,13 +57,76 @@ Future<void> _pump(
     localizedTestApp(
       container: container,
       locale: const Locale('ru'),
-      home: const ProfilePersonalDataScreen(),
+      home: screen,
     ),
   );
   await tester.pumpAndSettle();
 }
 
 void main() {
+  for (final (field, masked, revealed, screen) in [
+    ('iin', '********0123', '123456780123', const ProfilePersonalDataScreen()),
+    ('documentNumber', '*****321', 'TEST-54321', const ProfileDocumentScreen()),
+  ]) {
+    testWidgets('masks $field on return and ignores a late reveal', (
+      tester,
+    ) async {
+      final lifecycle = tester.binding;
+      lifecycle.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      final delayedReveal = Completer<String>();
+      var reveals = 0;
+      await _pump(
+        tester,
+        {
+          'state': 'Verified',
+          'can': {'revealIds': true},
+          if (field == 'iin')
+            'personal': {'hasIin': true, 'iinMasked': masked}
+          else
+            'document': {'hasNumber': true, 'numberMasked': masked},
+        },
+        screen: screen,
+        onReveal: (requestedField) {
+          expect(requestedField, field);
+          return ++reveals == 2 ? delayedReveal.future : Future.value(revealed);
+        },
+      );
+      final show = find.byIcon(Icons.visibility_outlined);
+      await tester.scrollUntilVisible(show, 200);
+      await tester.ensureVisible(show);
+      await tester.pumpAndSettle();
+      final element = tester.element(find.byType(screen.runtimeType));
+
+      Future<void> backgroundAndReturn() async {
+        lifecycle.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+        lifecycle.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+        lifecycle.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+        lifecycle.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+        lifecycle.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+        lifecycle.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+        await tester.pumpAndSettle();
+      }
+
+      await tester.tap(show);
+      await tester.pumpAndSettle();
+      expect(find.text(revealed), findsOneWidget);
+      await backgroundAndReturn();
+      expect(tester.element(find.byType(screen.runtimeType)), same(element));
+      expect(find.text(masked), findsOneWidget);
+      expect(find.text(revealed), findsNothing);
+
+      await tester.tap(show);
+      await tester.pump();
+      await backgroundAndReturn();
+      delayedReveal.complete(revealed);
+      await tester.pumpAndSettle();
+      expect(find.text(revealed), findsNothing);
+      await tester.tap(show);
+      await tester.pumpAndSettle();
+      expect(find.text(revealed), findsOneWidget);
+    });
+  }
+
   for (final fails in [false, true]) {
     testWidgets(
       'reference response after screen disposal is safe (failure=$fails)',
