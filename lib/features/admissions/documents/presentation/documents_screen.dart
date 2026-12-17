@@ -74,7 +74,7 @@ class _DocumentsScreenState extends ConsumerState<DocumentsScreen> {
     try {
       final existing = _files[document.id];
       if (existing != null && await File(existing).exists()) {
-        await openFile(existing);
+        await openFile(existing, document.name);
         return;
       }
       final template = await ref
@@ -86,7 +86,7 @@ class _DocumentsScreenState extends ConsumerState<DocumentsScreen> {
       );
       if (!mounted) return;
       setState(() => _files[document.id] = file.path);
-      await openFile(file.path);
+      await openFile(file.path, document.name);
     } catch (error) {
       if (mounted) {
         final failure = error is DocumentsFailure
@@ -100,10 +100,10 @@ class _DocumentsScreenState extends ConsumerState<DocumentsScreen> {
     }
   }
 
-  Future<void> openFile(String path) async {
+  Future<void> openFile(String path, String title) async {
     if (!mounted) return;
     await Navigator.of(context).push<void>(
-      MaterialPageRoute(builder: (_) => DocumentViewerScreen(path: path)),
+      MaterialPageRoute(builder: (_) => DocumentViewerScreen(path: path, title: title)),
     );
   }
 
@@ -243,7 +243,7 @@ class _DocumentsScreenState extends ConsumerState<DocumentsScreen> {
                                     ),
                                     const SizedBox(height: 8),
                                     Text(
-                                      '${document.required ? l.requirementRequired : context.l10n.admissionDocumentOptional} · ${document.quantity} · ${document.form == "original"
+                                      '${document.required ? l.requirementRequired : context.l10n.admissionDocumentOptional} · ${context.l10n.admissionDocumentQuantity}: ${document.quantity} · ${document.form == "original"
                                           ? context.l10n.admissionDocumentOriginal
                                           : document.form == "copy"
                                           ? context.l10n.admissionDocumentCopy
@@ -296,7 +296,15 @@ class _DocumentsScreenState extends ConsumerState<DocumentsScreen> {
                   if (_failures[document.id] case final error?)
                     Padding(
                       padding: const EdgeInsets.only(bottom: 12),
-                      child: Text(errorText(error)),
+                      child: Row(children: [
+                        Expanded(child: Text(error.code == 'not_found'
+                            ? l.admissionTemplateMissing : l.admissionDocumentDownloadError)),
+                        TextButton.icon(
+                          onPressed: waiting(error) ? null : () => download(document),
+                          icon: const Icon(Icons.refresh),
+                          label: Text(l.lockRetry),
+                        ),
+                      ]),
                     ),
                 ],
               ],

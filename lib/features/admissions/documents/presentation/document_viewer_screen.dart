@@ -11,7 +11,10 @@ import 'package:share_plus/share_plus.dart';
 import '../../../../core/constants/app_colors.dart';
 
 class DocumentViewerScreen extends StatefulWidget {
-  const DocumentViewerScreen({super.key, required this.path});
+  const DocumentViewerScreen({super.key, required this.path, this.title, this.confirmLabel, this.onPdfRetry});
+  final VoidCallback? onPdfRetry;
+  final String? title;
+  final String? confirmLabel;
   final String path;
   @override
   State<DocumentViewerScreen> createState() => _DocumentViewerScreenState();
@@ -60,7 +63,7 @@ class _DocumentViewerScreenState extends State<DocumentViewerScreen> {
     appBar: UniversalAppBar(
       showNotifications: false,
       title: Text(
-        widget.path.split(RegExp(r'[/\\]')).last,
+        widget.title ?? widget.path.split(RegExp(r'[/\\]')).last,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
       ),
@@ -108,8 +111,8 @@ class _DocumentViewerScreenState extends State<DocumentViewerScreen> {
               compact: false,
               icon: Icons.description_outlined,
               tone: AppStateTone.error,
-              title: context.l10n.admissionDocumentDisplayError,
-              onAction: retry,
+              title: widget.onPdfRetry == null ? context.l10n.admissionDocumentDisplayError : context.l10n.contractInvalidPdf,
+              onAction: widget.onPdfRetry ?? retry,
               actionLabel: context.l10n.lockRetry,
               details: TextButton(
                 onPressed: _share,
@@ -118,6 +121,14 @@ class _DocumentViewerScreenState extends State<DocumentViewerScreen> {
             ),
           ),
         ),
+        if (widget.confirmLabel case final label?)
+          ValueListenableBuilder(
+            valueListenable: _controller.partsListenable,
+            builder: (context, parts, _) => FilledButton(
+              onPressed: parts.isEmpty ? null : () => Navigator.pop(context, true),
+              child: Text(label),
+            ),
+          ),
         SafeArea(
           top: false,
           minimum: EdgeInsets.only(

@@ -122,9 +122,15 @@ class PublicDocumentsRepository {
   }
 
   Future<DocumentTemplate> template(PublicDocument document) async {
-    final response = await _get('/api/admissions/public/documents/template', {
+    return _download('/api/admissions/public/documents/template', {
       'idEnc': document.id,
-    }, binary: true);
+    }, document.templateName);
+  }
+
+  Future<DocumentTemplate> _download(
+    String path, Map<String, dynamic> query, String? templateName,
+  ) async {
+    final response = await _get(path, query, binary: true);
     if (response.data is! List<int>) throw const DocumentsFailure('error');
     final bytes = response.data as List<int>;
     if (bytes.length > NetworkLimits.templateMaxBytes) {
@@ -150,7 +156,11 @@ class PublicDocumentsRepository {
       'application/vnd.openxmlformats-officedocument.wordprocessingml.document':
           '.docx',
     };
-    final extension = extensions[type];
+    // Some file stores serve attachments as generic binary data.
+    final generic = type == null || type == 'application/octet-stream';
+    final extension = extensions[type] ?? (generic && bytes.length >= 5 &&
+        ascii.decode(bytes.take(5).toList(), allowInvalid: true) == '%PDF-'
+        ? '.pdf' : null);
     if (extension == null || bytes.isEmpty) {
       throw const DocumentsFailure('error');
     }
@@ -169,7 +179,7 @@ class PublicDocumentsRepository {
           ? plain?.group(1) ?? plain?.group(2)
           : Uri.decodeComponent(encoded.group(1)!);
     } catch (_) {}
-    name = (name ?? document.templateName ?? 'template$extension')
+    name = (name ?? templateName ?? 'template$extension')
         .split(RegExp(r'[/\\]'))
         .last
         .replaceAll(RegExp(r'[<>:"|?*\x00-\x1f]'), '_')

@@ -3496,6 +3496,28 @@ class AppLocalizationsKk extends AppLocalizations {
   String get admissionPaidContract => 'Ақылы қызмет көрсету шарты';
 
   @override
+  String get admissionContractUnavailable => 'Шарт әзірге қолжетімсіз';
+
+  @override
+  String get contractUnpublished =>
+      'Қабылдау комиссиясы шартты әлі жариялаған жоқ';
+
+  @override
+  String get contractInvalidPdf =>
+      'PDF файлын оқу мүмкін болмады. Шартты қайта жүктеңіз.';
+
+  @override
+  String contractBytes(String size) {
+    return '$size байт';
+  }
+
+  @override
+  String get admissionDocumentDownloadError => 'Файлды жүктеу мүмкін болмады';
+
+  @override
+  String get admissionTemplateMissing => 'Файл серверде жоқ';
+
+  @override
   String get admissionSendApplication => 'Өтінім жіберу';
 
   @override
