@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_application_1/features/admissions/application/application/application_preview_builder.dart';
+import 'package:flutter_application_1/features/admissions/application/presentation/application_preview_builder.dart';
 import 'package:flutter_application_1/features/admissions/application/domain/application_preview_data.dart';
 import 'package:flutter_application_1/features/admissions/application/presentation/application_form_screen.dart';
 import 'package:flutter_application_1/features/admissions/application/presentation/application_preview_screen.dart';
@@ -26,6 +26,7 @@ ApplicationPreviewData _previewData({String suffix = ''}) =>
 
 Widget _previewApp(ApplicationPreviewData data) => ProviderScope(
   child: MaterialApp(
+    locale: const Locale('ru'),
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
     home: ApplicationPreviewScreen(data: data),
@@ -49,7 +50,8 @@ Widget _formApp() => const ProviderScope(
 void main() {
   test('builder substitutes values and formats the Russian document', () {
     final data = _previewData();
-    final document = ApplicationPreviewBuilder.buildDocument(data);
+    final l10n = lookupAppLocalizations(const Locale('ru'));
+    final document = ApplicationPreviewBuilder.buildDocument(data, l10n);
 
     expect(document.formattedDate, '07.03.2026');
     expect(document.title, 'ЗАЯВЛЕНИЕ');
@@ -59,7 +61,18 @@ void main() {
     expect(document.plainText, contains(data.programCode));
     expect(document.plainText, contains(data.programName));
     expect(document.plainText, contains('Форма обучения: Очная.'));
-    expect(ApplicationPreviewBuilder.build(data), document.plainText);
+    expect(ApplicationPreviewBuilder.build(data, l10n), document.plainText);
+  });
+
+  test('preview translates document labels while keeping applicant data', () {
+    final data = _previewData();
+    for (final (language, title) in [('kk', 'ӨТІНІШ'), ('en', 'APPLICATION')]) {
+      final l10n = lookupAppLocalizations(Locale(language));
+      final document = ApplicationPreviewBuilder.buildDocument(data, l10n);
+      expect(document.title, title);
+      expect(document.plainText, contains(data.fullName));
+      expect(document.plainText, contains(data.programCode));
+    }
   });
 
   testWidgets('preview renders an A4 page fitted to the viewport', (

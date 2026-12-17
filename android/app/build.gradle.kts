@@ -8,16 +8,25 @@ import org.gradle.api.tasks.OutputDirectory
 import org.gradle.api.tasks.PathSensitive
 import org.gradle.api.tasks.PathSensitivity
 import org.gradle.api.tasks.TaskAction
+import java.util.Properties
 import java.util.zip.ZipFile
 
 plugins {
     id("com.android.application")
-    // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
 
-// Firebase (phone pushes) is optional: without google-services.json the app builds and runs as before,
-// and notifications simply stay off. Drop the file into android/app/ to enable them.
+// Release signing configuration.
+val keystorePropertiesFile = rootProject.file("key.properties")
+val keystoreProperties = Properties()
+
+if (keystorePropertiesFile.exists()) {
+    keystorePropertiesFile.inputStream().use {
+        keystoreProperties.load(it)
+    }
+}
+
+// Firebase configuration.
 if (file("google-services.json").exists()) {
     apply(plugin = "com.google.gms.google-services")
 }
@@ -34,23 +43,24 @@ android {
 
     defaultConfig {
         applicationId = "kz.kuam.uts.mobile"
-        // You can update the following values to match your application needs.
-        // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
-        // Uses the version code from pubspec.yaml. When using split APKs, 1000 * ABI_VERSION
-        // is added automatically by Flutter. (https://developer.android.com/studio/build/configure-apk-splits#configure-APK-versions)
-        // You can force using the value of versionCode by specifying the `-P force-version-code-ignoring-abi=true`
-        // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        create("release") {
+            keyAlias = keystoreProperties.getProperty("keyAlias")
+            keyPassword = keystoreProperties.getProperty("keyPassword")
+            storePassword = keystoreProperties.getProperty("storePassword")
+            storeFile = keystoreProperties.getProperty("storeFile")?.let { rootProject.file(it) }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName("release")
         }
     }
 
@@ -79,20 +89,21 @@ abstract class ExtractFlutterEngineJniTask : DefaultTask() {
         dest.deleteRecursively()
         dest.mkdirs()
         engineJars.files.filter { it.isFile && it.extension == "jar" }.forEach { jar ->
-            ZipFile(jar).use { zip ->
-                zip.entries().asSequence().filter { entry ->
-                    !entry.isDirectory &&
-                        entry.name.startsWith("lib/") &&
-                        entry.name.endsWith("/libflutter.so")
-                }.forEach { entry ->
-                    val target = dest.resolve(entry.name.removePrefix("lib/"))
-                    target.parentFile.mkdirs()
-                    zip.getInputStream(entry).use { input ->
-                        target.outputStream().use { input.copyTo(it) }
+                ZipFile(jar).use { zip ->
+                    zip.entries().asSequence().filter { entry ->
+                        !entry.isDirectory && entry.name.startsWith("lib/") && entry.name.endsWith("/libflutter.so")
+                    }.forEach { entry ->
+                        val target = dest.resolve(entry.name.removePrefix("lib/"))
+                        target.parentFile.mkdirs()
+
+                        zip.getInputStream(entry).use { input ->
+                            target.outputStream().use { output ->
+                                input.copyTo(output)
+                            }
+                        }
                     }
                 }
             }
-        }
     }
 }
 

@@ -6,6 +6,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/providers/api_providers.dart';
 import '../../notifications/application/notifications_providers.dart';
 import '../data/api_support_repository.dart';
+import '../data/notifications_realtime.dart';
+import '../../../core/config/app_config.dart';
 import '../domain/support_models.dart';
 import '../domain/support_repository.dart';
 
@@ -14,7 +16,7 @@ final supportRepositoryProvider = Provider<SupportRepository>(
 );
 
 /// Как часто открытый чат спрашивает сервер о новых строках. В версии 1 это
-/// опрос (push сообщает о новом ответе, пока чат закрыт); realtime — позже.
+/// опрос дополняет SignalR и остаётся резервом при недоступном WebSocket.
 final supportPollIntervalProvider = Provider<Duration>(
   (ref) => const Duration(seconds: 5),
 );
@@ -24,6 +26,29 @@ final supportPollIntervalProvider = Provider<Duration>(
 final supportClientIdProvider = Provider<String Function()>(
   (ref) => _newClientId,
 );
+
+final supportRealtimeProvider = StreamProvider.autoDispose<int>((ref) {
+  final client = ref.watch(apiClientProvider);
+  // Screens expose this stream only to confirmed mobile users. Depending on
+  // AuthController here would form a cycle with its session-cache invalidation.
+  if (!client.hasAccessToken) {
+    return const Stream.empty();
+  }
+  final sessions = ref.watch(sessionCoordinatorProvider);
+  final generation = sessions.generation;
+  final base = Uri.parse(AppConfig.apiBaseUrl);
+  final live = NotificationsRealtime(
+    endpoint: base
+        .resolve('/hubs/notifications')
+        .replace(scheme: base.scheme == 'https' ? 'wss' : 'ws'),
+    accessToken: () async =>
+        (await client.restoreAccessToken()).tokens?.accessToken,
+    isCurrent: () => ref.mounted && sessions.isCurrent(generation),
+  );
+  ref.onDispose(live.dispose);
+  var revision = 0;
+  return live.events.map((_) => ++revision);
+});
 
 String _newClientId() {
   final random = Random.secure();
@@ -35,12 +60,12 @@ String _newClientId() {
 
 /// Включён ли чат, телефон и часы колл-центра, последнее обращение и число
 /// непрочитанных. Ошибка → значок скрыт, экран работает без него.
-final supportStateProvider = FutureProvider.autoDispose<SupportState>(
-  (ref) => ref
+final supportStateProvider = FutureProvider.autoDispose<SupportState>((ref) {
+  ref.watch(supportRealtimeProvider);
+  return ref
       .watch(supportRepositoryProvider)
-      .state(lang: ref.watch(notificationsLangProvider)),
-  retry: (_, _) => null,
-);
+      .state(lang: ref.watch(notificationsLangProvider));
+}, retry: (_, _) => null);
 
 enum SupportChatStatus { loading, ready, failed }
 
@@ -124,6 +149,10 @@ class SupportChatController extends Notifier<SupportChatState> {
 
   @override
   SupportChatState build() {
+    _generation++;
+    _cursor = null;
+    _active = true;
+    _busy = false;
     _disposed = false;
     _timer = Timer.periodic(
       ref.read(supportPollIntervalProvider),
@@ -131,7 +160,11 @@ class SupportChatController extends Notifier<SupportChatState> {
     );
     ref.onDispose(() {
       _disposed = true;
+      _generation++;
       _timer?.cancel();
+    });
+    ref.listen(supportRealtimeProvider, (_, next) {
+      if (next.hasValue) unawaited(poll().then((_) => _markRead()));
     });
     Future.microtask(load);
     return const SupportChatState();
@@ -150,6 +183,7 @@ class SupportChatController extends Notifier<SupportChatState> {
   }
 
   Future<void> load() async {
+    if (_disposed || !ref.mounted) return;
     final generation = ++_generation;
     state = state.copyWith(
       status: SupportChatStatus.loading,
@@ -212,8 +246,10 @@ class SupportChatController extends Notifier<SupportChatState> {
     } on SupportFailure {
       // quiet: the next poll asks again
     } finally {
-      _busy = false;
-      if (reload) unawaited(load());
+      if (!_stale(generation)) {
+        _busy = false;
+        if (reload) unawaited(load());
+      }
     }
   }
 
@@ -248,6 +284,7 @@ class SupportChatController extends Notifier<SupportChatState> {
   }
 
   Future<void> _deliver(SupportMessage line) async {
+    final generation = _generation;
     final clientId = line.clientId!;
     try {
       final result = await _repo.send(
@@ -255,7 +292,7 @@ class SupportChatController extends Notifier<SupportChatState> {
         clientId: clientId,
         lang: _lang,
       );
-      if (_disposed) return;
+      if (_stale(generation)) return;
       final known = state.conversation;
       final switched =
           known != null && known.idEnc != result.conversation.idEnc;
@@ -284,7 +321,7 @@ class SupportChatController extends Notifier<SupportChatState> {
       );
       ref.invalidate(supportStateProvider);
     } on SupportFailure catch (error) {
-      if (_disposed) return;
+      if (_stale(generation)) return;
       _setDelivery(clientId, SupportDelivery.failed);
       state = state.copyWith(
         sendFailure: error,
@@ -295,30 +332,32 @@ class SupportChatController extends Notifier<SupportChatState> {
 
   /// Человек завершает обращение. Следующая его строка начнёт новое.
   Future<bool> close() async {
+    final generation = _generation;
     final conversation = state.conversation;
     if (conversation == null || conversation.isClosed) return false;
     try {
       await _repo.close();
-      if (_disposed) return true;
+      if (_stale(generation)) return true;
       state = state.copyWith(
         conversation: conversation.copyWith(status: SupportStatus.closed),
       );
       ref.invalidate(supportStateProvider);
       return true;
     } on SupportFailure catch (error) {
-      if (_disposed) return false;
+      if (_stale(generation)) return false;
       state = state.copyWith(sendFailure: error);
       return false;
     }
   }
 
   Future<void> _markRead() async {
+    final generation = _generation;
     final conversation = state.conversation;
     if (!_active || _disposed || conversation == null) return;
     if (conversation.unread == 0) return;
     try {
       await _repo.read(upToIdEnc: _cursor);
-      if (_disposed) return;
+      if (_stale(generation)) return;
       final current = state.conversation;
       if (current != null) {
         state = state.copyWith(conversation: current.copyWith(unread: 0));

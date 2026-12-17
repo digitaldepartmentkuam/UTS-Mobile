@@ -148,9 +148,8 @@ void main() {
     });
 
     test('copyWith keeps the rest', () {
-      final p = NotificationPrefs.fromJson(
-        json,
-      ).copyWith(muted: {3}, pushMode: PushMode.off);
+      final p = NotificationPrefs.fromJson(json)
+          .copyWith(muted: {3}, pushMode: PushMode.off);
       expect(p.muted, {3});
       expect(p.pushMode, PushMode.off);
       expect(p.quietTo, 480);

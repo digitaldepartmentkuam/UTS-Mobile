@@ -213,7 +213,6 @@ class _Deck extends StatelessWidget {
   }
 }
 
-
 class _CarouselCard extends StatelessWidget {
   const _CarouselCard({required this.item});
 

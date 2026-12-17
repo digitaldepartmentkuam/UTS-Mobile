@@ -52,10 +52,7 @@ class _LinkRow extends StatelessWidget {
     );
     return uri == null
         ? content
-        : InkWell(
-            onTap: () => _openLink(context, uri),
-            child: content,
-          );
+        : InkWell(onTap: () => _openLink(context, uri), child: content);
   }
 }
 
@@ -177,7 +174,7 @@ class _TextFieldBlock extends StatelessWidget {
     return _GlassTile(
       color: Colors.transparent,
       borderRadius: BorderRadius.zero,
-      child: ExpansionTile(
+      child: AppExpansionTile(
         visualDensity: VisualDensity.compact,
         shape: _noTileBorder,
         collapsedShape: _noTileBorder,

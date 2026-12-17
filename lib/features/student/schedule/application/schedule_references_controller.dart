@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../domain/schedule_references.dart';
@@ -132,6 +133,7 @@ class ScheduleReferencesController extends AsyncNotifier<ScheduleReferences> {
     try {
       return await load();
     } catch (_) {
+      debugPrint('[schedule] Failed to load reference: ${kind.name}');
       failed.add(kind);
       return const {};
     }

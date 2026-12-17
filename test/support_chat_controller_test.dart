@@ -7,16 +7,22 @@ import 'package:flutter_application_1/features/notifications/application/notific
 import 'package:flutter_application_1/features/support/application/support_providers.dart';
 import 'package:flutter_application_1/features/support/domain/support_models.dart';
 import 'package:flutter_application_1/features/support/domain/support_repository.dart';
+import 'package:flutter_application_1/features/auth/application/auth_controller.dart';
+
+import 'admissions/mobile_lifecycle_test.dart' as lifecycle;
 
 import 'support/support_fakes.dart';
 
 /// Polling is switched off (a day apart); the tests call `poll()` themselves.
-ProviderContainer _container(FakeSupportRepository repo) {
+ProviderContainer _container(
+  FakeSupportRepository repo, {
+  Duration interval = const Duration(days: 1),
+}) {
   var n = 0;
   final container = ProviderContainer(
     overrides: [
       supportRepositoryProvider.overrideWithValue(repo),
-      supportPollIntervalProvider.overrideWithValue(const Duration(days: 1)),
+      supportPollIntervalProvider.overrideWithValue(interval),
       supportClientIdProvider.overrideWithValue(
         () => 'client${(++n).toString().padLeft(4, '0')}',
       ),
@@ -49,6 +55,83 @@ FakeSupportRepository _repoWithChat({int unread = 0}) => FakeSupportRepository(
 const _offline = SupportFailure(kind: SupportFailureKind.network);
 
 void main() {
+  testWidgets('polling timer receives replies when realtime is unavailable', (
+    tester,
+  ) async {
+    final repo = _repoWithChat();
+    final c = _container(repo, interval: const Duration(seconds: 5));
+    c.listen(supportChatProvider, (_, _) {});
+    await tester.pump();
+    repo.arrives(SupportSender.operator, 'Polling reply');
+    await tester.pump(const Duration(seconds: 5));
+    expect(_texts(c), contains('Polling reply'));
+    expect(repo.reads, isNotEmpty);
+    c.read(supportChatProvider.notifier).setActive(false);
+    final before = repo.threadCursors.length;
+    await tester.pump(const Duration(seconds: 10));
+    expect(repo.threadCursors.length, before);
+    c.dispose();
+  });
+  test(
+    'account change clears support state and ignores an old send response',
+    () async {
+      final first = _repoWithChat()..holdSend = Completer<void>();
+      final second = FakeSupportRepository();
+      var repository = first;
+      final c = ProviderContainer(
+        overrides: [
+          authRepositoryProvider.overrideWithValue(lifecycle.ApplicantAuth()),
+          supportRepositoryProvider.overrideWith((ref) => repository),
+          supportPollIntervalProvider.overrideWithValue(
+            const Duration(days: 1),
+          ),
+        ],
+      );
+      addTearDown(c.dispose);
+      await c.read(authStateProvider.notifier).login('account-a', 'password');
+      final controller = await _open(c);
+      c.listen(supportStateProvider, (_, _) {});
+      await c.read(supportStateProvider.future);
+      final pending = controller.send('private account A');
+      repository = second;
+      c.invalidate(supportRepositoryProvider);
+      await c.read(authStateProvider.notifier).login('account-b', 'password');
+      await pumpEventQueue();
+      first.holdSend!.complete();
+      await pending;
+      await pumpEventQueue();
+      expect(_texts(c), isEmpty);
+      expect(_state(c).conversation, isNull);
+      expect((await c.read(supportStateProvider.future)).unread, 0);
+      expect(second.threadCursors, isNotEmpty);
+    },
+  );
+
+  test('SignalR invalidation refreshes replies and unread using the shared controller', () async {
+    final events = StreamController<int>();
+    final repo = _repoWithChat();
+    final c = ProviderContainer(
+      overrides: [
+        supportRepositoryProvider.overrideWithValue(repo),
+        supportRealtimeProvider.overrideWith((ref) => events.stream),
+        supportPollIntervalProvider.overrideWithValue(const Duration(days: 1)),
+      ],
+    );
+    addTearDown(() async {
+      c.dispose();
+      await events.close();
+    });
+    await _open(c);
+    c.listen(supportStateProvider, (_, _) {});
+    await c.read(supportStateProvider.future);
+    final before = repo.stateCalls;
+    repo.arrives(SupportSender.operator, 'Realtime reply');
+    events.add(1);
+    await pumpEventQueue();
+    expect(_texts(c), contains('Realtime reply'));
+    expect(repo.reads, isNotEmpty);
+    expect(repo.stateCalls, greaterThan(before));
+  });
   group('opening', () {
     test('shows the latest lines of the conversation', () async {
       final repo = _repoWithChat();

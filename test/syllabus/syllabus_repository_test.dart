@@ -207,9 +207,7 @@ void main() {
     });
 
     test('null data is an invalid response, not an empty syllabus', () async {
-      final adapter = _QueueAdapter([
-        _Response(200, body: jsonEnvelope(null)),
-      ]);
+      final adapter = _QueueAdapter([_Response(200, body: jsonEnvelope(null))]);
 
       final failure = await _failureOf(
         _repository(adapter).getSyllabus('syl-1'),

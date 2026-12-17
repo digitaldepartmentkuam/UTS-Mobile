@@ -5,9 +5,37 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/providers/api_providers.dart';
 import '../../../core/providers/locale_provider.dart';
 import '../data/api_notifications_repository.dart';
+import '../domain/notification_link.dart';
 import '../domain/notification_models.dart';
 import '../domain/notifications_repository.dart';
+import '../domain/push_gateway.dart';
 import 'notifications_lang.dart';
+
+/// Входящее push, пока приложение открыто: оболочка показывает баннер.
+final incomingPushProvider =
+    NotifierProvider<IncomingPushNotifier, PushMessage?>(
+      IncomingPushNotifier.new,
+    );
+
+class IncomingPushNotifier extends Notifier<PushMessage?> {
+  @override
+  PushMessage? build() => null;
+  void show(PushMessage message) => state = message;
+  void clear() => state = null;
+}
+
+/// Запрос на переход (нажатие на push или на уведомление); исполняет оболочка студента.
+final notificationNavigationProvider =
+    NotifierProvider<NotificationNavigation, NotificationTarget?>(
+      NotificationNavigation.new,
+    );
+
+class NotificationNavigation extends Notifier<NotificationTarget?> {
+  @override
+  NotificationTarget? build() => null;
+  void request(NotificationTarget target) => state = target;
+  void clear() => state = null;
+}
 
 final notificationsRepositoryProvider = Provider<NotificationsRepository>((
   ref,

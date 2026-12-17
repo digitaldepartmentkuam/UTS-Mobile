@@ -117,6 +117,7 @@ class ApiAuthRepository implements AuthRepository {
       'mobile_signin_unavailable',
       'client_invalid',
       'password_change_required',
+      'activation_required',
       'not_for_app',
       'account_not_found',
     };
@@ -349,6 +350,7 @@ class ApiAuthRepository implements AuthRepository {
         'client_invalid' => AuthFailureType.clientInvalid,
 
         'password_change_required' => AuthFailureType.passwordChangeRequired,
+        'activation_required' => AuthFailureType.activationRequired,
 
         'too_many_attempts' => AuthFailureType.rateLimited,
 

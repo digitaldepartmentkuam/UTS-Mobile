@@ -12,7 +12,7 @@ class LocaleNotifier extends Notifier<Locale?> {
     final prefs = await SharedPreferences.getInstance();
     final languageCode = prefs.getString(AppStorageKeys.locale);
 
-    if (languageCode == null) return;
+    if (!ref.mounted || state != null || languageCode == null) return;
 
     if (['ru', 'kk', 'en'].contains(languageCode)) {
       state = Locale(languageCode);

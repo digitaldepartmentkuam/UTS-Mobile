@@ -6,6 +6,7 @@ import 'package:cryptography/cryptography.dart';
 import 'package:cryptography/dart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_application_1/l10n/localization_extensions.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
@@ -13,7 +14,8 @@ import 'package:flutter_application_1/core/providers/locale_provider.dart';
 import 'package:flutter_application_1/features/auth/presentation/login_screen.dart';
 import 'package:flutter_application_1/l10n/app_localizations.dart';
 
-import 'app_navigator_observer.dart';
+import 'app_header_actions.dart';
+import 'app_login_routes.dart';
 import 'app_theme.dart';
 import '../core/config/app_config.dart';
 import '../core/network/session_coordinator.dart';
@@ -31,6 +33,14 @@ import '../features/student/attendance/application/attendance_action_controller.
 import '../features/student/attendance/application/attendance_summary_provider.dart';
 import '../features/student/attendance/domain/attendance_models.dart';
 import '../features/student/attendance/presentation/attendance_checkin_result.dart';
+import '../shared/widgets/app_exit_scope.dart';
+import '../features/admissions/account/presentation/activation_screen.dart';
+import '../features/admissions/application/application/admissions_draft_providers.dart';
+import '../features/admissions/application/presentation/application_status_screen.dart';
+import '../features/admissions/application/domain/admissions_draft.dart';
+import '../features/notifications/application/push_controller.dart';
+import '../features/notifications/presentation/incoming_push_banner.dart';
+import '../features/notifications/domain/notification_link.dart';
 
 final GlobalKey<NavigatorState> appNavigatorKey = GlobalKey<NavigatorState>();
 
@@ -44,7 +54,6 @@ class UtsApp extends ConsumerStatefulWidget {
 }
 
 class _UtsAppState extends ConsumerState<UtsApp> with WidgetsBindingObserver {
-  late final AppNavigatorObserver _navigatorObserver;
   late final SessionCoordinator _sessions;
   late final StreamSubscription<int> _sessionChanges;
   late final MaintenanceController _maintenance;
@@ -59,11 +68,11 @@ class _UtsAppState extends ConsumerState<UtsApp> with WidgetsBindingObserver {
   bool _linkFrameScheduled = false;
   bool _navigationStarted = false;
   bool _recoveringAfterMaintenance = false;
+  bool _guestPushScheduled = false;
 
   @override
   void initState() {
     super.initState();
-    _navigatorObserver = AppNavigatorObserver();
     WidgetsBinding.instance.addObserver(this);
     _maintenance = ref.read(maintenanceProvider.notifier);
     ref.listenManual(maintenanceProvider.select((state) => state.isActive), (
@@ -80,6 +89,9 @@ class _UtsAppState extends ConsumerState<UtsApp> with WidgetsBindingObserver {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       final lifecycle = WidgetsBinding.instance.lifecycleState;
+      if (lifecycle == null || lifecycle == AppLifecycleState.resumed) {
+        unawaited(ref.read(pushPermissionCoordinatorProvider).requestOnce());
+      }
       _maintenance.setForeground(
         lifecycle == null || lifecycle == AppLifecycleState.resumed,
         checkImmediately: false,
@@ -96,6 +108,11 @@ class _UtsAppState extends ConsumerState<UtsApp> with WidgetsBindingObserver {
       }
     });
     ref.listenManual(authStateProvider, (previous, next) {
+      if (next.status == AuthStatus.unauthenticated ||
+          next.status == AuthStatus.error) {
+        unawaited(ref.read(pushControllerProvider.notifier).startGuest());
+        _scheduleGuestPush();
+      }
       _authenticatedGeneration = next.status == AuthStatus.authenticated
           ? _sessions.generation
           : null;
@@ -106,7 +123,94 @@ class _UtsAppState extends ConsumerState<UtsApp> with WidgetsBindingObserver {
       }
       _scheduleAttendance();
     }, fireImmediately: true);
+    ref.listenManual(notificationNavigationProvider, (_, next) {
+      if (next != null) _scheduleGuestPush();
+    });
+    ref.listenManual(incomingPushProvider, (_, next) {
+      if (next != null &&
+          ref.read(authStateProvider).status == AuthStatus.unauthenticated) {
+        unawaited(_refreshGuestApplications());
+        final context = appNavigatorKey.currentContext;
+        if (context != null) {
+          showIncomingPushBanner(
+            context,
+            next,
+            () => ref
+                .read(notificationNavigationProvider.notifier)
+                .request(const InboxTarget()),
+          );
+        }
+      }
+    });
     _listenForAttendanceLinks();
+  }
+
+  Future<void> _refreshGuestApplications() async {
+    try {
+      final draft = await ref.read(admissionsDraftProvider.future);
+      for (final entry in draft.history) {
+        if (!mounted ||
+            ref.read(authStateProvider).status == AuthStatus.authenticated) {
+          return;
+        }
+        await ref.read(admissionsDraftProvider.notifier).refresh(entry.number);
+      }
+    } catch (_) {
+      /* Existing screens expose refresh errors and manual retry. */
+    }
+  }
+
+  bool get _canRouteGuestPush {
+    final status = ref.read(authStateProvider).status;
+    return status == AuthStatus.unauthenticated || status == AuthStatus.error;
+  }
+
+  void _scheduleGuestPush() {
+    final target = ref.read(notificationNavigationProvider);
+    if (_guestPushScheduled || target == null || !_canRouteGuestPush) return;
+    final generation = _sessions.generation;
+    bool canOpen() =>
+        mounted &&
+        _sessions.isCurrent(generation) &&
+        !_maintenanceBlocksNavigation &&
+        _canRouteGuestPush &&
+        identical(ref.read(notificationNavigationProvider), target);
+
+    _guestPushScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      _guestPushScheduled = false;
+      try {
+        if (!canOpen() || appNavigatorKey.currentState == null) return;
+        final draft = target is SupportTarget
+            ? AdmissionsDraft()
+            : await ref
+                  .read(admissionsDraftProvider.future)
+                  .onError((_, _) => AdmissionsDraft());
+        if (!canOpen()) return;
+        final navigator = appNavigatorKey.currentState;
+        if (navigator == null) return;
+        ref.read(notificationNavigationProvider.notifier).clear();
+        unawaited(
+          navigator.push(
+            target is SupportTarget
+                ? AppLoginRoutes.create(initialNotificationTarget: target)
+                : MaterialPageRoute<void>(
+                    builder: (_) => draft.history.isEmpty
+                        ? const ActivationScreen()
+                        : ApplicationStatusScreen(
+                            number: draft.history.first.number,
+                          ),
+                  ),
+          ),
+        );
+      } finally {
+        if (mounted &&
+            !identical(ref.read(notificationNavigationProvider), target)) {
+          _scheduleGuestPush();
+        }
+      }
+    });
+    WidgetsBinding.instance.ensureVisualUpdate();
   }
 
   @override
@@ -125,7 +229,6 @@ class _UtsAppState extends ConsumerState<UtsApp> with WidgetsBindingObserver {
     unawaited(_linkSubscription?.cancel());
     unawaited(_sessionChanges.cancel());
     _clearAttendance();
-    _navigatorObserver.dispose();
     super.dispose();
   }
 
@@ -183,14 +286,20 @@ class _UtsAppState extends ConsumerState<UtsApp> with WidgetsBindingObserver {
   Hash _attendanceFingerprint(AttendanceQrPayload payload) => const DartSha256()
       .hashSync(utf8.encode('${payload.token}${payload.sessionIdEnc}'));
 
-  Widget _loginRoute({bool restoreSession = true}) => PopScope<void>(
-    canPop: _pendingLinks.isEmpty,
-    onPopInvokedWithResult: (didPop, _) {
-      if (!didPop) setState(_clearAttendance);
-    },
-    child: LoginScreen(
-      restoreSession: restoreSession,
-      onOpenApplicant: () => setState(_clearAttendance),
+  Widget _loginRoute({bool restoreSession = true}) => Builder(
+    builder: (context) => AppExitScope(
+      canPop: _pendingLinks.isEmpty || AppExitScope.isAndroidRoot(context),
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop || _pendingLinks.isEmpty) return;
+        setState(_clearAttendance);
+      },
+      onExitConfirmed: () {
+        if (_pendingLinks.isNotEmpty) setState(_clearAttendance);
+      },
+      child: LoginScreen(
+        restoreSession: restoreSession,
+        onOpenApplicant: () => setState(_clearAttendance),
+      ),
     ),
   );
 
@@ -198,9 +307,14 @@ class _UtsAppState extends ConsumerState<UtsApp> with WidgetsBindingObserver {
   void didChangeAppLifecycleState(AppLifecycleState state) {
     _maintenance.setForeground(state == AppLifecycleState.resumed);
     if (state != AppLifecycleState.resumed) return;
+    unawaited(ref.read(pushPermissionCoordinatorProvider).requestOnce());
     if (_maintenanceBlocksNavigation) return;
     _scheduleAttendance();
     final auth = ref.read(authStateProvider);
+    if (auth.status == AuthStatus.unauthenticated) {
+      unawaited(_refreshGuestApplications());
+      unawaited(ref.read(pushControllerProvider.notifier).startGuest());
+    }
     if (auth.status == AuthStatus.authenticated &&
         auth.user?.isStudent == true &&
         _attendanceUnlocked) {
@@ -386,7 +500,7 @@ class _UtsAppState extends ConsumerState<UtsApp> with WidgetsBindingObserver {
     _scheduleAttendance();
 
     return MaterialApp(
-      title: 'UTS Mobile',
+      onGenerateTitle: (context) => context.l10n.appTitle,
       debugShowCheckedModeBanner: false,
 
       locale: locale,
@@ -403,7 +517,6 @@ class _UtsAppState extends ConsumerState<UtsApp> with WidgetsBindingObserver {
       theme: buildAppTheme(),
 
       navigatorKey: appNavigatorKey,
-      navigatorObservers: [_navigatorObserver],
 
       home: authenticated
           ? const StudentHomeScreen()
@@ -413,11 +526,15 @@ class _UtsAppState extends ConsumerState<UtsApp> with WidgetsBindingObserver {
       builder: (context, child) {
         return Directionality(
           textDirection: TextDirection.ltr,
-          child: MaintenanceGate(
-            recovering: _recoveringAfterMaintenance,
-            child: _navigationStarted && child != null
-                ? AppUpdateGate(child: AppLockGate(child: child))
-                : null,
+          child: AppLoginRoutes(
+            child: AppHeaderActions(
+              child: MaintenanceGate(
+                recovering: _recoveringAfterMaintenance,
+                child: _navigationStarted && child != null
+                    ? AppUpdateGate(child: AppLockGate(child: child))
+                    : null,
+              ),
+            ),
           ),
         );
       },

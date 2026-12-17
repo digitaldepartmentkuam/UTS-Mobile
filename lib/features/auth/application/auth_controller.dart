@@ -42,6 +42,7 @@ enum AuthMessage {
   notStudent,
   clientInvalid,
   passwordChangeRequired,
+  activationRequired,
   mobileSignInUnavailable,
   recoveryRequired,
   accountNotFound,
@@ -83,7 +84,7 @@ class AuthProfileUpdateResult {
 
 /// Состояние проверки, входа, синхронизации профиля или активной сессии.
 ///
-/// [authenticated] публикуется только после подтверждения полного student
+/// [authenticated] публикуется только после подтверждения полного mobile
 /// profile через `/api/auth/me`.
 class AuthState {
   const AuthState(
@@ -225,7 +226,11 @@ class AuthController extends Notifier<AuthState> {
         state = const AuthState.unauthenticated();
         return;
       }
-      if (!user.isStudent) {
+      if (state.user?.isApplicant == true && user.isStudent) {
+        await _endSession(generation, notifyServer: false, expired: true);
+        return;
+      }
+      if (!user.hasMobileAccess) {
         await _discardNonStudentSession(generation);
         return;
       }
@@ -270,7 +275,7 @@ class AuthController extends Notifier<AuthState> {
     try {
       final loginUser = await repository.login(username, password);
       if (!_isCurrent(generation, operation)) return null;
-      if (!loginUser.isStudent) {
+      if (!loginUser.hasMobileAccess) {
         await _discardNonStudentSession(generation);
         return null;
       }
@@ -338,7 +343,7 @@ class AuthController extends Notifier<AuthState> {
       if (!_isCurrent(generation, operation)) {
         return null;
       }
-      if (!user.isStudent) {
+      if (!user.hasMobileAccess) {
         await _discardNonStudentSession(generation);
         return null;
       }
@@ -389,7 +394,11 @@ class AuthController extends Notifier<AuthState> {
           revision != _profileReadRevision) {
         return null;
       }
-      if (!user.isStudent) return null;
+      if (!user.hasMobileAccess) return null;
+      if (state.user?.isApplicant == true && user.isStudent) {
+        await _endSession(generation, notifyServer: false, expired: true);
+        return null;
+      }
       state = AuthState.authenticated(user);
       return user;
     } on AuthFailure catch (failure) {
@@ -499,7 +508,7 @@ class AuthController extends Notifier<AuthState> {
           revision != _profileReadRevision)) {
         return const AuthProfileUpdateResult.savedPendingSync();
       }
-      if (!refreshed.isStudent) {
+      if (!refreshed.hasMobileAccess) {
         return const AuthProfileUpdateResult.savedPendingSync();
       }
       state = AuthState.authenticated(refreshed);
@@ -600,13 +609,12 @@ class AuthController extends Notifier<AuthState> {
         await ref.read(pushControllerProvider.notifier).prepareForLogout();
         await repository.logout();
       } else {
-        // The session is already gone (expired / revoked elsewhere): the server cannot be told, but this
-        // phone can stop receiving this account's pushes by dropping its own token. Best effort, in the
-        // background: it must never delay ending the session.
+        // Session revocation is separate from admissions consent. Preserve FCM
+        // delivery of enrollment updates while the user signs in again.
         unawaited(
           ref
               .read(pushControllerProvider.notifier)
-              .discardLocalToken()
+              .suspendForSessionEnd()
               .catchError((_) {}),
         );
         await repository.clearLocalSession();
@@ -655,6 +663,7 @@ class AuthController extends Notifier<AuthState> {
     AuthFailureType.clientInvalid => AuthMessage.clientInvalid,
     AuthFailureType.passwordChangeRequired =>
       AuthMessage.passwordChangeRequired,
+    AuthFailureType.activationRequired => AuthMessage.activationRequired,
     AuthFailureType.mobileSignInUnavailable =>
       AuthMessage.mobileSignInUnavailable,
     AuthFailureType.refreshSuperseded => AuthMessage.recoveryRequired,

@@ -1,9 +1,8 @@
+import 'package:flutter_application_1/app/app_header_actions.dart';
 import 'package:flutter_application_1/features/student/attendance/data/attendance_dto.dart';
 import 'package:flutter_application_1/features/student/schedule/data/schedule_dto.dart';
 import 'package:flutter_application_1/features/student/attendance/domain/attendance_checkin_repository.dart';
 import 'package:flutter_application_1/features/student/schedule/domain/schedule_reference_repository.dart';
-
-import 'dart:typed_data';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -14,11 +13,14 @@ import 'package:flutter_application_1/features/student/academic_calendar/present
 import 'academic_calendar/calendar_fixture.dart';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/app/account_profile.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:flutter_application_1/core/providers/locale_provider.dart';
-import 'package:flutter_application_1/app/app_navigator_observer.dart';
+import 'package:flutter_application_1/core/platform/mobile_host_channel.dart';
+import 'package:flutter_application_1/app/app_route_names.dart';
 import 'package:flutter_application_1/features/auth/application/auth_controller.dart';
 import 'package:flutter_application_1/features/auth/domain/auth_repository.dart';
 import 'package:flutter_application_1/features/auth/domain/auth_user.dart';
@@ -47,11 +49,17 @@ import 'package:flutter_application_1/features/student/schedule/domain/schedule_
 import 'package:flutter_application_1/features/student/schedule/presentation/schedule_screen.dart';
 import 'package:flutter_application_1/features/student/attendance/presentation/attendance_summary_screen.dart';
 import 'package:flutter_application_1/features/student/shell/presentation/student_shell.dart';
+import 'package:flutter_application_1/features/student/home/presentation/editable_dashboard_services.dart';
+import 'package:flutter_application_1/features/student/remote_courses/application/remote_courses_providers.dart';
+import 'package:flutter_application_1/features/student/remote_courses/presentation/remote_courses_screen.dart';
+import 'package:flutter_application_1/features/student/remote_courses/presentation/remote_course_screen.dart';
+import 'package:flutter_application_1/features/student/remote_courses/presentation/remote_work_screen.dart';
 import 'package:flutter_application_1/l10n/app_localizations.dart';
-import 'package:flutter_application_1/shared/widgets/global_settings_button.dart';
-import 'package:flutter_application_1/shared/widgets/global_settings_overlay.dart';
+import 'package:flutter_application_1/shared/widgets/language_selector_button.dart';
+import 'package:flutter_application_1/shared/widgets/quick_settings_sheet.dart';
 
 import 'support/notifications_fakes.dart';
+import 'remote_courses/remote_courses_fake.dart';
 
 /// The dock stays on screen. This only settles animations before a tap.
 Future<void> _revealDock(WidgetTester tester) async {
@@ -126,8 +134,11 @@ class _AuthRepo implements AuthRepository {
   @override
   Future<AuthUser?> restoreSession() => getCurrentUser();
   @override
-  Future<AuthUser> getCurrentUser() async =>
-      const AuthUser(userType: 'STUDENT', fullName: 'Test Student');
+  Future<AuthUser> getCurrentUser() async => const AuthUser(
+    userType: 'STUDENT',
+    fullName: 'Test Student',
+    username: 'student-login',
+  );
   @override
   Future<AuthUser> login(String username, String password) => getCurrentUser();
   @override
@@ -301,8 +312,8 @@ class _PhotoRepo implements ProfilePhotoRepository {
 Future<(ProviderContainer, _AuthRepo, _ScheduleRepo, _SummaryRepo)> _pumpShell(
   WidgetTester tester, {
   bool calendar = false,
-  bool globalSettings = false,
   List<Map<String, Object?>> scheduleRows = const [],
+  FakeRemoteCoursesRepository? remoteCourses,
 }) async {
   SharedPreferences.setMockInitialValues({});
   final auth = _AuthRepo();
@@ -329,25 +340,17 @@ Future<(ProviderContainer, _AuthRepo, _ScheduleRepo, _SummaryRepo)> _pumpShell(
         scheduleReferenceRepositoryProvider.overrideWithValue(schedule),
       attendanceSummaryRepositoryProvider.overrideWithValue(summary),
       profilePhotoRepositoryProvider.overrideWithValue(_PhotoRepo()),
+      if (remoteCourses != null)
+        remoteCoursesRepositoryProvider.overrideWithValue(remoteCourses),
     ],
   );
   await container.read(authStateProvider.notifier).checkSession();
-  final navigatorKey = GlobalKey<NavigatorState>();
-  final observer = AppNavigatorObserver();
-  if (globalSettings) {
-    addTearDown(() async {
-      await tester.pumpWidget(const SizedBox.shrink());
-      observer.dispose();
-    });
-  }
   await tester.pumpWidget(
     UncontrolledProviderScope(
       container: container,
       child: Consumer(
         builder: (context, ref, _) => MaterialApp(
-          navigatorKey: globalSettings ? navigatorKey : null,
-          navigatorObservers: globalSettings ? [observer] : [],
-          initialRoute: globalSettings ? studentShellRouteName : null,
+          builder: (_, child) => AppHeaderActions(child: child!),
           locale: ref.watch(localeProvider),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
@@ -356,17 +359,6 @@ Future<(ProviderContainer, _AuthRepo, _ScheduleRepo, _SummaryRepo)> _pumpShell(
             '/student-login': (_) => const Scaffold(key: Key('login-screen')),
           },
           home: const StudentShell(),
-          builder: globalSettings
-              ? (context, child) => Stack(
-                  children: [
-                    ?child,
-                    GlobalSettingsOverlay(
-                      navigatorKey: navigatorKey,
-                      navigatorObserver: observer,
-                    ),
-                  ],
-                )
-              : null,
         ),
       ),
     ),
@@ -376,6 +368,186 @@ Future<(ProviderContainer, _AuthRepo, _ScheduleRepo, _SummaryRepo)> _pumpShell(
 }
 
 void main() {
+  testWidgets('system Back returns from root tabs and confirms exit at Home', (
+    tester,
+  ) async {
+    final platformCalls = <MethodCall>[];
+    final taskRemovals = <MethodCall>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      mobileHostChannel,
+      (call) async {
+        if (call.method == 'finishAndRemoveTask') taskRemovals.add(call);
+        return null;
+      },
+    );
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        platformCalls.add(call);
+        return null;
+      },
+    );
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    final (container, auth, _, _) = await _pumpShell(tester);
+    addTearDown(container.dispose);
+    final authBefore = container.read(authStateProvider);
+    final dock = find.byType(FloatingGlassDock);
+    final dialog = find.byKey(const Key('app-exit-dialog'));
+
+    for (final (tab, index) in [('more', 1), ('profile', 2)]) {
+      await tester.tap(find.byKey(Key('student-tab-$tab')));
+      await tester.pumpAndSettle();
+      expect(tester.widget<FloatingGlassDock>(dock).selectedIndex, index);
+      expect(await tester.binding.handlePopRoute(), isTrue);
+      await tester.pumpAndSettle();
+      expect(tester.widget<FloatingGlassDock>(dock).selectedIndex, 0);
+      expect(dialog, findsNothing);
+    }
+
+    expect(taskRemovals, isEmpty);
+    expect(
+      platformCalls
+          .lastWhere(
+            (call) => call.method == 'SystemNavigator.setFrameworkHandlesBack',
+          )
+          .arguments,
+      isTrue,
+    );
+    expect(await tester.binding.handlePopRoute(), isTrue);
+    await tester.pumpAndSettle();
+    expect(dialog, findsOneWidget);
+    expect(await tester.binding.handlePopRoute(), isTrue);
+    await tester.pumpAndSettle();
+    expect(dialog, findsNothing);
+    expect(taskRemovals, isEmpty);
+
+    expect(await tester.binding.handlePopRoute(), isTrue);
+    await tester.pumpAndSettle();
+    final l10n = AppLocalizations.of(tester.element(dialog))!;
+    await tester.tap(
+      find.descendant(of: dialog, matching: find.text(l10n.studentUiClose)),
+    );
+    await tester.pumpAndSettle();
+    expect(dialog, findsNothing);
+    expect(taskRemovals, hasLength(1));
+    expect(container.read(authStateProvider), same(authBefore));
+    expect([
+      auth.logoutCalls,
+      auth.logoutAllCalls,
+      auth.logoutOthersCalls,
+      auth.clearCalls,
+    ], everyElement(0));
+  });
+
+  testWidgets('system Back closes modals before the Home inbox', (
+    tester,
+  ) async {
+    final (container, _, _, _) = await _pumpShell(tester);
+    addTearDown(container.dispose);
+    await tester.tap(find.byKey(const Key('notification-bell')));
+    await tester.pumpAndSettle();
+    final inbox = find.byType(NotificationsScreen);
+    final inboxContext = tester.element(inbox);
+
+    final dialog = showDialog<void>(
+      context: inboxContext,
+      useRootNavigator: false,
+      builder: (_) => const AlertDialog(title: Text('Module dialog')),
+    );
+    await tester.pumpAndSettle();
+    final sheet = showModalBottomSheet<void>(
+      context: inboxContext,
+      useRootNavigator: true,
+      builder: (_) => const Text('Root sheet'),
+    );
+    await tester.pumpAndSettle();
+
+    expect(await tester.binding.handlePopRoute(), isTrue);
+    await tester.pumpAndSettle();
+    await sheet;
+    expect(find.text('Root sheet'), findsNothing);
+    expect(find.byType(AlertDialog), findsOneWidget);
+    expect(await tester.binding.handlePopRoute(), isTrue);
+    await tester.pumpAndSettle();
+    await dialog;
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(inbox, findsOneWidget);
+    expect(await tester.binding.handlePopRoute(), isTrue);
+    await tester.pumpAndSettle();
+    expect(inbox, findsNothing);
+    expect(
+      tester
+          .widget<FloatingGlassDock>(find.byType(FloatingGlassDock))
+          .selectedIndex,
+      0,
+    );
+  });
+
+  testWidgets(
+    'Android predictive Back gives the root sheet priority over the module route',
+    (tester) async {
+      final (container, _, _, _) = await _pumpShell(tester);
+      addTearDown(container.dispose);
+      await tester.tap(find.byKey(const Key('notification-bell')));
+      await tester.pumpAndSettle();
+      final inbox = find.byType(NotificationsScreen);
+      final inboxContext = tester.element(inbox);
+      final route = ModalRoute.of(inboxContext)!;
+
+      Future<void> gesture(MethodCall call) =>
+          tester.binding.defaultBinaryMessenger.handlePlatformMessage(
+            SystemChannels.backGesture.name,
+            SystemChannels.backGesture.codec.encodeMethodCall(call),
+            (_) {},
+          );
+      const start = MethodCall('startBackGesture', {
+        'touchOffset': [5.0, 300.0],
+        'progress': 0.0,
+        'swipeEdge': 0,
+      });
+
+      await gesture(start);
+      expect(route.popGestureInProgress, isTrue);
+      await gesture(const MethodCall('cancelBackGesture'));
+      await tester.pumpAndSettle();
+      expect(inbox, findsOneWidget);
+
+      final sheet = showModalBottomSheet<void>(
+        context: inboxContext,
+        useRootNavigator: true,
+        builder: (_) => const Text('Root sheet'),
+      );
+      await tester.pumpAndSettle();
+      await gesture(start);
+      expect(route.popGestureInProgress, isFalse);
+      await gesture(const MethodCall('commitBackGesture'));
+      await tester.pumpAndSettle();
+      expect(find.text('Root sheet'), findsNothing);
+      await sheet;
+      expect(inbox, findsOneWidget);
+
+      await gesture(start);
+      expect(route.popGestureInProgress, isTrue);
+      await gesture(const MethodCall('commitBackGesture'));
+      await tester.pumpAndSettle();
+      expect(inbox, findsNothing);
+    },
+  );
+  testWidgets('iOS edge swipe still returns from a nested route', (
+    tester,
+  ) async {
+    final (container, _, _, _) = await _pumpShell(tester);
+    addTearDown(container.dispose);
+    await tester.tap(find.byKey(const Key('notification-bell')));
+    await tester.pumpAndSettle();
+    expect(find.byType(NotificationsScreen), findsOneWidget);
+
+    await tester.dragFrom(const Offset(5, 300), const Offset(500, 0));
+    await tester.pumpAndSettle();
+    expect(find.byType(NotificationsScreen), findsNothing);
+    expect(find.byType(FloatingGlassDock), findsOneWidget);
+  }, variant: const TargetPlatformVariant({TargetPlatform.iOS}));
+
   for (final (orientation, size, padding) in [
     ('portrait', const Size(390, 680), const FakeViewPadding(bottom: 34)),
     (
@@ -410,7 +582,9 @@ void main() {
         ],
       );
       addTearDown(container.dispose);
-      container.read(confirmedAttendanceProvider.notifier).accept('lesson-17', 0);
+      container
+          .read(confirmedAttendanceProvider.notifier)
+          .accept('lesson-17', 0);
       await _openScheduleFromMore(tester);
       expect(repository.attendanceCalls, 0);
       final refresh = find.descendant(
@@ -450,7 +624,10 @@ void main() {
       );
       final headerRect = tester.getRect(dayHeader);
       expect(tester.getTopRight(arrow).dx, closeTo(headerRect.right - 16, 1));
-      expect(tester.getTopRight(count).dx, closeTo(tester.getTopLeft(arrow).dx, 1));
+      expect(
+        tester.getTopRight(count).dx,
+        closeTo(tester.getTopLeft(arrow).dx, 1),
+      );
       await tester.tap(dayHeader);
       await tester.pumpAndSettle();
 
@@ -466,7 +643,10 @@ void main() {
 
       final last = find.byKey(const Key('lesson-card-lesson-17'));
       final dock = find.byKey(const Key('student-navigation-bar'));
-      expect(tester.getBottomLeft(last).dy, lessThan(tester.getTopLeft(dock).dy));
+      expect(
+        tester.getBottomLeft(last).dy,
+        lessThan(tester.getTopLeft(dock).dy),
+      );
       expect(last.hitTestable(), findsOneWidget);
     });
 
@@ -518,10 +698,7 @@ void main() {
             ? 'cancel $action logout after screen disposal ignores stale context'
             : 'cancel $action logout via $dismissal preserves session and route',
         (tester) async {
-          final (container, auth, _, _) = await _pumpShell(
-            tester,
-            globalSettings: true,
-          );
+          final (container, auth, _, _) = await _pumpShell(tester);
           addTearDown(() async {
             await tester.pumpWidget(const SizedBox.shrink());
             container.dispose();
@@ -537,7 +714,15 @@ void main() {
           await tester.drag(find.byType(ListView).last, const Offset(0, -650));
           await tester.pumpAndSettle();
           if (action != 'current') {
-            await tester.tap(find.byIcon(Icons.verified_user_outlined));
+            final l10n = AppLocalizations.of(
+              tester.element(find.byType(StudentProfileScreen)),
+            )!;
+            final sessions = find.widgetWithText(
+              ListTile,
+              l10n.mobileSessionsTitle,
+            );
+            await tester.ensureVisible(sessions);
+            await tester.tap(sessions);
             await tester.pumpAndSettle();
           }
           final screen = action == 'current'
@@ -561,10 +746,12 @@ void main() {
             final button = action == 'current'
                 ? find.byKey(const Key('profile-logout-button'))
                 : find.widgetWithText(
-                    OutlinedButton,
+                    FilledButton,
                     action == 'all'
-                        ? 'Sign out on all devices'
-                        : 'Sign out on other devices',
+                        ? AppLocalizations.of(screenElement)!
+                              .mobileSessionsLogoutAll
+                        : AppLocalizations.of(screenElement)!
+                              .mobileSessionsLogoutOthers,
                   );
             if (action == 'current') {
               await tester.scrollUntilVisible(
@@ -660,6 +847,89 @@ void main() {
       expect(find.byType(ScheduleScreen), findsOneWidget);
     },
   );
+  testWidgets(
+    'dashboard catalog appends missing Study modules in all locales',
+    (tester) async {
+      final (container, _, _, _) = await _pumpShell(
+        tester,
+        remoteCourses: FakeRemoteCoursesRepository(),
+      );
+      addTearDown(container.dispose);
+      for (final language in ['ru', 'kk', 'en']) {
+        await container
+            .read(localeProvider.notifier)
+            .changeLocale(Locale(language));
+        await tester.pumpAndSettle();
+        final catalog = tester.widget<EditableDashboardServices>(
+          find.byType(EditableDashboardServices),
+        );
+        final l = AppLocalizations.of(
+          tester.element(find.byType(StudentShell)),
+        )!;
+        expect(catalog.modules.map((m) => m.title), [
+          l.scheduleTitle,
+          l.studentMyAttendance,
+          l.studentUiSyllabusModule,
+          l.studentUiCurriculumShort,
+          l.acTitle,
+          l.remoteCourses,
+          l.teacherRatingTitle,
+          l.dormitoryTitle,
+        ]);
+        expect(catalog.modules[5].icon, Icons.school_outlined);
+        expect(catalog.modules[6].icon, Icons.star_border);
+      }
+      tester
+          .widget<EditableDashboardServices>(
+            find.byType(EditableDashboardServices),
+          )
+          .modules[5]
+          .open();
+      await tester.pumpAndSettle();
+      expect(find.byType(RemoteCoursesScreen), findsOneWidget);
+      _expectDockReachable();
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byType(RemoteCoursesScreen), findsNothing);
+      expect(find.byType(EditableDashboardServices), findsOneWidget);
+    },
+  );
+
+  testWidgets('distance courses use the nested navigator and close on logout', (
+    tester,
+  ) async {
+    final (container, _, _, _) = await _pumpShell(
+      tester,
+      remoteCourses: FakeRemoteCoursesRepository(),
+    );
+    addTearDown(container.dispose);
+    await tester.tap(find.byKey(const Key('student-tab-more')));
+    await tester.pumpAndSettle();
+    final l = AppLocalizations.of(tester.element(find.byType(StudentShell)))!;
+    final entry = find.text(l.remoteCourses);
+    await tester.ensureVisible(entry);
+    await tester.tap(entry);
+    await tester.pumpAndSettle();
+    expect(find.byType(RemoteCoursesScreen), findsOneWidget);
+    await tester.tap(find.text('Математика'));
+    await tester.pumpAndSettle();
+    expect(find.byType(RemoteCourseScreen), findsOneWidget);
+    final open = find.text('Упражнение A').hitTestable().first;
+    await tester.tap(open);
+    await tester.pumpAndSettle();
+    expect(find.byType(RemoteWorkScreen), findsOneWidget);
+    _expectDockReachable();
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.byType(RemoteWorkScreen), findsNothing);
+    expect(find.byType(RemoteCourseScreen), findsOneWidget);
+    await container.read(authStateProvider.notifier).logout();
+    await tester.pumpAndSettle();
+    expect(find.byType(RemoteCourseScreen), findsNothing);
+    expect(find.byType(RemoteCoursesScreen), findsNothing);
+    expect(find.byKey(const Key('login-screen')), findsOneWidget);
+  });
+
   testWidgets('dock stays reachable on every tab while the content scrolls', (
     tester,
   ) async {
@@ -798,6 +1068,20 @@ void main() {
     addTearDown(container.dispose);
     await tester.tap(find.byKey(const Key('student-tab-profile')));
     await tester.pumpAndSettle();
+    expect(find.byType(AccountProfile), findsOneWidget);
+    expect(find.byKey(const Key('profile-identity-document')), findsOneWidget);
+    expect(find.byKey(const Key('profile-study')), findsOneWidget);
+    await _openProfileSection(tester, 'profile-section-personal');
+    await _openProfileSection(tester, 'profile-section-personal');
+    expect(tester.takeException(), isNull);
+    expect(
+      tester
+          .widget<SelectableText>(
+            find.byKey(const Key('student-profile-login')),
+          )
+          .data,
+      'student-login',
+    );
     expect(
       find.byKey(const Key('profile-language')).hitTestable(),
       findsNothing,
@@ -817,17 +1101,21 @@ void main() {
     expect(find.byKey(const Key('profile-language')), findsOneWidget);
   });
 
-  testWidgets('changes language in profile and hides global settings button', (
-    tester,
-  ) async {
+  testWidgets('changes language through shared language sheet', (tester) async {
     final (container, _, _, _) = await _pumpShell(tester);
     addTearDown(container.dispose);
-    expect(find.byType(GlobalSettingsButton), findsNothing);
+
+    expect(find.byType(LanguageSelectorButton), findsNothing);
+
     await tester.tap(find.byKey(const Key('student-tab-profile')));
     await tester.pumpAndSettle();
+
     await _openProfileSection(tester, 'profile-section-settings');
+
+    final language = find.byKey(const Key('profile-language'));
+
     await tester.scrollUntilVisible(
-      find.byKey(const Key('profile-language')),
+      language,
       300,
       scrollable: find
           .descendant(
@@ -836,13 +1124,23 @@ void main() {
           )
           .first,
     );
+
     await tester.pumpAndSettle();
-    await tester.tap(find.text('ҚАЗ'));
+    await tester.tap(language);
     await tester.pumpAndSettle();
+
+    expect(find.byType(QuickSettingsSheet), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('language-kk')));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(QuickSettingsSheet), findsNothing);
     expect(container.read(localeProvider)?.languageCode, 'kk');
+
     await _revealDock(tester);
     await tester.tap(find.byKey(const Key('student-tab-home')));
     await tester.pumpAndSettle();
+
     expect(find.text('Университет сервистері'), findsOneWidget);
     expect(find.text('Менің қатысуым'), findsOneWidget);
   });
@@ -1010,7 +1308,7 @@ void main() {
   });
 
   testWidgets(
-    'destroying StudentShell updates global settings from the active route',
+    'destroying StudentShell preserves navigation to welcome and login',
     (tester) async {
       final auth = _AuthRepo();
       final container = ProviderContainer(
@@ -1024,13 +1322,11 @@ void main() {
       await container.read(authStateProvider.notifier).checkSession();
 
       final navigatorKey = GlobalKey<NavigatorState>();
-      final observer = AppNavigatorObserver();
       await tester.pumpWidget(
         UncontrolledProviderScope(
           container: container,
           child: MaterialApp(
             navigatorKey: navigatorKey,
-            navigatorObservers: [observer],
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             home: const Scaffold(key: Key('welcome-screen')),
@@ -1038,34 +1334,24 @@ void main() {
               studentShellRouteName: (_) => const StudentShell(),
               '/student-login': (_) => const Scaffold(key: Key('login-screen')),
             },
-            builder: (context, child) => Stack(
-              children: [
-                ?child,
-                GlobalSettingsOverlay(
-                  navigatorKey: navigatorKey,
-                  navigatorObserver: observer,
-                ),
-              ],
-            ),
           ),
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.byType(GlobalSettingsButton), findsOneWidget);
 
       navigatorKey.currentState!.pushNamed(studentShellRouteName);
       await tester.pumpAndSettle();
       expect(find.byType(StudentShell), findsOneWidget);
-      expect(find.byType(GlobalSettingsButton), findsNothing);
 
       navigatorKey.currentState!.pop();
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('welcome-screen')), findsOneWidget);
-      expect(find.byType(GlobalSettingsButton), findsOneWidget);
+      expect(find.byType(StudentShell), findsNothing);
 
       navigatorKey.currentState!.pushNamed(studentShellRouteName);
       await tester.pumpAndSettle();
-      expect(find.byType(GlobalSettingsButton), findsNothing);
+
+      expect(find.byType(StudentShell), findsOneWidget);
 
       navigatorKey.currentState!.pushNamedAndRemoveUntil(
         '/student-login',
@@ -1076,10 +1362,8 @@ void main() {
       expect(tester.takeException(), isNull);
       expect(find.byType(StudentShell), findsNothing);
       expect(find.byKey(const Key('login-screen')), findsOneWidget);
-      expect(find.byType(GlobalSettingsButton), findsOneWidget);
 
       await tester.pumpWidget(const SizedBox.shrink());
-      observer.dispose();
       container.dispose();
     },
   );

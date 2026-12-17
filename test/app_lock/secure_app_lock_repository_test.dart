@@ -36,22 +36,37 @@ void main() {
     expect((await repository.verify('A', '1234')).result, PinCheck.accepted);
   });
 
-  test('five failures persist across restart, delay doubles and success resets', () async {
-    for (var i = 0; i < 5; i++) {
-      expect((await repository.verify('A', '9999')).result, PinCheck.rejected);
-    }
-    repository = SecureAppLockRepository(storage: storage, now: () => now);
-    expect((await repository.load('A')).blockedUntil, now.add(const Duration(seconds: 30)));
-    expect((await repository.verify('A', '1234')).result, PinCheck.blocked);
-    now = now.add(const Duration(seconds: 30));
-    for (var i = 0; i < 5; i++) { await repository.verify('A', '9999'); }
-    expect((await repository.load('A')).blockedUntil, now.add(const Duration(seconds: 60)));
-    now = now.add(const Duration(seconds: 60));
-    final accepted = await repository.verify('A', '1234');
-    expect(accepted.result, PinCheck.accepted);
-    expect(accepted.settings.failedAttempts, 0);
-    expect(accepted.settings.blockedUntil, isNull);
-  }, timeout: const Timeout(Duration(minutes: 2)));
+  test(
+    'five failures persist across restart, delay doubles and success resets',
+    () async {
+      for (var i = 0; i < 5; i++) {
+        expect(
+          (await repository.verify('A', '9999')).result,
+          PinCheck.rejected,
+        );
+      }
+      repository = SecureAppLockRepository(storage: storage, now: () => now);
+      expect(
+        (await repository.load('A')).blockedUntil,
+        now.add(const Duration(seconds: 30)),
+      );
+      expect((await repository.verify('A', '1234')).result, PinCheck.blocked);
+      now = now.add(const Duration(seconds: 30));
+      for (var i = 0; i < 5; i++) {
+        await repository.verify('A', '9999');
+      }
+      expect(
+        (await repository.load('A')).blockedUntil,
+        now.add(const Duration(seconds: 60)),
+      );
+      now = now.add(const Duration(seconds: 60));
+      final accepted = await repository.verify('A', '1234');
+      expect(accepted.result, PinCheck.accepted);
+      expect(accepted.settings.failedAttempts, 0);
+      expect(accepted.settings.blockedUntil, isNull);
+    },
+    timeout: const Timeout(Duration(minutes: 2)),
+  );
 
   test('maximum delay is fifteen minutes', () async {
     final record = jsonDecode(seed) as Map<String, dynamic>;
@@ -75,8 +90,14 @@ void main() {
   });
 
   test('corrupt records fail closed, but safe logout can clear them', () async {
-    final invalidType = Map<String, dynamic>.from(jsonDecode(seed) as Map)..['hash'] = 42;
-    for (final raw in ['bad json', '{}', seed.replaceFirst('600000', '1'), jsonEncode(invalidType)]) {
+    final invalidType = Map<String, dynamic>.from(jsonDecode(seed) as Map)
+      ..['hash'] = 42;
+    for (final raw in [
+      'bad json',
+      '{}',
+      seed.replaceFirst('600000', '1'),
+      jsonEncode(invalidType),
+    ]) {
       storage.value = raw;
       await expectLater(repository.hasProtection(), throwsA(anything));
       await expectLater(repository.load('A'), throwsA(anything));
@@ -88,18 +109,25 @@ void main() {
     expect(await repository.hasProtection(), false);
   });
 
-  test('skip survives restart; biometrics require PIN; disabling removes both', () async {
-    storage.value = null;
-    await expectLater(repository.setBiometric('A', true), throwsStateError);
-    await repository.skipSetup('A');
-    expect((await SecureAppLockRepository(storage: storage).load('A')).setupHandled, true);
-    storage.value = seed;
-    await repository.setBiometric('A', true);
-    expect((await repository.load('A')).biometricEnabled, true);
-    await repository.disable('A');
-    expect((await repository.load('A')).pinEnabled, false);
-    expect((await repository.load('A')).biometricEnabled, false);
-  });
+  test(
+    'skip survives restart; biometrics require PIN; disabling removes both',
+    () async {
+      storage.value = null;
+      await expectLater(repository.setBiometric('A', true), throwsStateError);
+      await repository.skipSetup('A');
+      expect(
+        (await SecureAppLockRepository(storage: storage).load('A'))
+            .setupHandled,
+        true,
+      );
+      storage.value = seed;
+      await repository.setBiometric('A', true);
+      expect((await repository.load('A')).biometricEnabled, true);
+      await repository.disable('A');
+      expect((await repository.load('A')).pinEnabled, false);
+      expect((await repository.load('A')).biometricEnabled, false);
+    },
+  );
 
   test('logout deletion is queued after a concurrent verification', () async {
     final pending = repository.verify('A', '1234');
@@ -109,7 +137,11 @@ void main() {
     expect(storage.value, isNull);
     storage.value = seed;
     await repository.clear('B');
-    expect(storage.value, seed, reason: 'An old account cleanup cannot delete another account');
+    expect(
+      storage.value,
+      seed,
+      reason: 'An old account cleanup cannot delete another account',
+    );
   });
 
   test('restored local session keeps legacy binding; new password login gets no previous PIN', () async {
@@ -125,8 +157,14 @@ void main() {
 
   test('binding read error and owner mismatch never disable or overwrite protection', () async {
     storage.failRead = true;
-    await expectLater(repository.bindSession(passwordLogin: false), throwsStateError);
-    await expectLater(repository.bindSession(passwordLogin: true), throwsStateError);
+    await expectLater(
+      repository.bindSession(passwordLogin: false),
+      throwsStateError,
+    );
+    await expectLater(
+      repository.bindSession(passwordLogin: true),
+      throwsStateError,
+    );
     expect(storage.value, seed);
     storage.failRead = false;
     for (final operation in [

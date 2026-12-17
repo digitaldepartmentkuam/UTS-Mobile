@@ -59,14 +59,16 @@ class AppStateView extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
-    final accent = iconColor ?? switch (tone) {
-      AppStateTone.neutral => colors.primary,
-      AppStateTone.error => colors.error,
-      AppStateTone.success =>
-        theme.brightness == Brightness.dark
-            ? AppColors.successContainer
-            : AppColors.success,
-    };
+    final accent =
+        iconColor ??
+        switch (tone) {
+          AppStateTone.neutral => colors.primary,
+          AppStateTone.error => colors.error,
+          AppStateTone.success =>
+            theme.brightness == Brightness.dark
+                ? AppColors.successContainer
+                : AppColors.success,
+        };
     final size = compact ? 44.0 : 72.0;
     final heading = title;
     final action = actionLabel;

@@ -8,9 +8,17 @@ class AttendanceLocation {
   final double? accuracyM;
   bool get isValid => status != AttendanceLocationStatus.ok
       ? lat == null && lng == null && accuracyM == null
-      : lat != null && lat!.isFinite && lat! >= -90 && lat! <= 90 &&
-        lng != null && lng!.isFinite && lng! >= -180 && lng! <= 180 &&
-        accuracyM != null && accuracyM!.isFinite && accuracyM! >= 0;
+      : lat != null &&
+            lat!.isFinite &&
+            lat! >= -90 &&
+            lat! <= 90 &&
+            lng != null &&
+            lng!.isFinite &&
+            lng! >= -180 &&
+            lng! <= 180 &&
+            accuracyM != null &&
+            accuracyM!.isFinite &&
+            accuracyM! >= 0;
 }
 
 abstract interface class AttendanceLocationService {

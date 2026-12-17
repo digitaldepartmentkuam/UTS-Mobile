@@ -9,22 +9,35 @@ import 'widgets/pin_entry.dart';
 
 Future<void> confirmForgotPin(BuildContext context, WidgetRef ref) async {
   final l10n = context.l10n;
-  final confirmed = await showDialog<bool>(context: context, builder: (context) => AlertDialog(
-    title: Text(l10n.lockForgotPin), content: Text(l10n.lockForgotDescription),
-    actions: [
-      TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l10n.lockCancel)),
-      FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(l10n.lockSignOut)),
-    ],
-  ));
+  final confirmed = await showDialog<bool>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: Text(l10n.lockForgotPin),
+      content: Text(l10n.lockForgotDescription),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context, false),
+          child: Text(l10n.lockCancel),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.pop(context, true),
+          child: Text(l10n.lockSignOut),
+        ),
+      ],
+    ),
+  );
   if (confirmed != true || !context.mounted) return;
   final controller = ref.read(authStateProvider.notifier);
   final startupFailed = ref.read(appLockStartupProvider).hasError;
   ref.read(appLockLoginRequestedProvider.notifier).request();
   try {
     await controller.logout();
-    if (startupFailed && context.mounted) ref.invalidate(appLockStartupProvider);
+    if (startupFailed && context.mounted) {
+      ref.invalidate(appLockStartupProvider);
+    }
+  } catch (_) {
+    /* AuthController exposes cleanup failure; protected UI stays closed. */
   }
-  catch (_) { /* AuthController exposes cleanup failure; protected UI stays closed. */ }
 }
 
 class AppLockScreen extends ConsumerStatefulWidget {
@@ -42,8 +55,9 @@ class _AppLockScreenState extends ConsumerState<AppLockScreen> {
       if (!mounted || widget.confirmDisable) return;
       final state = ref.read(appLockControllerProvider);
       if (state.settings.biometricEnabled) {
-        ref.read(appLockControllerProvider.notifier).biometric(
-          context.l10n.lockBiometricReason, automatic: true);
+        ref
+            .read(appLockControllerProvider.notifier)
+            .biometric(context.l10n.lockBiometricReason, automatic: true);
       }
     });
   }
@@ -53,22 +67,42 @@ class _AppLockScreenState extends ConsumerState<AppLockScreen> {
     final state = ref.watch(appLockControllerProvider);
     final controller = ref.read(appLockControllerProvider.notifier);
     final l10n = context.l10n;
-    return PopScope(canPop: widget.confirmDisable && !state.busy, child: PinLayout(
-      title: widget.confirmDisable ? l10n.lockCurrentPin : l10n.lockEnterPin,
-      children: [
-        PinEntry(busy: state.busy, blockedUntil: state.settings.blockedUntil,
-          message: appLockIssueText(context, state.issue),
-          onCompleted: (pin) async {
-            final accepted = await controller.checkPin(pin, disable: widget.confirmDisable);
-            if (widget.confirmDisable && accepted && context.mounted) Navigator.pop(context);
-          },
-          onBiometric: !widget.confirmDisable && state.settings.biometricEnabled
-            ? () { controller.biometric(l10n.lockBiometricReason); } : null),
-        TextButton(onPressed: state.busy ? null : () => confirmForgotPin(context, ref),
-          child: Text(l10n.lockForgotPin)),
-        if (widget.confirmDisable) TextButton(onPressed: state.busy ? null : () => Navigator.pop(context),
-          child: Text(l10n.lockCancel)),
-      ],
-    ));
+    return PopScope(
+      canPop: widget.confirmDisable && !state.busy,
+      child: PinLayout(
+        title: widget.confirmDisable ? l10n.lockCurrentPin : l10n.lockEnterPin,
+        children: [
+          PinEntry(
+            busy: state.busy,
+            blockedUntil: state.settings.blockedUntil,
+            message: appLockIssueText(context, state.issue),
+            onCompleted: (pin) async {
+              final accepted = await controller.checkPin(
+                pin,
+                disable: widget.confirmDisable,
+              );
+              if (widget.confirmDisable && accepted && context.mounted) {
+                Navigator.pop(context);
+              }
+            },
+            onBiometric:
+                !widget.confirmDisable && state.settings.biometricEnabled
+                ? () {
+                    controller.biometric(l10n.lockBiometricReason);
+                  }
+                : null,
+          ),
+          TextButton(
+            onPressed: state.busy ? null : () => confirmForgotPin(context, ref),
+            child: Text(l10n.lockForgotPin),
+          ),
+          if (widget.confirmDisable)
+            TextButton(
+              onPressed: state.busy ? null : () => Navigator.pop(context),
+              child: Text(l10n.lockCancel),
+            ),
+        ],
+      ),
+    );
   }
 }

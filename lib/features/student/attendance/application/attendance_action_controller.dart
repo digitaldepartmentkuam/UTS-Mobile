@@ -78,7 +78,10 @@ class ConfirmedAttendanceController
     return const {};
   }
 
-  Future<MyAttendanceStatus> load(String sessionId, {bool updateRecent = true}) {
+  Future<MyAttendanceStatus> load(
+    String sessionId, {
+    bool updateRecent = true,
+  }) {
     if (updateRecent) _recentSession = sessionId;
     final pending = _loads[sessionId];
     if (pending != null) return pending;

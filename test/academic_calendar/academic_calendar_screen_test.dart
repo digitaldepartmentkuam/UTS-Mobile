@@ -254,31 +254,32 @@ void main() {
     expect(repo.typeCalls, 1);
     expect(tester.takeException(), isNull);
   });
-  testWidgets('current overlapping periods show timelines without extra metadata', (
-    tester,
-  ) async {
-    final repo = _Repository();
-    final today = calendarDay(DateTime.now());
-    String date(DateTime value) => value.toIso8601String().substring(0, 10);
-    repo.data = modifiedCalendar((j) {
-      for (final p in j['calendar']['periods']) {
-        p['dateStart'] = date(today.subtract(const Duration(days: 2)));
-        p['dateEnd'] = date(today.add(const Duration(days: 2)));
-      }
-      j['terms'][0]['weeks'][0]['dateStart'] = date(today);
-      j['terms'][0]['weeks'][0]['dateEnd'] = date(today);
-      j['terms'][0]['weeks'][0]['weekNo'] = 7;
-    });
-    await _show(tester, repo);
-    expect(find.byKey(const Key('period-today-marker')), findsNWidgets(2));
-    expect(find.text('2 days remaining'), findsNothing);
-    expect(find.text('Academic week: 7'), findsNothing);
-    final title = find.text('Study period').first;
-    await tester.ensureVisible(title);
-    await tester.tap(title);
-    await tester.pumpAndSettle();
-    expect(find.byType(AlertDialog), findsOneWidget);
-  });
+  testWidgets(
+    'current overlapping periods show timelines without extra metadata',
+    (tester) async {
+      final repo = _Repository();
+      final today = calendarDay(DateTime.now());
+      String date(DateTime value) => value.toIso8601String().substring(0, 10);
+      repo.data = modifiedCalendar((j) {
+        for (final p in j['calendar']['periods']) {
+          p['dateStart'] = date(today.subtract(const Duration(days: 2)));
+          p['dateEnd'] = date(today.add(const Duration(days: 2)));
+        }
+        j['terms'][0]['weeks'][0]['dateStart'] = date(today);
+        j['terms'][0]['weeks'][0]['dateEnd'] = date(today);
+        j['terms'][0]['weeks'][0]['weekNo'] = 7;
+      });
+      await _show(tester, repo);
+      expect(find.byKey(const Key('period-today-marker')), findsNWidgets(2));
+      expect(find.text('2 days remaining'), findsNothing);
+      expect(find.text('Academic week: 7'), findsNothing);
+      final title = find.text('Study period').first;
+      await tester.ensureVisible(title);
+      await tester.tap(title);
+      await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsOneWidget);
+    },
+  );
   testWidgets('published empty calendar and refresh are supported', (
     tester,
   ) async {
@@ -427,36 +428,35 @@ void main() {
       );
     },
   );
-  testWidgets(
-    'standalone calendar keeps safe insets without dock clearance',
-    (tester) async {
-      tester.view.padding = const FakeViewPadding(
-        left: 20,
-        right: 20,
-        bottom: 34,
-      );
-      addTearDown(tester.view.resetPadding);
-      await _show(tester, _Repository());
-      expect(
-        find.ancestor(
-          of: find.byType(RefreshIndicator),
-          matching: find.byType(SafeArea),
-        ),
-        findsOneWidget,
-      );
-      final scroll = tester.widget<SingleChildScrollView>(
-        find.byType(SingleChildScrollView).first,
-      );
-      final padding = scroll.padding! as EdgeInsets;
-      expect(padding.bottom, 16 + 34);
-      await _expandGrid(tester);
-      expect(
-        tester.getRect(find.byKey(const Key('calendar-month-panel'))).left,
-        greaterThanOrEqualTo(20 + 16),
-      );
-      expect(tester.takeException(), isNull);
-    },
-  );
+  testWidgets('standalone calendar keeps safe insets without dock clearance', (
+    tester,
+  ) async {
+    tester.view.padding = const FakeViewPadding(
+      left: 20,
+      right: 20,
+      bottom: 34,
+    );
+    addTearDown(tester.view.resetPadding);
+    await _show(tester, _Repository());
+    expect(
+      find.ancestor(
+        of: find.byType(RefreshIndicator),
+        matching: find.byType(SafeArea),
+      ),
+      findsOneWidget,
+    );
+    final scroll = tester.widget<SingleChildScrollView>(
+      find.byType(SingleChildScrollView).first,
+    );
+    final padding = scroll.padding! as EdgeInsets;
+    expect(padding.bottom, 16 + 34);
+    await _expandGrid(tester);
+    expect(
+      tester.getRect(find.byKey(const Key('calendar-month-panel'))).left,
+      greaterThanOrEqualTo(20 + 16),
+    );
+    expect(tester.takeException(), isNull);
+  });
 }
 
 AcademicPeriodType longType() => const AcademicPeriodType(

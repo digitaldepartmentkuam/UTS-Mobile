@@ -1,3 +1,5 @@
+import 'package:flutter_application_1/l10n/localization_extensions.dart';
+
 import 'dart:async';
 import 'dart:io';
 
@@ -42,13 +44,6 @@ class _DocumentsScreenState extends ConsumerState<DocumentsScreen> {
   final Map<String, DocumentsFailure> _failures = {};
   Timer? _timer;
   DateTime? _wakeAt;
-  String label(String ru, String kk, String en) =>
-      switch (Localizations.localeOf(context).languageCode) {
-        'kk' => kk,
-        'en' => en,
-        _ => ru,
-      };
-
   void track(DocumentsFailure failure) {
     final until = failure.retryAt;
     if (until == null ||
@@ -187,7 +182,7 @@ class _DocumentsScreenState extends ConsumerState<DocumentsScreen> {
                   : Icons.error_outline,
               tone: AppStateTone.error,
               title: errorText(error),
-              actionLabel: label('Повторить', 'Қайталау', 'Retry'),
+              actionLabel: context.l10n.lockRetry,
               onAction: waiting(error is DocumentsFailure ? error : null)
                   ? null
                   : () => ref.invalidate(publicDocumentsProvider(_level)),
@@ -197,11 +192,7 @@ class _DocumentsScreenState extends ConsumerState<DocumentsScreen> {
                 if (items.isEmpty)
                   AppStateView(
                     icon: Icons.inbox_outlined,
-                    title: label(
-                      'Требования пока не опубликованы',
-                      'Талаптар әлі жарияланбаған',
-                      'Requirements have not been published yet',
-                    ),
+                    title: context.l10n.admissionDocumentRequirementsEmpty,
                   ),
                 for (final document in items) ...[
                   StudentGlassCard(
@@ -218,10 +209,10 @@ class _DocumentsScreenState extends ConsumerState<DocumentsScreen> {
                               builder: (context) => AlertDialog(
                                 title: Text(document.name),
                                 content: Text(
-                                  '${document.required ? l.requirementRequired : label("Необязательно", "Міндетті емес", "Optional")}\n${label("Количество", "Саны", "Quantity")}: ${document.quantity}\n${document.form == "original"
-                                      ? label("Оригинал", "Түпнұсқа", "Original")
+                                  '${document.required ? l.requirementRequired : context.l10n.admissionDocumentOptional}\n${context.l10n.admissionDocumentQuantity}: ${document.quantity}\n${document.form == "original"
+                                      ? context.l10n.admissionDocumentOriginal
                                       : document.form == "copy"
-                                      ? label("Копия", "Көшірме", "Copy")
+                                      ? context.l10n.admissionDocumentCopy
                                       : document.form}',
                                 ),
                                 actions: [
@@ -260,10 +251,10 @@ class _DocumentsScreenState extends ConsumerState<DocumentsScreen> {
                                     ),
                                     const SizedBox(height: 8),
                                     Text(
-                                      '${document.required ? l.requirementRequired : label("Необязательно", "Міндетті емес", "Optional")} · ${document.quantity} · ${document.form == "original"
-                                          ? label("Оригинал", "Түпнұсқа", "Original")
+                                      '${document.required ? l.requirementRequired : context.l10n.admissionDocumentOptional} · ${document.quantity} · ${document.form == "original"
+                                          ? context.l10n.admissionDocumentOriginal
                                           : document.form == "copy"
-                                          ? label("Копия", "Көшірме", "Copy")
+                                          ? context.l10n.admissionDocumentCopy
                                           : document.form}',
                                       maxLines: 2,
                                       overflow: TextOverflow.ellipsis,
@@ -278,16 +269,10 @@ class _DocumentsScreenState extends ConsumerState<DocumentsScreen> {
                               const SizedBox(width: 16),
                               Tooltip(
                                 message: document.hasTemplate
-                                    ? label(
-                                        'Предпросмотр документа',
-                                        'Құжатты алдын ала қарау',
-                                        'Preview document',
-                                      )
-                                    : label(
-                                        'Требования к документу',
-                                        'Құжатқа қойылатын талаптар',
-                                        'Document requirements',
-                                      ),
+                                    ? context.l10n.admissionDocumentPreview
+                                    : context
+                                          .l10n
+                                          .admissionDocumentRequirements,
                                 child: SizedBox(
                                   width: 40,
                                   child: _downloading.contains(document.id)

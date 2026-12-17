@@ -334,16 +334,16 @@ class _RevealRowState extends State<_RevealRow> {
       child: Row(
         children: [
           if (widget.icon case final icon?) ...[
-          Container(
-            width: 36,
-            height: 36,
-            decoration: BoxDecoration(
-              color: AppColors.primary.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(11),
+            Container(
+              width: 36,
+              height: 36,
+              decoration: BoxDecoration(
+                color: AppColors.primary.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(11),
+              ),
+              child: Icon(icon, size: 18, color: AppColors.primary),
             ),
-            child: Icon(icon, size: 18, color: AppColors.primary),
-          ),
-          const SizedBox(width: 12),
+            const SizedBox(width: 12),
           ],
           Expanded(
             child: Column(

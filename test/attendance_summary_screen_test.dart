@@ -168,31 +168,51 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  for (final size in const [Size(320, 640), Size(740, 360), Size(800, 1024), Size(1280, 800)]) {
-    testWidgets('attendance history fits $size with enlarged text', (tester) async {
+  for (final size in const [
+    Size(320, 640),
+    Size(740, 360),
+    Size(800, 1024),
+    Size(1280, 800),
+  ]) {
+    testWidgets('attendance history fits $size with enlarged text', (
+      tester,
+    ) async {
       tester.view.devicePixelRatio = 1;
       tester.view.physicalSize = size;
       addTearDown(tester.view.resetDevicePixelRatio);
       addTearDown(tester.view.resetPhysicalSize);
-      await tester.pumpWidget(ProviderScope(
-        overrides: [
-          attendanceSummaryRepositoryProvider.overrideWithValue(_SummaryRepository()),
-          scheduleReferencesProvider.overrideWith(_LongReferencesController.new),
-        ],
-        child: MaterialApp(
-          locale: const Locale('ru'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          builder: (context, child) => MediaQuery(
-            data: MediaQuery.of(context).copyWith(textScaler: const TextScaler.linear(2)),
-            child: child!,
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            attendanceSummaryRepositoryProvider.overrideWithValue(
+              _SummaryRepository(),
+            ),
+            scheduleReferencesProvider.overrideWith(
+              _LongReferencesController.new,
+            ),
+          ],
+          child: MaterialApp(
+            locale: const Locale('ru'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            builder: (context, child) => MediaQuery(
+              data: MediaQuery.of(context)
+                  .copyWith(textScaler: const TextScaler.linear(2)),
+              child: child!,
+            ),
+            home: const Scaffold(
+              body: AttendanceSummaryScreen(termIdEnc: 'term'),
+            ),
           ),
-          home: const Scaffold(body: AttendanceSummaryScreen(termIdEnc: 'term')),
         ),
-      ));
+      );
       await tester.pumpAndSettle();
       final history = find.text('История');
-      await tester.scrollUntilVisible(history, 150, scrollable: find.byType(Scrollable).first);
+      await tester.scrollUntilVisible(
+        history,
+        150,
+        scrollable: find.byType(Scrollable).first,
+      );
       await tester.ensureVisible(history);
       await tester.pumpAndSettle();
       await tester.tap(history);

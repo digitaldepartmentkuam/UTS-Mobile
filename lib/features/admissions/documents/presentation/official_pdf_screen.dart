@@ -85,5 +85,4 @@ class _OfficialPdfScreenState extends ConsumerState<OfficialPdfScreen> {
       ),
     );
   }
-
 }

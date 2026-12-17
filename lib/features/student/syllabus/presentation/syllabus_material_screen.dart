@@ -11,7 +11,6 @@ import 'package:flutter_application_1/features/student/syllabus/domain/syllabus_
 import 'package:flutter_application_1/l10n/localization_extensions.dart';
 import 'package:flutter_application_1/l10n/localized_formatters.dart';
 
-
 class SyllabusMaterialScreen extends StatelessWidget {
   const SyllabusMaterialScreen({
     required this.topic,
@@ -161,11 +160,7 @@ class SyllabusMaterialScreen extends StatelessWidget {
   }
 }
 
-const _bodyStyle = TextStyle(
-  fontSize: 13,
-  height: 1.55,
-  color: AppColors.text,
-);
+const _bodyStyle = TextStyle(fontSize: 13, height: 1.55, color: AppColors.text);
 const _headingStyle = TextStyle(
   fontSize: 13,
   fontWeight: FontWeight.w800,

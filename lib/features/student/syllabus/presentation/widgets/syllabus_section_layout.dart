@@ -35,7 +35,7 @@ class _SectionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) => StudentGlassCard(
     margin: const EdgeInsets.only(bottom: 9),
-    child: ExpansionTile(
+    child: AppExpansionTile(
       visualDensity: VisualDensity.compact,
       shape: _noTileBorder,
       collapsedShape: _noTileBorder,

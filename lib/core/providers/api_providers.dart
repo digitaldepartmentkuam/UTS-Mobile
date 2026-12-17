@@ -28,7 +28,7 @@ final sessionCoordinatorProvider = Provider<SessionCoordinator>((ref) {
 });
 
 final tokenStoreProvider = Provider<TokenStore>((ref) {
-  return SecureTokenStore();
+  return SecureTokenStore.forCurrentEnvironment();
 });
 
 final deviceIdentityProvider = Provider<DeviceIdentityService>((ref) {

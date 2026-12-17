@@ -32,20 +32,28 @@ class MainActivity : FlutterFragmentActivity() {
         super.configureFlutterEngine(flutterEngine)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "uts.mobile/device_info")
             .setMethodCallHandler { call, result ->
-                if (call.method != "read") { result.notImplemented(); return@setMethodCallHandler }
-                val packageInfo = packageManager.getPackageInfo(packageName, 0)
-                @Suppress("DEPRECATION")
-                val versionCode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                    packageInfo.longVersionCode
-                } else {
-                    packageInfo.versionCode.toLong()
+                when (call.method) {
+                    "read" -> {
+                        val packageInfo = packageManager.getPackageInfo(packageName, 0)
+                        @Suppress("DEPRECATION")
+                        val versionCode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                            packageInfo.longVersionCode
+                        } else {
+                            packageInfo.versionCode.toLong()
+                        }
+                        result.success(mapOf(
+                            "clientType" to "Android",
+                            "deviceModel" to "${Build.MANUFACTURER} ${Build.MODEL}".trim(),
+                            "osVersion" to "Android ${Build.VERSION.RELEASE} (SDK ${Build.VERSION.SDK_INT})",
+                            "appVersion" to "${packageInfo.versionName}+$versionCode"
+                        ))
+                    }
+                    "finishAndRemoveTask" -> {
+                        finishAndRemoveTask()
+                        result.success(null)
+                    }
+                    else -> result.notImplemented()
                 }
-                result.success(mapOf(
-                    "clientType" to "Android",
-                    "deviceModel" to "${Build.MANUFACTURER} ${Build.MODEL}".trim(),
-                    "osVersion" to "Android ${Build.VERSION.RELEASE} (SDK ${Build.VERSION.SDK_INT})",
-                    "appVersion" to "${packageInfo.versionName}+$versionCode"
-                ))
             }
     }
 }

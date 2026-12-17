@@ -235,9 +235,19 @@ void main() {
         final controller = container.read(
           profilePhotoControllerProvider.notifier,
         );
+        final refreshUser = container
+            .read(authStateProvider.notifier)
+            .refreshCurrentUser;
         final operation = deleting
-            ? controller.delete()
-            : controller.upload(_file);
+            ? controller.delete(
+                previousPhotoUrl: null,
+                refreshUser: refreshUser,
+              )
+            : controller.upload(
+                _file,
+                previousPhotoUrl: null,
+                refreshUser: refreshUser,
+              );
         expect(container.read(profilePhotoControllerProvider).isBusy, true);
         container.invalidate(profilePhotoControllerProvider);
         expect(container.read(profilePhotoControllerProvider).isBusy, false);
@@ -461,7 +471,13 @@ void main() {
     expect(
       await container
           .read(profilePhotoControllerProvider.notifier)
-          .upload(_file),
+          .upload(
+            _file,
+            previousPhotoUrl: container.read(authStateProvider).user?.photoUrl,
+            refreshUser: container
+                .read(authStateProvider.notifier)
+                .refreshCurrentUser,
+          ),
       isTrue,
     );
     await Future<void>.delayed(Duration.zero);

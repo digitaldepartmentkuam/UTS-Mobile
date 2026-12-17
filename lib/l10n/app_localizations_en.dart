@@ -10,6 +10,301 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get notificationGroupStudy => 'Study';
+
+  @override
+  String get notificationGroupCampus => 'Campus life';
+
+  @override
+  String get notificationGroupAccount => 'Account and support';
+
+  @override
+  String get notificationAlwaysOn => 'Always enabled';
+
+  @override
+  String get notificationsRead => 'Read';
+
+  @override
+  String get remoteOpenOutside => 'Open using another app';
+
+  @override
+  String get remotePause => 'Pause';
+
+  @override
+  String get remotePlay => 'Play';
+
+  @override
+  String get remoteCourses => 'Distance courses';
+
+  @override
+  String get remoteCourse => 'Distance course';
+
+  @override
+  String get remoteWork => 'Assignment';
+
+  @override
+  String get remoteUnknownSubject => 'Subject unavailable';
+
+  @override
+  String get remoteMissingSubjects => 'Some subject names are unavailable.';
+
+  @override
+  String get remoteEmpty => 'You have no distance courses yet.';
+
+  @override
+  String get remoteEmptyWork => 'No assignments';
+
+  @override
+  String get remoteComplete => 'All assignments accepted';
+
+  @override
+  String remoteProgress(String accepted, String total, String percent) {
+    return '$accepted of $total accepted · $percent%';
+  }
+
+  @override
+  String remoteSemester(String number) {
+    return 'Semester $number';
+  }
+
+  @override
+  String remoteWeek(String number) {
+    return 'Week $number';
+  }
+
+  @override
+  String remoteWindow(String start, String end) {
+    return 'Assignment window $start–$end';
+  }
+
+  @override
+  String remoteDue(String date) {
+    return 'Due $date';
+  }
+
+  @override
+  String remoteOpens(String date) {
+    return 'Opens $date';
+  }
+
+  @override
+  String remotePoints(String number) {
+    return 'Score $number';
+  }
+
+  @override
+  String remotePassing(String number) {
+    return 'Passing score $number';
+  }
+
+  @override
+  String get remoteClosed => 'Not open yet';
+
+  @override
+  String get remoteOverdue => 'Overdue';
+
+  @override
+  String get remoteLate => 'Submitted late';
+
+  @override
+  String get remoteAssigned => 'Assigned';
+
+  @override
+  String get remoteSubmitted => 'Awaiting review';
+
+  @override
+  String get remoteReturned => 'Needs revision';
+
+  @override
+  String get remoteAwaiting => 'Awaiting acceptance';
+
+  @override
+  String get remoteAccepted => 'Accepted';
+
+  @override
+  String get remoteSuperseded => 'Superseded';
+
+  @override
+  String get remoteCancelled => 'Cancelled';
+
+  @override
+  String get remoteUnknownStatus => 'Unknown status';
+
+  @override
+  String get remoteInstructions => 'Instructions';
+
+  @override
+  String get remoteMaterials => 'Teacher materials';
+
+  @override
+  String get remoteAnswer => 'Answer';
+
+  @override
+  String get remoteAnswerText => 'Written answer';
+
+  @override
+  String get remoteAnswerFormat => 'Answer format';
+
+  @override
+  String get remotePreview => 'Preview answer';
+
+  @override
+  String get remotePlain => 'Plain text';
+
+  @override
+  String get remoteMath => 'Math';
+
+  @override
+  String get remoteChemistry => 'Chemistry';
+
+  @override
+  String get remotePhysics => 'Physics';
+
+  @override
+  String get remoteCode => 'Code';
+
+  @override
+  String get remoteNeedsFile => 'Attach a file';
+
+  @override
+  String get remoteNeedsText => 'Enter an answer';
+
+  @override
+  String get remoteNeedsEither => 'Write an answer, attach a file, or do both';
+
+  @override
+  String get remoteChooseFiles => 'Choose files';
+
+  @override
+  String get remoteRemoveFile => 'Remove file';
+
+  @override
+  String remoteUploadRules(String count, String megabytes, String types) {
+    return 'Up to $count files, $megabytes MB per file. Formats $types.';
+  }
+
+  @override
+  String remoteFileSize(String number) {
+    return '$number MB';
+  }
+
+  @override
+  String get remoteFileRejected =>
+      'Check the selected files’ availability, format and size.';
+
+  @override
+  String get remoteHistory => 'Submission history';
+
+  @override
+  String remoteAttempt(String number) {
+    return 'Attempt $number';
+  }
+
+  @override
+  String get remoteComment => 'Teacher feedback';
+
+  @override
+  String get remoteDownload => 'Download';
+
+  @override
+  String get remoteOpen => 'Open';
+
+  @override
+  String get remoteFileUnavailable => 'File unavailable';
+
+  @override
+  String get remoteStorage =>
+      'The file could not be saved. Check available storage.';
+
+  @override
+  String get remoteIncomplete =>
+      'The download is incomplete. Try downloading again.';
+
+  @override
+  String get remoteSend => 'Submit for review';
+
+  @override
+  String get remoteResend => 'Resubmit for review';
+
+  @override
+  String get remoteSending => 'Uploading answer…';
+
+  @override
+  String get remoteWaiting => 'Waiting for the server…';
+
+  @override
+  String get remoteChecking => 'Checking submission status…';
+
+  @override
+  String get remoteCheckStatus => 'Check status';
+
+  @override
+  String get remoteUncertain =>
+      'The result is unconfirmed. Your draft is still available.';
+
+  @override
+  String get remoteObserved =>
+      'The server shows a new attempt with matching details. Check the history before sending again.';
+
+  @override
+  String get remoteServerAdvanced =>
+      'The assignment status changed on the server. The earlier submission is unconfirmed. Your draft was kept.';
+
+  @override
+  String get remoteRetryTitle => 'Retry the action?';
+
+  @override
+  String get remoteRetryWarning =>
+      'The latest checks found no change. The earlier action could still be saved.';
+
+  @override
+  String get remoteSent => 'Answer submitted for review.';
+
+  @override
+  String get remoteAccept => 'Accept work';
+
+  @override
+  String get remoteAcceptPrompt => 'Confirm that you accept the reviewed work.';
+
+  @override
+  String get remoteWorkAccepted => 'Reviewed work accepted.';
+
+  @override
+  String get remoteUnavailable =>
+      'Distance courses are unavailable in the mobile app.';
+
+  @override
+  String get remoteUnauthorized =>
+      'The session could not be verified. Refresh the data.';
+
+  @override
+  String get remoteForbidden =>
+      'You do not have access to this resource or action.';
+
+  @override
+  String get remoteNotFound =>
+      'The course, assignment or file is no longer available.';
+
+  @override
+  String get remoteInvalid =>
+      'The action was rejected or the data could not be read. Refresh the assignment and check your answer.';
+
+  @override
+  String get remoteTooLarge =>
+      'The attachments exceed the request size limit. Reduce the total file size.';
+
+  @override
+  String get remoteMaintenance =>
+      'Maintenance is in progress. Check the status when access returns.';
+
+  @override
+  String get remoteNetwork =>
+      'Could not connect. Check your connection and try again.';
+
+  @override
+  String get remoteError => 'Could not load the data or complete the action.';
+
+  @override
   String studentLessonDetailsDate(String date, String weekday) {
     return '$weekday, $date';
   }
@@ -578,7 +873,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get catalogReset => 'Reset filters';
 
   @override
-  String get appTitle => 'UTS Mobile';
+  String get appTitle => 'KUAM University';
 
   @override
   String get applicant => 'Applicant';
@@ -694,10 +989,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get contactsSubtitle => 'Admissions office';
 
   @override
-  String get admissionInfo =>
-      'Admission information will be updated when official university data becomes available.';
-
-  @override
   String get tuitionSearch => 'Search educational programs';
 
   @override
@@ -755,7 +1046,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get calendarClose => 'Close';
 
   @override
-  String get mobileSessionsTitle => 'Active mobile sessions';
+  String get mobileSessionsTitle => 'Active sessions';
 
   @override
   String get mobileSessionsRetry => 'Try again';
@@ -783,6 +1074,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mobileSessionsActionFailed => 'Could not update sessions';
+
+  @override
+  String get mobileSessionsCurrentDevice => 'Current device';
+
+  @override
+  String get mobileSessionsOtherDevices => 'Other devices';
+
+  @override
+  String mobileSessionsLastActivity(String date) {
+    return 'Last active: $date';
+  }
 
   @override
   String get calendarTypeDocuments => 'Document submission';
@@ -1310,8 +1612,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get studentServerSession => 'Server authorization';
 
   @override
-  String get studentServerSessionDescription =>
-      'Access is confirmed by a secure server session';
+  String get studentServerSessionDescription => 'Manage connected devices';
 
   @override
   String get studentLogout => 'Sign out';
@@ -1565,6 +1866,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get studentUiClose => 'Close';
+
+  @override
+  String get appExitTitle => 'Close the app?';
+
+  @override
+  String get appExitDescription => 'Are you sure you want to close the app?';
 
   @override
   String get studentUiEdit => 'Edit';
@@ -3195,6 +3502,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get admissionDraftHeading => 'Online application';
 
   @override
+  String get admissionShowLogin => 'Show login';
+
+  @override
+  String get admissionCopyLogin => 'Copy login';
+
+  @override
   String get admissionLocalStatus => 'Application status';
 
   @override
@@ -3568,6 +3881,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notificationsEmpty => 'No notifications yet';
 
   @override
+  String get notificationsEmptyCategory => 'No notifications in this section';
+
+  @override
+  String get notificationsYesterday => 'Yesterday';
+
+  @override
   String get notificationsEmptyUnread => 'No unread notifications';
 
   @override
@@ -3590,6 +3909,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notificationsAllSections => 'All sections';
+
+  @override
+  String get notificationsSections => 'Notification sections';
+
+  @override
+  String get notificationsClearSection => 'Clear section filter';
 
   @override
   String get notificationsMarkAllRead => 'Mark all read';
@@ -3982,4 +4307,472 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get supportChatOlder => 'Showing the latest messages';
+
+  @override
+  String get studentUiStudies => 'Studies';
+
+  @override
+  String get dashboardShortcutSaveError => 'Could not save shortcuts';
+
+  @override
+  String get dashboardShortcutAddTitle => 'Add to home';
+
+  @override
+  String get dashboardShortcutChoose => 'Choose a module for quick access';
+
+  @override
+  String get dashboardShortcutAllAdded => 'All modules are already added';
+
+  @override
+  String get dashboardShortcutAdd => 'Add';
+
+  @override
+  String get dashboardShortcutRemove => 'Remove shortcut';
+
+  @override
+  String get authActivationRequired => 'Account activation required';
+
+  @override
+  String get admissionFaqSubtitle => 'Answers about admission';
+
+  @override
+  String get admissionApply => 'Apply';
+
+  @override
+  String get admissionFaqUnavailable => 'This section is unavailable';
+
+  @override
+  String get admissionFaqLoadError => 'Could not load questions';
+
+  @override
+  String get admissionFaqHero => 'Admission, explained';
+
+  @override
+  String get admissionFaqTopics => 'Documents, exams and study';
+
+  @override
+  String get admissionFaqSearch => 'Find an answer';
+
+  @override
+  String get commonClear => 'Clear';
+
+  @override
+  String admissionFaqQuestionCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Questions: $countString';
+  }
+
+  @override
+  String get admissionFaqEmpty => 'No questions yet';
+
+  @override
+  String get admissionFaqNoMatches => 'No matching questions';
+
+  @override
+  String get admissionFaqResetSearch => 'Reset search';
+
+  @override
+  String get admissionFaqMoreQuestions => 'Still have questions?';
+
+  @override
+  String get admissionFaqContact => 'Contact admissions';
+
+  @override
+  String get admissionFaqDisclaimer =>
+      'Answers are for reference. Confirm current requirements with admissions.';
+
+  @override
+  String get admissionDocumentRequirementsEmpty =>
+      'Requirements have not been published yet';
+
+  @override
+  String get admissionDocumentOptional => 'Optional';
+
+  @override
+  String get admissionDocumentQuantity => 'Quantity';
+
+  @override
+  String get admissionDocumentOriginal => 'Original';
+
+  @override
+  String get admissionDocumentCopy => 'Copy';
+
+  @override
+  String get admissionDocumentPreview => 'Preview document';
+
+  @override
+  String get admissionDocumentRequirements => 'Document requirements';
+
+  @override
+  String get admissionDocumentShareError => 'Could not open sharing';
+
+  @override
+  String get commonSearch => 'Search';
+
+  @override
+  String get commonShare => 'Share';
+
+  @override
+  String get admissionDocumentSearch => 'Find in document';
+
+  @override
+  String get admissionDocumentNextMatch => 'Next match';
+
+  @override
+  String get admissionDocumentDisplayError =>
+      'Could not display the document. Retry or export the file.';
+
+  @override
+  String get admissionDocumentPreviousPage => 'Previous page';
+
+  @override
+  String get admissionDocumentNextPage => 'Next page';
+
+  @override
+  String get admissionDocumentZoomOut => 'Zoom out';
+
+  @override
+  String get admissionDocumentFitWidth => 'Fit width';
+
+  @override
+  String get admissionDocumentZoomIn => 'Zoom in';
+
+  @override
+  String get admissionCalendarDefaultYear => 'Selected by administration';
+
+  @override
+  String get admissionContractSample => 'Sample · No. 000';
+
+  @override
+  String get admissionContractDescription =>
+      'The university provides educational services. The final agreement will specify the study period and payment terms.';
+
+  @override
+  String get admissionContractReviewed => 'I have read the agreement';
+
+  @override
+  String get admissionActivationHasCode => 'I have an activation code';
+
+  @override
+  String get admissionActivationTitle => 'Activate your account';
+
+  @override
+  String get admissionActivationInvalid => 'Check the password and details.';
+
+  @override
+  String get admissionActivationUnavailable =>
+      'Activation unavailable. Contact admissions.';
+
+  @override
+  String get admissionActivationSetPassword =>
+      'Set a password to sign in to UTS Mobile.';
+
+  @override
+  String get admissionActivationApplicationNumber => 'Application number';
+
+  @override
+  String get admissionActivationCode => 'Activation code';
+
+  @override
+  String get admissionActivationPasswordRules =>
+      '6–128 characters; not default or whitespace.';
+
+  @override
+  String get admissionActivationConfirmPassword => 'Confirm password';
+
+  @override
+  String get admissionActivationUncertain =>
+      'Activation outcome unknown. Do not reset the password again. Contact admissions if your login is unknown.';
+
+  @override
+  String get admissionActivationSubmit => 'Activate';
+
+  @override
+  String get admissionActivationSuccess => 'Account successfully activated!';
+
+  @override
+  String get admissionActivationLoginInstructions =>
+      'Use this login and the password you set to sign in to UTS Mobile and uts.kuam.kz.';
+
+  @override
+  String admissionSectionComingSoon(String section) {
+    return '$section: Coming soon';
+  }
+
+  @override
+  String get applicantSignupCredentials => 'Sign-in details';
+
+  @override
+  String get applicantSignupIntro =>
+      'You need an email address, a phone number and your full name to create an account. You can complete the rest of the form now or later.';
+
+  @override
+  String get applicantSignupOptional => 'Optional';
+
+  @override
+  String get applicantSignupPhoneInvalid =>
+      'Enter a phone number with at least 10 digits';
+
+  @override
+  String get applicantSignupEmailInvalid => 'Enter an email address';
+
+  @override
+  String get applicantSignupPasswordHelp =>
+      'Use at least six characters. You will sign in with your phone number and this password.';
+
+  @override
+  String get applicantSignupAccountCreated => 'Account created';
+
+  @override
+  String applicantSignupNextStep(String phone) {
+    return 'You can now sign in with $phone. Complete the rest of the form now or come back to it later.';
+  }
+
+  @override
+  String get applicantSignupFillNow => 'Complete the form';
+
+  @override
+  String get commonLater => 'Later';
+
+  @override
+  String get applicationPreviewResetZoom => 'Reset zoom';
+
+  @override
+  String get applicationPreviewZoomDescription =>
+      'Zoom relative to screen width';
+
+  @override
+  String get admissionEnrolled => 'Enrolled';
+
+  @override
+  String get admissionChecklistApplication => 'Application to the rector';
+
+  @override
+  String get admissionChecklistPhotos => 'Six 3×4 photographs';
+
+  @override
+  String get admissionChecklistMedical =>
+      'Medical certificate No. 075-U, including fluorography';
+
+  @override
+  String get admissionChecklistBachelorEducation =>
+      'School certificate or diploma with supplement';
+
+  @override
+  String get admissionChecklistBachelorIdentity => 'Copy of identity document';
+
+  @override
+  String get admissionChecklistEnt => 'UNT certificate';
+
+  @override
+  String get admissionChecklistDiploma => 'Diploma with supplements';
+
+  @override
+  String get admissionChecklistEmployment => 'Employment record';
+
+  @override
+  String get admissionChecklistIdentityCopies => 'Two identity document copies';
+
+  @override
+  String get admissionChecklistPublications => 'List of academic works';
+
+  @override
+  String get admissionChecklistComprehensiveTest =>
+      'Comprehensive testing certificate';
+
+  @override
+  String get admissionChecklistResearch =>
+      'Publications for 3 years, research plan and essay';
+
+  @override
+  String get admissionChecklistKaztest => 'KAZTEST certificate';
+
+  @override
+  String get admissionChecklistRequirementDescription =>
+      'Requirement from the original published list.';
+
+  @override
+  String applicationPreviewRecipient(String university) {
+    return 'To the Rector of $university';
+  }
+
+  @override
+  String applicationPreviewApplicant(String name) {
+    return 'from $name';
+  }
+
+  @override
+  String applicationPreviewAddress(String value) {
+    return 'Address: $value';
+  }
+
+  @override
+  String applicationPreviewPhone(String value) {
+    return 'Phone: $value';
+  }
+
+  @override
+  String applicationPreviewEmail(String value) {
+    return 'Email: $value';
+  }
+
+  @override
+  String applicationPreviewBody(String university) {
+    return 'Please review my documents as part of the preliminary admission process at $university.';
+  }
+
+  @override
+  String applicationPreviewEducationLine(String value) {
+    return 'Level of education: $value.';
+  }
+
+  @override
+  String applicationPreviewProgramLine(String code, String name) {
+    return 'Degree program: $code — $name.';
+  }
+
+  @override
+  String applicationPreviewStudyModeLine(String value) {
+    return 'Mode of study: $value.';
+  }
+
+  @override
+  String applicationPreviewFundingLine(String value) {
+    return 'Funding type: $value.';
+  }
+
+  @override
+  String applicationPreviewDateLine(String value) {
+    return 'Date: $value';
+  }
+
+  @override
+  String get applicationPreviewSignature => 'Signature: __________________';
+
+  @override
+  String get applicationPreviewDocumentTitle => 'APPLICATION';
+
+  @override
+  String get applicationPreviewRecipientShort => 'To the University Rector';
+
+  @override
+  String get applicationPreviewRecipientReference =>
+      'See page 2 for official details';
+
+  @override
+  String get applicationPreviewApplicantShort => 'from the applicant';
+
+  @override
+  String get applicationPreviewApplicantReference =>
+      'See page 2 for full details';
+
+  @override
+  String get applicationPreviewDetailsReference =>
+      'The level, degree program, mode of study and funding type are listed on page 2.';
+
+  @override
+  String get applicationPreviewUniversity => 'University';
+
+  @override
+  String get applicationPreviewRector => 'Rector';
+
+  @override
+  String get applicationPreviewName => 'Applicant’s full name';
+
+  @override
+  String get applicationPreviewProgramCode => 'Program code';
+
+  @override
+  String get applicationPreviewContinuation => 'APPLICATION CONTINUED';
+
+  @override
+  String get applicationPreviewContinuationHelp =>
+      'All data is shown in full. Scroll within the page to read longer entries.';
+
+  @override
+  String get applicationDemoProgramCode => 'Program code pending (demo)';
+
+  @override
+  String get housingFitHigh => 'Great fit';
+
+  @override
+  String get housingFitMedium => 'Good fit';
+
+  @override
+  String get housingFitLow => 'Weak fit';
+
+  @override
+  String get housingFitEmpty => 'Empty room';
+
+  @override
+  String housingFitScore(int score) {
+    return '$score%';
+  }
+
+  @override
+  String get housingFitWhyEmpty => 'Nobody lives here yet';
+
+  @override
+  String housingFitWhyDepartment(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count people from your department',
+      one: '$count person from your department',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String housingFitWhyFaculty(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count people from your faculty',
+      one: '$count person from your faculty',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String housingFitWhyOther(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count people from other faculties',
+      one: '$count person from other faculties',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get housingFitCourseAll => 'similar year of study';
+
+  @override
+  String get housingFitCourseNone => 'years of study differ a lot';
+
+  @override
+  String housingFitCourseSome(int near, int total) {
+    return 'similar year for $near of $total';
+  }
+
+  @override
+  String get housingFitRecommended => 'Recommended';
+
+  @override
+  String get housingFitRecommendedHint => 'Best match for you by roommates';
+
+  @override
+  String get housingFitNote =>
+      'The rating is only a hint: you can choose any room.';
+
+  @override
+  String get housingRoomSexMismatch =>
+      'Students of the other sex live in this room. Choose another room.';
+
+  @override
+  String get housingChooseAnotherRoom => 'Back to the rooms';
 }

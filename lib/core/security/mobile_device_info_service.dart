@@ -1,4 +1,4 @@
-import 'package:flutter/services.dart';
+import '../platform/mobile_host_channel.dart';
 
 import '../platform/web_support.dart';
 
@@ -20,8 +20,6 @@ abstract interface class MobileDeviceInfoService {
 }
 
 class PlatformMobileDeviceInfoService implements MobileDeviceInfoService {
-  static const _channel = MethodChannel('uts.mobile/device_info');
-
   /// Client type the browser build reports at sign-in. See [read].
   static const webClientType = String.fromEnvironment(
     'WEB_CLIENT_TYPE',
@@ -49,7 +47,9 @@ class PlatformMobileDeviceInfoService implements MobileDeviceInfoService {
         appVersion: webAppVersion,
       );
     }
-    final value = await _channel.invokeMapMethod<String, dynamic>('read');
+    final value = await mobileHostChannel.invokeMapMethod<String, dynamic>(
+      'read',
+    );
     if (value == null) {
       throw const FormatException('Device information unavailable.');
     }

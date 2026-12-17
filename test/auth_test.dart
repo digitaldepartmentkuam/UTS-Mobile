@@ -196,6 +196,73 @@ ProviderContainer _container(_FakeAuthRepository repository) {
 
 void main() {
   test(
+    'Applicant logs in and restores through the existing session coordinator',
+    () async {
+      const applicant = AuthUser(userType: 'APPLICANT', username: 'applicant');
+      final repository = _FakeAuthRepository()
+        ..loginResult = applicant
+        ..meResult = applicant;
+      final container = _container(repository);
+      addTearDown(container.dispose);
+      final auth = container.read(authStateProvider.notifier);
+      expect((await auth.login('applicant', 'secret'))?.isApplicant, isTrue);
+      expect(repository.logoutCalls, 0);
+      await auth.checkSession();
+      expect(container.read(authStateProvider).user?.isApplicant, isTrue);
+    },
+  );
+
+  test(
+    'enrollment without push requires another login before Student access',
+    () async {
+      const applicant = AuthUser(userType: 'APPLICANT', username: 'same-login');
+      final repository = _FakeAuthRepository()
+        ..loginResult = applicant
+        ..meResult = applicant;
+      final container = _container(repository);
+      addTearDown(container.dispose);
+      final auth = container.read(authStateProvider.notifier);
+      await auth.login('same-login', 'same-password');
+      repository.meResult = const AuthUser(
+        userType: 'STUDENT',
+        username: 'same-login',
+      );
+      expect(await auth.refreshCurrentUser(), isNull);
+      expect(
+        container.read(authStateProvider).status,
+        AuthStatus.unauthenticated,
+      );
+      expect(
+        container.read(authStateProvider).message,
+        AuthMessage.sessionExpired,
+      );
+      expect(repository.logoutCalls, 0);
+      repository.loginResult = repository.meResult;
+      expect(
+        (await auth.login('same-login', 'same-password'))?.isStudent,
+        isTrue,
+      );
+    },
+  );
+
+  test(
+    'activation_required is retained as an actionable login refusal',
+    () async {
+      final repository = _FakeAuthRepository()
+        ..loginFailure = const AuthFailure(AuthFailureType.activationRequired);
+      final container = _container(repository);
+      addTearDown(container.dispose);
+      await container
+          .read(authStateProvider.notifier)
+          .login('pending', 'default');
+      expect(
+        container.read(authStateProvider).message,
+        AuthMessage.activationRequired,
+      );
+      expect(repository.meCalls, 0);
+    },
+  );
+  test(
     'failed login does not clear a saved pair or hang on storage cleanup',
     () async {
       final repository = _FakeAuthRepository()

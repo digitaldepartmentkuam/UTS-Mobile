@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 const _root = 'lib/features/student/';
 const _wiring = {
   'academic_calendar/application/academic_calendar_repository_provider.dart',
+  'dormitory/application/student_housing_providers.dart',
   'profile/application/person_card_controller.dart',
   'profile/application/profile_photo_controller.dart',
   'schedule/application/schedule_repository_providers.dart',
@@ -12,6 +13,7 @@ const _wiring = {
   'attendance/application/attendance_location_provider.dart',
   'syllabus/application/syllabus_providers.dart',
   'teacher_rating/application/teacher_rating_repository_provider.dart',
+  'remote_courses/application/remote_courses_repository_provider.dart',
 };
 
 final _directives = RegExp(

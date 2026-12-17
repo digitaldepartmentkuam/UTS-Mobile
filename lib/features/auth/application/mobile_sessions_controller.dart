@@ -2,13 +2,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/providers/api_providers.dart';
 
-import '../domain/mobile_session.dart';
 import '../domain/auth_failure.dart';
 import 'auth_controller.dart';
+import 'mobile_sessions_provider.dart';
 
-final mobileSessionsProvider = FutureProvider.autoDispose<List<MobileSession>>(
-  (ref) => ref.watch(authRepositoryProvider).getMobileSessions(),
-);
+export 'mobile_sessions_provider.dart' show mobileSessionsProvider;
 
 class MobileSessionActions {
   MobileSessionActions(this.ref);

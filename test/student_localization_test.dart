@@ -23,9 +23,11 @@ import 'package:flutter_application_1/features/student/syllabus/presentation/syl
 import 'package:flutter_application_1/features/student/syllabus/presentation/syllabus_material_screen.dart';
 import 'package:flutter_application_1/l10n/app_localizations.dart';
 import 'package:flutter_application_1/l10n/localized_formatters.dart';
+import 'package:flutter_application_1/core/constants/app_storage_keys.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:flutter_application_1/features/auth/domain/auth_user.dart';
 
 import 'syllabus/syllabus_fixture.dart';
 import 'helpers/localized_app.dart';
@@ -52,27 +54,61 @@ class _LoginTextState extends AuthController {
   Future<void> checkSession() async {}
 }
 
-Widget _app(Locale locale, Widget home) => ProviderScope(
-  overrides: [
-    personCardProvider.overrideWith(_Card.new),
-    cardListsProvider.overrideWith((ref) async => {}),
-    scheduleReferencesProvider.overrideWith(_References.new),
-    authStateProvider.overrideWith(_LoginTextState.new),
-    syllabusDetailsProvider('test').overrideWith(
-      (ref) async => SyllabusDetailsDto.fromJson(syntheticSyllabusData()),
+class _StudentAuthState extends AuthController {
+  @override
+  AuthState build() => const AuthState.authenticated(
+    AuthUser(
+      userType: 'STUDENT',
+      username: 'test_student',
+      fullName: 'Test Student',
+      phoneNumber: '77000000000',
     ),
-    myAttendanceSummaryProvider('term').overrideWith(
-      (ref) async => const MyAttendanceSummary(
-        termIdEnc: 'term',
-        subjects: [],
-        absences: [],
-      ),
-    ),
-  ],
-  child: localizedTestApp(locale: locale, home: home),
-);
+  );
+
+  @override
+  Future<void> checkSession() async {}
+}
+
+Widget _app(Locale locale, Widget home, {bool authenticated = false}) =>
+    ProviderScope(
+      overrides: [
+        personCardProvider.overrideWith(_Card.new),
+        cardListsProvider.overrideWith((ref) async => {}),
+        scheduleReferencesProvider.overrideWith(_References.new),
+        authStateProvider.overrideWith(
+          authenticated ? _StudentAuthState.new : _LoginTextState.new,
+        ),
+        syllabusDetailsProvider('test').overrideWith(
+          (ref) async => SyllabusDetailsDto.fromJson(syntheticSyllabusData()),
+        ),
+        myAttendanceSummaryProvider('term').overrideWith(
+          (ref) async => const MyAttendanceSummary(
+            termIdEnc: 'term',
+            subjects: [],
+            absences: [],
+          ),
+        ),
+      ],
+      child: localizedTestApp(locale: locale, home: home),
+    );
 
 void main() {
+  test(
+    'a saved startup locale cannot overwrite an in-session choice',
+    () async {
+      SharedPreferences.setMockInitialValues({AppStorageKeys.locale: 'ru'});
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
+      final notifier = container.read(localeProvider.notifier);
+      final restoring = notifier.loadLocale();
+      await notifier.changeLocale(const Locale('kk'));
+      await restoring;
+      expect(container.read(localeProvider), const Locale('kk'));
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getString(AppStorageKeys.locale), 'kk');
+    },
+  );
+
   for (final language in ['ru', 'kk', 'en']) {
     final locale = Locale(language);
     final l10n = lookupAppLocalizations(locale);
@@ -146,7 +182,10 @@ void main() {
     testWidgets('contact dialog localizes relationship codes in $language', (
       tester,
     ) async {
-      await tester.pumpWidget(_app(locale, const ProfileContactsScreen()));
+      await tester.pumpWidget(
+        _app(locale, const ProfileContactsScreen(), authenticated: true),
+      );
+
       await tester.pumpAndSettle();
       await tester.scrollUntilVisible(
         find.text(l10n.studentUiAddContactPerson),

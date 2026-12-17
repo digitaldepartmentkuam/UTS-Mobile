@@ -9,6 +9,7 @@ import 'public_documents_repository.dart';
 /// Opaque IDs never become path segments. Equal display names remain isolated.
 class DocumentTemplateStore {
   const DocumentTemplateStore({this.root});
+  static const temporaryFolder = 'admission-templates';
   final Directory? root;
 
   Future<File> save(String documentId, DocumentTemplate template) async {
@@ -17,7 +18,7 @@ class DocumentTemplateStore {
         .map((byte) => byte.toRadixString(16).padLeft(2, '0'))
         .join();
     final base = root ?? await getTemporaryDirectory();
-    final directory = await Directory('${base.path}/admission-templates/$key')
+    final directory = await Directory('${base.path}/$temporaryFolder/$key')
         .create(recursive: true);
     final name = template.name;
     if (name.isEmpty ||

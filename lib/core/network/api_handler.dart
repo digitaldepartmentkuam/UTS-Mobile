@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:dio/dio.dart';
@@ -16,6 +17,59 @@ bool requestWasNotSent(Dio dio, DioException error) =>
 
 /// Opt-in for multipart bodies whose files can create a fresh stream on clone.
 const replayableMultipartExtraKey = 'uts.http.replayableMultipart';
+
+/// Binary endpoints can return a JSON error before any document is received.
+/// Preserve structured auth/maintenance details without buffering a file or
+/// an unbounded proxy response.
+Future<DioException> readApiStreamError(DioException error) async {
+  final response = error.response;
+  final body = response?.data;
+  if (response == null || body is! ResponseBody) return error;
+  final types = (response.headers[Headers.contentTypeHeader] ?? const [])
+      .expand((value) => value.split(','))
+      .map((value) => value.split(';').first.trim().toLowerCase())
+      .toSet();
+  final json =
+      types.length == 1 &&
+      (types.single == 'application/json' || types.single.endsWith('+json'));
+  final bytes = <int>[];
+  final timeout = response.requestOptions.receiveTimeout;
+  final stream = timeout == null || timeout == Duration.zero
+      ? body.stream
+      : body.stream.timeout(timeout);
+  Object? decoded;
+  try {
+    if (json) {
+      var complete = true;
+      await for (final chunk in stream) {
+        if (bytes.length + chunk.length > 64 * 1024) {
+          complete = false;
+          break;
+        }
+        bytes.addAll(chunk);
+      }
+      if (complete && bytes.isNotEmpty) {
+        decoded = jsonDecode(utf8.decode(bytes));
+      }
+    } else {
+      await stream.listen(null).cancel();
+    }
+  } catch (_) {
+    // Keep the original HTTP failure when the error body is incomplete.
+  }
+  return error.copyWith(
+    response: Response<dynamic>(
+      data: decoded,
+      headers: response.headers,
+      requestOptions: response.requestOptions,
+      statusCode: response.statusCode,
+      statusMessage: response.statusMessage,
+      redirects: response.redirects,
+      isRedirect: response.isRedirect,
+      extra: response.extra,
+    ),
+  );
+}
 
 /// Parsed once for auth repositories and refresh transport.
 class ApiErrorDetails {
@@ -220,6 +274,7 @@ class ApiHandler {
     Map<String, dynamic>? queryParameters,
     Options? options,
     CancelToken? cancelToken,
+    ProgressCallback? onSendProgress,
     bool allowNullData = false,
   }) => _requestData(
     path,
@@ -229,6 +284,7 @@ class ApiHandler {
     queryParameters: queryParameters,
     options: options,
     cancelToken: cancelToken,
+    onSendProgress: onSendProgress,
     allowNullData: allowNullData,
   );
 
@@ -297,6 +353,7 @@ class ApiHandler {
     Map<String, dynamic>? queryParameters,
     Options? options,
     CancelToken? cancelToken,
+    ProgressCallback? onSendProgress,
     required bool allowNullData,
   }) async {
     final response = await request<Object?>(
@@ -306,6 +363,7 @@ class ApiHandler {
       queryParameters: queryParameters,
       options: options,
       cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
     );
     if (response.statusCode == 204 && allowNullData) {
       return ApiEnvelope(

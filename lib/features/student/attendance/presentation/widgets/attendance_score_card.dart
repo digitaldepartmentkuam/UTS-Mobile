@@ -72,8 +72,11 @@ class _AttendanceScoreCardState extends State<_AttendanceScoreCard> {
               ),
             ),
             if (widget.termName case final name?)
-              Text(name, textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.bodySmall),
+              Text(
+                name,
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
             const SizedBox(height: 14),
             SizedBox(
               width: _ringDiameter,
@@ -84,7 +87,8 @@ class _AttendanceScoreCardState extends State<_AttendanceScoreCard> {
                   if (total == 0) return;
                   final position = details.localPosition - _ringCenter;
                   final radius = position.distance;
-                  if (radius < _ringInnerHitRadius || radius > _ringOuterRadius) {
+                  if (radius < _ringInnerHitRadius ||
+                      radius > _ringOuterRadius) {
                     return;
                   }
                   final angle =
@@ -118,27 +122,28 @@ class _AttendanceScoreCardState extends State<_AttendanceScoreCard> {
                       children: [
                         SizedBox(
                           width: _ringInnerHitRadius * 2,
-                          child: FittedBox(fit: BoxFit.scaleDown, child:
-Text(
-                          percent == null ? '—' : '${percent.round()}%',
-                          key: const Key('attendance-category-percent'),
-                          style: TextStyle(
-                            color: _colors[_selected],
-                            fontSize: 28,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        )
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              percent == null ? '—' : '${percent.round()}%',
+                              key: const Key('attendance-category-percent'),
+                              style: TextStyle(
+                                color: _colors[_selected],
+                                fontSize: 28,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
                           ),
                         ),
                         if (!largeText)
-                        Text(
-                          labels[_selected],
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(
-                            fontSize: 10,
-                            color: AppColors.textSecondary,
+                          Text(
+                            labels[_selected],
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                              fontSize: 10,
+                              color: AppColors.textSecondary,
+                            ),
                           ),
-                        ),
                       ],
                     ),
                   ],

@@ -1,5 +1,7 @@
+import 'package:flutter_application_1/l10n/localization_extensions.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_application_1/shared/widgets/app_state_view.dart';
+import 'package:flutter_application_1/shared/widgets/universal_app_bar.dart';
 
 import '../../../../shared/widgets/floating_glass_dock.dart';
 
@@ -19,13 +21,6 @@ class _DocumentViewerScreenState extends State<DocumentViewerScreen> {
   final _controller = OfficeDocumentController();
   final _search = TextEditingController();
   bool _searching = false;
-  String label(String ru, String kk, String en) =>
-      switch (Localizations.localeOf(context).languageCode) {
-        'kk' => kk,
-        'en' => en,
-        _ => ru,
-      };
-
   @override
   void initState() {
     super.initState();
@@ -53,15 +48,7 @@ class _DocumentViewerScreenState extends State<DocumentViewerScreen> {
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              label(
-                'Не удалось открыть экспорт',
-                'Экспорт ашылмады',
-                'Could not open sharing',
-              ),
-            ),
-          ),
+          SnackBar(content: Text(context.l10n.admissionDocumentShareError)),
         );
       }
     }
@@ -70,7 +57,8 @@ class _DocumentViewerScreenState extends State<DocumentViewerScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: AppColors.background,
-    appBar: AppBar(
+    appBar: UniversalAppBar(
+      showNotifications: false,
       title: Text(
         widget.path.split(RegExp(r'[/\\]')).last,
         maxLines: 1,
@@ -78,12 +66,12 @@ class _DocumentViewerScreenState extends State<DocumentViewerScreen> {
       ),
       actions: [
         IconButton(
-          tooltip: label('Поиск', 'Іздеу', 'Search'),
+          tooltip: context.l10n.commonSearch,
           icon: const Icon(Icons.search),
           onPressed: () => setState(() => _searching = !_searching),
         ),
         IconButton(
-          tooltip: label('Поделиться', 'Бөлісу', 'Share'),
+          tooltip: context.l10n.commonShare,
           icon: const Icon(Icons.share_outlined),
           onPressed: _share,
         ),
@@ -98,19 +86,11 @@ class _DocumentViewerScreenState extends State<DocumentViewerScreen> {
               controller: _search,
               autofocus: true,
               decoration: InputDecoration(
-                hintText: label(
-                  'Найти в документе',
-                  'Құжаттан іздеу',
-                  'Find in document',
-                ),
+                hintText: context.l10n.admissionDocumentSearch,
                 prefixIcon: const Icon(Icons.search),
                 suffixIcon: IconButton(
                   icon: const Icon(Icons.arrow_downward),
-                  tooltip: label(
-                    'Следующее совпадение',
-                    'Келесі сәйкестік',
-                    'Next match',
-                  ),
+                  tooltip: context.l10n.admissionDocumentNextMatch,
                   onPressed: () => _controller.search.next(),
                 ),
                 border: OutlineInputBorder(
@@ -128,16 +108,12 @@ class _DocumentViewerScreenState extends State<DocumentViewerScreen> {
               compact: false,
               icon: Icons.description_outlined,
               tone: AppStateTone.error,
-              title: label(
-                'Не удалось показать документ. Можно повторить или экспортировать файл.',
-                'Құжат көрсетілмеді. Қайталауға немесе файлды экспорттауға болады.',
-                'Could not display the document. Retry or export the file.',
-              ),
+              title: context.l10n.admissionDocumentDisplayError,
               onAction: retry,
-              actionLabel: label('Повторить', 'Қайталау', 'Retry'),
+              actionLabel: context.l10n.lockRetry,
               details: TextButton(
                 onPressed: _share,
-                child: Text(label('Поделиться', 'Бөлісу', 'Share')),
+                child: Text(context.l10n.commonShare),
               ),
             ),
           ),
@@ -153,11 +129,7 @@ class _DocumentViewerScreenState extends State<DocumentViewerScreen> {
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
                 IconButton(
-                  tooltip: label(
-                    'Предыдущая страница',
-                    'Алдыңғы бет',
-                    'Previous page',
-                  ),
+                  tooltip: context.l10n.admissionDocumentPreviousPage,
                   onPressed: _controller.previousPart,
                   icon: const Icon(Icons.chevron_left),
                 ),
@@ -171,26 +143,22 @@ class _DocumentViewerScreenState extends State<DocumentViewerScreen> {
                   ),
                 ),
                 IconButton(
-                  tooltip: label(
-                    'Следующая страница',
-                    'Келесі бет',
-                    'Next page',
-                  ),
+                  tooltip: context.l10n.admissionDocumentNextPage,
                   onPressed: _controller.nextPart,
                   icon: const Icon(Icons.chevron_right),
                 ),
                 IconButton(
-                  tooltip: label('Уменьшить', 'Кішірейту', 'Zoom out'),
+                  tooltip: context.l10n.admissionDocumentZoomOut,
                   onPressed: _controller.zoomOut,
                   icon: const Icon(Icons.zoom_out),
                 ),
                 IconButton(
-                  tooltip: label('По ширине', 'Ені бойынша', 'Fit width'),
+                  tooltip: context.l10n.admissionDocumentFitWidth,
                   onPressed: _controller.fitWidth,
                   icon: const Icon(Icons.fit_screen),
                 ),
                 IconButton(
-                  tooltip: label('Увеличить', 'Үлкейту', 'Zoom in'),
+                  tooltip: context.l10n.admissionDocumentZoomIn,
                   onPressed: _controller.zoomIn,
                   icon: const Icon(Icons.zoom_in),
                 ),

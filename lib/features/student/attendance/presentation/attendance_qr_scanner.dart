@@ -6,6 +6,7 @@ import 'package:flutter_application_1/core/config/app_config.dart';
 import 'package:flutter_application_1/core/constants/app_colors.dart';
 import 'package:flutter_application_1/features/student/attendance/domain/attendance_models.dart';
 import 'package:flutter_application_1/l10n/localization_extensions.dart';
+import 'package:flutter_application_1/shared/widgets/universal_app_bar.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
@@ -149,11 +150,14 @@ class _AttendanceQrScannerState extends ConsumerState<AttendanceQrScanner>
         _gate.alreadyHandled(raw)) {
       return;
     }
-    final payload = AttendanceQrPayload.parse(
-      raw: raw,
-      trustedOrigin: Uri.parse(AppConfig.qrOrigin),
-      expectedSessionId: widget.sessionId,
-    );
+    final origin = AppConfig.attendanceQrScanOrigin();
+    final payload = origin == null
+        ? null
+        : AttendanceQrPayload.parse(
+            raw: raw,
+            trustedOrigin: origin,
+            expectedSessionId: widget.sessionId,
+          );
     if (payload == null) {
       _gate.remember(raw);
       if (mounted) setState(() => _invalid = true);
@@ -219,17 +223,11 @@ class _AttendanceQrScannerState extends ConsumerState<AttendanceQrScanner>
     return Scaffold(
       backgroundColor: Colors.black,
       extendBodyBehindAppBar: true,
-      appBar: AppBar(
+      appBar: UniversalAppBar(
         title: Text(l10n.attendanceScanQr),
-        backgroundColor: Colors.transparent,
-        foregroundColor: Colors.white,
-        surfaceTintColor: Colors.transparent,
-        elevation: 0,
-        leading: IconButton(
-          tooltip: l10n.attendanceClose,
-          onPressed: () => Navigator.of(context).pop(),
-          icon: const Icon(Icons.close),
-        ),
+        showNotifications: false,
+        transparentOverlay: true,
+        onBack: () => Navigator.of(context).pop(),
         actions: [
           IconButton(
             tooltip: _torchOn ? l10n.studentUiTorchOff : l10n.studentUiTorchOn,

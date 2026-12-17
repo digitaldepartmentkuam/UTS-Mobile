@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_application_1/core/network/api_handler.dart';
+
 import '../domain/education_program.dart';
 import '../domain/program_repository.dart';
 import '../domain/programs_page.dart';
@@ -42,14 +43,11 @@ class ApiProgramRepository implements ProgramRepository {
   }) async {
     // Resolve the server's selected admissions year when no explicit year is
     // supplied. The detail group itself has no academic-year fields.
-    final year = academicYearId ??
-        (await getPrograms(pageSize: 1)).academicYearId;
+    final year =
+        academicYearId ?? (await getPrograms(pageSize: 1)).academicYearId;
     final envelope = await _handler.getData<EducationProgram>(
       '$_base/catalog/get',
-      queryParameters: {
-        'courseIdEnc': courseId,
-        'academicYearIdEnc': year,
-      },
+      queryParameters: {'courseIdEnc': courseId, 'academicYearIdEnc': year},
       decode: (data) {
         final page = ProgramsPage.fromJson({
           'academicYearID_Enc': year,

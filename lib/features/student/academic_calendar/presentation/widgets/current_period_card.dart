@@ -103,7 +103,9 @@ class CalendarPeriodCard extends StatelessWidget {
             ] else if (period.start.isAfter(today)) ...[
               const SizedBox(height: _lineGap),
               Text(
-                l10n.acStartsIn(l10n.acDays(period.start.difference(today).inDays)),
+                l10n.acStartsIn(
+                  l10n.acDays(period.start.difference(today).inDays),
+                ),
                 style: const TextStyle(color: AppColors.textSecondary),
               ),
             ],
@@ -121,7 +123,11 @@ class CalendarPeriodCard extends StatelessWidget {
 }
 
 class _PeriodTimeline extends StatelessWidget {
-  const _PeriodTimeline({required this.period, required this.today, required this.color});
+  const _PeriodTimeline({
+    required this.period,
+    required this.today,
+    required this.color,
+  });
 
   final CalendarPeriod period;
   final DateTime today;
@@ -130,7 +136,9 @@ class _PeriodTimeline extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final span = period.end.difference(period.start).inDays;
-    final fraction = span == 0 ? 0.5 : today.difference(period.start).inDays / span;
+    final fraction = span == 0
+        ? 0.5
+        : today.difference(period.start).inDays / span;
     final position = Alignment(fraction.clamp(0.0, 1.0) * 2 - 1, 0);
     final style = Theme.of(context).textTheme.labelMedium;
     return Column(
@@ -151,10 +159,9 @@ class _PeriodTimeline extends StatelessWidget {
               height: 6,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(6),
-                gradient: LinearGradient(colors: [
-                  Color.lerp(color, Colors.white, .55)!,
-                  color,
-                ]),
+                gradient: LinearGradient(
+                  colors: [Color.lerp(color, Colors.white, .55)!, color],
+                ),
               ),
             ),
             Align(
@@ -173,10 +180,23 @@ class _PeriodTimeline extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 4),
-        Row(children: [
-          Expanded(child: Text(calendarDateLabel(context, period.start), style: style)),
-          Expanded(child: Text(calendarDateLabel(context, period.end), textAlign: TextAlign.end, style: style)),
-        ]),
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                calendarDateLabel(context, period.start),
+                style: style,
+              ),
+            ),
+            Expanded(
+              child: Text(
+                calendarDateLabel(context, period.end),
+                textAlign: TextAlign.end,
+                style: style,
+              ),
+            ),
+          ],
+        ),
       ],
     );
   }
