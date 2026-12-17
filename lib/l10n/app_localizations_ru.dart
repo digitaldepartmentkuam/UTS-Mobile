@@ -3532,6 +3532,28 @@ class AppLocalizationsRu extends AppLocalizations {
   String get admissionPaidContract => 'Договор на оказание платных услуг';
 
   @override
+  String get admissionContractUnavailable => 'Договор пока недоступен';
+
+  @override
+  String get contractUnpublished =>
+      'Договор пока не опубликован приёмной комиссией';
+
+  @override
+  String get contractInvalidPdf =>
+      'Не удалось прочитать PDF. Загрузите договор повторно.';
+
+  @override
+  String contractBytes(String size) {
+    return '$size байт';
+  }
+
+  @override
+  String get admissionDocumentDownloadError => 'Не удалось загрузить файл';
+
+  @override
+  String get admissionTemplateMissing => 'Файл отсутствует на сервере';
+
+  @override
   String get admissionSendApplication => 'Отправить заявку';
 
   @override

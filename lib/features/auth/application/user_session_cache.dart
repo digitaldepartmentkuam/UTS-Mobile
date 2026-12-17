@@ -1,6 +1,8 @@
 import 'package:flutter_application_1/features/student/attendance/application/attendance_action_controller.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'dart:async';
+import '../../admissions/documents/data/applicant_contract.dart';
 import '../../notifications/application/notifications_providers.dart';
 import 'mobile_sessions_provider.dart';
 import '../../support/application/support_providers.dart';
@@ -19,6 +21,8 @@ import '../../student/syllabus/application/syllabus_providers.dart';
 import '../../student/teacher_rating/application/teacher_rating_controller.dart';
 
 void invalidateUserSessionCache(Ref ref) {
+  unawaited(ApplicantContractRepository.clearCache().catchError((Object _) {}));
+  ref.invalidate(applicantContractProvider);
   ref.invalidate(supportStateProvider);
   ref.invalidate(supportChatProvider);
   ref.invalidate(applicantSelfProvider);

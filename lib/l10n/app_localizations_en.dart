@@ -3532,6 +3532,29 @@ class AppLocalizationsEn extends AppLocalizations {
   String get admissionPaidContract => 'Paid services contract';
 
   @override
+  String get admissionContractUnavailable =>
+      'The contract is currently unavailable';
+
+  @override
+  String get contractUnpublished =>
+      'The admissions office has not published the contract yet';
+
+  @override
+  String get contractInvalidPdf =>
+      'Could not read the PDF. Download the contract again.';
+
+  @override
+  String contractBytes(String size) {
+    return '$size bytes';
+  }
+
+  @override
+  String get admissionDocumentDownloadError => 'Could not download the file';
+
+  @override
+  String get admissionTemplateMissing => 'File missing on the server';
+
+  @override
   String get admissionSendApplication => 'Send application';
 
   @override

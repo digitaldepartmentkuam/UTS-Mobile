@@ -17,6 +17,8 @@ import 'application_status_screen.dart';
 import 'personal_card_editor.dart';
 import '../../account/presentation/activation_screen.dart';
 import '../../contacts/presentation/contacts_screen.dart';
+import '../../documents/presentation/applicant_contract_preview.dart';
+import '../../documents/data/applicant_contract.dart';
 import '../../presentation/applicant_card_metrics.dart';
 
 int _stepsLeft(AdmissionsDraft draft) {
@@ -130,13 +132,8 @@ class _ApplicantApplicationsContentState
 
   Future<void> _previewContract(AdmissionsDraft draft) async {
     final l = context.l10n;
-    final program = draft.program;
-    final fullName = draft.card.fullName;
 
-    final sample = context.l10n.admissionContractSample;
-
-    final description = context.l10n.admissionContractDescription;
-
+    var ready = false;
     var reviewed = draft.contractReviewed;
 
     final confirmed = await showModalBottomSheet<bool>(
@@ -155,193 +152,44 @@ class _ApplicantApplicationsContentState
       builder: (sheetContext) => StatefulBuilder(
         builder: (context, refresh) {
           final theme = Theme.of(context);
-          final colors = theme.colorScheme;
-          final dark = theme.brightness == Brightness.dark;
-
           return SafeArea(
             top: false,
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      Container(
-                        width: 44,
-                        height: 44,
-                        decoration: BoxDecoration(
-                          color: colors.primary.withValues(alpha: .10),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Icon(
-                          Icons.description_outlined,
-                          color: colors.primary,
-                          size: 24,
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Text(
-                          l.admissionPaidContract,
-                          style: theme.textTheme.titleLarge?.copyWith(
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-
-                  const SizedBox(height: 24),
-
-                  StudentGlassCard(
-                    color: dark ? colors.surfaceContainer : null,
-                    child: Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            sample,
-                            style: theme.textTheme.titleSmall?.copyWith(
-                              color: colors.primary,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-
-                          const SizedBox(height: 16),
-
-                          Text(
-                            description,
-                            style: theme.textTheme.bodyMedium?.copyWith(
-                              height: 1.6,
-                            ),
-                          ),
-
-                          const SizedBox(height: 16),
-                          const Divider(),
-                          const SizedBox(height: 16),
-
-                          Text(
-                            l.applicationProgram,
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: colors.onSurfaceVariant,
-                            ),
-                          ),
-
-                          const SizedBox(height: 8),
-
-                          if (program != null) ...[
-                            if (program.code.isNotEmpty) ...[
-                              Text(
-                                program.code,
-                                style: TextStyle(
-                                  color: colors.primary,
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                              const SizedBox(height: 4),
-                            ],
-
-                            Text(
-                              _programName(program),
-                              style: theme.textTheme.titleSmall?.copyWith(
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-
-                            if (_programLanguage(program).isNotEmpty) ...[
-                              const SizedBox(height: 6),
-                              Text(
-                                _programLanguage(program),
-                                style: theme.textTheme.bodySmall?.copyWith(
-                                  color: colors.onSurfaceVariant,
-                                ),
-                              ),
-                            ],
-                          ] else
-                            Text(
-                              l.studentUiNotSpecified,
-                              style: TextStyle(color: colors.onSurfaceVariant),
-                            ),
-
-                          const SizedBox(height: 16),
-                          const Divider(),
-                          const SizedBox(height: 16),
-
-                          Text(
-                            l.applicationApplicant,
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: colors.onSurfaceVariant,
-                            ),
-                          ),
-
-                          const SizedBox(height: 8),
-
-                          Text(
-                            fullName.isEmpty
-                                ? l.studentUiNotSpecified
-                                : fullName,
-                            style: theme.textTheme.titleSmall?.copyWith(
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ],
-                      ),
+                  Row(children: [
+                    Expanded(child: Text(l.admissionPaidContract,
+                        style: theme.textTheme.titleLarge)),
+                    IconButton(
+                      tooltip: l.admissionDraftClose,
+                      onPressed: () => Navigator.pop(sheetContext),
+                      icon: const Icon(Icons.close),
                     ),
-                  ),
-
-                  const SizedBox(height: 16),
-
-                  StudentGlassCard(
-                    color: reviewed
-                        ? colors.primaryContainer
-                        : dark
-                        ? colors.surfaceContainer
+                  ]),
+                  const Divider(),
+                  Flexible(child: SingleChildScrollView(
+                    child: ApplicantContractPreview(
+                      onReady: () => refresh(() => ready = true),
+                    ),
+                  )),
+                  const Divider(),
+                  CheckboxListTile(
+                    contentPadding: EdgeInsets.zero,
+                    controlAffinity: ListTileControlAffinity.leading,
+                    title: Text(l.admissionContractReviewed),
+                    value: reviewed,
+                    onChanged: ready
+                        ? (value) => refresh(() => reviewed = value ?? false)
                         : null,
-                    child: CheckboxListTile(
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 8,
-                      ),
-                      controlAffinity: ListTileControlAffinity.leading,
-                      activeColor: colors.primary,
-                      title: Text(
-                        context.l10n.admissionContractReviewed,
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          fontWeight: FontWeight.w600,
-                          color: reviewed
-                              ? colors.onPrimaryContainer
-                              : colors.onSurface,
-                        ),
-                      ),
-                      value: reviewed,
-                      onChanged: (value) {
-                        refresh(() => reviewed = value ?? false);
-                      },
-                    ),
                   ),
-
-                  const SizedBox(height: 24),
-
                   FilledButton(
-                    style: FilledButton.styleFrom(
-                      minimumSize: const Size.fromHeight(48),
-                    ),
-                    onPressed: reviewed != draft.contractReviewed
+                    onPressed: ready && reviewed != draft.contractReviewed
                         ? () => Navigator.pop(sheetContext, reviewed)
                         : null,
-                    child: Text(context.l10n.profileSave),
-                  ),
-
-                  const SizedBox(height: 12),
-
-                  TextButton(
-                    onPressed: () => Navigator.pop(sheetContext),
-                    child: Text(l.admissionDraftClose),
+                    child: Text(l.profileSave),
                   ),
                 ],
               ),
@@ -671,6 +519,7 @@ class _ApplicantApplicationsContentState
   }
 
   Future<void> _refreshStoredApplications({bool reportError = true}) async {
+    ref.invalidate(applicantContractProvider);
     final current = ref.read(admissionsDraftProvider).asData?.value;
     if (current == null || current.history.isEmpty || _saving || _refreshing) {
       return;

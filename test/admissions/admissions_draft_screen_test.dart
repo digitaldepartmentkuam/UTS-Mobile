@@ -9,6 +9,7 @@ import 'package:flutter_application_1/features/admissions/application/presentati
 import 'package:flutter_application_1/features/admissions/application/presentation/personal_card_editor.dart';
 import 'package:flutter_application_1/l10n/app_localizations.dart';
 
+import 'package:flutter_application_1/features/admissions/documents/data/applicant_contract.dart';
 import 'draft_fixture.dart';
 
 Future<void> showDraft(
@@ -22,6 +23,7 @@ Future<void> showDraft(
     ProviderScope(
       key: UniqueKey(),
       overrides: [
+        applicantContractProvider.overrideWith((_) async => null),
         admissionsDraftRepositoryProvider.overrideWithValue(repo),
         admissionsDraftProgramsProvider(1).overrideWith((ref) async {
           if (programsError) throw StateError('Catalog unavailable');
@@ -125,31 +127,9 @@ void main() {
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       await tapVisible(tester, 'admission-contract-card');
-      expect(
-        find.descendant(
-          of: find.byType(BottomSheet),
-          matching: find.textContaining('Образец · № 000'),
-        ),
-        findsOneWidget,
-      );
-      await tester.tap(find.byType(CheckboxListTile));
-      await tester.pumpAndSettle();
-      final save = find.widgetWithText(
-        FilledButton,
-        labels(tester).profileSave,
-      );
-      await tester.ensureVisible(save);
-      await tester.pumpAndSettle();
-      await tester.tap(save.hitTestable());
-      await tester.pumpAndSettle();
-      expect(repo.draft.contractReviewed, isTrue);
-      expect(
-        find.descendant(
-          of: find.byKey(const Key('admission-contract-card')),
-          matching: find.byIcon(Icons.check_circle_outline_rounded),
-        ),
-        findsOneWidget,
-      );
+      expect(find.byType(BottomSheet), findsOneWidget);
+      expect(find.text(labels(tester).contractUnpublished), findsOneWidget);
+      expect(repo.draft.contractReviewed, isFalse);
       expect(tester.takeException(), isNull);
     },
   );

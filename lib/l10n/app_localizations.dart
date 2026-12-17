@@ -6412,6 +6412,42 @@ abstract class AppLocalizations {
   /// **'Договор на оказание платных услуг'**
   String get admissionPaidContract;
 
+  /// No description provided for @admissionContractUnavailable.
+  ///
+  /// In ru, this message translates to:
+  /// **'Договор пока недоступен'**
+  String get admissionContractUnavailable;
+
+  /// No description provided for @contractUnpublished.
+  ///
+  /// In ru, this message translates to:
+  /// **'Договор пока не опубликован приёмной комиссией'**
+  String get contractUnpublished;
+
+  /// No description provided for @contractInvalidPdf.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось прочитать PDF. Загрузите договор повторно.'**
+  String get contractInvalidPdf;
+
+  /// No description provided for @contractBytes.
+  ///
+  /// In ru, this message translates to:
+  /// **'{size} байт'**
+  String contractBytes(String size);
+
+  /// No description provided for @admissionDocumentDownloadError.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось загрузить файл'**
+  String get admissionDocumentDownloadError;
+
+  /// No description provided for @admissionTemplateMissing.
+  ///
+  /// In ru, this message translates to:
+  /// **'Файл отсутствует на сервере'**
+  String get admissionTemplateMissing;
+
   /// No description provided for @admissionSendApplication.
   ///
   /// In ru, this message translates to:
