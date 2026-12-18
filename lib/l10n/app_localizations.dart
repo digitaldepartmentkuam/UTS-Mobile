@@ -7915,19 +7915,19 @@ abstract class AppLocalizations {
   /// No description provided for @admissionFaqHero.
   ///
   /// In ru, this message translates to:
-  /// **'О поступлении — понятно'**
+  /// **'Всё о поступлении'**
   String get admissionFaqHero;
 
   /// No description provided for @admissionFaqTopics.
   ///
   /// In ru, this message translates to:
-  /// **'Документы, экзамены и обучение'**
+  /// **'Документы, экзамены и условия обучения'**
   String get admissionFaqTopics;
 
   /// No description provided for @admissionFaqSearch.
   ///
   /// In ru, this message translates to:
-  /// **'Найти ответ'**
+  /// **'Поиск по вопросам'**
   String get admissionFaqSearch;
 
   /// No description provided for @commonClear.

@@ -4336,10 +4336,10 @@ class AppLocalizationsKk extends AppLocalizations {
   String get admissionFaqHero => 'Оқуға түсу туралы';
 
   @override
-  String get admissionFaqTopics => 'Құжаттар, емтихандар және оқу';
+  String get admissionFaqTopics => 'Құжаттар, емтихандар және оқу шарттары';
 
   @override
-  String get admissionFaqSearch => 'Жауап іздеу';
+  String get admissionFaqSearch => 'Сұрақтарды іздеу';
 
   @override
   String get commonClear => 'Тазалау';

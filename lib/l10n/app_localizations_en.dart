@@ -4368,13 +4368,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get admissionFaqLoadError => 'Could not load questions';
 
   @override
-  String get admissionFaqHero => 'Admission, explained';
+  String get admissionFaqHero => 'All about admissions';
 
   @override
-  String get admissionFaqTopics => 'Documents, exams and study';
+  String get admissionFaqTopics => 'Documents, exams and study requirements';
 
   @override
-  String get admissionFaqSearch => 'Find an answer';
+  String get admissionFaqSearch => 'Search questions';
 
   @override
   String get commonClear => 'Clear';

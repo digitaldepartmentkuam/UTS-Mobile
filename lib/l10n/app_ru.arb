@@ -1455,9 +1455,9 @@
   "admissionApply": "Подать заявку",
   "admissionFaqUnavailable": "Раздел пока недоступен",
   "admissionFaqLoadError": "Не удалось загрузить вопросы",
-  "admissionFaqHero": "О поступлении — понятно",
-  "admissionFaqTopics": "Документы, экзамены и обучение",
-  "admissionFaqSearch": "Найти ответ",
+  "admissionFaqHero": "Всё о поступлении",
+  "admissionFaqTopics": "Документы, экзамены и условия обучения",
+  "admissionFaqSearch": "Поиск по вопросам",
   "commonClear": "Очистить",
   "admissionFaqQuestionCount": "Вопросов: {count}",
   "@admissionFaqQuestionCount": {

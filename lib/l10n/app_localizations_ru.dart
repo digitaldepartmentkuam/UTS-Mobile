@@ -4378,13 +4378,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get admissionFaqLoadError => 'Не удалось загрузить вопросы';
 
   @override
-  String get admissionFaqHero => 'О поступлении — понятно';
+  String get admissionFaqHero => 'Всё о поступлении';
 
   @override
-  String get admissionFaqTopics => 'Документы, экзамены и обучение';
+  String get admissionFaqTopics => 'Документы, экзамены и условия обучения';
 
   @override
-  String get admissionFaqSearch => 'Найти ответ';
+  String get admissionFaqSearch => 'Поиск по вопросам';
 
   @override
   String get commonClear => 'Очистить';
