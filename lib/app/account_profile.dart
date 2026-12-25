@@ -386,6 +386,9 @@ class AccountProfile extends ConsumerWidget {
     final l10n = context.l10n;
     await showModalBottomSheet<void>(
       context: context,
+      useRootNavigator: true,
+      useSafeArea: true,
+      isScrollControlled: true,
       showDragHandle: true,
       builder: (sheetContext) => SafeArea(
         child: Wrap(
