@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../schedule/domain/exam_session.dart';
 import '../../schedule/domain/schedule_models.dart';
 import '../../../../l10n/localized_formatters.dart';
 import '../../schedule/application/schedule_controller.dart';
@@ -86,9 +87,11 @@ List<TimetableSession> upcomingSessions(
   final wallNow = _wallTime(now);
   final candidates = [
     for (final session in sessions)
-      if (_lessonTimes(session) case final times?
-          when times.end.isAfter(wallNow))
-        (session: session, start: times.start),
+      if (session is! ExamSession ||
+          session.state != TimetableSessionState.cancelled)
+        if (_lessonTimes(session) case final times?
+            when times.end.isAfter(wallNow))
+          (session: session, start: times.start),
   ]..sort((a, b) => a.start.compareTo(b.start));
   final dates = <DateTime>{};
   final upcoming = <TimetableSession>[];

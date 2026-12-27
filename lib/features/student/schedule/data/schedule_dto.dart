@@ -35,8 +35,8 @@ abstract final class AcademicTermDto {
     if (start == null || end == null) {
       throw const FormatException('Invalid academic term dates');
     }
-    final weeks = (json['weeksCount'] as num?)?.toInt() ?? 0;
-    if (weeks < 1 || weeks > 18) {
+    final weeks = json['weeksCount'];
+    if (weeks is! int || weeks < 1 || weeks > 30) {
       throw FormatException('Invalid academic term weeksCount: $weeks');
     }
     final semester = (json['semesterNo'] as num?)?.toInt() ?? 0;

@@ -10,6 +10,58 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get scheduleExam => 'Exam';
+
+  @override
+  String get scheduleExamChanged => 'Changed';
+
+  @override
+  String get scheduleExamFailure => 'Could not load all exams';
+
+  @override
+  String get scheduleLessonsFailure => 'Could not load lessons';
+
+  @override
+  String get scheduleExaminers => 'Examiners';
+
+  @override
+  String get scheduleExamDetails => 'Exam details';
+
+  @override
+  String get studentUpcomingEvents => 'Upcoming events';
+
+  @override
+  String get scheduleWrittenExam => 'Written exam';
+
+  @override
+  String get scheduleOralExam => 'Oral exam';
+
+  @override
+  String get scheduleTesting => 'Testing';
+
+  @override
+  String scheduleExamCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count exams',
+      one: '$count exam',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String scheduleEventCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count events',
+      one: '$count event',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get notificationGroupStudy => 'Study';
 
   @override

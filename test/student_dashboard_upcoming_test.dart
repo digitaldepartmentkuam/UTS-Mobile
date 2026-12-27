@@ -1,5 +1,9 @@
+import 'helpers/personal_exam.dart';
+
 import 'dart:async';
 
+import 'package:flutter_application_1/features/student/schedule/application/personal_exams.dart';
+import 'package:flutter_application_1/features/student/schedule/domain/exam_session.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_application_1/features/student/attendance/application/attendance_action_controller.dart';
 import 'package:flutter_application_1/features/student/attendance/data/attendance_dto.dart';
@@ -163,11 +167,18 @@ Future<void> _pump(
   _CurrentSchedule? currentSchedule,
   bool useCampusClock = false,
   _DashboardAttendance? attendance,
+  List<ExamSession> exams = const [],
+  bool examError = false,
 }) async {
   SharedPreferences.setMockInitialValues({});
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
+        examsProvider.overrideWithValue((
+          rows: exams,
+          error: examError,
+          loading: false,
+        )),
         currentScheduleProvider.overrideWith(
           () => currentSchedule ?? _CurrentSchedule(sessions),
         ),
@@ -215,6 +226,61 @@ Future<void> _pump(
 }
 
 void main() {
+  testWidgets('exam and lessons share two dates without exam check-in', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(460, 1800));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final attendance = _DashboardAttendance();
+    await _pump(
+      tester,
+      locale: const Locale('en'),
+      attendance: attendance,
+      examError: true,
+      sessions: [
+        _lesson('today', '2026-12-11'),
+        _lesson('later', '2026-12-14'),
+      ],
+      exams: [
+        ExamSession.fromJson(examRow('first')),
+        ExamSession.fromJson(
+          examRow('cancel', date: '2026-12-12', cancelled: true),
+        ),
+        ExamSession.fromJson(examRow('second', date: '2026-12-13')),
+      ],
+    );
+    expect(find.textContaining('Could not load all exams'), findsOneWidget);
+    expect(find.text('TEST-EXAM cancel'), findsNothing);
+    expect(find.text('TEST-EXAM second'), findsOneWidget);
+    expect(attendance.reads, ['today']);
+    expect(find.text('Upcoming events'), findsOneWidget);
+    expect(find.text('Oral exam'), findsNWidgets(2));
+    expect(find.byIcon(Icons.assignment_outlined), findsNWidgets(2));
+    expect(find.textContaining('Ivanov'), findsNothing);
+    expect(find.byKey(const Key('lesson-qr-today')), findsOneWidget);
+    final first = find.text('TEST-EXAM first');
+    expect(
+      tester.getTopLeft(first).dy,
+      lessThan(
+        tester.getTopLeft(find.byKey(const Key('lesson-card-today'))).dy,
+      ),
+    );
+    await tester.tap(first);
+    await tester.pumpAndSettle();
+    expect(find.byType(ExamDetailsSheet), findsOneWidget);
+    expect(find.text('Exam details'), findsOneWidget);
+    expect(find.text('ORAL EXAM'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(ExamDetailsSheet),
+        matching: find.text('Changed'),
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('304, B'), findsNWidgets(3));
+    expect(find.byType(LessonDetailsSheet), findsNothing);
+  });
+
   testWidgets('cold dashboard restores marks for all lessons on two dates', (
     tester,
   ) async {
@@ -551,7 +617,7 @@ void main() {
         final todayLabel = find.text(today);
         final mondayLabel = find.text(monday);
         final l10n = lookupAppLocalizations(locale);
-        await tester.tap(find.text(l10n.studentAllLessons));
+        await tester.tap(find.text(l10n.studentOpenSchedule));
         expect(opened, ScheduleSection.lessons);
         final scrollable = find.byType(Scrollable);
         await tester.scrollUntilVisible(firstCard, 100, scrollable: scrollable);
@@ -713,6 +779,15 @@ void main() {
         brightness: language == 'ru' ? Brightness.dark : Brightness.light,
         scale: 2,
         sessions: [_lesson('future', '2026-12-11T00:00:00Z', room: '206/2')],
+      );
+      final heading = find.text(l10n.studentUpcomingEvents);
+      expect(
+        tester.getTopLeft(heading).dx,
+        tester.getTopLeft(find.text(l10n.studentUniversityServices)).dx,
+      );
+      expect(
+        tester.getTopLeft(find.text(l10n.studentOpenSchedule)).dy,
+        greaterThan(tester.getBottomLeft(heading).dy),
       );
       final title = find.descendant(
         of: find.byKey(const Key('lesson-card-future')),

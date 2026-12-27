@@ -11,6 +11,11 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:dio/dio.dart';
+
+import 'helpers/personal_exam.dart';
+
+import 'package:flutter_application_1/features/student/schedule/domain/exam_session.dart';
+import 'package:flutter_application_1/features/student/schedule/application/personal_exams.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -23,6 +28,7 @@ import 'package:flutter_application_1/features/student/attendance/domain/attenda
 import 'package:flutter_application_1/features/student/schedule/domain/schedule_repository.dart';
 import 'package:flutter_application_1/features/student/schedule/domain/schedule_references.dart';
 import 'package:flutter_application_1/features/student/schedule/presentation/schedule_screen.dart';
+import 'package:flutter_application_1/features/student/schedule/presentation/widgets/lesson_details_sheet.dart';
 import 'package:flutter_application_1/features/student/schedule/presentation/widgets/lesson_card.dart';
 import 'package:flutter_application_1/features/student/schedule/presentation/widgets/schedule_header.dart';
 import 'package:flutter_application_1/features/student/schedule/presentation/widgets/schedule_week_list.dart';
@@ -294,6 +300,220 @@ TimetableGrid _gridFor(int week) => TimetableGridDto.fromJson({
 });
 
 void main() {
+  for (final language in ['ru', 'kk', 'en']) {
+    for (final brightness in Brightness.values) {
+      testWidgets('exam rows at 320dp and 2x $language $brightness', (
+        tester,
+      ) async {
+        await tester.binding.setSurfaceSize(const Size(320, 1800));
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+        final locale = Locale(language);
+        final l = lookupAppLocalizations(locale);
+        final subject =
+            'Длинное название дисциплины и дополнительные материалы ' * 3;
+        final written = ExamSession.fromJson({
+          ...examRow('written'),
+          'primaryExaminer': 'Ivanov Александр Константинович ' * 4,
+          'form': {'name': 'Письменный экзамен'},
+          'changedAt': null,
+          'subject': subject,
+        });
+        final oral = ExamSession.fromJson(examRow('oral'));
+        final cancelled = ExamSession.fromJson({
+          ...examRow('test', cancelled: true),
+          'form': {'name': 'Тестирование'},
+        });
+        final lesson = TimetableSessionDto.tryFromJson(_classDto())!;
+        final days = <List<TimetableSession>>[
+          [written, oral],
+          [cancelled],
+          [written, oral, lesson],
+          [lesson],
+          [lesson, lesson],
+        ];
+        await tester.pumpWidget(
+          ProviderScope(
+            child: MaterialApp(
+              locale: locale,
+              theme: ThemeData(brightness: brightness),
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              builder: (context, child) => MediaQuery(
+                data: MediaQuery.of(context)
+                    .copyWith(textScaler: const TextScaler.linear(2)),
+                child: child!,
+              ),
+              home: Builder(
+                builder: (context) => Scaffold(
+                  body: CustomScrollView(
+                    slivers: [
+                      ScheduleWeekListSliver(
+                        groups: [
+                          for (var i = 0; i < days.length; i++)
+                            ScheduleDayGroup(
+                              date: DateTime(2026, 12, 16 + i),
+                              sessions: days[i],
+                            ),
+                        ],
+                        references: const AsyncLoading(),
+                        onLessonTap: (session) =>
+                            showScheduleDetails(context, session),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        for (final label in [
+          l.scheduleExamCount(2),
+          l.scheduleExamCount(1),
+          l.scheduleEventCount(3),
+          l.scheduleLessonCount(1),
+          l.scheduleLessonCount(2),
+        ]) {
+          expect(tester.widget<Text>(find.text(label)).maxLines, isNull);
+        }
+        expect(
+          tester.widget<Text>(find.textContaining(' · 16').first).maxLines,
+          isNull,
+        );
+        await tester.tap(find.text(l.scheduleExamCount(2)));
+        await tester.pumpAndSettle();
+        final day = find.byKey(
+          const ValueKey('schedule-day-card-2026-12-16T00:00:00.000'),
+        );
+        Finder inside(Finder matcher) =>
+            find.descendant(of: day, matching: matcher);
+        expect(inside(find.text(l.scheduleWrittenExam)), findsOneWidget);
+        expect(inside(find.text(l.scheduleOralExam)), findsOneWidget);
+        expect(inside(find.text(l.scheduleExamChanged)), findsOneWidget);
+        expect(inside(find.byIcon(Icons.chevron_right)), findsNWidgets(2));
+        expect(
+          inside(find.byIcon(Icons.location_on_outlined)),
+          findsNWidgets(2),
+        );
+        expect(inside(find.byIcon(Icons.assignment_outlined)), findsNothing);
+        expect(tester.widget<Text>(inside(find.text(subject))).maxLines, 2);
+        expect(tester.takeException(), isNull);
+        await tester.tap(inside(find.text(subject)));
+        await tester.pumpAndSettle();
+        expect(tester.widget<Text>(find.text(subject).last).maxLines, isNull);
+        final sheet = find.byType(ExamDetailsSheet);
+        Finder detail(Finder matcher) =>
+            find.descendant(of: sheet, matching: matcher);
+        expect(detail(find.text(l.scheduleExamDetails)), findsOneWidget);
+        expect(detail(find.byTooltip(l.studentUiClose)), findsOneWidget);
+        expect(tester.getSize(sheet).width, 320);
+        final scroll = detail(find.byType(Scrollable));
+        await tester.scrollUntilVisible(
+          detail(find.text(l.studentUiLessonTimeAndPlace)),
+          180,
+          scrollable: scroll,
+        );
+        expect(detail(find.text('08:30–10:00')), findsOneWidget);
+        await tester.scrollUntilVisible(
+          detail(find.textContaining('Ivanov')),
+          180,
+          scrollable: scroll,
+        );
+        expect(detail(find.text(l.scheduleExaminers)), findsOneWidget);
+        expect(detail(find.text(l.attendanceCheckinTitle)), findsNothing);
+        expect(detail(find.text(l.studentUiStudyGroups)), findsNothing);
+        expect(detail(find.byIcon(Icons.qr_code_scanner)), findsNothing);
+        expect(tester.takeException(), isNull);
+      });
+    }
+  }
+
+  testWidgets('week merges exams in start order and keeps other weeks out', (
+    tester,
+  ) async {
+    final repo = _ReferencesRepository();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          scheduleNowProvider.overrideWithValue(() => DateTime(2026, 10, 26)),
+          scheduleRepositoryProvider.overrideWithValue(repo),
+          scheduleReferenceRepositoryProvider.overrideWithValue(repo),
+          attendanceCheckinRepositoryProvider.overrideWithValue(repo),
+          examsProvider.overrideWithValue((
+            rows: [
+              ExamSession.fromJson(examRow('today', date: '2026-10-26')),
+              ExamSession.fromJson(examRow('later', date: '2026-11-02')),
+            ],
+            error: true,
+            loading: false,
+          )),
+        ],
+        child: MaterialApp(
+          locale: const Locale('ru'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const ScheduleScreen(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final l = lookupAppLocalizations(const Locale('ru'));
+    expect(find.text(l.scheduleExamFailure), findsOneWidget);
+    final groups = tester
+        .widget<ScheduleWeekListSliver>(find.byType(ScheduleWeekListSliver))
+        .groups;
+    expect(groups.single.sessions.map((s) => s.idEnc), [
+      'exam:today',
+      'session',
+    ]);
+  });
+
+  testWidgets('cancelled exam remains accessible if lesson API fails', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          scheduleRepositoryProvider.overrideWithValue(_FailingRepository()),
+          scheduleReferenceRepositoryProvider.overrideWithValue(
+            _ReferencesRepository(),
+          ),
+          examsProvider.overrideWithValue((
+            rows: [ExamSession.fromJson(examRow('X', cancelled: true))],
+            error: false,
+            loading: false,
+          )),
+        ],
+        child: MaterialApp(
+          locale: const Locale('kk'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const ScheduleScreen(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final l = lookupAppLocalizations(const Locale('kk'));
+    expect(find.text(l.scheduleLessonsFailure), findsOneWidget);
+    await tester.tap(find.text(l.scheduleExamCount(1)));
+    await tester.pumpAndSettle();
+    expect(find.textContaining(l.studentUiLessonCancelled), findsOneWidget);
+    expect(find.textContaining('Ауызша'), findsOneWidget);
+    await tester.tap(find.text('TEST-EXAM X'));
+    await tester.pumpAndSettle();
+    expect(
+      find.descendant(
+        of: find.byType(ExamDetailsSheet),
+        matching: find.text(l.studentUiLessonCancelled),
+      ),
+      findsOneWidget,
+    );
+    await tester.tap(find.byTooltip(l.studentUiClose));
+    await tester.pumpAndSettle();
+    expect(find.byType(ExamDetailsSheet), findsNothing);
+    expect(find.byIcon(Icons.qr_code_scanner), findsNothing);
+  });
+
   testWidgets(
     'dashboard lessons show marks and schedule lessons only show details arrows',
     (tester) async {
@@ -951,6 +1171,11 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          examsProvider.overrideWithValue((
+            rows: const [],
+            error: false,
+            loading: false,
+          )),
           scheduleRepositoryProvider.overrideWithValue(repository),
           scheduleReferenceRepositoryProvider.overrideWithValue(repository),
           attendanceCheckinRepositoryProvider.overrideWithValue(repository),
@@ -982,6 +1207,11 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          examsProvider.overrideWithValue((
+            rows: const [],
+            error: false,
+            loading: false,
+          )),
           scheduleRepositoryProvider.overrideWithValue(repository),
           scheduleReferenceRepositoryProvider.overrideWithValue(repository),
           attendanceCheckinRepositoryProvider.overrideWithValue(repository),
@@ -1042,6 +1272,11 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          examsProvider.overrideWithValue((
+            rows: const [],
+            error: false,
+            loading: false,
+          )),
           scheduleRepositoryProvider.overrideWithValue(repository),
           scheduleReferenceRepositoryProvider.overrideWithValue(repository),
           attendanceCheckinRepositoryProvider.overrideWithValue(repository),
@@ -1129,6 +1364,11 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
+            examsProvider.overrideWithValue((
+              rows: const [],
+              error: false,
+              loading: false,
+            )),
             scheduleRepositoryProvider.overrideWithValue(repository),
             scheduleReferenceRepositoryProvider.overrideWithValue(repository),
             attendanceCheckinRepositoryProvider.overrideWithValue(repository),
@@ -1229,6 +1469,11 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          examsProvider.overrideWithValue((
+            rows: const [],
+            error: false,
+            loading: false,
+          )),
           scheduleRepositoryProvider.overrideWithValue(repository),
           scheduleReferenceRepositoryProvider.overrideWithValue(repository),
           attendanceCheckinRepositoryProvider.overrideWithValue(repository),
@@ -1265,6 +1510,11 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          examsProvider.overrideWithValue((
+            rows: const [],
+            error: false,
+            loading: false,
+          )),
           scheduleRepositoryProvider.overrideWithValue(repository),
           scheduleReferenceRepositoryProvider.overrideWithValue(repository),
           attendanceCheckinRepositoryProvider.overrideWithValue(repository),

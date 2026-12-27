@@ -79,8 +79,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -88,9 +87,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -99,6 +96,78 @@ abstract class AppLocalizations {
     Locale('kk'),
     Locale('ru'),
   ];
+
+  /// No description provided for @scheduleExam.
+  ///
+  /// In ru, this message translates to:
+  /// **'Экзамен'**
+  String get scheduleExam;
+
+  /// No description provided for @scheduleExamChanged.
+  ///
+  /// In ru, this message translates to:
+  /// **'Изменён'**
+  String get scheduleExamChanged;
+
+  /// No description provided for @scheduleExamFailure.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось загрузить все экзамены'**
+  String get scheduleExamFailure;
+
+  /// No description provided for @scheduleLessonsFailure.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось загрузить занятия'**
+  String get scheduleLessonsFailure;
+
+  /// No description provided for @scheduleExaminers.
+  ///
+  /// In ru, this message translates to:
+  /// **'Экзаменаторы'**
+  String get scheduleExaminers;
+
+  /// No description provided for @scheduleExamDetails.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подробности экзамена'**
+  String get scheduleExamDetails;
+
+  /// No description provided for @studentUpcomingEvents.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ближайшие события'**
+  String get studentUpcomingEvents;
+
+  /// No description provided for @scheduleWrittenExam.
+  ///
+  /// In ru, this message translates to:
+  /// **'Письменный экзамен'**
+  String get scheduleWrittenExam;
+
+  /// No description provided for @scheduleOralExam.
+  ///
+  /// In ru, this message translates to:
+  /// **'Устный экзамен'**
+  String get scheduleOralExam;
+
+  /// No description provided for @scheduleTesting.
+  ///
+  /// In ru, this message translates to:
+  /// **'Тестирование'**
+  String get scheduleTesting;
+
+  /// No description provided for @scheduleExamCount.
+  ///
+  /// In ru, this message translates to:
+  /// **'{count, plural, one{{count} экзамен} few{{count} экзамена} many{{count} экзаменов} other{{count} экзамена}}'**
+  String scheduleExamCount(int count);
+
+  /// No description provided for @scheduleEventCount.
+  ///
+  /// In ru, this message translates to:
+  /// **'{count, plural, one{{count} событие} few{{count} события} many{{count} событий} other{{count} события}}'**
+  String scheduleEventCount(int count);
 
   /// No description provided for @notificationGroupStudy.
   ///

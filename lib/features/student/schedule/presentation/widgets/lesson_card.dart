@@ -11,9 +11,12 @@ import 'package:flutter_application_1/l10n/localization_extensions.dart';
 import 'package:flutter_application_1/l10n/localized_formatters.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../domain/exam_session.dart';
 import '../../../attendance/domain/attendance_models.dart';
 import '../../../attendance/presentation/attendance_checkin_result.dart';
 import '../../../attendance/presentation/attendance_labels.dart';
+
+part 'exam_card.dart';
 
 enum LessonCardMode { dashboard, schedule }
 
@@ -44,12 +47,19 @@ class LessonCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tile = LessonTile(
-      session: session,
-      references: references,
-      onTap: onTap,
-      mode: mode,
-    );
+    final tile = switch (session) {
+      final ExamSession exam => ExamCard(
+        exam: exam,
+        onTap: onTap,
+        dashboard: mode == LessonCardMode.dashboard,
+      ),
+      _ => LessonTile(
+        session: session,
+        references: references,
+        onTap: onTap,
+        mode: mode,
+      ),
+    };
     if (mode == LessonCardMode.schedule) return tile;
     final theme = Theme.of(context);
     final dark = theme.brightness == Brightness.dark;
@@ -206,13 +216,7 @@ class LessonTile extends ConsumerWidget {
       statuses: statuses,
       onTap: onTap,
       trailing: switch (mode) {
-        LessonCardMode.schedule => ExcludeSemantics(
-          child: Icon(
-            Icons.chevron_right,
-            size: 18,
-            color: theme.colorScheme.onSurfaceVariant,
-          ),
-        ),
+        LessonCardMode.schedule => _detailsChevron(context),
         LessonCardMode.dashboard =>
           checkedIn && visible != null
               ? ExcludeSemantics(
@@ -232,8 +236,17 @@ class LessonTile extends ConsumerWidget {
   }
 }
 
+Widget _detailsChevron(BuildContext context) => ExcludeSemantics(
+  child: Icon(
+    Icons.chevron_right,
+    size: 18,
+    color: Theme.of(context).colorScheme.onSurfaceVariant,
+  ),
+);
+
 class _LessonRow extends StatelessWidget {
   const _LessonRow({
+    this.caption,
     required this.sessionId,
     required this.subject,
     required this.cancelled,
@@ -246,6 +259,7 @@ class _LessonRow extends StatelessWidget {
     required this.trailing,
   });
 
+  final String? caption;
   final String sessionId;
   final String subject;
   final bool cancelled;
@@ -310,6 +324,14 @@ class _LessonRow extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    if (caption case final label?)
+                      Text(
+                        label,
+                        style: theme.textTheme.labelMedium?.copyWith(
+                          color: accent,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
                     Text(
                       subject,
                       maxLines: 2,
@@ -402,9 +424,14 @@ class _LessonQrButton extends StatelessWidget {
 }
 
 class LessonScheduleStatusBadge extends StatelessWidget {
-  const LessonScheduleStatusBadge({super.key, required this.cancelled});
+  const LessonScheduleStatusBadge({
+    super.key,
+    required this.cancelled,
+    this.label,
+  });
 
   final bool cancelled;
+  final String? label;
 
   @override
   Widget build(BuildContext context) {
@@ -419,7 +446,10 @@ class LessonScheduleStatusBadge extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
         child: Text(
-          cancelled ? l10n.studentUiLessonCancelled : l10n.studentUiLessonMoved,
+          label ??
+              (cancelled
+                  ? l10n.studentUiLessonCancelled
+                  : l10n.studentUiLessonMoved),
           style: TextStyle(
             color: cancelled ? AppColors.error : AppColors.warningText,
             fontWeight: FontWeight.w700,

@@ -28,7 +28,11 @@ final scheduleCampusNowProvider = Provider<DateTime Function()>((ref) {
   final offset = ref.watch(
     maintenanceProvider.select((_) => config.campusOffsetMinutes),
   );
-  if (offset == null) return fallback;
+  if (offset == null) {
+    // The campus uses UTC+5 even when the device is abroad.
+    if (fallback != DateTime.now) return fallback;
+    return () => fallback().toUtc().add(const Duration(hours: 5));
+  }
   return () =>
       config.estimatedServerTime.toUtc().add(Duration(minutes: offset));
 });

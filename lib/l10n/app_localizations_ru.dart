@@ -10,6 +10,62 @@ class AppLocalizationsRu extends AppLocalizations {
   AppLocalizationsRu([String locale = 'ru']) : super(locale);
 
   @override
+  String get scheduleExam => 'Экзамен';
+
+  @override
+  String get scheduleExamChanged => 'Изменён';
+
+  @override
+  String get scheduleExamFailure => 'Не удалось загрузить все экзамены';
+
+  @override
+  String get scheduleLessonsFailure => 'Не удалось загрузить занятия';
+
+  @override
+  String get scheduleExaminers => 'Экзаменаторы';
+
+  @override
+  String get scheduleExamDetails => 'Подробности экзамена';
+
+  @override
+  String get studentUpcomingEvents => 'Ближайшие события';
+
+  @override
+  String get scheduleWrittenExam => 'Письменный экзамен';
+
+  @override
+  String get scheduleOralExam => 'Устный экзамен';
+
+  @override
+  String get scheduleTesting => 'Тестирование';
+
+  @override
+  String scheduleExamCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count экзамена',
+      many: '$count экзаменов',
+      few: '$count экзамена',
+      one: '$count экзамен',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String scheduleEventCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count события',
+      many: '$count событий',
+      few: '$count события',
+      one: '$count событие',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get notificationGroupStudy => 'Учёба';
 
   @override

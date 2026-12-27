@@ -1,3 +1,5 @@
+import '../../domain/exam_session.dart';
+
 import 'package:flutter_application_1/shared/widgets/student_glass_card.dart';
 
 import 'package:flutter/material.dart';
@@ -96,6 +98,15 @@ class _DayCardState extends State<_DayCard> {
   Widget build(BuildContext context) {
     final group = widget.group;
     final l10n = context.l10n;
+    final total = group.sessions.length;
+    final exams = group.sessions.whereType<ExamSession>().length;
+    final count = exams == 0
+        ? l10n.scheduleLessonCount(total)
+        : exams == total
+        ? l10n.scheduleExamCount(total)
+        : l10n.scheduleEventCount(total);
+    final theme = Theme.of(context);
+    final dark = theme.brightness == Brightness.dark;
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
     final locale = Localizations.localeOf(context).toLanguageTag();
     final weekday = DateFormat('EEEE', locale).format(group.date);
@@ -134,47 +145,42 @@ class _DayCardState extends State<_DayCard> {
                     ),
                     const SizedBox(width: 12),
                     Expanded(
-                      flex: 2,
-                      child: Text(
-                        '$weekdayLabel · $day',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                          color: AppColors.text,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.end,
+                      child: Wrap(
+                        alignment: WrapAlignment.spaceBetween,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        spacing: 8,
+                        runSpacing: 4,
                         children: [
-                          Flexible(
-                            child: Text(
-                              l10n.scheduleLessonCount(group.sessions.length),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              textAlign: TextAlign.end,
-                              style: Theme.of(context).textTheme.labelMedium
-                                  ?.copyWith(
-                                    color: AppColors.textSecondary,
-                                    fontWeight: FontWeight.w600,
-                                  ),
+                          Text(
+                            '$weekdayLabel · $day',
+                            style: theme.textTheme.titleSmall?.copyWith(
+                              color: dark
+                                  ? theme.colorScheme.onSurface
+                                  : AppColors.text,
+                              fontWeight: FontWeight.w800,
                             ),
                           ),
-                          AnimatedRotation(
-                            turns: _expanded ? .5 : 0,
-                            duration: reduceMotion
-                                ? Duration.zero
-                                : const Duration(milliseconds: 220),
-                            curve: Curves.easeInOut,
-                            child: const Icon(
-                              Icons.keyboard_arrow_down_rounded,
-                              color: AppColors.primary,
+                          Text(
+                            count,
+                            style: theme.textTheme.labelMedium?.copyWith(
+                              color: dark
+                                  ? theme.colorScheme.onSurfaceVariant
+                                  : AppColors.textSecondary,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                         ],
+                      ),
+                    ),
+                    AnimatedRotation(
+                      turns: _expanded ? .5 : 0,
+                      duration: reduceMotion
+                          ? Duration.zero
+                          : const Duration(milliseconds: 220),
+                      curve: Curves.easeInOut,
+                      child: const Icon(
+                        Icons.keyboard_arrow_down_rounded,
+                        color: AppColors.primary,
                       ),
                     ),
                   ],

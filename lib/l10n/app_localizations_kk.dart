@@ -10,6 +10,46 @@ class AppLocalizationsKk extends AppLocalizations {
   AppLocalizationsKk([String locale = 'kk']) : super(locale);
 
   @override
+  String get scheduleExam => 'Емтихан';
+
+  @override
+  String get scheduleExamChanged => 'Өзгертілді';
+
+  @override
+  String get scheduleExamFailure => 'Барлық емтиханды жүктеу мүмкін болмады';
+
+  @override
+  String get scheduleLessonsFailure => 'Сабақтарды жүктеу мүмкін болмады';
+
+  @override
+  String get scheduleExaminers => 'Емтихан қабылдаушылар';
+
+  @override
+  String get scheduleExamDetails => 'Емтихан туралы мәліметтер';
+
+  @override
+  String get studentUpcomingEvents => 'Алдағы оқиғалар';
+
+  @override
+  String get scheduleWrittenExam => 'Жазбаша емтихан';
+
+  @override
+  String get scheduleOralExam => 'Ауызша емтихан';
+
+  @override
+  String get scheduleTesting => 'Тестілеу';
+
+  @override
+  String scheduleExamCount(int count) {
+    return '$count емтихан';
+  }
+
+  @override
+  String scheduleEventCount(int count) {
+    return '$count оқиға';
+  }
+
+  @override
   String get notificationGroupStudy => 'Оқу';
 
   @override

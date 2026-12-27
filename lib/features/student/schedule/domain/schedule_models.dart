@@ -196,15 +196,20 @@ AcademicTerm? selectTerm(List<AcademicTerm> terms, DateTime now) {
   return terms.firstOrNull;
 }
 
-int academicWeek(AcademicTerm term, DateTime date) {
+/// Calendar days in campus wall time, independent of device DST.
+DateTime weekMonday(AcademicTerm term, int week) {
   final start = DateTime.utc(
     term.startDate.year,
     term.startDate.month,
     term.startDate.day,
   );
-  final monday = start.subtract(
-    Duration(days: start.weekday - DateTime.monday),
+  return start.add(
+    Duration(days: 7 * (week - 1) + DateTime.monday - start.weekday),
   );
+}
+
+int academicWeek(AcademicTerm term, DateTime date) {
+  final monday = weekMonday(term, 1);
   final today = DateTime.utc(date.year, date.month, date.day);
   return (today.difference(monday).inDays ~/ 7 + 1).clamp(1, term.weeksCount);
 }

@@ -16,6 +16,45 @@ import 'package:flutter_application_1/l10n/localized_formatters.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../../domain/exam_session.dart';
+
+void showScheduleDetails(BuildContext context, TimetableSession session) {
+  showModalBottomSheet<void>(
+    context: context,
+    useRootNavigator: true,
+    isScrollControlled: true,
+    backgroundColor: Colors.transparent,
+    builder: (_) => session is ExamSession
+        ? ExamDetailsSheet(exam: session)
+        : LessonDetailsSheet(session: session),
+  );
+}
+
+class ExamDetailsSheet extends StatelessWidget {
+  const ExamDetailsSheet({super.key, required this.exam});
+  final ExamSession exam;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final location = exam.roomName?.trim() ?? '';
+    return _EventDetailsSheet(
+      session: exam,
+      title: l.scheduleExamDetails,
+      caption: examCaption(context, exam),
+      subject: exam.subjectName ?? '—',
+      location: location.isEmpty ? '—' : location,
+      peopleTitle: l.scheduleExaminers,
+      teachers: [exam.examiners.isEmpty ? '—' : exam.examiners],
+      status: exam.state == TimetableSessionState.cancelled
+          ? l.studentUiLessonCancelled
+          : exam.changed
+          ? l.scheduleExamChanged
+          : null,
+    );
+  }
+}
+
 class LessonDetailsSheet extends ConsumerWidget {
   const LessonDetailsSheet({super.key, required this.session});
   final TimetableSession session;
@@ -42,8 +81,6 @@ class LessonDetailsSheet extends ConsumerWidget {
         ScheduleReferenceLabels.teacher(context, teacher, references),
     ];
     final l10n = context.l10n;
-    final theme = Theme.of(context);
-    final dark = theme.brightness == Brightness.dark;
     final date = session.date;
     final startTime = parseClockTime(session.slot.startTime);
     final startsAt = DateTime(
@@ -53,13 +90,6 @@ class LessonDetailsSheet extends ConsumerWidget {
       startTime?.hour ?? 0,
       startTime?.minute ?? 0,
     );
-    final locale = Localizations.localeOf(context).toLanguageTag();
-    final dateLabel = l10n.studentLessonDetailsDate(
-      DateFormat('d MMMM', locale).format(date),
-      DateFormat.EEEE(locale).format(date),
-    );
-    final start = formatClockTime(session.slot.startTime);
-    final end = formatClockTime(session.slot.endTime);
     final groups = [
       for (final group in session.groups)
         '${ScheduleReferenceLabels.group(context, group, references)}${group.isAllActive
@@ -68,6 +98,96 @@ class LessonDetailsSheet extends ConsumerWidget {
             ? l10n.studentUiSubgroup
             : ''}',
     ];
+
+    return _EventDetailsSheet(
+      session: session,
+      title: l10n.scheduleDetails,
+      caption: studentLessonType(context, session.lessonType.serverValue),
+      subject: subject,
+      location: ScheduleReferenceLabels.location(context, session, references),
+      peopleTitle: l10n.studentUiTeachers,
+      teachers: teachers,
+      status: cancelled
+          ? l10n.studentUiLessonCancelled
+          : moved
+          ? l10n.studentUiLessonMoved
+          : null,
+      slotNumber: session.slot.number,
+      extras: [
+        _DetailCard(
+          icon: Icons.groups_outlined,
+          title: l10n.studentUiStudyGroups,
+          child: groups.isEmpty
+              ? Text(l10n.studentUiGroupsUnspecified)
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: 4,
+                  children: [
+                    for (final group in groups)
+                      Text(
+                        group,
+                        style: const TextStyle(fontSize: 13, height: 1.4),
+                      ),
+                  ],
+                ),
+        ),
+        _SyllabusShortcut(subjectIdEnc: session.subjectIdEnc, subject: subject),
+        _DetailCard(
+          icon: Icons.how_to_reg_outlined,
+          title: l10n.attendanceCheckinTitle,
+          child: AttendancePanel(
+            sessionId: session.idEnc,
+            startsAt: startsAt,
+            lesson: ScheduleReferenceLabels.checkinLesson(
+              context,
+              session,
+              references,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _EventDetailsSheet extends StatelessWidget {
+  const _EventDetailsSheet({
+    required this.session,
+    required this.title,
+    required this.caption,
+    required this.subject,
+    required this.location,
+    required this.peopleTitle,
+    required this.teachers,
+    required this.status,
+    this.slotNumber,
+    this.extras = const [],
+  });
+
+  final TimetableSession session;
+  final String title;
+  final String caption;
+  final String subject;
+  final String location;
+  final String peopleTitle;
+  final List<String> teachers;
+  final String? status;
+  final int? slotNumber;
+  final List<Widget> extras;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final dark = theme.brightness == Brightness.dark;
+    final date = session.date;
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    final dateLabel = l10n.studentLessonDetailsDate(
+      DateFormat('d MMMM', locale).format(date),
+      DateFormat.EEEE(locale).format(date),
+    );
+    final start = formatClockTime(session.slot.startTime);
+    final end = formatClockTime(session.slot.endTime);
 
     return DraggableScrollableSheet(
       expand: false,
@@ -96,7 +216,7 @@ class LessonDetailsSheet extends ConsumerWidget {
                 children: [
                   Expanded(
                     child: Text(
-                      l10n.scheduleDetails,
+                      title,
                       style: TextStyle(
                         color: dark
                             ? theme.colorScheme.onSurface
@@ -157,10 +277,7 @@ class LessonDetailsSheet extends ConsumerWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              studentLessonType(
-                                context,
-                                session.lessonType.serverValue,
-                              ).toUpperCase(),
+                              caption.toUpperCase(),
                               style: const TextStyle(
                                 color: AppColors.onPrimarySecondary,
                                 fontSize: 11,
@@ -201,13 +318,16 @@ class LessonDetailsSheet extends ConsumerWidget {
                           ],
                         ),
                       ),
-                      if (cancelled || moved)
+                      if (status != null)
                         Padding(
                           padding: const EdgeInsets.only(bottom: 8),
                           child: Align(
                             alignment: AlignmentDirectional.centerStart,
                             child: LessonScheduleStatusBadge(
-                              cancelled: cancelled,
+                              cancelled:
+                                  session.state ==
+                                  TimetableSessionState.cancelled,
+                              label: status,
                             ),
                           ),
                         ),
@@ -220,26 +340,17 @@ class LessonDetailsSheet extends ConsumerWidget {
                             _DetailLine(
                               Icons.access_time_rounded,
                               '$start–$end',
-                              trailing: session.slot.number == null
+                              trailing: slotNumber == null
                                   ? null
-                                  : _LessonSlotBadge(
-                                      number: session.slot.number!,
-                                    ),
+                                  : _LessonSlotBadge(number: slotNumber!),
                             ),
-                            _DetailLine(
-                              Icons.place_outlined,
-                              ScheduleReferenceLabels.location(
-                                context,
-                                session,
-                                references,
-                              ),
-                            ),
+                            _DetailLine(Icons.place_outlined, location),
                           ],
                         ),
                       ),
                       _DetailCard(
                         icon: Icons.people_outline_rounded,
-                        title: l10n.studentUiTeachers,
+                        title: peopleTitle,
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           spacing: 6,
@@ -254,43 +365,7 @@ class LessonDetailsSheet extends ConsumerWidget {
                           ],
                         ),
                       ),
-                      _DetailCard(
-                        icon: Icons.groups_outlined,
-                        title: l10n.studentUiStudyGroups,
-                        child: groups.isEmpty
-                            ? Text(l10n.studentUiGroupsUnspecified)
-                            : Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                spacing: 4,
-                                children: [
-                                  for (final group in groups)
-                                    Text(
-                                      group,
-                                      style: const TextStyle(
-                                        fontSize: 13,
-                                        height: 1.4,
-                                      ),
-                                    ),
-                                ],
-                              ),
-                      ),
-                      _SyllabusShortcut(
-                        subjectIdEnc: session.subjectIdEnc,
-                        subject: subject,
-                      ),
-                      _DetailCard(
-                        icon: Icons.how_to_reg_outlined,
-                        title: l10n.attendanceCheckinTitle,
-                        child: AttendancePanel(
-                          sessionId: session.idEnc,
-                          startsAt: startsAt,
-                          lesson: ScheduleReferenceLabels.checkinLesson(
-                            context,
-                            session,
-                            references,
-                          ),
-                        ),
-                      ),
+                      ...extras,
                     ],
                   ),
                 ),
