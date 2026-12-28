@@ -8,6 +8,7 @@ import 'mobile_sessions_provider.dart';
 import '../../support/application/support_providers.dart';
 import '../../admissions/account/application/applicant_self_provider.dart';
 import '../../student/academic_calendar/application/academic_calendar_controller.dart';
+import '../../student/documents/application/documents_providers.dart';
 import '../../student/academic_calendar/application/academic_calendar_repository_provider.dart';
 
 import '../../student/attendance/application/attendance_summary_provider.dart';
@@ -60,4 +61,13 @@ void invalidateUserSessionCache(Ref ref) {
   ref.invalidate(remoteWorkControllerProvider);
   ref.invalidate(remoteUploadRulesProvider);
   ref.invalidate(remoteCoursesRepositoryProvider);
+  unawaited(
+    ref.read(documentPdfStoreProvider).clear().catchError((Object _) {}),
+  );
+  ref.invalidate(documentsProvider);
+  ref.invalidate(documentProvider);
+  ref.invalidate(documentCatalogProvider);
+  ref.invalidate(templateFormProvider);
+  ref.invalidate(ecpStateProvider);
+  ref.invalidate(signingProvider);
 }

@@ -4760,4 +4760,176 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get housingChooseAnotherRoom => 'Бөлмелер тізіміне';
+
+  @override
+  String get docTitle => 'Құжаттар';
+
+  @override
+  String get docWaiting => 'Қолыңызды күтуде';
+
+  @override
+  String get docMine => 'Менің құжаттарым';
+
+  @override
+  String get docEmpty => 'Әзірге құжаттар жоқ';
+
+  @override
+  String get docNew => 'Жаңа өтініш';
+
+  @override
+  String get docStatusSigning => 'Қол қойылуда';
+
+  @override
+  String get docStatusSigned => 'Қол қойылды';
+
+  @override
+  String get docStatusRejected => 'Бас тартылды';
+
+  @override
+  String get docStatusWithdrawn => 'Қайтарып алынды';
+
+  @override
+  String get docStatusNone => 'Қолсыз';
+
+  @override
+  String get docStatusUnknown => 'Өңделуде';
+
+  @override
+  String get docCode => 'Құжат коды';
+
+  @override
+  String get docCopied => 'Код көшірілді';
+
+  @override
+  String get docSigners => 'Қол қоюшылар';
+
+  @override
+  String get docNotSigned => 'Қол қойылмаған';
+
+  @override
+  String docSignedAt(String date) {
+    return '$date қол қойылды';
+  }
+
+  @override
+  String get docEcp => 'ЭЦҚ';
+
+  @override
+  String docClosedBy(String name) {
+    return 'Жапқан: $name';
+  }
+
+  @override
+  String get docOpenPdf => 'PDF ашу';
+
+  @override
+  String get docOpenSigned => 'Қолдары бар файл';
+
+  @override
+  String get docSign => 'ЭЦҚ-мен қол қою';
+
+  @override
+  String get docReject => 'Бас тарту';
+
+  @override
+  String get docRejectReason => 'Бас тарту себебі';
+
+  @override
+  String get docWithdraw => 'Қайтарып алу';
+
+  @override
+  String get docWithdrawConfirm => 'Құжат жабылады. Жалғастыру керек пе?';
+
+  @override
+  String get docCancel => 'Болдырмау';
+
+  @override
+  String get docNoTemplates => 'Қолжетімді үлгілер жоқ';
+
+  @override
+  String get docPreview => 'PDF алдын ала қарау';
+
+  @override
+  String get docSend => 'Жіберу';
+
+  @override
+  String get docSigningTitle => 'eGov mobile арқылы қол қою';
+
+  @override
+  String get docSignWarning =>
+      'Бұл нақты қол, оны кері қайтару мүмкін емес. Алдымен құжатты оқыңыз. PDF, аты-жөніңіз бен ЖСН-іңізді SIGEX қызметі көреді.';
+
+  @override
+  String get docBindTitle => 'Алдымен ЭЦҚ-ны байланыстырыңыз';
+
+  @override
+  String get docBindExplain =>
+      'Бұл бір рет қана керек: UTS кілттің сіздікі екенін тексереді. Кілт пен құпиясөз eGov mobile-да қалады.';
+
+  @override
+  String get docBindPending => 'ЭЦҚ қызметкердің тексеруін күтуде';
+
+  @override
+  String get docEcpDisabled => 'Қол қою қазір өшірулі';
+
+  @override
+  String docConsent(String owner) {
+    return 'Құжатты оқыдым және өз ЭЦҚ-ммен ($owner) қол қоямын';
+  }
+
+  @override
+  String get docConsentBind =>
+      'ЭЦҚ-мды UTS есептік жазбасына байланыстыруға келісемін';
+
+  @override
+  String get docStartEgov => 'eGov mobile ашып, қол қою';
+
+  @override
+  String get docOpenEgov => 'eGov mobile қайта ашу';
+
+  @override
+  String get docOpenBusiness => 'eGov Business ашу';
+
+  @override
+  String get docScanQr =>
+      'eGov mobile басқа телефонда болса, осы QR-кодты сканерлеңіз';
+
+  @override
+  String get docStateWaiting => 'eGov mobile-да растаңыз';
+
+  @override
+  String get docStateScanned => 'Құжат eGov mobile-да ашылды';
+
+  @override
+  String get docStateSigned => 'Қол алынды';
+
+  @override
+  String get docStateCancelled => 'Қол қоюдан бас тартылды';
+
+  @override
+  String get docStateExpired => 'Уақыт бітті, қайта бастаңыз';
+
+  @override
+  String get docStateFailed => 'Қолды алу мүмкін болмады';
+
+  @override
+  String get docDone => 'Дайын';
+
+  @override
+  String get docErrorNetwork => 'Сервермен байланыс жоқ';
+
+  @override
+  String get docErrorSession => 'Қайта кіріңіз';
+
+  @override
+  String get docErrorNotForApp => 'Бөлім әзірге қолданбаға ашылмаған';
+
+  @override
+  String get docErrorNotFound => 'Табылмады';
+
+  @override
+  String get docErrorUnavailable => 'Қызмет уақытша қолжетімсіз';
+
+  @override
+  String get docNameDiffers => 'ЭЦҚ-дағы аты-жөні қол қоюшымен сәйкес келмейді';
 }

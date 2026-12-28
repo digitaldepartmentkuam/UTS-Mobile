@@ -127,13 +127,14 @@ void main() {
     });
 
     test('every server category id has an app counterpart', () {
-      for (var id = 0; id <= 13; id++) {
+      for (var id = 0; id <= 14; id++) {
         expect(NotificationCategory.fromId(id), isNotNull, reason: '$id');
       }
-      expect(NotificationCategory.values.length, 14);
+      expect(NotificationCategory.values.length, 15);
       expect(NotificationCategory.fromId(13), NotificationCategory.support);
       // A section the server adds later is not a crash: it simply has no counterpart yet.
-      expect(NotificationCategory.fromId(14), isNull);
+      expect(NotificationCategory.fromId(14), NotificationCategory.documents);
+      expect(NotificationCategory.fromId(15), isNull);
     });
 
     test('the Support section cannot be switched off, as the server says', () {

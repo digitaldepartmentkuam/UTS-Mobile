@@ -4798,4 +4798,176 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get housingChooseAnotherRoom => 'Back to the rooms';
+
+  @override
+  String get docTitle => 'Documents';
+
+  @override
+  String get docWaiting => 'Waiting for your signature';
+
+  @override
+  String get docMine => 'My documents';
+
+  @override
+  String get docEmpty => 'No documents yet';
+
+  @override
+  String get docNew => 'New document';
+
+  @override
+  String get docStatusSigning => 'Being signed';
+
+  @override
+  String get docStatusSigned => 'Signed';
+
+  @override
+  String get docStatusRejected => 'Rejected';
+
+  @override
+  String get docStatusWithdrawn => 'Withdrawn';
+
+  @override
+  String get docStatusNone => 'No signature needed';
+
+  @override
+  String get docStatusUnknown => 'In progress';
+
+  @override
+  String get docCode => 'Document code';
+
+  @override
+  String get docCopied => 'Code copied';
+
+  @override
+  String get docSigners => 'Signers';
+
+  @override
+  String get docNotSigned => 'Not signed';
+
+  @override
+  String docSignedAt(String date) {
+    return 'Signed $date';
+  }
+
+  @override
+  String get docEcp => 'Digital signature';
+
+  @override
+  String docClosedBy(String name) {
+    return 'Closed by $name';
+  }
+
+  @override
+  String get docOpenPdf => 'Open PDF';
+
+  @override
+  String get docOpenSigned => 'Signed file';
+
+  @override
+  String get docSign => 'Sign with digital signature';
+
+  @override
+  String get docReject => 'Refuse';
+
+  @override
+  String get docRejectReason => 'Reason';
+
+  @override
+  String get docWithdraw => 'Withdraw';
+
+  @override
+  String get docWithdrawConfirm => 'The document will be closed. Continue?';
+
+  @override
+  String get docCancel => 'Cancel';
+
+  @override
+  String get docNoTemplates => 'No templates available';
+
+  @override
+  String get docPreview => 'Preview PDF';
+
+  @override
+  String get docSend => 'Send';
+
+  @override
+  String get docSigningTitle => 'Sign with eGov mobile';
+
+  @override
+  String get docSignWarning =>
+      'This is a real signature and cannot be undone. Read the document first. The SIGEX service will see the PDF, your name and IIN.';
+
+  @override
+  String get docBindTitle => 'Link your digital signature first';
+
+  @override
+  String get docBindExplain =>
+      'Needed once, so UTS knows the key is yours. The key and password stay in eGov mobile.';
+
+  @override
+  String get docBindPending => 'Your signature is waiting for staff review';
+
+  @override
+  String get docEcpDisabled => 'Signing is switched off';
+
+  @override
+  String docConsent(String owner) {
+    return 'I have read the document and sign it with my signature ($owner)';
+  }
+
+  @override
+  String get docConsentBind =>
+      'I agree to link my digital signature to my UTS account';
+
+  @override
+  String get docStartEgov => 'Open eGov mobile and sign';
+
+  @override
+  String get docOpenEgov => 'Open eGov mobile again';
+
+  @override
+  String get docOpenBusiness => 'Open eGov Business';
+
+  @override
+  String get docScanQr => 'If eGov mobile is on another phone, scan this QR';
+
+  @override
+  String get docStateWaiting => 'Confirm in eGov mobile';
+
+  @override
+  String get docStateScanned => 'The document is open in eGov mobile';
+
+  @override
+  String get docStateSigned => 'Signature received';
+
+  @override
+  String get docStateCancelled => 'Signing was cancelled';
+
+  @override
+  String get docStateExpired => 'Time ran out, start again';
+
+  @override
+  String get docStateFailed => 'Could not get the signature';
+
+  @override
+  String get docDone => 'Done';
+
+  @override
+  String get docErrorNetwork => 'No connection to the server';
+
+  @override
+  String get docErrorSession => 'Please sign in again';
+
+  @override
+  String get docErrorNotForApp => 'This section is not yet open to the app';
+
+  @override
+  String get docErrorNotFound => 'Not found';
+
+  @override
+  String get docErrorUnavailable => 'The service is temporarily unavailable';
+
+  @override
+  String get docNameDiffers =>
+      'The name in the digital signature does not match the signer';
 }

@@ -57,6 +57,7 @@ String notificationCategoryLabel(AppLocalizations l10n, int categoryId) =>
       NotificationCategory.students => l10n.notificationCategoryStudents,
       NotificationCategory.activity => l10n.notificationCategoryActivity,
       NotificationCategory.support => l10n.notificationCategorySupport,
+      NotificationCategory.documents => l10n.docTitle,
       null => l10n.notificationsTitle,
     };
 
@@ -76,5 +77,6 @@ IconData notificationCategoryIcon(int categoryId) =>
       NotificationCategory.students => Icons.emoji_events_outlined,
       NotificationCategory.activity => Icons.star_outline,
       NotificationCategory.support => Icons.support_agent_outlined,
+      NotificationCategory.documents => Icons.description_outlined,
       null => Icons.notifications_outlined,
     };

@@ -4815,4 +4815,176 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get housingChooseAnotherRoom => 'К списку комнат';
+
+  @override
+  String get docTitle => 'Документы';
+
+  @override
+  String get docWaiting => 'Ждут вашей подписи';
+
+  @override
+  String get docMine => 'Мои документы';
+
+  @override
+  String get docEmpty => 'Документов пока нет';
+
+  @override
+  String get docNew => 'Новое заявление';
+
+  @override
+  String get docStatusSigning => 'Подписывается';
+
+  @override
+  String get docStatusSigned => 'Подписан';
+
+  @override
+  String get docStatusRejected => 'Отклонён';
+
+  @override
+  String get docStatusWithdrawn => 'Отозван';
+
+  @override
+  String get docStatusNone => 'Без подписи';
+
+  @override
+  String get docStatusUnknown => 'В работе';
+
+  @override
+  String get docCode => 'Код документа';
+
+  @override
+  String get docCopied => 'Код скопирован';
+
+  @override
+  String get docSigners => 'Подписанты';
+
+  @override
+  String get docNotSigned => 'Не подписано';
+
+  @override
+  String docSignedAt(String date) {
+    return 'Подписано $date';
+  }
+
+  @override
+  String get docEcp => 'ЭЦП';
+
+  @override
+  String docClosedBy(String name) {
+    return 'Закрыл(а): $name';
+  }
+
+  @override
+  String get docOpenPdf => 'Открыть PDF';
+
+  @override
+  String get docOpenSigned => 'Файл с подписями';
+
+  @override
+  String get docSign => 'Подписать ЭЦП';
+
+  @override
+  String get docReject => 'Отказать';
+
+  @override
+  String get docRejectReason => 'Причина отказа';
+
+  @override
+  String get docWithdraw => 'Отозвать';
+
+  @override
+  String get docWithdrawConfirm => 'Документ будет закрыт. Продолжить?';
+
+  @override
+  String get docCancel => 'Отмена';
+
+  @override
+  String get docNoTemplates => 'Нет доступных шаблонов';
+
+  @override
+  String get docPreview => 'Предпросмотр PDF';
+
+  @override
+  String get docSend => 'Отправить';
+
+  @override
+  String get docSigningTitle => 'Подписание через eGov mobile';
+
+  @override
+  String get docSignWarning =>
+      'Это настоящая подпись, отменить её нельзя. Сначала прочитайте документ. PDF, ваше ФИО и ИИН увидит сервис SIGEX.';
+
+  @override
+  String get docBindTitle => 'Сначала привяжите ЭЦП';
+
+  @override
+  String get docBindExplain =>
+      'Это нужно один раз: так UTS убедится, что ключ ваш. Ключ и пароль остаются в eGov mobile.';
+
+  @override
+  String get docBindPending => 'ЭЦП ждёт проверки сотрудником';
+
+  @override
+  String get docEcpDisabled => 'Подписание сейчас выключено';
+
+  @override
+  String docConsent(String owner) {
+    return 'Я прочитал(а) документ и подписываю его своей ЭЦП ($owner)';
+  }
+
+  @override
+  String get docConsentBind =>
+      'Я согласен(на) привязать свою ЭЦП к учётной записи UTS';
+
+  @override
+  String get docStartEgov => 'Открыть eGov mobile и подписать';
+
+  @override
+  String get docOpenEgov => 'Открыть eGov mobile ещё раз';
+
+  @override
+  String get docOpenBusiness => 'Открыть eGov Business';
+
+  @override
+  String get docScanQr =>
+      'Если eGov mobile на другом телефоне, отсканируйте этот QR';
+
+  @override
+  String get docStateWaiting => 'Подтвердите в eGov mobile';
+
+  @override
+  String get docStateScanned => 'Документ открыт в eGov mobile';
+
+  @override
+  String get docStateSigned => 'Подпись получена';
+
+  @override
+  String get docStateCancelled => 'Подписание отменено';
+
+  @override
+  String get docStateExpired => 'Время вышло, начните заново';
+
+  @override
+  String get docStateFailed => 'Не удалось получить подпись';
+
+  @override
+  String get docDone => 'Готово';
+
+  @override
+  String get docErrorNetwork => 'Нет соединения с сервером';
+
+  @override
+  String get docErrorSession => 'Войдите снова';
+
+  @override
+  String get docErrorNotForApp => 'Раздел пока не открыт для приложения';
+
+  @override
+  String get docErrorNotFound => 'Не найдено';
+
+  @override
+  String get docErrorUnavailable => 'Сервис временно недоступен';
+
+  @override
+  String get docNameDiffers => 'Имя в ЭЦП не совпадает с подписантом';
 }

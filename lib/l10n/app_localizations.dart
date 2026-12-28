@@ -8607,6 +8607,330 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'К списку комнат'**
   String get housingChooseAnotherRoom;
+
+  /// No description provided for @docTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Документы'**
+  String get docTitle;
+
+  /// No description provided for @docWaiting.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ждут вашей подписи'**
+  String get docWaiting;
+
+  /// No description provided for @docMine.
+  ///
+  /// In ru, this message translates to:
+  /// **'Мои документы'**
+  String get docMine;
+
+  /// No description provided for @docEmpty.
+  ///
+  /// In ru, this message translates to:
+  /// **'Документов пока нет'**
+  String get docEmpty;
+
+  /// No description provided for @docNew.
+  ///
+  /// In ru, this message translates to:
+  /// **'Новое заявление'**
+  String get docNew;
+
+  /// No description provided for @docStatusSigning.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подписывается'**
+  String get docStatusSigning;
+
+  /// No description provided for @docStatusSigned.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подписан'**
+  String get docStatusSigned;
+
+  /// No description provided for @docStatusRejected.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отклонён'**
+  String get docStatusRejected;
+
+  /// No description provided for @docStatusWithdrawn.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отозван'**
+  String get docStatusWithdrawn;
+
+  /// No description provided for @docStatusNone.
+  ///
+  /// In ru, this message translates to:
+  /// **'Без подписи'**
+  String get docStatusNone;
+
+  /// No description provided for @docStatusUnknown.
+  ///
+  /// In ru, this message translates to:
+  /// **'В работе'**
+  String get docStatusUnknown;
+
+  /// No description provided for @docCode.
+  ///
+  /// In ru, this message translates to:
+  /// **'Код документа'**
+  String get docCode;
+
+  /// No description provided for @docCopied.
+  ///
+  /// In ru, this message translates to:
+  /// **'Код скопирован'**
+  String get docCopied;
+
+  /// No description provided for @docSigners.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подписанты'**
+  String get docSigners;
+
+  /// No description provided for @docNotSigned.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не подписано'**
+  String get docNotSigned;
+
+  /// No description provided for @docSignedAt.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подписано {date}'**
+  String docSignedAt(String date);
+
+  /// No description provided for @docEcp.
+  ///
+  /// In ru, this message translates to:
+  /// **'ЭЦП'**
+  String get docEcp;
+
+  /// No description provided for @docClosedBy.
+  ///
+  /// In ru, this message translates to:
+  /// **'Закрыл(а): {name}'**
+  String docClosedBy(String name);
+
+  /// No description provided for @docOpenPdf.
+  ///
+  /// In ru, this message translates to:
+  /// **'Открыть PDF'**
+  String get docOpenPdf;
+
+  /// No description provided for @docOpenSigned.
+  ///
+  /// In ru, this message translates to:
+  /// **'Файл с подписями'**
+  String get docOpenSigned;
+
+  /// No description provided for @docSign.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подписать ЭЦП'**
+  String get docSign;
+
+  /// No description provided for @docReject.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отказать'**
+  String get docReject;
+
+  /// No description provided for @docRejectReason.
+  ///
+  /// In ru, this message translates to:
+  /// **'Причина отказа'**
+  String get docRejectReason;
+
+  /// No description provided for @docWithdraw.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отозвать'**
+  String get docWithdraw;
+
+  /// No description provided for @docWithdrawConfirm.
+  ///
+  /// In ru, this message translates to:
+  /// **'Документ будет закрыт. Продолжить?'**
+  String get docWithdrawConfirm;
+
+  /// No description provided for @docCancel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отмена'**
+  String get docCancel;
+
+  /// No description provided for @docNoTemplates.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет доступных шаблонов'**
+  String get docNoTemplates;
+
+  /// No description provided for @docPreview.
+  ///
+  /// In ru, this message translates to:
+  /// **'Предпросмотр PDF'**
+  String get docPreview;
+
+  /// No description provided for @docSend.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отправить'**
+  String get docSend;
+
+  /// No description provided for @docSigningTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подписание через eGov mobile'**
+  String get docSigningTitle;
+
+  /// No description provided for @docSignWarning.
+  ///
+  /// In ru, this message translates to:
+  /// **'Это настоящая подпись, отменить её нельзя. Сначала прочитайте документ. PDF, ваше ФИО и ИИН увидит сервис SIGEX.'**
+  String get docSignWarning;
+
+  /// No description provided for @docBindTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сначала привяжите ЭЦП'**
+  String get docBindTitle;
+
+  /// No description provided for @docBindExplain.
+  ///
+  /// In ru, this message translates to:
+  /// **'Это нужно один раз: так UTS убедится, что ключ ваш. Ключ и пароль остаются в eGov mobile.'**
+  String get docBindExplain;
+
+  /// No description provided for @docBindPending.
+  ///
+  /// In ru, this message translates to:
+  /// **'ЭЦП ждёт проверки сотрудником'**
+  String get docBindPending;
+
+  /// No description provided for @docEcpDisabled.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подписание сейчас выключено'**
+  String get docEcpDisabled;
+
+  /// No description provided for @docConsent.
+  ///
+  /// In ru, this message translates to:
+  /// **'Я прочитал(а) документ и подписываю его своей ЭЦП ({owner})'**
+  String docConsent(String owner);
+
+  /// No description provided for @docConsentBind.
+  ///
+  /// In ru, this message translates to:
+  /// **'Я согласен(на) привязать свою ЭЦП к учётной записи UTS'**
+  String get docConsentBind;
+
+  /// No description provided for @docStartEgov.
+  ///
+  /// In ru, this message translates to:
+  /// **'Открыть eGov mobile и подписать'**
+  String get docStartEgov;
+
+  /// No description provided for @docOpenEgov.
+  ///
+  /// In ru, this message translates to:
+  /// **'Открыть eGov mobile ещё раз'**
+  String get docOpenEgov;
+
+  /// No description provided for @docOpenBusiness.
+  ///
+  /// In ru, this message translates to:
+  /// **'Открыть eGov Business'**
+  String get docOpenBusiness;
+
+  /// No description provided for @docScanQr.
+  ///
+  /// In ru, this message translates to:
+  /// **'Если eGov mobile на другом телефоне, отсканируйте этот QR'**
+  String get docScanQr;
+
+  /// No description provided for @docStateWaiting.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подтвердите в eGov mobile'**
+  String get docStateWaiting;
+
+  /// No description provided for @docStateScanned.
+  ///
+  /// In ru, this message translates to:
+  /// **'Документ открыт в eGov mobile'**
+  String get docStateScanned;
+
+  /// No description provided for @docStateSigned.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подпись получена'**
+  String get docStateSigned;
+
+  /// No description provided for @docStateCancelled.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подписание отменено'**
+  String get docStateCancelled;
+
+  /// No description provided for @docStateExpired.
+  ///
+  /// In ru, this message translates to:
+  /// **'Время вышло, начните заново'**
+  String get docStateExpired;
+
+  /// No description provided for @docStateFailed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось получить подпись'**
+  String get docStateFailed;
+
+  /// No description provided for @docDone.
+  ///
+  /// In ru, this message translates to:
+  /// **'Готово'**
+  String get docDone;
+
+  /// No description provided for @docErrorNetwork.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет соединения с сервером'**
+  String get docErrorNetwork;
+
+  /// No description provided for @docErrorSession.
+  ///
+  /// In ru, this message translates to:
+  /// **'Войдите снова'**
+  String get docErrorSession;
+
+  /// No description provided for @docErrorNotForApp.
+  ///
+  /// In ru, this message translates to:
+  /// **'Раздел пока не открыт для приложения'**
+  String get docErrorNotForApp;
+
+  /// No description provided for @docErrorNotFound.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не найдено'**
+  String get docErrorNotFound;
+
+  /// No description provided for @docErrorUnavailable.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сервис временно недоступен'**
+  String get docErrorUnavailable;
+
+  /// No description provided for @docNameDiffers.
+  ///
+  /// In ru, this message translates to:
+  /// **'Имя в ЭЦП не совпадает с подписантом'**
+  String get docNameDiffers;
 }
 
 class _AppLocalizationsDelegate

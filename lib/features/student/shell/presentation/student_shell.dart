@@ -12,6 +12,7 @@ import 'package:flutter_application_1/features/notifications/domain/push_gateway
 import 'package:flutter_application_1/features/notifications/presentation/notifications_screen.dart';
 import 'package:flutter_application_1/features/student/attendance/presentation/attendance_summary_screen.dart';
 import 'package:flutter_application_1/features/student/dormitory/presentation/student_dormitory_screen.dart';
+import 'package:flutter_application_1/features/student/documents/presentation/documents_screen.dart';
 import 'package:flutter_application_1/features/student/home/presentation/student_dashboard_screen.dart';
 import 'package:flutter_application_1/features/student/profile/presentation/student_profile_screen.dart';
 import 'package:flutter_application_1/features/student/schedule/presentation/schedule_screen.dart';
@@ -160,6 +161,12 @@ class _StudentShellState extends ConsumerState<StudentShell> {
     );
   }
 
+  void _openDocuments() {
+    _moduleNavigatorKey.currentState?.push<void>(
+      MaterialPageRoute(builder: (_) => const StudentDocumentsScreen()),
+    );
+  }
+
   void _openDormitory() {
     _moduleNavigatorKey.currentState?.push<void>(
       MaterialPageRoute(builder: (_) => const StudentDormitoryScreen()),
@@ -200,6 +207,7 @@ class _StudentShellState extends ConsumerState<StudentShell> {
       (l.acTitle, Icons.date_range_outlined, _openAcademicCalendar),
       (l.teacherRatingTitle, Icons.star_border, _openTeacherRating),
       (l.dormitoryTitle, Icons.apartment_outlined, _openDormitory),
+      (l.docTitle, Icons.description_outlined, _openDocuments),
     ];
     return Scaffold(
       appBar: UniversalAppBar(
