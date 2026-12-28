@@ -52,6 +52,17 @@ FakeSupportRepository _repoWithChat({int unread = 0}) => FakeSupportRepository(
   ],
 );
 
+class _HeldFailure extends FakeSupportRepository {
+  final refuse = Completer<SupportSendResult>();
+
+  @override
+  Future<SupportSendResult> send({
+    required String text,
+    required String clientId,
+    required String lang,
+  }) => refuse.future;
+}
+
 const _offline = SupportFailure(kind: SupportFailureKind.network);
 
 void main() {
@@ -501,6 +512,59 @@ void main() {
       expect(_state(c).isClosed, isFalse);
       expect(_state(c).conversation!.idEnc, isNot('c1'));
       expect(_texts(c), ['Новый вопрос']);
+    });
+  });
+
+  group('a reload while a request is in flight', () {
+    test('a new conversation started during a poll keeps polling', () async {
+      final repo = FakeSupportRepository(
+        conversation: supportConversation(status: SupportStatus.closed),
+        lines: [serverLine('m1', SupportSender.person, 'old')],
+      );
+      final c = _container(repo);
+      final controller = await _open(c);
+      final hold = repo.holdThread = Completer<void>();
+      final poll = controller.poll();
+      await pumpEventQueue();
+      repo.holdThread = null;
+      await controller.send('new question');
+      hold.complete();
+      await poll;
+
+      repo.arrives(SupportSender.operator, 'reply');
+      await controller.poll();
+
+      expect(_texts(c), ['new question', 'reply']);
+    });
+
+    test('the line being sent is shown once and confirmed', () async {
+      final repo = _repoWithChat();
+      final c = _container(repo);
+      final controller = await _open(c);
+      final hold = repo.holdSend = Completer<void>();
+      final send = controller.send('hello');
+      await pumpEventQueue();
+      await controller.load();
+      hold.complete();
+      await send;
+
+      final sent = _state(c).messages.where((m) => m.text == 'hello');
+      expect(sent.single.delivery, SupportDelivery.sent);
+      expect(sent.single.idEnc, isNotNull);
+    });
+
+    test('the line that failed can be retried', () async {
+      final repo = _HeldFailure();
+      final c = _container(repo);
+      final controller = await _open(c);
+      final send = controller.send('hello');
+      await pumpEventQueue();
+      await controller.load();
+      repo.refuse.completeError(_offline);
+      await send;
+
+      final line = _state(c).messages.singleWhere((m) => m.text == 'hello');
+      expect(line.delivery, SupportDelivery.failed);
     });
   });
 

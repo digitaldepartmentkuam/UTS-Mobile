@@ -29,6 +29,27 @@ abstract final class StudentProfileDto {
 }
 
 abstract final class AcademicTermDto {
+  /// No term is longer than a calendar year.
+  static const _maxWeeks = 53;
+
+  /// One damaged term must not hide the timetable of the others.
+  static List<AcademicTerm> parseAll(List<Map<String, dynamic>> rows) {
+    final terms = <AcademicTerm>[];
+    for (final row in rows) {
+      try {
+        terms.add(fromJson(row));
+      } on FormatException {
+        // Skipped: reported below only when nothing is left.
+      } on TypeError {
+        // Skipped: reported below only when nothing is left.
+      }
+    }
+    if (terms.isEmpty && rows.isNotEmpty) {
+      throw const FormatException('No valid academic terms');
+    }
+    return terms;
+  }
+
   static AcademicTerm fromJson(Map<String, dynamic> json) {
     final start = DateTime.tryParse('${json['dateStart'] ?? ''}');
     final end = DateTime.tryParse('${json['dateEnd'] ?? ''}');
@@ -36,7 +57,7 @@ abstract final class AcademicTermDto {
       throw const FormatException('Invalid academic term dates');
     }
     final weeks = (json['weeksCount'] as num?)?.toInt() ?? 0;
-    if (weeks < 1 || weeks > 18) {
+    if (weeks < 1 || weeks > _maxWeeks) {
       throw FormatException('Invalid academic term weeksCount: $weeks');
     }
     final semester = (json['semesterNo'] as num?)?.toInt() ?? 0;

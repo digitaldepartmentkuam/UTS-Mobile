@@ -20,6 +20,18 @@ const cardListKinds = [
   'degree',
 ];
 
+/// Дважды быстро повторяет короткие сбои. Пока идут повторы, экран ждёт ответа,
+/// поэтому дальше ошибку показываем сразу. Отказ сервера (нет прав, нет анкеты)
+/// повтор не изменит, а таймаут уже заставил ждать.
+Duration? _retryTemporary(int retryCount, Object error) => switch (error) {
+  PersonCardFailure(
+    type: PersonCardFailureType.connection || PersonCardFailureType.server,
+  )
+      when retryCount < 2 =>
+    ProviderContainer.defaultRetry(retryCount, error),
+  _ => null,
+};
+
 /// Справочники анкеты по видам. Одни и те же для всех — читаются один раз.
 final cardListsProvider = FutureProvider<Map<String, List<RefItem>>>((
   ref,
@@ -32,7 +44,7 @@ final cardListsProvider = FutureProvider<Map<String, List<RefItem>>>((
     byKind.putIfAbsent(item.kind, () => []).add(item);
   }
   return byKind;
-});
+}, retry: _retryTemporary);
 
 /// Анкета текущего студента. Каждое сохранение заменяет состояние ответом сервера.
 ///
@@ -41,6 +53,7 @@ final cardListsProvider = FutureProvider<Map<String, List<RefItem>>>((
 final personCardProvider =
     AsyncNotifierProvider<PersonCardController, PersonCard>(
       PersonCardController.new,
+      retry: _retryTemporary,
     );
 
 class PersonCardController extends AsyncNotifier<PersonCard> {

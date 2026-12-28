@@ -6,6 +6,10 @@ import '../../schedule/application/schedule_controller.dart';
 
 const upcomingDayLimit = 2;
 
+/// The dashboard asks the server week by week. Without a limit an empty
+/// timetable (holidays, an unpublished term) keeps it loading for minutes.
+const upcomingWeekLimit = 2;
+
 typedef UpcomingWeek = ({ScheduleState current, AcademicTerm term, int week});
 
 /// Keep each loaded week available as the dashboard advances its window.
@@ -20,7 +24,11 @@ final followingUpcomingWeekProvider = FutureProvider.autoDispose
       return schedule.sessions;
     }, retry: (_, _) => null);
 
-Iterable<UpcomingWeek> followingScheduleWeeks(ScheduleState current) sync* {
+/// The weeks after the shown one, at most [upcomingWeekLimit], next term included.
+Iterable<UpcomingWeek> followingScheduleWeeks(ScheduleState current) =>
+    _followingWeeks(current).take(upcomingWeekLimit);
+
+Iterable<UpcomingWeek> _followingWeeks(ScheduleState current) sync* {
   final followingTerms =
       current.terms
           .where(

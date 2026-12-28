@@ -177,6 +177,8 @@ Future<Map<String, String>?> _refOptions(
 ) async {
   try {
     final language = Localizations.localeOf(context).languageCode;
+    // A failed dictionary is asked for again on every tap.
+    if (ref.read(cardListsProvider).hasError) ref.invalidate(cardListsProvider);
     final lists = await ref.read(cardListsProvider.future);
     return {
       for (final item in lists[kind] ?? const <RefItem>[])

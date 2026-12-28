@@ -135,9 +135,14 @@ class InboxController extends Notifier<InboxState> {
   }
 
   Future<void> load() async {
+    if (!ref.mounted) return;
     final request = ++_request;
     final current = state;
-    state = current.copyWith(loading: true, clearFailure: true);
+    state = current.copyWith(
+      loading: true,
+      loadingMore: false,
+      clearFailure: true,
+    );
     try {
       final page = await _repo.list(
         scope: current.scope,
@@ -146,7 +151,7 @@ class InboxController extends Notifier<InboxState> {
         pageSize: _pageSize,
         lang: ref.read(notificationsLangProvider),
       );
-      if (request != _request) return;
+      if (_stale(request)) return;
       state = state.copyWith(
         items: page.items,
         total: page.total,
@@ -157,8 +162,22 @@ class InboxController extends Notifier<InboxState> {
         loadingMore: false,
       );
     } on NotificationsFailure catch (error) {
-      if (request != _request) return;
+      if (_stale(request)) return;
       state = state.copyWith(loading: false, failure: error);
+    }
+  }
+
+  /// Superseded by a newer request, or the inbox was closed meanwhile.
+  bool _stale(int request) => !ref.mounted || request != _request;
+
+  /// Keeps the closed inbox alive until the server answers [action], so that
+  /// the unread badge is still refreshed.
+  Future<T> _whileAlive<T>(Future<T> Function() action) async {
+    final link = ref.keepAlive();
+    try {
+      return await action();
+    } finally {
+      link.close();
     }
   }
 
@@ -176,7 +195,7 @@ class InboxController extends Notifier<InboxState> {
         pageSize: _pageSize,
         lang: ref.read(notificationsLangProvider),
       );
-      if (request != _request) return;
+      if (_stale(request)) return;
       final known = {for (final item in state.items) item.idEnc};
       state = state.copyWith(
         items: [
@@ -189,7 +208,7 @@ class InboxController extends Notifier<InboxState> {
         loadingMore: false,
       );
     } on NotificationsFailure {
-      if (request != _request) return;
+      if (_stale(request)) return;
       state = state.copyWith(loadingMore: false);
     }
   }
@@ -211,19 +230,19 @@ class InboxController extends Notifier<InboxState> {
     return load();
   }
 
-  Future<void> markRead(AppNotification item) async {
+  Future<void> markRead(AppNotification item) => _whileAlive(() async {
     if (item.isRead) return;
     _replace(item.idEnc, (n) => n.copyWith(readAt: DateTime.now().toUtc()));
     state = state.copyWith(unread: (state.unread - 1).clamp(0, 1 << 30));
     try {
       await _repo.markRead([item.idEnc]);
-      ref.invalidate(unreadCountProvider);
+      if (ref.mounted) ref.invalidate(unreadCountProvider);
     } on NotificationsFailure {
       await load();
     }
-  }
+  });
 
-  Future<void> markAllRead() async {
+  Future<void> markAllRead() => _whileAlive(() async {
     final now = DateTime.now().toUtc();
     final category = state.category;
     state = state.copyWith(
@@ -238,17 +257,18 @@ class InboxController extends Notifier<InboxState> {
     );
     try {
       await _repo.markAllRead(category: category);
-      ref.invalidate(unreadCountProvider);
+      if (ref.mounted) ref.invalidate(unreadCountProvider);
     } on NotificationsFailure {
       await load();
     }
-    if (state.scope == NotificationScope.unread) await load();
-  }
+    if (ref.mounted && state.scope == NotificationScope.unread) await load();
+  });
 
   /// «Ознакомлен(а)». Возвращает `false`, если сервер отказал.
-  Future<bool> confirm(AppNotification item) async {
+  Future<bool> confirm(AppNotification item) => _whileAlive(() async {
     try {
       await _repo.confirm(item.idEnc);
+      if (!ref.mounted) return true;
       final now = DateTime.now().toUtc();
       _replace(item.idEnc, (n) => n.copyWith(confirmedAt: now, readAt: now));
       ref.invalidate(unreadCountProvider);
@@ -256,7 +276,7 @@ class InboxController extends Notifier<InboxState> {
     } on NotificationsFailure {
       return false;
     }
-  }
+  });
 
   void _replace(String idEnc, AppNotification Function(AppNotification) f) {
     state = state.copyWith(
@@ -320,7 +340,8 @@ class NotificationPrefsController extends AsyncNotifier<NotificationPrefs> {
   /// Перечитывает настройки (например, после включения push на этом телефоне).
   Future<void> refresh() async {
     try {
-      state = AsyncData(await _repo.getPrefs());
+      final prefs = await _repo.getPrefs();
+      if (ref.mounted) state = AsyncData(prefs);
     } on NotificationsFailure {
       // Keep what is shown.
     }
@@ -337,18 +358,18 @@ class NotificationPrefsController extends AsyncNotifier<NotificationPrefs> {
     final previous = state.value;
     state = AsyncData(optimistic);
     try {
-      state = AsyncData(
-        await _repo.savePrefs(
-          muted: muted,
-          pushMode: pushMode,
-          quietEnabled: quietEnabled,
-          quietFrom: quietFrom,
-          quietTo: quietTo,
-        ),
+      final saved = await _repo.savePrefs(
+        muted: muted,
+        pushMode: pushMode,
+        quietEnabled: quietEnabled,
+        quietFrom: quietFrom,
+        quietTo: quietTo,
       );
+      // The screen may have been closed before the answer.
+      if (ref.mounted) state = AsyncData(saved);
       return true;
     } on NotificationsFailure {
-      if (previous != null) state = AsyncData(previous);
+      if (previous != null && ref.mounted) state = AsyncData(previous);
       return false;
     }
   }

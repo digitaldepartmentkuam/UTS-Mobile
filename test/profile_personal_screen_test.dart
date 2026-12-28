@@ -13,7 +13,37 @@ import 'package:flutter_application_1/features/auth/application/auth_controller.
 import 'package:flutter_application_1/features/auth/domain/auth_user.dart';
 import 'package:flutter_application_1/features/student/profile/application/person_card_controller.dart';
 import 'package:flutter_application_1/features/student/profile/domain/person_card.dart';
+import 'package:flutter_application_1/features/student/profile/domain/person_card_failure.dart';
+import 'package:flutter_application_1/features/student/profile/domain/person_card_repository.dart';
 import 'package:flutter_application_1/features/student/profile/presentation/profile_detail_screens.dart';
+
+class _OfflineRepository implements PersonCardRepository {
+  bool offline = true;
+
+  @override
+  Future<PersonCard> getMine() async {
+    if (offline) {
+      throw const PersonCardFailure(PersonCardFailureType.connection);
+    }
+    return PersonCardDto.fromJson({
+      'state': 'Incomplete',
+      'can': {'editPersonal': true},
+    });
+  }
+
+  @override
+  Future<List<RefItem>> lists(List<String> kinds) async {
+    if (offline) {
+      throw const PersonCardFailure(PersonCardFailureType.connection);
+    }
+    return const [
+      RefItem(kind: 'nationality', code: '1', nameRu: 'Казах', isActive: true),
+    ];
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
 
 class _Auth extends AuthController {
   @override
@@ -64,6 +94,52 @@ Future<void> _pump(
 }
 
 void main() {
+  testWidgets('offline card and dictionaries fail fast and can be repeated', (
+    tester,
+  ) async {
+    final repository = _OfflineRepository();
+    final container = ProviderContainer(
+      overrides: [
+        authStateProvider.overrideWith(_Auth.new),
+        personCardRepositoryProvider.overrideWithValue(repository),
+      ],
+    );
+    addTearDown(container.dispose);
+    await tester.pumpWidget(
+      localizedTestApp(
+        container: container,
+        locale: const Locale('ru'),
+        home: const ProfilePersonalDataScreen(),
+      ),
+    );
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 1));
+    final retry = find.text('Повторить');
+    expect(retry, findsOneWidget);
+
+    repository.offline = false;
+    await tester.tap(retry);
+    await tester.pump();
+    repository.offline = true;
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 1));
+    final field = find.byKey(const Key('personal-field-nationality'));
+    await tester.scrollUntilVisible(field, 250);
+    await Scrollable.ensureVisible(tester.element(field), alignment: .5);
+    await tester.pump();
+
+    await tester.tap(field);
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('Не удалось загрузить справочник.'), findsOneWidget);
+    expect(find.byType(Dialog), findsNothing);
+
+    repository.offline = false;
+    await tester.tap(field);
+    await tester.pumpAndSettle();
+    expect(find.byType(Dialog), findsOneWidget);
+  });
+
   for (final (field, masked, revealed, screen) in [
     ('iin', '********0123', '123456780123', const ProfilePersonalDataScreen()),
     ('documentNumber', '*****321', 'TEST-54321', const ProfileDocumentScreen()),

@@ -356,6 +356,8 @@ Future<(ProviderContainer, _AuthRepo, _ScheduleRepo, _SummaryRepo)> _pumpShell(
         FakeNotificationsRepository(),
       ),
       scheduleRepositoryProvider.overrideWithValue(schedule),
+      // Inside the term of _ScheduleRepo, with weeks left on both sides.
+      scheduleNowProvider.overrideWithValue(() => DateTime(2026, 12, 2, 12)),
       attendanceCheckinRepositoryProvider.overrideWithValue(schedule),
       if (scheduleRows.isNotEmpty)
         scheduleReferenceRepositoryProvider.overrideWithValue(schedule),

@@ -47,6 +47,28 @@ class _Repository implements PersonCardRepository {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
+class _Refusing implements PersonCardRepository {
+  _Refusing(this.type);
+  final PersonCardFailureType type;
+  int cardCalls = 0;
+  int listCalls = 0;
+
+  @override
+  Future<PersonCard> getMine() async {
+    cardCalls++;
+    throw PersonCardFailure(type);
+  }
+
+  @override
+  Future<List<RefItem>> lists(List<String> kinds) async {
+    listCalls++;
+    throw PersonCardFailure(type);
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
 void main() {
   late _Repository repository;
   late ProviderContainer container;
@@ -56,6 +78,30 @@ void main() {
       overrides: [personCardRepositoryProvider.overrideWithValue(repository)],
     );
   });
+
+  for (final (type, calls) in [
+    (PersonCardFailureType.forbidden, 1),
+    (PersonCardFailureType.notFound, 1),
+    (PersonCardFailureType.timeout, 1),
+    (PersonCardFailureType.connection, 3),
+  ]) {
+    test('a ${type.name} failure is reported after $calls requests', () async {
+      final refusing = _Refusing(type);
+      final container = ProviderContainer.test(
+        overrides: [personCardRepositoryProvider.overrideWithValue(refusing)],
+      );
+      container.listen(personCardProvider, (_, _) {});
+      container.listen(cardListsProvider, (_, _) {});
+      final failure = throwsA(isA<PersonCardFailure>());
+      await Future.wait([
+        expectLater(container.read(personCardProvider.future), failure),
+        expectLater(container.read(cardListsProvider.future), failure),
+      ]).timeout(const Duration(seconds: 3));
+      expect(refusing.cardCalls, calls);
+      expect(refusing.listCalls, calls);
+      expect(container.read(personCardProvider).isLoading, isFalse);
+    });
+  }
 
   test('personal edit keeps the snapshot and normalizes arrival fields in Application', () async {
     await container.read(personCardProvider.future);
