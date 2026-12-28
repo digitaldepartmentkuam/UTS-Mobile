@@ -54,7 +54,7 @@ class _AppLockScreenState extends ConsumerState<AppLockScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || widget.confirmDisable) return;
       final state = ref.read(appLockControllerProvider);
-      if (state.settings.biometricEnabled) {
+      if (state.settings.biometricEnabled && state.biometricAvailable) {
         ref
             .read(appLockControllerProvider.notifier)
             .biometric(context.l10n.lockBiometricReason, automatic: true);
@@ -86,7 +86,9 @@ class _AppLockScreenState extends ConsumerState<AppLockScreen> {
               }
             },
             onBiometric:
-                !widget.confirmDisable && state.settings.biometricEnabled
+                !widget.confirmDisable &&
+                    state.settings.biometricEnabled &&
+                    state.biometricAvailable
                 ? () {
                     controller.biometric(l10n.lockBiometricReason);
                   }

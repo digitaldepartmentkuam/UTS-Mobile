@@ -5,6 +5,7 @@ import 'package:flutter_application_1/features/app_lock/application/app_lock_con
 import 'package:flutter_application_1/features/app_lock/application/app_lock_providers.dart';
 import 'package:flutter_application_1/features/app_lock/domain/app_lock_settings.dart';
 import 'package:flutter_application_1/features/app_lock/presentation/app_lock_screen.dart';
+import 'package:flutter_application_1/features/app_lock/presentation/app_lock_settings_section.dart';
 import 'package:flutter_application_1/features/app_lock/presentation/pin_setup_screen.dart';
 import 'package:flutter_application_1/features/app_lock/presentation/widgets/pin_entry.dart';
 
@@ -110,6 +111,85 @@ void main() {
       );
     },
   );
+
+  for (final available in [true, false]) {
+    testWidgets('lock screen ${available ? 'offers' : 'hides'} biometrics '
+        'when available=$available', (tester) async {
+      repository.settings = const AppLockSettings(
+        setupHandled: true,
+        pinEnabled: true,
+        biometricEnabled: true,
+      );
+      biometrics
+        ..available = available
+        ..result = BiometricResult.canceled;
+      await controller.attach('A', 1, passwordLogin: false);
+      await tester.pumpWidget(
+        localizedTestApp(
+          home: const AppLockScreen(),
+          container: container,
+          locale: const Locale('en'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const Key('pin-biometric')),
+        available ? findsOneWidget : findsNothing,
+      );
+      expect(biometrics.calls, available ? 1 : 0);
+
+      await enterPin(tester, '1234');
+      expect(
+        container.read(appLockControllerProvider).stage,
+        AppLockStage.unlocked,
+      );
+    });
+  }
+
+  testWidgets('settings show biometrics only while the phone has them', (
+    tester,
+  ) async {
+    repository.settings = const AppLockSettings(
+      setupHandled: true,
+      pinEnabled: true,
+    );
+    biometrics.available = false;
+    await controller.attach('A', 1, passwordLogin: false);
+    expect(await controller.checkPin('1234'), isTrue);
+    await tester.pumpWidget(
+      localizedTestApp(
+        home: const Scaffold(
+          body: SingleChildScrollView(child: AppLockSettingsSection()),
+        ),
+        container: container,
+        locale: const Locale('en'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final row = find.byKey(const Key('app-lock-biometrics'));
+    expect(row, findsNothing);
+    expect(find.text('Change PIN'), findsOneWidget);
+
+    Future<void> returnFromSystemSettings({required bool available}) async {
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      biometrics.available = available;
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pumpAndSettle();
+    }
+
+    await returnFromSystemSettings(available: true);
+    expect(row, findsOneWidget);
+    await tester.tap(row);
+    await tester.pumpAndSettle();
+    expect(repository.settings.biometricEnabled, isTrue);
+
+    await returnFromSystemSettings(available: false);
+    expect(row, findsNothing);
+    expect(
+      container.read(appLockControllerProvider).stage,
+      AppLockStage.unlocked,
+    );
+  });
 
   testWidgets('masked keypad deletes one digit and submits only four', (
     tester,

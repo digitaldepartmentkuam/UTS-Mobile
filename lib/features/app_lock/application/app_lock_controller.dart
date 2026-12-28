@@ -329,6 +329,20 @@ class AppLockController extends Notifier<AppLockState> {
     }
   }
 
+  /// The user can add or remove a fingerprint in the system settings while the
+  /// app is open. This only updates what is offered; it never locks or unlocks.
+  Future<void> refreshBiometricAvailability() async {
+    if (state.stage == AppLockStage.loading) return;
+    final epoch = _epoch;
+    final available = await ref.read(biometricServiceProvider).isAvailable();
+    if (!_current(epoch) || available == state.biometricAvailable) return;
+    _publish(
+      busy: state.busy,
+      biometricAvailable: available,
+      issue: state.issue,
+    );
+  }
+
   Future<bool> disableBiometric() {
     if (state.stage != AppLockStage.unlocked) return Future.value(false);
     return _mutate(

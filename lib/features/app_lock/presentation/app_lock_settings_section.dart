@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -9,11 +11,42 @@ import 'app_lock_screen.dart';
 import 'pin_setup_screen.dart';
 import 'widgets/pin_entry.dart';
 
-class AppLockSettingsSection extends ConsumerWidget {
+class AppLockSettingsSection extends ConsumerStatefulWidget {
   const AppLockSettingsSection({super.key, this.embedded = false});
   final bool embedded;
+
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<AppLockSettingsSection> createState() =>
+      _AppLockSettingsSectionState();
+}
+
+class _AppLockSettingsSectionState extends ConsumerState<AppLockSettingsSection>
+    with WidgetsBindingObserver {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _refreshBiometrics();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  /// Back from the system settings: biometrics may have been set up there.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _refreshBiometrics();
+  }
+
+  void _refreshBiometrics() => unawaited(
+    ref.read(appLockControllerProvider.notifier).refreshBiometricAvailability(),
+  );
+
+  @override
+  Widget build(BuildContext context) {
     final state = ref.watch(appLockControllerProvider);
     final controller = ref.read(appLockControllerProvider.notifier);
     final settings = state.settings;
@@ -53,33 +86,32 @@ class AppLockSettingsSection extends ConsumerWidget {
                     ),
                   ),
           ),
-          SwitchListTile(
-            title: Text(l10n.lockBiometrics),
-            subtitle: Text(
-              !state.biometricAvailable
-                  ? l10n.lockBiometricUnavailable
-                  : settings.biometricEnabled
-                  ? l10n.lockOn
-                  : l10n.lockOff,
+          if (state.biometricAvailable)
+            SwitchListTile(
+              key: const Key('app-lock-biometrics'),
+              title: Text(l10n.lockBiometrics),
+              subtitle: Text(
+                settings.biometricEnabled ? l10n.lockOn : l10n.lockOff,
+              ),
+              secondary: const Icon(
+                Icons.fingerprint,
+                color: AppColors.primary,
+              ),
+              value: settings.biometricEnabled,
+              activeThumbColor: AppColors.primary,
+              onChanged: !ready
+                  ? null
+                  : (enabled) {
+                      if (enabled) {
+                        controller.biometric(
+                          l10n.lockBiometricReason,
+                          enable: true,
+                        );
+                      } else {
+                        controller.disableBiometric();
+                      }
+                    },
             ),
-            secondary: const Icon(Icons.fingerprint, color: AppColors.primary),
-            value: settings.biometricEnabled,
-            activeThumbColor: AppColors.primary,
-            onChanged:
-                !ready ||
-                    !settings.biometricEnabled && !state.biometricAvailable
-                ? null
-                : (enabled) {
-                    if (enabled) {
-                      controller.biometric(
-                        l10n.lockBiometricReason,
-                        enable: true,
-                      );
-                    } else {
-                      controller.disableBiometric();
-                    }
-                  },
-          ),
         ],
         if (state.issue != null)
           Padding(
@@ -91,7 +123,7 @@ class AppLockSettingsSection extends ConsumerWidget {
           ),
       ],
     );
-    if (embedded) return content;
+    if (widget.embedded) return content;
     return Padding(
       padding: const EdgeInsets.only(top: 18),
       child: Column(
