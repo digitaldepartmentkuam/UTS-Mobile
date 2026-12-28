@@ -16,7 +16,6 @@ import 'package:flutter_application_1/l10n/app_localizations.dart';
 
 import 'app_header_actions.dart';
 import 'app_login_routes.dart';
-import 'app_scroll_behavior.dart';
 import 'app_theme.dart';
 import '../core/config/app_config.dart';
 import '../core/network/session_coordinator.dart';
@@ -516,8 +515,6 @@ class _UtsAppState extends ConsumerState<UtsApp> with WidgetsBindingObserver {
       ],
 
       theme: buildAppTheme(),
-
-      scrollBehavior: const AppScrollBehavior(),
 
       navigatorKey: appNavigatorKey,
 
