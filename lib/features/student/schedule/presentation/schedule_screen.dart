@@ -113,6 +113,11 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen> {
                     ref.read(scheduleReferencesProvider.notifier).reload(),
               ),
             ),
+          // Some lessons of this week could not be shown: never drop them silently.
+          if (weekGroups.isNotEmpty && hasInvalidData)
+            SliverToBoxAdapter(
+              child: _InlineNotice(message: l10n.scheduleInvalidWeekMessage),
+            ),
           if (weekGroups.isEmpty && hasInvalidData)
             SliverFillRemaining(
               hasScrollBody: false,

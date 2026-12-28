@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_application_1/app/app_login_routes.dart';
@@ -544,6 +545,89 @@ void main() {
         expect(auth.logins, isEmpty);
       },
     );
+  }
+
+  final request = RequestOptions(path: '/activate', followRedirects: false);
+  for (final (name, failure) in [
+    (
+      'offline',
+      ApiTransportException(
+        kind: ApiTransportFailureKind.connection,
+        source: DioException(
+          requestOptions: request,
+          type: DioExceptionType.connectionError,
+          error: const SocketException('offline'),
+        ),
+      ),
+    ),
+    (
+      'rate limit',
+      const ApiTransportException(
+        kind: ApiTransportFailureKind.http,
+        statusCode: 429,
+      ),
+    ),
+    (
+      'maintenance',
+      const ApiTransportException(
+        kind: ApiTransportFailureKind.http,
+        statusCode: 503,
+        responseData: {
+          'details': {'code': 'maintenance'},
+        },
+      ),
+    ),
+  ]) {
+    testWidgets('activation can be repeated after $name', (tester) async {
+      final drafts = MemoryAdmissionsDraftRepository();
+      final api = LifecycleApi()..activationFailure = failure;
+      await mount(tester, drafts, api);
+      await enterPassword(tester);
+      expect(drafts.draft.activationAttempts, isEmpty);
+      expect(find.byType(ActivationSuccessScreen), findsNothing);
+
+      api.activationFailure = null;
+      final button = find.byKey(const Key('activate-account'));
+      await tester.ensureVisible(button);
+      await tester.pumpAndSettle();
+      await tester.tap(button);
+      await tester.pumpAndSettle();
+      expect(api.activations, hasLength(2));
+      expect(find.byType(ActivationSuccessScreen), findsOneWidget);
+    });
+  }
+
+  for (final (name, failure) in [
+    (
+      'a connection lost after sending',
+      ApiTransportException(
+        kind: ApiTransportFailureKind.connection,
+        source: DioException(
+          requestOptions: request,
+          type: DioExceptionType.connectionError,
+          error: const HttpException('Connection closed'),
+        ),
+      ),
+    ),
+    (
+      'a gateway 503',
+      const ApiTransportException(
+        kind: ApiTransportFailureKind.http,
+        statusCode: 503,
+      ),
+    ),
+  ]) {
+    testWidgets('activation stays blocked after $name', (tester) async {
+      final drafts = MemoryAdmissionsDraftRepository();
+      final api = LifecycleApi()..activationFailure = failure;
+      await mount(tester, drafts, api);
+      await enterPassword(tester);
+      expect(drafts.draft.activationAttempts, hasLength(1));
+      final button = tester.widget<FilledButton>(
+        find.byKey(const Key('activate-account')),
+      );
+      expect(button.onPressed, isNull);
+    });
   }
 
   for (final status in [400, 404]) {

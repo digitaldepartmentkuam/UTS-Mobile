@@ -339,6 +339,7 @@ class _DeviceSwitchState extends ConsumerState<_DeviceSwitch>
             } else {
               await push.disable();
             }
+            if (!mounted) return;
             await ref.read(notificationPrefsProvider.notifier).refresh();
           },
         ),

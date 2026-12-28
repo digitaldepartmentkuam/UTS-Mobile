@@ -132,9 +132,16 @@ class SupportChatController extends Notifier<SupportChatState> {
 
   Timer? _timer;
   bool _active = true;
-  bool _busy = false;
+
+  /// Generation of the poll in flight. A reload starts a new generation, so a
+  /// poll left over from the previous one never blocks the next polls.
+  int? _polling;
   bool _disposed = false;
   int _generation = 0;
+
+  /// Changes only when the chat itself is rebuilt (another account), not on a
+  /// reload: a line being sent must still get its answer after a reload.
+  int _lifetime = 0;
 
   /// Последняя строка, подтверждённая сервером, — курсор опроса. Отправка его
   /// НЕ двигает: строка, которую колл-центр написал чуть раньше нашей, должна
@@ -147,9 +154,10 @@ class SupportChatController extends Notifier<SupportChatState> {
   @override
   SupportChatState build() {
     _generation++;
+    _lifetime++;
     _cursor = null;
     _active = true;
-    _busy = false;
+    _polling = null;
     _disposed = false;
     _timer = Timer.periodic(
       ref.read(supportPollIntervalProvider),
@@ -211,9 +219,13 @@ class SupportChatController extends Notifier<SupportChatState> {
   /// Новые строки (и состояние обращения) после [_cursor]. Ошибки молчат:
   /// следующий опрос повторит.
   Future<void> poll() async {
-    if (!_active || _busy || state.status != SupportChatStatus.ready) return;
-    _busy = true;
-    final generation = _generation;
+    if (_disposed ||
+        !_active ||
+        _polling == _generation ||
+        state.status != SupportChatStatus.ready) {
+      return;
+    }
+    final generation = _polling = _generation;
     var reload = false;
     try {
       final thread = await _repo.thread(afterIdEnc: _cursor);
@@ -243,10 +255,8 @@ class SupportChatController extends Notifier<SupportChatState> {
     } on SupportFailure {
       // quiet: the next poll asks again
     } finally {
-      if (!_stale(generation)) {
-        _busy = false;
-        if (reload) unawaited(load());
-      }
+      if (_polling == generation) _polling = null;
+      if (reload && !_stale(generation)) unawaited(load());
     }
   }
 
@@ -281,7 +291,8 @@ class SupportChatController extends Notifier<SupportChatState> {
   }
 
   Future<void> _deliver(SupportMessage line) async {
-    final generation = _generation;
+    final lifetime = _lifetime;
+    bool gone() => _disposed || lifetime != _lifetime;
     final clientId = line.clientId!;
     try {
       final result = await _repo.send(
@@ -289,7 +300,7 @@ class SupportChatController extends Notifier<SupportChatState> {
         clientId: clientId,
         lang: _lang,
       );
-      if (_stale(generation)) return;
+      if (gone()) return;
       final known = state.conversation;
       final switched =
           known != null && known.idEnc != result.conversation.idEnc;
@@ -318,7 +329,7 @@ class SupportChatController extends Notifier<SupportChatState> {
       );
       ref.invalidate(supportStateProvider);
     } on SupportFailure catch (error) {
-      if (_stale(generation)) return;
+      if (gone()) return;
       _setDelivery(clientId, SupportDelivery.failed);
       state = state.copyWith(
         sendFailure: error,

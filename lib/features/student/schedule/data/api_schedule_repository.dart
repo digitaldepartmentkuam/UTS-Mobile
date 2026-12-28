@@ -122,14 +122,11 @@ class ApiScheduleRepository
         method: 'GET',
         options: protectedSessionOptions,
       );
-      final value = _payload(response);
-      final list = _rows(value);
-      return list
-          .whereType<Map<String, dynamic>>()
-          .map(AcademicTermDto.fromJson)
-          .toList();
+      return AcademicTermDto.parseAll(_rows(_payload(response)));
     } on ApiTransportException catch (e) {
       throw ScheduleFailure(e.statusCode, e);
+    } on FormatException catch (e) {
+      throw ScheduleFailure(null, e);
     }
   }
 

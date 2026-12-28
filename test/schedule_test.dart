@@ -944,6 +944,83 @@ void main() {
     expect(adapter.requests.single.queryParameters['sessionIdEnc'], 'session');
   });
 
+  for (final broken in [true, false]) {
+    testWidgets('a week with lessons ${broken ? 'warns' : 'does not warn'} '
+        'about ${broken ? 'a' : 'no'} damaged lesson', (tester) async {
+      final repository = _ReferencesRepository(
+        sessions: [
+          _classDto(),
+          if (broken) _classDto(id: 'damaged', date: 'unknown'),
+        ],
+      );
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            scheduleRepositoryProvider.overrideWithValue(repository),
+            scheduleReferenceRepositoryProvider.overrideWithValue(repository),
+            attendanceCheckinRepositoryProvider.overrideWithValue(repository),
+          ],
+          child: MaterialApp(
+            locale: const Locale('ru'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: const ScheduleScreen(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey('schedule-day-card-2026-10-26T00:00:00.000')),
+        findsOneWidget,
+      );
+      expect(
+        find.textContaining('некорректные данные'),
+        broken ? findsOneWidget : findsNothing,
+      );
+    });
+  }
+
+  group('academic terms', () {
+    Map<String, Object?> term(String id, {Object? weeks = 18, Object? start}) =>
+        {
+          'termID_Enc': id,
+          'dateStart': start ?? '2026-09-01',
+          'dateEnd': '2026-12-31',
+          'weeksCount': weeks,
+          'semesterNo': 1,
+          'status': 1,
+        };
+    Future<List<AcademicTerm>> load(List<Object?> rows) =>
+        ApiScheduleRepository(
+          _dio(
+            JsonQueueAdapter([
+              JsonReply(200, {'data': rows}),
+            ]),
+          ),
+        ).getTerms();
+
+    test('a damaged term does not hide the others', () async {
+      final terms = await load([
+        term('no-date', start: ''),
+        term('no-weeks', weeks: null),
+        term('text-weeks', weeks: 'many'),
+        term('endless', weeks: 500),
+        term('good'),
+        term('long', weeks: 24),
+      ]);
+      expect(terms.map((t) => t.idEnc), ['good', 'long']);
+      expect(terms.last.weeksCount, 24);
+    });
+
+    test('only damaged terms are a schedule failure', () async {
+      await expectLater(
+        load([term('bad', weeks: 0)]),
+        throwsA(isA<ScheduleFailure>()),
+      );
+      expect(await load([]), isEmpty);
+    });
+  });
+
   testWidgets('shows a clear message when a reference name is missing', (
     tester,
   ) async {
@@ -983,6 +1060,10 @@ void main() {
       ProviderScope(
         overrides: [
           scheduleRepositoryProvider.overrideWithValue(repository),
+          // Mid-term: the next week always exists.
+          scheduleNowProvider.overrideWithValue(
+            () => DateTime(2026, 12, 2, 12),
+          ),
           scheduleReferenceRepositoryProvider.overrideWithValue(repository),
           attendanceCheckinRepositoryProvider.overrideWithValue(repository),
         ],

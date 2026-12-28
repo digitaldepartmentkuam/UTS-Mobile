@@ -42,6 +42,19 @@ class _Repository implements AcademicCalendarRepository {
   }
 }
 
+/// The screen reads the device clock, so the fixture periods move with it:
+/// the study period is current and the military training comes next.
+void _aroundToday(Map<String, dynamic> json) {
+  final today = calendarDay(DateTime.now());
+  String date(int days) =>
+      today.add(Duration(days: days)).toIso8601String().substring(0, 10);
+  final periods = json['calendar']['periods'];
+  periods[0]['dateStart'] = date(-30);
+  periods[0]['dateEnd'] = date(10);
+  periods[1]['dateStart'] = date(11);
+  periods[1]['dateEnd'] = date(17);
+}
+
 Future<void> _show(
   WidgetTester tester,
   _Repository repository, {
@@ -156,6 +169,7 @@ void main() {
       final repo = _Repository();
       repo.options = [repo.options.last];
       repo.data = modifiedCalendar((j) {
+        _aroundToday(j);
         j['calendar']['periods'].add({
           ...j['calendar']['periods'][1] as Map<String, dynamic>,
           'periodID_Enc': 'inactive-period',
@@ -233,7 +247,7 @@ void main() {
   testWidgets('locale change updates dynamic names without requests', (
     tester,
   ) async {
-    final repo = _Repository();
+    final repo = _Repository()..data = modifiedCalendar(_aroundToday);
     await _show(tester, repo, language: 'ru');
     expect(find.text('Военная подготовка'), findsWidgets);
     await _show(tester, repo, language: 'kk');
@@ -246,7 +260,7 @@ void main() {
     expect(repo.typeCalls, 1);
   });
   testWidgets('a period without a semester stays in upcoming', (tester) async {
-    final repo = _Repository();
+    final repo = _Repository()..data = modifiedCalendar(_aroundToday);
     await _show(tester, repo, width: 320, scale: 2);
     expect(find.text('Military training'), findsWidgets);
     expect(find.text('No semester'), findsNothing);

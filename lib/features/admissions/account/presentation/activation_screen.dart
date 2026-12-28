@@ -30,7 +30,7 @@ class _ActivationScreenState extends ConsumerState<ActivationScreen> {
   bool _obscureConfirmation = true;
   bool _obscureCode = true;
   String? _login;
-  bool? _invalidActivationDetails;
+  String? _problem;
   String? _attemptKey;
   @override
   void initState() {
@@ -58,13 +58,15 @@ class _ActivationScreenState extends ConsumerState<ActivationScreen> {
     if (_busy || !(_form.currentState?.validate() ?? false)) return;
     setState(() {
       _busy = true;
-      _invalidActivationDetails = null;
+      _problem = null;
     });
     final password = _password.text;
     final number = _number.text.trim();
+    // Read before any await: the screen may be closed before the answer.
+    final drafts = ref.read(admissionsDraftProvider.notifier);
+    final repository = ref.read(mobileAdmissionsRepositoryProvider);
     try {
       await ref.read(admissionsDraftProvider.future);
-      final drafts = ref.read(admissionsDraftProvider.notifier);
       if (_login == null) {
         final key = await activationAttemptKey(
           number,
@@ -81,13 +83,11 @@ class _ActivationScreenState extends ConsumerState<ActivationScreen> {
         }
         await drafts.markActivationAttempt(key);
         _uncertain = true;
-        final activated = await ref
-            .read(mobileAdmissionsRepositoryProvider)
-            .activate(
-              number: number,
-              token: widget.token ?? _code.text.trim(),
-              password: password,
-            );
+        final activated = await repository.activate(
+          number: number,
+          token: widget.token ?? _code.text.trim(),
+          password: password,
+        );
         _login = activated.login;
         _uncertain = false;
         _password.clear();
@@ -96,21 +96,41 @@ class _ActivationScreenState extends ConsumerState<ActivationScreen> {
         await drafts.consumeActivation(number, attemptKey: key);
       }
     } catch (error) {
-      final status = error is ApiTransportException
-          ? error.statusCode
-          : error is ApiEnvelopeException
-          ? error.statusCode
-          : null;
-      if (status == 400 || status == 404) {
+      final (status, code) = switch (error) {
+        ApiTransportException() => (error.statusCode, error.details.code),
+        ApiEnvelopeException() => (error.statusCode, error.details.code),
+        _ => (null, null),
+      };
+      final notSent =
+          error is ApiTransportException &&
+          error.source != null &&
+          repository.handler.wasNotSent(error.source!);
+      final maintenance = code == 'maintenance';
+      // The password was certainly not changed: the attempt may be repeated.
+      // Any other failure (a lost answer, a gateway error) stays uncertain.
+      if (notSent ||
+          maintenance ||
+          status == 400 ||
+          status == 404 ||
+          status == 429) {
         _uncertain = false;
         if (_attemptKey != null) {
-          await ref
-              .read(admissionsDraftProvider.notifier)
-              .markActivationAttempt(_attemptKey!, uncertain: false);
+          await drafts.markActivationAttempt(_attemptKey!, uncertain: false);
         }
       }
       if (mounted) {
-        setState(() => _invalidActivationDetails = status == 400);
+        final l = context.l10n;
+        setState(
+          () => _problem = notSent
+              ? l.admissionNetwork
+              : maintenance
+              ? l.maintenanceDefaultMessage
+              : switch (status) {
+                  400 => l.admissionActivationInvalid,
+                  429 => l.admissionRate,
+                  _ => l.admissionActivationUnavailable,
+                },
+        );
       }
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -263,14 +283,10 @@ class _ActivationScreenState extends ConsumerState<ActivationScreen> {
                               ? null
                               : context.l10n.profilePasswordsDoNotMatch,
                         ),
-                        if (_invalidActivationDetails != null)
+                        if (_problem case final problem?)
                           Padding(
                             padding: const EdgeInsets.symmetric(vertical: 12),
-                            child: SelectableText(
-                              _invalidActivationDetails!
-                                  ? context.l10n.admissionActivationInvalid
-                                  : context.l10n.admissionActivationUnavailable,
-                            ),
+                            child: SelectableText(problem),
                           ),
                         if (uncertain)
                           Padding(

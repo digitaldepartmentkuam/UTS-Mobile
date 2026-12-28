@@ -386,9 +386,26 @@ void main() {
         find.byKey(const Key('lesson-card-next-published')),
         findsOneWidget,
       );
-      expect(schedule.requestedWeeks, [16, 17, 18]);
+      expect(schedule.requestedWeeks, [16, 17]);
     },
   );
+  testWidgets('an empty timetable stops after two following weeks', (
+    tester,
+  ) async {
+    final schedule = _CurrentSchedule(const []);
+    await _pump(
+      tester,
+      locale: const Locale('en'),
+      sessions: const [],
+      currentSchedule: schedule,
+    );
+    expect(schedule.requestedWeeks, [16, 17]);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    final l10n = AppLocalizations.of(
+      tester.element(find.byType(StudentDashboardScreen)),
+    )!;
+    expect(find.text(l10n.studentNoUpcomingLessons), findsOneWidget);
+  });
   testWidgets(
     'fills a missing date from the next week and reuses it at lesson end',
     (tester) async {

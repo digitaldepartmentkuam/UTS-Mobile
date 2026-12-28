@@ -436,6 +436,12 @@ class PushController extends Notifier<PushStatus> {
     _refreshSub = _foregroundSub = _openedSub = null;
   }
 
+  /// Re-reads an open inbox in place: rebuilding it would drop the chosen filter.
+  void _refreshInbox() {
+    if (!ref.exists(inboxProvider)) return;
+    unawaited(ref.read(inboxProvider.notifier).load());
+  }
+
   void _handleForeground(PushMessage message) {
     if (message.tag case final tag?) {
       if (!_foregroundTags.add(tag)) return;
@@ -448,7 +454,7 @@ class PushController extends Notifier<PushStatus> {
       return;
     }
     ref.invalidate(unreadCountProvider);
-    ref.invalidate(inboxProvider);
+    _refreshInbox();
     ref.read(incomingPushProvider.notifier).show(message);
   }
 
@@ -458,7 +464,7 @@ class PushController extends Notifier<PushStatus> {
       if (_openedTags.length > 128) _openedTags.remove(_openedTags.first);
     }
     ref.invalidate(unreadCountProvider);
-    ref.invalidate(inboxProvider);
+    _refreshInbox();
     ref
         .read(notificationNavigationProvider.notifier)
         .request(

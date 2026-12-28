@@ -41,6 +41,10 @@ class StudentGlassCard extends StatelessWidget {
           // card content is a sibling. Otherwise the whole card stays blank.
           Positioned.fill(
             child: BackdropFilter(
+              // The Android overscroll stretch paints a list into its own
+              // transparent layer. The blur then loses the page behind it and
+              // the card changes colour, so cards in a list go without it.
+              enabled: Scrollable.maybeOf(context) == null,
               filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
               child: const SizedBox.expand(),
             ),

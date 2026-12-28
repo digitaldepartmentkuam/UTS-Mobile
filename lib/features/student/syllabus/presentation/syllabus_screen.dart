@@ -38,9 +38,7 @@ class SyllabusScreen extends ConsumerWidget {
           onAction: () => ref.invalidate(syllabusListProvider),
         ),
         data: (items) {
-          // Лимит в 5 записей сохранён из предыдущей версии экрана.
-          final visible = items.take(5).toList();
-          if (visible.isEmpty) {
+          if (items.isEmpty) {
             return AppStateView(
               compact: false,
               icon: Icons.inbox_outlined,
@@ -54,9 +52,9 @@ class SyllabusScreen extends ConsumerWidget {
               16,
               FloatingGlassDock.clearance(context),
             ),
-            itemCount: visible.length,
+            itemCount: items.length,
             itemBuilder: (context, index) {
-              final item = visible[index];
+              final item = items[index];
               final named = references.value?.subjects[item.subjectIdEnc]
                   ?.trim();
               final subject = named != null && named.isNotEmpty
