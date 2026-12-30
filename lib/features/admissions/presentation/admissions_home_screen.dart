@@ -19,6 +19,7 @@ import 'package:flutter_application_1/l10n/app_localizations.dart';
 import 'package:flutter_application_1/shared/widgets/floating_glass_dock.dart';
 import 'package:flutter_application_1/shared/widgets/nested_navigator_transition_scope.dart';
 import 'package:flutter_application_1/shared/widgets/student_glass_card.dart';
+import 'package:flutter_application_1/shared/widgets/swipe_tab_stack.dart';
 
 import 'applicant_card_metrics.dart';
 
@@ -40,24 +41,42 @@ class AdmissionsHomeScreen extends StatefulWidget {
 
 class _AdmissionsHomeScreenState extends State<AdmissionsHomeScreen> {
   int _selectedTab = 0;
-  bool _applicationsOpened = false;
   final _navigatorKey = GlobalKey<NavigatorState>();
   final _tab = ValueNotifier<int>(0);
+  final _applicationsOpened = ValueNotifier<bool>(false);
 
   @override
   void dispose() {
     _tab.dispose();
+    _applicationsOpened.dispose();
     super.dispose();
   }
 
   void _selectTab(int index) {
     _navigatorKey.currentState?.popUntil((route) => route.isFirst);
-    setState(() {
-      _selectedTab = index;
-      if (index == 1) _applicationsOpened = true;
-    });
+    _peekTab(index);
+    setState(() => _selectedTab = index);
     _tab.value = index;
   }
+
+  void _peekTab(int index) {
+    if (index == 1) _applicationsOpened.value = true;
+  }
+
+  /// [body] is built inside the page: its insets are what the dock is measured from.
+  Widget _page(String title, WidgetBuilder body) => Scaffold(
+    backgroundColor: AppColors.background,
+    appBar: UniversalAppBar(
+      showNotifications: false,
+      showSupport: false,
+      centeredActionsWidth: 88,
+      actions: const [LanguageSelectorButton()],
+      title: Text(title),
+      // This State's context belongs to the outer login route.
+      onBack: () => Navigator.of(context).maybePop(),
+    ),
+    body: Builder(builder: body),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -73,37 +92,27 @@ class _AdmissionsHomeScreenState extends State<AdmissionsHomeScreen> {
                 child: NavigatorPopHandler<Object?>(
                   onPopWithResult: (_) => _navigatorKey.currentState?.pop(),
                   child: NestedNavigatorTransitionScope(
+                    swipeBack: true,
                     child: Navigator(
                       key: _navigatorKey,
                       onGenerateRoute: (_) => MaterialPageRoute<void>(
                         builder: (context) {
                           final l10n = AppLocalizations.of(context)!;
                           final sections = _sections(context);
-                          return Scaffold(
-                            backgroundColor: AppColors.background,
-                            appBar: UniversalAppBar(
-                              showNotifications: false,
-                              showSupport: false,
-                              centeredActionsWidth: 88,
-                              actions: const [LanguageSelectorButton()],
-                              title: ValueListenableBuilder<int>(
-                                valueListenable: _tab,
-                                builder: (_, index, _) => Text(
-                                  index == 1
-                                      ? l10n.applicantApplicationsTab
-                                      : l10n.applicant,
-                                ),
-                              ),
-                              // This State's context belongs to the outer login route.
-                              onBack: () =>
-                                  Navigator.of(this.context).maybePop(),
-                            ),
-                            body: ValueListenableBuilder<int>(
-                              valueListenable: _tab,
-                              builder: (context, index, _) => IndexedStack(
-                                index: index,
-                                children: [
-                                  SafeArea(
+                          return ListenableBuilder(
+                            listenable: Listenable.merge([
+                              _tab,
+                              _applicationsOpened,
+                            ]),
+                            builder: (context, _) => SwipeTabStack(
+                              index: _tab.value,
+                              tabs: const [0, 1],
+                              onPeek: _peekTab,
+                              onChanged: _selectTab,
+                              children: [
+                                _page(
+                                  l10n.applicant,
+                                  (context) => SafeArea(
                                     bottom: false,
                                     child: ListView(
                                       key: const PageStorageKey(
@@ -169,14 +178,17 @@ class _AdmissionsHomeScreenState extends State<AdmissionsHomeScreen> {
                                       ],
                                     ),
                                   ),
-                                  if (_applicationsOpened)
-                                    const SafeArea(
+                                ),
+                                if (_applicationsOpened.value)
+                                  _page(
+                                    l10n.applicantApplicationsTab,
+                                    (_) => const SafeArea(
                                       child: ApplicantApplicationsContent(),
-                                    )
-                                  else
-                                    const SizedBox.shrink(),
-                                ],
-                              ),
+                                    ),
+                                  )
+                                else
+                                  const SizedBox.shrink(),
+                              ],
                             ),
                           );
                         },

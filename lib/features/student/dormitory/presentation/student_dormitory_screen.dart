@@ -606,8 +606,9 @@ class _StatusCardState extends State<_StatusCard> {
               open: _open,
               onTap: () => setState(() => _open = !_open),
             ),
-          if (resident || _open)
-            Padding(
+          HousingFoldBody(
+            open: resident || _open,
+            builder: (context) => Padding(
               padding: EdgeInsets.fromLTRB(16, resident ? 16 : 4, 16, 16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -652,6 +653,7 @@ class _StatusCardState extends State<_StatusCard> {
                 ],
               ),
             ),
+          ),
         ],
       ),
     );
@@ -1448,6 +1450,7 @@ class _RoomChooser extends ConsumerStatefulWidget {
 class _RoomChooserState extends ConsumerState<_RoomChooser> {
   int _building = 0;
   late bool _unfolded = _needed(widget.my);
+  bool _scrollWhenOpen = false;
 
   /// There is no standing application, so a room has to be chosen.
   static bool _needed(MyHousing my) => switch (my.wish) {
@@ -1464,15 +1467,28 @@ class _RoomChooserState extends ConsumerState<_RoomChooser> {
 
   /// Unfolds the rooms and scrolls to them.
   void show() {
+    // While they unfold there is nowhere to scroll to yet.
+    if (!_unfolded && !MediaQuery.disableAnimationsOf(context)) {
+      _scrollWhenOpen = true;
+    } else {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _scrollHere());
+    }
     setState(() => _unfolded = true);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      Scrollable.ensureVisible(
-        context,
-        duration: const Duration(milliseconds: 300),
-        curve: Curves.easeOut,
-      );
-    });
+  }
+
+  void _unfoldingDone() {
+    if (!_scrollWhenOpen) return;
+    _scrollWhenOpen = false;
+    _scrollHere();
+  }
+
+  void _scrollHere() {
+    if (!mounted) return;
+    Scrollable.ensureVisible(
+      context,
+      duration: const Duration(milliseconds: 300),
+      curve: Curves.easeOut,
+    );
   }
 
   Future<void> _open(BuildingRoomOptions building, RoomOption room) async {
@@ -1504,6 +1520,8 @@ class _RoomChooserState extends ConsumerState<_RoomChooser> {
   @override
   Widget build(BuildContext context) {
     final t = widget.t;
+    // Folded rooms are not even asked for.
+    final rooms = _unfolded ? ref.watch(housingRoomsProvider) : null;
     final intro =
         '${t('Заселяют только по заявке.', 'Тек өтініш бойынша қоныстандырады.', 'Places are given only by application.')} '
         '${t('Показаны только подходящие вам этажи', 'Тек сізге сәйкес қабаттар көрсетілген', 'Only floors that suit you are shown')}: '
@@ -1536,11 +1554,14 @@ class _RoomChooserState extends ConsumerState<_RoomChooser> {
                   onTap: () => setState(() => _unfolded = !_unfolded),
                 ),
         ),
-        // Folded rooms are not even asked for.
-        if (_unfolded) ...[
-          const SizedBox(height: 16),
-          _rooms(ref.watch(housingRoomsProvider)),
-        ],
+        HousingFoldBody(
+          open: rooms != null,
+          onEnd: _unfoldingDone,
+          builder: (context) => Padding(
+            padding: const EdgeInsets.only(top: 16),
+            child: _rooms(rooms!),
+          ),
+        ),
       ],
     );
   }

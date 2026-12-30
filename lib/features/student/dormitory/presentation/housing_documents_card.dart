@@ -232,6 +232,35 @@ mixin HousingUploads<W extends ConsumerStatefulWidget> on ConsumerState<W> {
   }
 }
 
+/// What a [HousingFoldHeader] folds: its height changes smoothly.
+class HousingFoldBody extends StatelessWidget {
+  const HousingFoldBody({
+    required this.open,
+    required this.builder,
+    this.onEnd,
+    super.key,
+  });
+
+  final bool open;
+  final WidgetBuilder builder;
+  final VoidCallback? onEnd;
+
+  @override
+  Widget build(BuildContext context) {
+    final child = open
+        ? builder(context)
+        : const SizedBox(width: double.infinity);
+    if (MediaQuery.disableAnimationsOf(context)) return child;
+    return AnimatedSize(
+      duration: const Duration(milliseconds: 200),
+      curve: Curves.easeOut,
+      alignment: Alignment.topCenter,
+      onEnd: onEnd,
+      child: child,
+    );
+  }
+}
+
 /// The row that folds and unfolds a part of the screen.
 class HousingFoldHeader extends StatelessWidget {
   const HousingFoldHeader({
@@ -435,8 +464,9 @@ class _HousingDocumentsCardState extends State<HousingDocumentsCard> {
             open: _open,
             onTap: () => setState(() => _open = !_open),
           ),
-          if (_open)
-            Padding(
+          HousingFoldBody(
+            open: _open,
+            builder: (context) => Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -496,6 +526,7 @@ class _HousingDocumentsCardState extends State<HousingDocumentsCard> {
                 ],
               ),
             ),
+          ),
         ],
       ),
     );

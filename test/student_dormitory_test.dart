@@ -760,6 +760,19 @@ void main() {
     history: [event(HousingEventKind.submitted, 14)],
   );
 
+  testWidgets('a folded part unfolds smoothly', (tester) async {
+    await _pump(tester, _FakeRepo(waiting()));
+    final card = find.byKey(const Key('housing-status'));
+    final folded = tester.getSize(card).height;
+    await tester.tap(find.byKey(const Key('housing-status-toggle')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 60));
+    final halfway = tester.getSize(card).height;
+    await tester.pumpAndSettle();
+    expect(halfway, greaterThan(folded));
+    expect(halfway, lessThan(tester.getSize(card).height));
+  });
+
   testWidgets('pulling down reloads the application; no button for it', (
     tester,
   ) async {

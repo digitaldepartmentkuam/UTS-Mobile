@@ -57,12 +57,16 @@ import 'package:flutter_application_1/features/student/attendance/presentation/a
 import 'package:flutter_application_1/features/student/shell/presentation/student_shell.dart';
 import 'package:flutter_application_1/features/student/home/presentation/editable_dashboard_services.dart';
 import 'package:flutter_application_1/features/student/remote_courses/application/remote_courses_providers.dart';
+import 'package:flutter_application_1/features/student/home/presentation/student_dashboard_screen.dart';
+import 'package:flutter_application_1/features/student/shell/presentation/student_shell_navigation.dart';
+import 'package:flutter_application_1/shared/widgets/swipe_tab_stack.dart';
 import 'package:flutter_application_1/features/student/remote_courses/presentation/remote_courses_screen.dart';
 import 'package:flutter_application_1/features/student/remote_courses/presentation/remote_course_screen.dart';
 import 'package:flutter_application_1/features/student/remote_courses/presentation/remote_work_screen.dart';
 import 'package:flutter_application_1/l10n/app_localizations.dart';
 import 'package:flutter_application_1/shared/widgets/language_selector_button.dart';
 import 'package:flutter_application_1/shared/widgets/quick_settings_sheet.dart';
+import 'package:flutter_application_1/shared/widgets/universal_app_bar.dart';
 
 import 'support/notifications_fakes.dart';
 import 'remote_courses/remote_courses_fake.dart';
@@ -131,6 +135,33 @@ Future<void> _openScheduleFromMore(WidgetTester tester) async {
   await tester.tap(find.byIcon(Icons.calendar_month_outlined).last);
   await tester.pumpAndSettle();
 }
+
+StudentDashboardScreen _dashboard(WidgetTester tester) => tester.widget(
+  find.byType(StudentDashboardScreen, skipOffstage: false),
+);
+
+/// Android reports a swipe from the edge of the screen.
+Future<void> _systemSwipe(
+  WidgetTester tester,
+  String method, [
+  double? progress,
+]) =>
+    tester.binding.defaultBinaryMessenger.handlePlatformMessage(
+      SystemChannels.backGesture.name,
+      SystemChannels.backGesture.codec.encodeMethodCall(
+        MethodCall(
+          method,
+          progress == null
+              ? null
+              : {
+                  'touchOffset': [5.0, 300.0],
+                  'progress': progress,
+                  'swipeEdge': 0,
+                },
+        ),
+      ),
+      (_) {},
+    );
 
 class _AuthRepo implements AuthRepository {
   int logoutCalls = 0;
@@ -696,6 +727,270 @@ void main() {
       expect(inbox, findsNothing);
     },
   );
+  int selectedTab(WidgetTester tester) => tester
+      .widget<FloatingGlassDock>(find.byType(FloatingGlassDock))
+      .selectedIndex;
+
+  testWidgets('a swipe goes through the tabs and stops at the ends', (
+    tester,
+  ) async {
+    final (container, _, _, _) = await _pumpShell(tester);
+    addTearDown(container.dispose);
+    Future<void> swipe(double dx) async {
+      await tester.dragFrom(const Offset(400, 300), Offset(dx, 0));
+      await tester.pumpAndSettle();
+    }
+
+    await swipe(350);
+    expect(selectedTab(tester), 0);
+    // Too short: it returns.
+    await swipe(-120);
+    expect(selectedTab(tester), 0);
+    await swipe(-380);
+    expect(selectedTab(tester), 1);
+    await swipe(-380);
+    expect(selectedTab(tester), 2);
+    expect(find.byType(StudentProfileScreen).hitTestable(), findsOneWidget);
+    await swipe(-380);
+    expect(selectedTab(tester), 2);
+    await swipe(380);
+    expect(selectedTab(tester), 1);
+    expect(find.byType(StudentProfileScreen), findsNothing);
+  });
+
+  testWidgets('the next tab follows the finger; a profile in sight is private', (
+    tester,
+  ) async {
+    final privacy = <Object?>[];
+    final messenger = tester.binding.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(mobileHostChannel, (call) async {
+      if (call.method == 'setProfilePrivacy') privacy.add(call.arguments);
+      return null;
+    });
+    addTearDown(
+      () => messenger.setMockMethodCallHandler(mobileHostChannel, null),
+    );
+    final (container, _, _, _) = await _pumpShell(tester);
+    addTearDown(container.dispose);
+    await tester.tap(find.byKey(const Key('student-tab-more')));
+    await tester.pumpAndSettle();
+
+    final finger = await tester.startGesture(const Offset(400, 300));
+    await finger.moveBy(const Offset(-40, 0));
+    await finger.moveBy(const Offset(-100, 0));
+    await tester.pump();
+    final profile = find.byType(StudentProfileScreen);
+    final before = tester.getTopLeft(profile).dx;
+    await finger.moveBy(const Offset(-50, 0));
+    await tester.pump();
+    expect(tester.getTopLeft(profile).dx, closeTo(before - 50, 0.5));
+    expect(selectedTab(tester), 1);
+    expect(privacy, [true]);
+    // Held still, then let go short of the middle: back to where it was.
+    await tester.pump(const Duration(seconds: 1));
+    await finger.moveBy(const Offset(60, 0));
+    await tester.pump(const Duration(seconds: 1));
+    await finger.up();
+    await tester.pumpAndSettle();
+    expect(selectedTab(tester), 1);
+    expect(profile, findsNothing);
+    expect(privacy, [true, false]);
+  });
+
+  testWidgets('a section leaves by a swipe from the edge only', (tester) async {
+    final (container, _, _, _) = await _pumpShell(tester);
+    addTearDown(container.dispose);
+    await _openScheduleFromMore(tester);
+    await tester.dragFrom(const Offset(300, 400), const Offset(400, 0));
+    await tester.pumpAndSettle();
+    expect(find.byType(ScheduleScreen), findsOneWidget);
+    await tester.dragFrom(const Offset(5, 300), const Offset(500, 0));
+    await tester.pumpAndSettle();
+    expect(find.byType(ScheduleScreen), findsNothing);
+    // Back to «Учёба», where it was opened from.
+    expect(selectedTab(tester), 1);
+  });
+
+  testWidgets('Back leaves a section for the tab it was opened from', (
+    tester,
+  ) async {
+    final (container, _, _, _) = await _pumpShell(tester);
+    addTearDown(container.dispose);
+    int shown() =>
+        tester.widget<SwipeTabStack>(find.byType(SwipeTabStack)).index;
+    final ways = <String, Future<void> Function()>{
+      'button of the phone': () => tester.binding.handlePopRoute(),
+      'arrow': () => tester.tap(
+        find
+            .descendant(
+              of: find.byType(UniversalAppBar),
+              matching: find.byIcon(Icons.chevron_left_rounded),
+            )
+            .hitTestable(),
+      ),
+      'swipe': () =>
+          tester.dragFrom(const Offset(5, 300), const Offset(500, 0)),
+    };
+    for (final MapEntry(key: way, value: back) in ways.entries) {
+      // Schedule, syllabuses, curriculum, attendance; from «Учёба» and from Home.
+      for (final tab in [4, 0]) {
+        final open = <void Function()>[
+          () => _dashboard(tester).openSchedule(ScheduleSection.lessons),
+          () => _dashboard(tester).openSyllabus(),
+          () => _dashboard(tester).openCurriculum(),
+          () => _dashboard(tester).openSchedule(ScheduleSection.attendance),
+        ];
+        for (final (index, section) in open.indexed) {
+          await tester.tap(
+            find.byKey(Key(tab == 4 ? 'student-tab-more' : 'student-tab-home')),
+          );
+          await tester.pumpAndSettle();
+          section();
+          await tester.pumpAndSettle();
+          expect(shown(), [1, 3, 5, 6][index]);
+          await back();
+          await tester.pumpAndSettle();
+          expect(shown(), tab, reason: '$way, section $index');
+        }
+      }
+    }
+  });
+
+  testWidgets('Android: a section and a tab follow the system swipe back', (
+    tester,
+  ) async {
+    final (container, _, _, _) = await _pumpShell(tester);
+    addTearDown(container.dispose);
+    await _openScheduleFromMore(tester);
+    final schedule = find.byType(ScheduleScreen);
+    Future<void> pull() async {
+      await _systemSwipe(tester, 'startBackGesture', 0);
+      await _systemSwipe(tester, 'updateBackGestureProgress', 0.25);
+      await tester.pump();
+    }
+
+    await pull();
+    final width = tester.getSize(schedule).width;
+    expect(tester.getTopLeft(schedule).dx, closeTo(width / 4, 1));
+    await _systemSwipe(tester, 'cancelBackGesture');
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(schedule).dx, 0);
+
+    // A sheet above takes the swipe; the section stays where it is.
+    final sheet = showModalBottomSheet<void>(
+      context: tester.element(schedule),
+      useRootNavigator: true,
+      builder: (_) => const Text('Root sheet'),
+    );
+    await tester.pumpAndSettle();
+    await pull();
+    expect(tester.getTopLeft(schedule).dx, 0);
+    await _systemSwipe(tester, 'commitBackGesture');
+    await tester.pumpAndSettle();
+    await sheet;
+    expect(schedule, findsOneWidget);
+
+    await pull();
+    await _systemSwipe(tester, 'commitBackGesture');
+    await tester.pumpAndSettle();
+    expect(schedule, findsNothing);
+    expect(selectedTab(tester), 1);
+
+    // «Учёба» itself goes to Home the same way; Home is left to the system.
+    await pull();
+    final home = find.byType(StudentDashboardScreen);
+    expect(tester.getTopLeft(home).dx, closeTo(-width * 3 / 4, 1));
+    await _systemSwipe(tester, 'commitBackGesture');
+    await tester.pumpAndSettle();
+    expect(selectedTab(tester), 0);
+    await pull();
+    expect(tester.getTopLeft(home).dx, 0);
+    await _systemSwipe(tester, 'cancelBackGesture');
+  });
+
+  testWidgets('no motion when the phone asks for none', (tester) async {
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(
+      tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+    );
+    final (container, _, _, _) = await _pumpShell(tester);
+    addTearDown(container.dispose);
+    await tester.tap(find.byKey(const Key('student-tab-more')));
+    await tester.pump();
+    expect(selectedTab(tester), 1);
+    expect(find.byType(StudentDashboardScreen), findsNothing);
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('profile sections open and close with animations off', (
+    tester,
+  ) async {
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(
+      tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+    );
+    final (container, _, _, _) = await _pumpShell(tester);
+    addTearDown(container.dispose);
+    await tester.tap(find.byKey(const Key('student-tab-profile')));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+
+    // The personal section starts open.
+    final section = find.byKey(const Key('profile-section-personal'));
+    final header = find
+        .descendant(of: section, matching: find.byType(InkWell))
+        .first;
+    await tester.ensureVisible(header);
+    await tester.pumpAndSettle();
+    final open = tester.getSize(section).height;
+    await tester.tap(header);
+    await tester.pump();
+    expect(tester.getSize(section).height, lessThan(open));
+    await tester.tap(header);
+    await tester.pump();
+    expect(tester.getSize(section).height, open);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Android: a page follows the system swipe and leaves without a jump', (
+    tester,
+  ) async {
+    final (container, _, _, _) = await _pumpShell(tester);
+    addTearDown(container.dispose);
+    await tester.tap(find.byKey(const Key('notification-bell')));
+    await tester.pumpAndSettle();
+    final inbox = find.byType(NotificationsScreen);
+    await _systemSwipe(tester, 'startBackGesture', 0);
+    await _systemSwipe(tester, 'updateBackGestureProgress', 0.5);
+    await tester.pump();
+    final width = tester.getSize(inbox).width;
+    final held = tester.getTopLeft(inbox).dx;
+    expect(held, closeTo(width / 2, 1));
+    await _systemSwipe(tester, 'commitBackGesture');
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 16));
+    expect(tester.getTopLeft(inbox).dx, greaterThanOrEqualTo(held));
+    await tester.pumpAndSettle();
+    expect(inbox, findsNothing);
+    final navigator = tester.state<NavigatorState>(find.byType(Navigator).last);
+    expect(navigator.userGestureInProgress, isFalse);
+  });
+
+  testWidgets('Android with buttons: a swipe from the edge returns', (
+    tester,
+  ) async {
+    final (container, _, _, _) = await _pumpShell(tester);
+    addTearDown(container.dispose);
+    await tester.tap(find.byKey(const Key('notification-bell')));
+    await tester.pumpAndSettle();
+    await tester.dragFrom(const Offset(5, 300), const Offset(500, 0));
+    await tester.pumpAndSettle();
+    expect(find.byType(NotificationsScreen), findsNothing);
+    expect(selectedTab(tester), 0);
+  });
+
   testWidgets('iOS edge swipe still returns from a nested route', (
     tester,
   ) async {

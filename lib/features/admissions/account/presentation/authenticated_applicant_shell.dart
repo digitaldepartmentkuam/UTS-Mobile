@@ -13,6 +13,8 @@ import '../../../support/presentation/support_hub_screen.dart';
 import '../../../../l10n/localization_extensions.dart';
 import '../../../../shared/widgets/student_glass_card.dart';
 import '../../../../shared/widgets/floating_glass_dock.dart';
+import '../../../../shared/widgets/nested_navigator_transition_scope.dart';
+import '../../../../shared/widgets/swipe_tab_stack.dart';
 import '../../../../shared/widgets/universal_app_bar.dart';
 import '../../../auth/application/auth_controller.dart';
 import '../../../auth/presentation/login_route_scope.dart';
@@ -40,6 +42,9 @@ class _ApplicantShellState extends ConsumerState<AuthenticatedApplicantShell>
     with WidgetsBindingObserver {
   final _navigator = GlobalKey<NavigatorState>();
   final _tab = ValueNotifier(0);
+
+  /// Tabs that have been on the screen: the others load nothing yet.
+  final _visited = ValueNotifier(const {0});
   int _index = 0;
   bool _redirecting = false;
   @override
@@ -63,6 +68,7 @@ class _ApplicantShellState extends ConsumerState<AuthenticatedApplicantShell>
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _tab.dispose();
+    _visited.dispose();
     super.dispose();
   }
 
@@ -82,6 +88,15 @@ class _ApplicantShellState extends ConsumerState<AuthenticatedApplicantShell>
     } catch (_) {
       /* Retain last confirmed data; manual refresh remains available. */
     }
+  }
+
+  void _peekTab(int index) => _visited.value = {..._visited.value, index};
+
+  void _selectTab(int index) {
+    _navigator.currentState?.popUntil((route) => route.isFirst);
+    _peekTab(index);
+    setState(() => _index = index);
+    _tab.value = index;
   }
 
   void _open(Widget screen) => _navigator.currentState?.push(
@@ -285,26 +300,38 @@ class _ApplicantShellState extends ConsumerState<AuthenticatedApplicantShell>
           FloatingGlassDock.positionedContent(
             child: NavigatorPopHandler<Object?>(
               onPopWithResult: (_) => _navigator.currentState?.pop(),
-              child: Navigator(
-                key: _navigator,
-                onGenerateRoute: (_) => MaterialPageRoute<void>(
-                  builder: (context) => ValueListenableBuilder<int>(
-                    valueListenable: _tab,
-                    builder: (context, tab, _) {
-                      final l = context.l10n;
-
-                      final title = switch (tab) {
-                        0 => l.studentHomeTab,
-                        1 => l.applicantApplicationsTab,
-                        2 => l.studentProfile,
-                        _ => l.studentHomeTab,
-                      };
-
-                      return Scaffold(
-                        appBar: UniversalAppBar(title: Text(title)),
-                        body: _body(context, tab),
-                      );
-                    },
+              child: NestedNavigatorTransitionScope(
+                swipeBack: true,
+                child: Navigator(
+                  key: _navigator,
+                  onGenerateRoute: (_) => MaterialPageRoute<void>(
+                    builder: (context) => ListenableBuilder(
+                      listenable: Listenable.merge([_tab, _visited]),
+                      builder: (context, _) {
+                        final l = context.l10n;
+                        final titles = [
+                          l.studentHomeTab,
+                          l.applicantApplicationsTab,
+                          l.studentProfile,
+                        ];
+                        return SwipeTabStack(
+                          index: _tab.value,
+                          tabs: const [0, 1, 2],
+                          onPeek: _peekTab,
+                          onChanged: _selectTab,
+                          children: [
+                            for (final (tab, title) in titles.indexed)
+                              if (_visited.value.contains(tab))
+                                Scaffold(
+                                  appBar: UniversalAppBar(title: Text(title)),
+                                  body: _body(context, tab),
+                                )
+                              else
+                                const SizedBox.shrink(),
+                          ],
+                        );
+                      },
+                    ),
                   ),
                 ),
               ),
@@ -319,11 +346,7 @@ class _ApplicantShellState extends ConsumerState<AuthenticatedApplicantShell>
                 constraints: const BoxConstraints(maxWidth: 480),
                 child: FloatingGlassDock(
                   selectedIndex: _index,
-                  onSelected: (index) {
-                    _navigator.currentState?.popUntil((route) => route.isFirst);
-                    setState(() => _index = index);
-                    _tab.value = index;
-                  },
+                  onSelected: _selectTab,
                   tabs: [
                     for (var i = 0; i < 3; i++)
                       GlassDockTab(
