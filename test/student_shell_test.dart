@@ -64,10 +64,24 @@ import 'package:flutter_application_1/features/student/remote_courses/presentati
 import 'package:flutter_application_1/features/student/remote_courses/presentation/remote_course_screen.dart';
 import 'package:flutter_application_1/features/student/remote_courses/presentation/remote_work_screen.dart';
 import 'package:flutter_application_1/l10n/app_localizations.dart';
+import 'package:flutter_application_1/shared/widgets/fold_groups.dart';
 import 'package:flutter_application_1/shared/widgets/language_selector_button.dart';
 import 'package:flutter_application_1/shared/widgets/quick_settings_sheet.dart';
 import 'package:flutter_application_1/shared/widgets/universal_app_bar.dart';
 
+import 'package:flutter_application_1/features/student/attestation/application/grades_providers.dart';
+import 'package:flutter_application_1/features/student/attestation/data/grades_dto.dart';
+import 'package:flutter_application_1/features/student/attestation/domain/attestation_models.dart';
+import 'package:flutter_application_1/features/student/attestation/domain/grades_repository.dart';
+import 'package:flutter_application_1/features/student/attestation/presentation/attestation_screen.dart';
+import 'package:flutter_application_1/features/student/grade_journal/domain/grade_journal_models.dart';
+import 'package:flutter_application_1/features/student/grade_journal/presentation/grade_journal_screen.dart';
+
+import 'package:flutter_application_1/features/student/documents/application/documents_providers.dart';
+import 'package:flutter_application_1/features/student/documents/presentation/documents_screen.dart';
+
+import 'documents/documents_fixture.dart';
+import 'grades/grades_fixture.dart';
 import 'support/notifications_fakes.dart';
 import 'remote_courses/remote_courses_fake.dart';
 
@@ -358,12 +372,26 @@ class _PrivacyMaintenance extends MaintenanceController {
   }
 }
 
+class _GradesRepo implements GradesRepository {
+  @override
+  Future<AttestationOverview> fetchAttestation({String? termIdEnc}) async =>
+      parseAttestation(gradesData());
+
+  @override
+  Future<GradeJournal> fetchJournal({
+    required String subjectIdEnc,
+    String? termIdEnc,
+  }) async => parseJournal(journalData());
+}
+
 Future<(ProviderContainer, _AuthRepo, _ScheduleRepo, _SummaryRepo)> _pumpShell(
   WidgetTester tester, {
   bool calendar = false,
   List<Map<String, Object?>> scheduleRows = const [],
   FakeRemoteCoursesRepository? remoteCourses,
   _PrivacyMaintenance? maintenance,
+  GradesRepository? grades,
+  FakeDocumentsRepository? documents,
 }) async {
   SharedPreferences.setMockInitialValues({});
   final auth = _AuthRepo();
@@ -396,6 +424,9 @@ Future<(ProviderContainer, _AuthRepo, _ScheduleRepo, _SummaryRepo)> _pumpShell(
       profilePhotoRepositoryProvider.overrideWithValue(_PhotoRepo()),
       if (remoteCourses != null)
         remoteCoursesRepositoryProvider.overrideWithValue(remoteCourses),
+      if (grades != null) gradesRepositoryProvider.overrideWithValue(grades),
+      if (documents != null)
+        documentsRepositoryProvider.overrideWithValue(documents),
     ],
   );
   await container.read(authStateProvider.notifier).checkSession();
@@ -896,7 +927,14 @@ void main() {
     expect(selectedTab(tester), 1);
     // The page still starts below the header.
     expect(
-      tester.getTopLeft(find.byType(ListView).hitTestable().first).dy,
+      tester
+          .getTopLeft(
+            find.ancestor(
+              of: find.byType(FoldGroups),
+              matching: find.byType(SingleChildScrollView),
+            ),
+          )
+          .dy,
       tester.getBottomLeft(find.byType(AppBar).hitTestable().first).dy,
     );
 
@@ -1487,6 +1525,8 @@ void main() {
           l.remoteCourses,
           l.teacherRatingTitle,
           l.dormitoryTitle,
+          l.gradesTitle,
+          l.documentsTitle,
         ]);
         expect(catalog.modules[5].icon, Icons.school_outlined);
         expect(catalog.modules[6].icon, Icons.star_border);
@@ -1518,8 +1558,11 @@ void main() {
     await tester.tap(find.byKey(const Key('student-tab-more')));
     await tester.pumpAndSettle();
     final l = AppLocalizations.of(tester.element(find.byType(StudentShell)))!;
+    await tester.tap(find.text(l.studyGroupMaterials));
+    await tester.pumpAndSettle();
     final entry = find.text(l.remoteCourses);
     await tester.ensureVisible(entry);
+    await tester.pumpAndSettle();
     await tester.tap(entry);
     await tester.pumpAndSettle();
     expect(find.byType(RemoteCoursesScreen), findsOneWidget);
@@ -1542,6 +1585,95 @@ void main() {
     expect(find.byKey(const Key('login-screen')), findsOneWidget);
   });
 
+  testWidgets('Documents show their number at home and in Study', (
+    tester,
+  ) async {
+    final documents = FakeDocumentsRepository()
+      ..summary = {'waiting': 1, 'newServices': 2};
+    final (container, _, _, _) = await _pumpShell(
+      tester,
+      documents: documents,
+    );
+    addTearDown(container.dispose);
+    int moduleCount() => tester
+        .widget<EditableDashboardServices>(
+          find.byType(EditableDashboardServices, skipOffstage: false),
+        )
+        .modules
+        .last
+        .count;
+    // Новые услуги не смешиваются с тем, что ждёт подписи.
+    expect(moduleCount(), 1);
+
+    await tester.tap(find.byKey(const Key('student-tab-more')));
+    await tester.pumpAndSettle();
+    final l = AppLocalizations.of(tester.element(find.byType(StudentShell)))!;
+    // Число видно и у свёрнутой группы.
+    expect(find.widgetWithText(ListTile, l.documentsTitle), findsNothing);
+    expect(find.text('1'), findsOneWidget);
+    await tester.tap(find.text(l.studyGroupServices));
+    await tester.pumpAndSettle();
+    final row = find.widgetWithText(ListTile, l.documentsTitle);
+    await tester.ensureVisible(row);
+    await tester.pumpAndSettle();
+    expect(find.descendant(of: row, matching: find.text('1')), findsOneWidget);
+    await tester.tap(row);
+    await tester.pumpAndSettle();
+    expect(find.byType(DocumentsScreen), findsOneWidget);
+    expect(find.byKey(const Key('student-navigation-bar')), findsOneWidget);
+
+    // Отказ не оставляет старое число.
+    documents.failures['summary'] = StateError('offline');
+    await tester.tap(find.byKey(const Key('student-tab-home')));
+    await tester.pumpAndSettle();
+    expect(moduleCount(), 0);
+  });
+
+  testWidgets('Study opens the grades next to attendance, then a journal', (
+    tester,
+  ) async {
+    final (container, _, _, _) = await _pumpShell(
+      tester,
+      grades: _GradesRepo(),
+    );
+    addTearDown(container.dispose);
+    await tester.tap(find.byKey(const Key('student-tab-more')));
+    await tester.pumpAndSettle();
+    final l = AppLocalizations.of(tester.element(find.byType(StudentShell)))!;
+    for (final heading in [
+      l.studyGroupClasses,
+      l.studyGroupMaterials,
+      l.studyGroupServices,
+    ]) {
+      expect(find.text(heading, skipOffstage: false), findsOneWidget);
+    }
+    final titles = tester
+        .widgetList<ListTile>(find.byType(ListTile))
+        .map((tile) => (tile.title as Text?)?.data)
+        .toList();
+    // Аттестация и журнал — один раздел.
+    expect(titles, [
+      l.scheduleTitle,
+      l.studentMyAttendance,
+      l.gradesTitle,
+    ]);
+    expect(find.text(l.gradesJournalTitle), findsNothing);
+    final entry = find.text(l.gradesTitle);
+    await tester.ensureVisible(entry);
+    await tester.tap(entry);
+    await tester.pumpAndSettle();
+    expect(find.byType(AttestationScreen), findsOneWidget);
+    _expectDockReachable();
+    await tester.tap(find.text('Базы данных'));
+    await tester.pumpAndSettle();
+    expect(find.byType(GradeJournalScreen), findsOneWidget);
+    _expectDockReachable();
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.byType(GradeJournalScreen), findsNothing);
+    expect(find.byType(AttestationScreen), findsOneWidget);
+  });
+
   testWidgets('dock stays reachable on every tab while the content scrolls', (
     tester,
   ) async {
@@ -1561,7 +1693,10 @@ void main() {
     await _scrollVisibleContent(tester);
     _expectDockReachable();
 
-    await tester.tap(find.byIcon(Icons.calendar_month_outlined).last);
+    final schedule = find.byIcon(Icons.calendar_month_outlined).last;
+    await tester.ensureVisible(schedule);
+    await tester.pumpAndSettle();
+    await tester.tap(schedule);
     await tester.pumpAndSettle();
     await _scrollVisibleContent(tester);
     _expectDockReachable();

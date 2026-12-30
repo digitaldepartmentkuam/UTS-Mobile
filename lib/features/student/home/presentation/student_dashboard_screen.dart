@@ -10,6 +10,9 @@ import 'package:flutter_application_1/shared/widgets/universal_app_bar.dart';
 
 import '../application/upcoming_sessions.dart';
 import '../../academic_calendar/presentation/academic_calendar_screen.dart';
+import '../../attestation/presentation/attestation_screen.dart';
+import '../../documents/application/documents_providers.dart';
+import '../../documents/presentation/documents_screen.dart';
 import '../../dormitory/presentation/student_dormitory_screen.dart';
 import '../../remote_courses/presentation/remote_courses_screen.dart';
 import '../../teacher_rating/presentation/teacher_rating_screen.dart';
@@ -38,6 +41,8 @@ class StudentDashboardScreen extends ConsumerStatefulWidget {
     this.openAcademicCalendar,
     this.openRemoteCourses,
     this.openTeacherRating,
+    this.openAttestation,
+    this.openDocuments,
     this.isActive = true,
   });
   final ValueChanged<ScheduleSection> openSchedule;
@@ -46,6 +51,8 @@ class StudentDashboardScreen extends ConsumerStatefulWidget {
   final VoidCallback? openAcademicCalendar;
   final VoidCallback? openRemoteCourses;
   final VoidCallback? openTeacherRating;
+  final VoidCallback? openAttestation;
+  final VoidCallback? openDocuments;
   final bool isActive;
 
   @override
@@ -156,8 +163,19 @@ class _StudentDashboardScreenState extends ConsumerState<StudentDashboardScreen>
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
       setState(() => _refreshAttendance = true);
+      ref.invalidate(documentsSummaryProvider);
     } else {
       _boundary?.cancel();
+    }
+  }
+
+  @override
+  void didUpdateWidget(StudentDashboardScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.isActive && !oldWidget.isActive) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) ref.invalidate(documentsSummaryProvider);
+      });
     }
   }
 
@@ -173,6 +191,10 @@ class _StudentDashboardScreenState extends ConsumerState<StudentDashboardScreen>
     final l10n = context.l10n;
     final schedule = ref.watch(currentScheduleProvider);
     final references = ref.watch(scheduleReferencesProvider);
+    final documents = ref.watch(documentsSummaryProvider);
+    // Без ответа числа нет: старое не выдаётся за свежее.
+    final waiting = documents.hasError ? 0 : documents.value?.waiting ?? 0;
+    final fresh = documents.hasError ? 0 : documents.value?.newServices ?? 0;
     _boundary?.cancel();
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -182,6 +204,7 @@ class _StudentDashboardScreenState extends ConsumerState<StudentDashboardScreen>
         child: RefreshIndicator(
           onRefresh: () async {
             _refreshingSchedule = true;
+            ref.invalidate(documentsSummaryProvider);
             try {
               final futures = <Future<Object?>>[
                 ref.refresh(currentScheduleProvider.future),
@@ -284,6 +307,28 @@ class _StudentDashboardScreenState extends ConsumerState<StudentDashboardScreen>
                                 builder: (_) => const StudentDormitoryScreen(),
                               ),
                             ),
+                          ),
+                          DashboardModule(
+                            l10n.gradesTitle,
+                            Icons.grading_outlined,
+                            widget.openAttestation ??
+                                () => Navigator.of(context).push(
+                                  MaterialPageRoute<void>(
+                                    builder: (_) => const AttestationScreen(),
+                                  ),
+                                ),
+                          ),
+                          DashboardModule(
+                            l10n.documentsTitle,
+                            Icons.description_outlined,
+                            widget.openDocuments ??
+                                () => Navigator.of(context).push(
+                                  MaterialPageRoute<void>(
+                                    builder: (_) => const DocumentsScreen(),
+                                  ),
+                                ),
+                            count: waiting > 0 ? waiting : fresh,
+                            urgent: waiting > 0,
                           ),
                         ],
                       ),

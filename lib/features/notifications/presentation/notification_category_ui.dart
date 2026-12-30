@@ -23,6 +23,7 @@ NotificationSettingsGroup notificationSettingsGroup(int id) =>
       NotificationCategory.vlectures ||
       NotificationCategory.syllabus ||
       NotificationCategory.timetable ||
+      NotificationCategory.documents ||
       NotificationCategory.kpi => NotificationSettingsGroup.study,
       NotificationCategory.account ||
       NotificationCategory.support => NotificationSettingsGroup.account,
@@ -57,7 +58,7 @@ String notificationCategoryLabel(AppLocalizations l10n, int categoryId) =>
       NotificationCategory.students => l10n.notificationCategoryStudents,
       NotificationCategory.activity => l10n.notificationCategoryActivity,
       NotificationCategory.support => l10n.notificationCategorySupport,
-      NotificationCategory.documents => l10n.docTitle,
+      NotificationCategory.documents => l10n.documentsTitle,
       NotificationCategory.dormitories => l10n.dormitoryTitle,
       null => l10n.notificationsTitle,
     };

@@ -195,7 +195,14 @@ void main() {
     await tester.ensureVisible(find.byKey(const Key('personal-card-iin')));
     await tester.enterText(
       find.byKey(const Key('personal-card-iin')),
-      '123456789012',
+      '900101300018',
+    );
+    await tapVisible(tester, 'personal-card-next');
+    expect(find.text(labels(tester).studentUiInvalidIin), findsOneWidget);
+    await tester.ensureVisible(find.byKey(const Key('personal-card-iin')));
+    await tester.enterText(
+      find.byKey(const Key('personal-card-iin')),
+      '900101300017',
     );
     await tapVisible(tester, 'personal-card-next');
     await tapVisible(tester, 'personal-card-next');

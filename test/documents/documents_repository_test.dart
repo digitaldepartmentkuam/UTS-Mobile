@@ -2,23 +2,50 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
+import 'package:flutter_application_1/core/network/api_handler.dart';
+import 'package:flutter_application_1/core/network/session_coordinator.dart';
+import 'package:flutter_application_1/features/student/documents/data/api_documents_repository.dart';
+import 'package:flutter_application_1/features/student/documents/data/mock_documents_repository.dart';
+import 'package:flutter_application_1/features/student/documents/domain/document_models.dart';
+import 'package:flutter_application_1/features/student/documents/domain/documents_failure.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:flutter_application_1/core/network/api_handler.dart';
-import 'package:flutter_application_1/features/student/documents/data/api_documents_repository.dart';
-import 'package:flutter_application_1/features/student/documents/data/documents_dto.dart';
-import 'package:flutter_application_1/features/student/documents/domain/documents.dart';
+import '../helpers/http.dart';
+import 'documents_fixture.dart';
 
-class _Reply {
-  const _Reply(this.status, this.body);
-  final int status;
-  final Object body;
+ApiDocumentsRepository _repository(HttpClientAdapter adapter) =>
+    ApiDocumentsRepository(
+      ApiHandler(
+        Dio(BaseOptions(baseUrl: 'https://example.invalid'))
+          ..httpClientAdapter = adapter,
+      ),
+    );
+
+Map<String, Object?> _refusal(int status, String code) => {
+  'success': false,
+  'status': status,
+  'message': 'Сообщение сервера',
+  'data': null,
+  'errors': ['Заполните «Куда»'],
+  'details': {'code': code},
+};
+
+Future<DocumentsFailure> _failureOf(Future<Object?> future) async {
+  try {
+    await future;
+  } on DocumentsFailure catch (failure) {
+    return failure;
+  }
+  fail('expected DocumentsFailure');
 }
 
-class _Adapter implements HttpClientAdapter {
-  _Adapter(this.replies);
-  final List<_Reply> replies;
-  final requests = <RequestOptions>[];
+class _BytesAdapter implements HttpClientAdapter {
+  _BytesAdapter(this.status, this.bytes, this.type);
+
+  final int status;
+  final List<int> bytes;
+  final String type;
+  RequestOptions? request;
 
   @override
   Future<ResponseBody> fetch(
@@ -26,17 +53,12 @@ class _Adapter implements HttpClientAdapter {
     Stream<Uint8List>? requestStream,
     Future<void>? cancelFuture,
   ) async {
-    requests.add(options);
-    final reply = replies.removeAt(0);
-    final body = reply.body;
-    if (body is List<int>) {
-      return ResponseBody.fromBytes(body, reply.status);
-    }
-    return ResponseBody.fromString(
-      jsonEncode(body),
-      reply.status,
+    request = options;
+    return ResponseBody.fromBytes(
+      bytes,
+      status,
       headers: {
-        Headers.contentTypeHeader: [Headers.jsonContentType],
+        Headers.contentTypeHeader: [type],
       },
     );
   }
@@ -45,175 +67,184 @@ class _Adapter implements HttpClientAdapter {
   void close({bool force = false}) {}
 }
 
-(ApiDocumentsRepository, _Adapter) _repo(List<_Reply> replies) {
-  final adapter = _Adapter(replies);
-  final dio = Dio(BaseOptions(baseUrl: 'https://uts.test'))
-    ..httpClientAdapter = adapter;
-  return (ApiDocumentsRepository(ApiHandler(dio)), adapter);
-}
-
-const _document = {
-  'id': 'd1',
-  'code': 'UTS-AAAA-BBBB',
-  'title': 'Договор (тест)',
-  'authorName': 'Студент Тест',
-  'createdAtUtc': '2026-12-28T06:00:00Z',
-  'status': 'signing',
-  'isAuthor': true,
-  'canSign': true,
-  'canWithdraw': true,
-  'hasCard': false,
-  'signatures': [
-    {
-      'signerName': 'Студент Тест',
-      'role': 'Заявитель',
-      'signedAtUtc': null,
-      'isMine': true,
-      'ecp': null,
-    },
-  ],
-  'closed': null,
+const _operation = {
+  'id': 'op',
+  'state': 'waiting',
+  'expiresAtUtc': '2026-12-28T10:00:00Z',
 };
 
-Future<DocumentFailure> _failure(Future<Object?> Function() action) async {
-  try {
-    await action();
-  } on DocumentFailure catch (failure) {
-    return failure;
-  }
-  fail('expected a DocumentFailure');
-}
-
 void main() {
-  test('reads the {data} answers that have no success field', () async {
-    final (repo, adapter) = _repo([
-      const _Reply(200, {
-        'data': {
-          'items': [_document],
-          'totalCount': 1,
-          'pageSize': 20,
-        },
-      }),
+  test('every POST to documents carries the action header, GET does not', () async {
+    final adapter = JsonQueueAdapter([
+      JsonReply(200, jsonEnvelope(true)),
+      JsonReply(201, jsonEnvelope(documentJson())),
+      JsonReply(200, jsonEnvelope(documentJson())),
+      JsonReply(200, jsonEnvelope(documentJson())),
+      JsonReply(200, jsonEnvelope(_operation)),
+      JsonReply(200, jsonEnvelope(_operation)),
+      JsonReply(200, jsonEnvelope(_operation)),
+      JsonReply(200, jsonEnvelope(_operation)),
     ]);
+    final repository = _repository(adapter);
+    await repository.markSeen(null);
+    await repository.submit('t', {'Куда': 'в банк'});
+    await repository.withdraw('d');
+    await repository.reject('d', reason: 'Не моё');
+    await repository.startSigning('d');
+    await repository.startSigning(null);
+    await repository.fetchSigning('d', 'op');
+    await repository.fetchSigning(null, 'op');
 
-    final page = await repo.list(scope: 'pending');
-
-    expect(page.items.single.title, 'Договор (тест)');
-    expect(page.items.single.status, DocumentStatus.signing);
-    expect(page.items.single.canSign, isTrue);
-    expect(adapter.requests.single.path, '/api/documents/me');
-    expect(adapter.requests.single.queryParameters, {
-      'scope': 'pending',
-      'page': 1,
-    });
-    // Reading needs no action header.
-    expect(
-      adapter.requests.single.headers[ApiDocumentsRepository.actionHeader],
-      isNull,
-    );
-  });
-
-  test('every change carries the action header', () async {
-    final (repo, adapter) = _repo([
-      const _Reply(200, {'data': _document}),
-      const _Reply(201, {'data': _document}),
-      const _Reply(200, {
-        'data': {'id': 's1', 'state': 'waiting'},
-      }),
+    expect(adapter.requests.map((r) => '${r.method} ${r.path}'), [
+      'POST /api/documents/services/seen',
+      'POST /api/documents/catalog/t',
+      'POST /api/documents/me/d/withdraw',
+      'POST /api/documents/me/d/reject',
+      'POST /api/documents/me/d/ecp/qr',
+      'POST /api/documents/me/ecp/binding/qr',
+      'GET /api/documents/me/d/ecp/qr/op',
+      'GET /api/documents/me/ecp/binding/qr/op',
     ]);
-
-    await repo.reject('d1', 'Нет печати');
-    await repo.create('t1', {'a': 'b'});
-    await repo.startSigning(documentId: 'd1');
-
     for (final request in adapter.requests) {
-      expect(request.method, 'POST');
-      expect(request.headers[ApiDocumentsRepository.actionHeader], '1');
+      expect(
+        request.headers[ApiDocumentsRepository.actionHeader],
+        request.method == 'POST' ? '1' : isNull,
+      );
+      expect(
+        request.extra[sessionPolicyExtraKey],
+        SessionRequestPolicy.protected,
+      );
     }
-    expect(adapter.requests[0].path, '/api/documents/me/d1/reject');
-    expect(adapter.requests[0].data, {'reason': 'Нет печати'});
-    expect(adapter.requests[1].path, '/api/documents/catalog/t1');
-    expect(adapter.requests[2].path, '/api/documents/me/d1/ecp/qr');
+    expect(adapter.requests.first.data, {'key': null});
+    expect(adapter.requests[1].data, {
+      'values': {'Куда': 'в банк'},
+    });
+    expect(adapter.requests[2].data, {'reason': null});
   });
 
-  test('binding and document signing use their own addresses', () async {
-    const session = _Reply(200, {
-      'data': {'id': 's1', 'state': 'scanned'},
-    });
-    final (repo, adapter) = _repo([session, session, session]);
-
-    await repo.startSigning();
-    await repo.signingState('s1');
-    await repo.signingState('s1', documentId: 'd1');
-
-    expect(adapter.requests.map((r) => r.path), [
-      '/api/documents/me/ecp/binding/qr',
-      '/api/documents/me/ecp/binding/qr/s1',
-      '/api/documents/me/d1/ecp/qr/s1',
+  test('sections ask the documented filters', () async {
+    final adapter = JsonQueueAdapter([
+      for (final _ in DocumentSection.values)
+        JsonReply(200, jsonEnvelope(documentsJson([documentJson()]))),
+    ]);
+    final repository = _repository(adapter);
+    for (final section in DocumentSection.values) {
+      await repository.fetchDocuments(section, page: 2);
+    }
+    expect(adapter.requests.map((r) => r.queryParameters), [
+      {'scope': 'pending', 'page': 2},
+      {'scope': 'all', 'state': 'active', 'page': 2},
+      {'scope': 'all', 'state': 'done', 'page': 2},
+      {'scope': 'all', 'state': 'closed', 'page': 2},
     ]);
   });
 
-  test('only a real PDF is returned', () async {
-    final (repo, _) = _repo([
-      _Reply(200, utf8.encode('%PDF-1.7 test')),
-      _Reply(200, utf8.encode('<html>error</html>')),
+  test('an exam request goes to grades with the ids untouched', () async {
+    final adapter = JsonQueueAdapter([
+      JsonReply(
+        200,
+        jsonEnvelope({
+          'requestID_Enc': 'r',
+          'kind': 'appeal',
+          'state': 'draft',
+          'reason': 'Причина подачи',
+          'documentID': 'doc-exam',
+          'deadlineAt': '2026-12-29T10:00:00Z',
+        }),
+      ),
     ]);
+    const exam = ServiceExam(
+      kind: 'appeal',
+      termIdEnc: 'Qq5+/==',
+      subjectIdEnc: 'Ll6+/==',
+      subjectName: 'Базы данных',
+    );
+    final request = await _repository(adapter).submitExam(
+      exam,
+      reason: 'Причина подачи',
+      values: const {},
+    );
+    expect(request.documentId, 'doc-exam');
+    expect(adapter.requests.single.path, '/api/grades/student/requests');
+    expect(adapter.requests.single.data, {
+      'termID_Enc': 'Qq5+/==',
+      'subjectID_Enc': 'Ll6+/==',
+      'kind': 'appeal',
+      'reason': 'Причина подачи',
+      'values': const <String, String>{},
+    });
+  });
 
-    expect(await repo.original('d1'), isNotEmpty);
+  for (final (status, code, kind) in [
+    (404, 'signing_unavailable', DocumentsFailureKind.signingUnavailable),
+    (409, 'ecp_unavailable', DocumentsFailureKind.signingUnavailable),
+    (409, 'ecp_not_bound', DocumentsFailureKind.ecpNotBound),
+    (404, 'operation_not_found', DocumentsFailureKind.operationNotFound),
+    (409, 'already_signed', DocumentsFailureKind.alreadySigned),
+    (409, 'not_your_turn', DocumentsFailureKind.notYourTurn),
+    (409, 'document_closed', DocumentsFailureKind.documentClosed),
+    (409, 'document_complete', DocumentsFailureKind.documentComplete),
+    (422, 'document_changed', DocumentsFailureKind.documentChanged),
+    (400, 'request_exists', DocumentsFailureKind.requestExists),
+    (400, 'request_closed', DocumentsFailureKind.requestClosed),
+    (409, 'template_missing', DocumentsFailureKind.templateMissing),
+    (429, 'rate_limited', DocumentsFailureKind.rateLimited),
+    (503, 'documents_unavailable', DocumentsFailureKind.unavailable),
+    (403, 'not_for_app', DocumentsFailureKind.notForApp),
+    (503, 'something_new', DocumentsFailureKind.unavailable),
+    (418, 'something_new', DocumentsFailureKind.unknown),
+  ]) {
+    test('$status $code is told apart', () async {
+      final adapter = JsonQueueAdapter([
+        JsonReply(status, _refusal(status, code)),
+      ]);
+      final failure = await _failureOf(_repository(adapter).startSigning('d'));
+      expect(failure.kind, kind);
+      expect(failure.code, code);
+      expect(failure.messages, isEmpty);
+    });
+  }
+
+  test('server text is kept only for the form', () async {
+    final adapter = JsonQueueAdapter([
+      JsonReply(422, _refusal(422, 'form_incomplete')),
+      JsonReply(422, _refusal(422, 'author_incomplete')),
+    ]);
+    final repository = _repository(adapter);
+    expect((await _failureOf(repository.submit('t', {}))).messages, [
+      'Заполните «Куда»',
+    ]);
+    expect((await _failureOf(repository.submit('t', {}))).messages, [
+      'Сообщение сервера',
+    ]);
+  });
+
+  test('a PDF is returned as bytes', () async {
+    final adapter = _BytesAdapter(200, demoPdf(), 'application/pdf');
+    final bytes = await _repository(adapter).preview('t', {'Куда': 'в банк'});
+    expect(bytes, demoPdf());
+    expect(adapter.request!.path, '/api/documents/catalog/t/preview');
     expect(
-      (await _failure(() => repo.original('d1'))).kind,
-      DocumentFailureKind.unavailable,
+      adapter.request!.headers[ApiDocumentsRepository.actionHeader],
+      '1',
     );
   });
 
-  test('server refusals keep their text; known ones are recognised', () async {
-    Future<DocumentFailure> answer(int status, Object body) {
-      final (repo, _) = _repo([_Reply(status, body)]);
-      return _failure(() => repo.get('d1'));
-    }
-
-    final refused = await answer(409, {
-      'success': false,
-      'status': 409,
-      'message': 'Сейчас не ваша очередь.',
-    });
-    expect(refused.kind, DocumentFailureKind.refused);
-    expect(refused.message, 'Сейчас не ваша очередь.');
-
-    final closed = await answer(403, {
-      'success': false,
-      'errors': ['not_for_app'],
-      'details': {'code': 'not_for_app'},
-    });
-    expect(closed.kind, DocumentFailureKind.notForApp);
-    expect((await answer(404, {})).kind, DocumentFailureKind.notFound);
-    expect((await answer(401, {})).kind, DocumentFailureKind.unauthorized);
-    expect(
-      (await answer(200, {'success': true})).kind,
-      DocumentFailureKind.unavailable,
+  test('a refusal of a PDF keeps its code although it comes as bytes', () async {
+    final adapter = _BytesAdapter(
+      409,
+      utf8.encode(jsonEncode(_refusal(409, 'card_not_ready'))),
+      'application/json',
     );
+    final failure = await _failureOf(_repository(adapter).downloadSigned('d'));
+    expect(failure.kind, DocumentsFailureKind.cardNotReady);
   });
 
-  test('a different EDS name is flagged only when the server says so', () {
-    Map<String, dynamic> signature(Object? ecp) => {
-      'signerName': 'Студент Тест',
-      'role': 'Заявитель',
-      'signedAtUtc': '2026-12-28T10:01:00Z',
-      'isMine': true,
-      'ecp': ecp,
-    };
-    bool differs(Object? ecp) => decodeSignature(signature(ecp)).ecpNameDiffers;
-
-    expect(differs({'ownerName': 'ДРУГОЙ', 'ownerMatches': false}), isTrue);
-    expect(differs({'ownerName': 'ТЕСТ', 'ownerMatches': true}), isFalse);
-    expect(differs({'ownerName': 'ТЕСТ'}), isFalse);
-    expect(differs(null), isFalse);
-  });
-
-  test('an unknown status has no actions', () {
-    final document = decodeDocument({..._document, 'status': 'something-new'});
-    expect(document.status, DocumentStatus.unknown);
-    expect(document.canSign, isFalse);
-    expect(document.canWithdraw, isFalse);
+  test('a page instead of a PDF is refused', () async {
+    final adapter = _BytesAdapter(200, utf8.encode('<html>'), 'text/html');
+    final failure = await _failureOf(
+      _repository(adapter).downloadOriginal('d'),
+    );
+    expect(failure.kind, DocumentsFailureKind.invalidResponse);
   });
 }

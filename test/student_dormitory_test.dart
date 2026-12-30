@@ -8,7 +8,8 @@ import 'package:flutter_application_1/features/student/dormitory/domain/my_housi
 import 'package:flutter_application_1/features/student/dormitory/presentation/student_dormitory_screen.dart';
 
 import 'package:flutter_application_1/features/student/documents/application/documents_providers.dart';
-import 'package:flutter_application_1/features/student/documents/domain/documents.dart';
+import 'package:flutter_application_1/features/student/documents/domain/document_models.dart';
+import 'package:flutter_application_1/features/student/documents/domain/documents_failure.dart';
 import 'package:flutter_application_1/features/student/documents/domain/documents_repository.dart';
 import 'package:flutter_application_1/features/student/documents/presentation/document_screen.dart';
 import 'package:flutter_application_1/features/student/profile/application/person_card_controller.dart';
@@ -42,9 +43,9 @@ MyHousing _withPaper(Map<String, Object?>? paper) => decodeMyHousing({
 class _Documents implements DocumentsRepository {
   final asked = <String>[];
   @override
-  Future<UtsDocument> get(String id) async {
+  Future<StudentDocument> fetchDocument(String id) async {
     asked.add(id);
-    throw const DocumentFailure(DocumentFailureKind.notFound);
+    throw const DocumentsFailure(DocumentsFailureKind.notFound);
   }
 
   @override

@@ -26,6 +26,7 @@ import 'package:flutter_application_1/features/admissions/documents/data/documen
 import 'package:flutter_application_1/features/app_lock/data/secure_app_lock_repository.dart';
 import 'package:flutter_application_1/features/auth/application/auth_controller.dart';
 import 'package:flutter_application_1/features/notifications/application/push_controller.dart';
+import 'package:flutter_application_1/features/student/documents/data/document_file_store.dart';
 import 'package:flutter_application_1/features/student/remote_courses/data/remote_course_file_store.dart';
 
 import 'admissions/draft_fixture.dart';
@@ -235,6 +236,7 @@ void main() {
           for (final name in [
             DocumentTemplateStore.temporaryFolder,
             RemoteCourseFileStore.temporaryFolder,
+            DocumentFileStore.temporaryFolder,
           ])
             Directory('${temporary.path}/$name'),
         ];

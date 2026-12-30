@@ -14,7 +14,8 @@ const _wiring = {
   'syllabus/application/syllabus_providers.dart',
   'teacher_rating/application/teacher_rating_repository_provider.dart',
   'remote_courses/application/remote_courses_repository_provider.dart',
-  'documents/application/documents_repository_provider.dart',
+  'attestation/application/grades_providers.dart',
+  'documents/application/documents_providers.dart',
 };
 
 final _directives = RegExp(

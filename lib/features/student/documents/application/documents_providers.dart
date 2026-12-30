@@ -1,205 +1,175 @@
-import 'dart:async';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:url_launcher/url_launcher.dart';
 
-import '../domain/documents.dart';
+import '../../../../core/config/app_config.dart';
+import '../../../../core/config/data_source.dart';
+import '../../../../core/providers/api_providers.dart';
+import '../../../auth/application/auth_controller.dart';
+import '../../../maintenance/application/maintenance_controller.dart';
+import '../data/api_documents_repository.dart';
+import '../data/document_file_store.dart';
+import '../data/mock_documents_repository.dart';
+import '../data/secure_signing_session_store.dart';
+import '../domain/document_models.dart';
 import '../domain/documents_repository.dart';
-import 'documents_repository_provider.dart';
 
-export 'documents_repository_provider.dart';
+final documentsRepositoryProvider = Provider<DocumentsRepository>((ref) {
+  if (DataSourceConfig.isExplicitDemo) return MockDocumentsRepository();
+  return ApiDocumentsRepository(ref.watch(apiHandlerProvider));
+});
 
-/// Открытие ссылки в другом приложении (eGov mobile); в тестах подменяется.
-final externalLinkProvider = Provider<Future<bool> Function(Uri)>(
-  (ref) =>
-      (uri) => launchUrl(uri, mode: LaunchMode.externalApplication),
+/// Показывать ли пометку о демо-данных.
+final documentsDemoProvider = Provider<bool>(
+  (ref) => ref.watch(documentsRepositoryProvider) is MockDocumentsRepository,
 );
 
-/// «Ждут вашей подписи» и все документы.
-class DocumentsOverview {
-  const DocumentsOverview({required this.waiting, required this.others});
-  final List<UtsDocument> waiting;
-  final List<UtsDocument> others;
-  bool get isEmpty => waiting.isEmpty && others.isEmpty;
-}
+final documentFilesProvider = Provider<DocumentFiles>(
+  (ref) => DocumentFileStore(),
+);
 
-final documentsProvider = FutureProvider.autoDispose<DocumentsOverview>((
+final signingSessionStoreProvider = Provider<SigningSessionStore>(
+  (ref) => SecureSigningSessionStore(baseUrl: AppConfig.apiBaseUrl),
+);
+
+/// Чья учётная запись открыта. Читается в момент обращения, а не наблюдается:
+/// при выходе раздел очищает `invalidateUserSessionCache`.
+final documentsAccountProvider = Provider<String? Function()>(
+  (ref) => () {
+    final name = ref.read(authStateProvider).user?.username?.trim();
+    return name == null || name.isEmpty ? null : name;
+  },
+);
+
+/// Переводит момент UTC во время кампуса.
+final documentsCampusTimeProvider = Provider<DateTime Function(DateTime)>((
   ref,
-) async {
-  final repository = ref.watch(documentsRepositoryProvider);
-  final pending = await _allPages(repository, 'pending');
-  final all = await _allPages(repository, 'all');
-  final waiting = {for (final d in pending) d.id};
-  return DocumentsOverview(
-    waiting: pending,
-    others: [
-      for (final d in all)
-        if (!waiting.contains(d.id)) d,
-    ],
+) {
+  final config = ref.watch(maintenanceProvider.notifier);
+  final offset = ref.watch(
+    maintenanceProvider.select((_) => config.campusOffsetMinutes),
   );
-}, retry: (_, _) => null);
+  if (offset == null) return (moment) => moment.toLocal();
+  return (moment) => moment.toUtc().add(Duration(minutes: offset));
+});
 
-/// Сервер отдаёт по 20 документов. Предел страниц — защита от бесконечного цикла.
-Future<List<UtsDocument>> _allPages(
-  DocumentsRepository repository,
-  String scope,
-) async {
-  const maxPages = 10;
-  final items = <String, UtsDocument>{};
-  for (var page = 1; page <= maxPages; page++) {
-    final next = await repository.list(scope: scope, page: page);
-    for (final document in next.items) {
-      items[document.id] = document;
-    }
-    if (next.items.isEmpty || items.length >= next.total) break;
-  }
-  return items.values.toList();
-}
+/// Текущий год кампуса: у дат других лет год пишется.
+final documentsYearProvider = Provider.autoDispose<int>(
+  (ref) => ref.watch(documentsCampusTimeProvider)(DateTime.now()).year,
+);
 
-final documentProvider = FutureProvider.autoDispose.family<UtsDocument, String>(
-  (ref, id) => ref.watch(documentsRepositoryProvider).get(id),
+final documentsSummaryProvider = FutureProvider.autoDispose<DocumentsSummary>(
+  (ref) => ref.watch(documentsRepositoryProvider).fetchSummary(),
   retry: (_, _) => null,
 );
 
-final documentCatalogProvider =
-    FutureProvider.autoDispose<List<DocumentTemplate>>(
-      (ref) => ref.watch(documentsRepositoryProvider).catalog(),
-      retry: (_, _) => null,
-    );
+final documentServicesProvider = FutureProvider.autoDispose<ServiceList>(
+  (ref) => ref.watch(documentsRepositoryProvider).fetchServices(),
+  retry: (_, _) => null,
+);
 
-final templateFormProvider = FutureProvider.autoDispose
-    .family<TemplateForm, String>(
-      (ref, id) => ref.watch(documentsRepositoryProvider).form(id),
+/// Форма услуги: шаблон или, если заполнен `examKind`, апелляция и пересдача.
+typedef ServiceFormKey = ({String templateId, String? examKind});
+
+final serviceFormProvider = FutureProvider.autoDispose
+    .family<DocumentForm, ServiceFormKey>((ref, key) {
+      final repository = ref.watch(documentsRepositoryProvider);
+      final exam = key.examKind;
+      return exam == null
+          ? repository.fetchForm(key.templateId)
+          : repository.fetchExamForm(exam);
+    }, retry: (_, _) => null);
+
+final documentProvider = FutureProvider.autoDispose
+    .family<StudentDocument, String>(
+      (ref, id) => ref.watch(documentsRepositoryProvider).fetchDocument(id),
       retry: (_, _) => null,
     );
 
 final ecpStateProvider = FutureProvider.autoDispose<EcpState>(
-  (ref) => ref.watch(documentsRepositoryProvider).ecpState(),
+  (ref) => ref.watch(documentsRepositoryProvider).fetchEcpState(),
   retry: (_, _) => null,
 );
 
-/// Операция подписи: ключ — id документа, а для привязки ЭЦП — пустая строка.
-///
-/// Не `autoDispose`: пока операция жива, новую не создаём (сервер ограничивает
-/// число попыток), даже если пользователь закрыл экран и открыл снова.
-final signingProvider =
-    NotifierProvider.family<SigningController, SigningProgress, String>(
-      SigningController.new,
-    );
+/// Загруженные страницы одного раздела «Моих документов».
+class DocumentSectionData {
+  const DocumentSectionData({
+    required this.items,
+    required this.page,
+    required this.hasMore,
+    this.loadingMore = false,
+    this.moreFailed = false,
+  });
 
-class SigningProgress {
-  const SigningProgress({this.session, this.starting = false, this.failure});
-
-  final SigningSession? session;
-  final bool starting;
-  final DocumentFailure? failure;
-
-  bool get isActive => session != null && !session!.state.isFinal;
+  final List<StudentDocument> items;
+  final int page;
+  final bool hasMore;
+  final bool loadingMore;
+  final bool moreFailed;
 }
 
-class SigningController extends Notifier<SigningProgress> {
-  SigningController(this.documentId);
+final documentSectionProvider = AsyncNotifierProvider.autoDispose
+    .family<DocumentSectionController, DocumentSectionData, DocumentSection>(
+      DocumentSectionController.new,
+      retry: (_, _) => null,
+    );
 
-  /// Пустая строка — привязка ЭЦП.
-  final String documentId;
+class DocumentSectionController extends AsyncNotifier<DocumentSectionData> {
+  DocumentSectionController(this.section);
 
-  static const pollEvery = Duration(seconds: 2);
-
-  /// Сколько ещё спрашивать после срока операции, если сервер не отвечает.
-  static const _grace = Duration(minutes: 1);
-
-  Timer? _timer;
-  bool _polling = false;
-
-  String? get _document => documentId.isEmpty ? null : documentId;
+  final DocumentSection section;
 
   @override
-  SigningProgress build() {
-    ref.onDispose(_stop);
-    return const SigningProgress();
+  Future<DocumentSectionData> build() async {
+    final page = await ref
+        .watch(documentsRepositoryProvider)
+        .fetchDocuments(section);
+    return DocumentSectionData(
+      items: page.items,
+      page: 1,
+      hasMore: page.pageSize < page.totalCount,
+    );
   }
 
-  /// Начинает операцию (или оставляет уже идущую) и открывает eGov mobile.
-  Future<void> start() async {
-    if (state.starting) return;
-    if (!state.isActive) {
-      _stop();
-      state = const SigningProgress(starting: true);
-      try {
-        final session = await ref
-            .read(documentsRepositoryProvider)
-            .startSigning(documentId: _document);
-        if (!ref.mounted) return;
-        state = SigningProgress(session: session);
-        _timer = Timer.periodic(pollEvery, (_) => unawaited(check()));
-      } on DocumentFailure catch (failure) {
-        if (ref.mounted) state = SigningProgress(failure: failure);
-        return;
-      }
+  Future<void> loadMore() async {
+    final current = state.value;
+    if (current == null ||
+        state.isLoading ||
+        current.loadingMore ||
+        !current.hasMore) {
+      return;
     }
-    await openEgov(state.session?.mobileLink);
-  }
-
-  /// Только `https`: ссылку отдаёт сервер, но открываем мы её вне приложения.
-  Future<bool> openEgov(String? link) async {
-    final uri = link == null ? null : Uri.tryParse(link);
-    if (uri == null || uri.scheme != 'https' || uri.host.isEmpty) return false;
-    try {
-      return await ref.read(externalLinkProvider)(uri);
-    } catch (_) {
-      return false;
-    }
-  }
-
-  /// Спрашивает состояние; при возврате в приложение вызывается сразу.
-  Future<void> check() async {
-    final session = state.session;
-    if (_polling || session == null || session.state.isFinal) return;
-    _polling = true;
-    try {
-      final next = await ref
-          .read(documentsRepositoryProvider)
-          .signingState(session.id, documentId: _document);
-      if (!ref.mounted || state.session?.id != session.id) return;
-      final updated = session.updatedWith(next);
-      state = SigningProgress(session: updated);
-      if (updated.state.isFinal) _finish();
-    } on DocumentFailure catch (failure) {
-      if (!ref.mounted || state.session?.id != session.id) return;
-      // The operation is gone (for example the server restarted): start over.
-      if (failure.kind == DocumentFailureKind.notFound) {
-        _stop();
-        state = SigningProgress(failure: failure);
-        _finish();
-      }
-      // Otherwise (no network and so on) the next tick asks again, but not after
-      // the operation itself has run out.
-      else if (session.expiresAt case final expiresAt?
-          when DateTime.now().isAfter(expiresAt.add(_grace))) {
-        state = SigningProgress(
-          session: session.updatedWith(
-            SigningSession(id: session.id, state: SigningState.expired),
-          ),
+    DocumentSectionData copy({bool loading = false, bool failed = false}) =>
+        DocumentSectionData(
+          items: current.items,
+          page: current.page,
+          hasMore: true,
+          loadingMore: loading,
+          moreFailed: failed,
         );
-        _finish();
-      }
-    } finally {
-      _polling = false;
+    final loading = copy(loading: true);
+    state = AsyncData(loading);
+    // Обновление списка во время догрузки важнее: старая страница отбрасывается.
+    bool isCurrent() => ref.mounted && identical(state.value, loading);
+    try {
+      final next = current.page + 1;
+      final page = await ref
+          .read(documentsRepositoryProvider)
+          .fetchDocuments(section, page: next);
+      if (!isCurrent()) return;
+      final known = {for (final item in current.items) item.id};
+      state = AsyncData(
+        DocumentSectionData(
+          items: [
+            ...current.items,
+            // Новый документ сверху сдвигает страницы.
+            for (final item in page.items)
+              if (known.add(item.id)) item,
+          ],
+          page: next,
+          hasMore: next * page.pageSize < page.totalCount,
+        ),
+      );
+    } catch (_) {
+      if (isCurrent()) state = AsyncData(copy(failed: true));
     }
-  }
-
-  void _finish() {
-    _stop();
-    ref.invalidate(documentsProvider);
-    if (_document case final id?) {
-      ref.invalidate(documentProvider(id));
-    } else {
-      ref.invalidate(ecpStateProvider);
-    }
-  }
-
-  void _stop() {
-    _timer?.cancel();
-    _timer = null;
   }
 }

@@ -1,36 +1,63 @@
 import 'dart:typed_data';
 
-import 'documents.dart';
+import 'document_models.dart';
 
-/// Всё — только за себя: чужие документы сервер не отдаёт.
-/// Ошибки — [DocumentFailure].
+/// Документы студента. Все отказы — `DocumentsFailure`.
 abstract interface class DocumentsRepository {
-  /// [scope]: `pending` — ждут моей подписи, `all` — все мои.
-  Future<DocumentPage> list({String scope = 'all', int page = 1});
+  Future<DocumentsSummary> fetchSummary();
 
-  Future<UtsDocument> get(String id);
+  Future<ServiceList> fetchServices();
 
-  Future<Uint8List> original(String id);
+  /// `null` — список показан, иначе открыта услуга с этим `key`.
+  Future<void> markSeen(String? key);
 
-  /// PDF с подписями, когда подписали все.
-  Future<Uint8List> signedCopy(String id);
+  Future<DocumentForm> fetchForm(String templateId);
 
-  Future<UtsDocument> reject(String id, String reason);
-
-  Future<UtsDocument> withdraw(String id);
-
-  Future<List<DocumentTemplate>> catalog();
-
-  Future<TemplateForm> form(String templateId);
-
+  /// PDF предпросмотра; на сервере ничего не сохраняется.
   Future<Uint8List> preview(String templateId, Map<String, String> values);
 
-  Future<UtsDocument> create(String templateId, Map<String, String> values);
+  Future<StudentDocument> submit(String templateId, Map<String, String> values);
 
-  Future<EcpState> ecpState();
+  Future<DocumentForm> fetchExamForm(String examKind);
 
-  /// Начинает подпись документа, а без [documentId] — привязку ЭЦП.
-  Future<SigningSession> startSigning({String? documentId});
+  Future<ExamRequest> submitExam(
+    ServiceExam exam, {
+    required String reason,
+    required Map<String, String> values,
+  });
 
-  Future<SigningSession> signingState(String sessionId, {String? documentId});
+  Future<DocumentPage> fetchDocuments(DocumentSection section, {int page = 1});
+
+  Future<StudentDocument> fetchDocument(String id);
+
+  /// PDF без подписей, есть всегда.
+  Future<Uint8List> downloadOriginal(String id);
+
+  /// PDF с подписями, только при `hasCard`.
+  Future<Uint8List> downloadSigned(String id);
+
+  Future<StudentDocument> withdraw(String id, {String? reason});
+
+  Future<StudentDocument> reject(String id, {required String reason});
+
+  Future<EcpState> fetchEcpState();
+
+  /// `documentId == null` — привязка ЭЦП.
+  Future<SigningOperation> startSigning(String? documentId);
+
+  Future<SigningOperation> fetchSigning(String? documentId, String operationId);
+}
+
+/// Хранит начатую операцию подписи одной учётной записи.
+abstract interface class SigningSessionStore {
+  Future<SigningSession?> read(String account);
+  Future<void> write(String account, SigningSession session);
+  Future<void> clear(String account);
+}
+
+/// Временные PDF раздела.
+abstract interface class DocumentFiles {
+  Future<String> save(Uint8List bytes, String fileName);
+  Future<void> discard(String path);
+  Future<void> clear();
 }

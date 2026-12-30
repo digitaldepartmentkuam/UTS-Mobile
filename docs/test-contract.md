@@ -6,11 +6,12 @@ It has no legal force; use test data only.
 ## 1. Server (staging)
 
 1. `documents-api` is deployed and `SIGEX_TRIAL=true` is set (the free tier allows about 40 signatures a month).
-2. On the admin page «Сервер → Мобильное приложение», open exactly these two addresses:
+2. On the admin page «Сервер → Мобильное приложение», open exactly these addresses:
    - `/api/documents/me`
    - `/api/documents/catalog`
+   - `/api/documents/services`
 
-   Leave «только этот адрес» **unticked** for both, otherwise the lists open but the documents do not.
+   Leave «только этот адрес» **unticked** for all of them, otherwise the lists open but the documents do not.
 3. The staff member who creates templates has `documents.templates.manage`.
 
 ## 2. Accounts
@@ -61,12 +62,12 @@ Publish the template.
    ```bash
    flutter run --dart-define=API_BASE_URL=https://staging-mobile.uts.kuam.kz
    ```
-2. Sign in as the test student → «Учёба» → «Документы» → «Новое заявление» → the test contract.
+2. Sign in as the test student → «Учёба» → «Документы» → «Услуги» → the test contract.
 3. Fill in the fields, preview, send.
-4. «Подписать ЭЦП»: the first time, the app links your EDS; then it signs. eGov mobile must be on the phone
+4. The app leads to signing: the first time it links your EDS, then it signs. eGov mobile must be on the phone
    (or scan the QR with another phone).
 5. The university signer signs on the website.
-6. In the app, «Файл с подписями» appears after the last signature.
+6. In the app, the document can be shared as a signed PDF after the last signature.
 
 ## Before this becomes the real contract
 

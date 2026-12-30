@@ -9,7 +9,7 @@ import 'package:flutter_application_1/features/student/dormitory/application/stu
 import 'package:flutter_application_1/features/student/dormitory/domain/housing_documents.dart';
 import 'package:flutter_application_1/features/student/dormitory/domain/my_housing.dart';
 import 'package:flutter_application_1/features/student/dormitory/presentation/housing_documents_card.dart';
-import 'package:flutter_application_1/features/student/documents/presentation/document_screen.dart';
+import 'package:flutter_application_1/features/student/documents/presentation/documents_navigation.dart';
 import 'package:flutter_application_1/l10n/app_localizations.dart';
 import 'package:flutter_application_1/shared/widgets/app_state_view.dart';
 import 'package:flutter_application_1/shared/widgets/floating_glass_dock.dart';
@@ -779,9 +779,7 @@ class _WishCardState extends ConsumerState<_WishCard>
 
   /// The document is signed in «Документы»; what came of it is asked on return.
   Future<void> _sign(String documentId) async {
-    await Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => DocumentScreen(id: documentId)),
-    );
+    await openDocument(context, documentId);
     if (mounted) ref.invalidate(myHousingProvider);
   }
 

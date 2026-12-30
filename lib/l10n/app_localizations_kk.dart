@@ -2739,7 +2739,7 @@ class AppLocalizationsKk extends AppLocalizations {
   String get studentUiCurriculumEmpty => 'Жеке оқу жоспарында пәндер жоқ';
 
   @override
-  String get studentUiSemesterEmpty => 'Бұл семестрде пәндер жоқ';
+  String get studentUiSemesterEmpty => 'Пәндер жоқ';
 
   @override
   String get studentUiSemesterUnspecified => 'Семестр көрсетілмеген';
@@ -4762,174 +4762,627 @@ class AppLocalizationsKk extends AppLocalizations {
   String get housingChooseAnotherRoom => 'Бөлмелер тізіміне';
 
   @override
-  String get docTitle => 'Құжаттар';
+  String get studyGroupClasses => 'Сабақтар мен бағалар';
 
   @override
-  String get docWaiting => 'Қолыңызды күтуде';
+  String get studyGroupMaterials => 'Материалдар мен жоспар';
 
   @override
-  String get docMine => 'Менің құжаттарым';
+  String get studyGroupServices => 'Құжаттар мен сервистер';
 
   @override
-  String get docEmpty => 'Әзірге құжаттар жоқ';
+  String get gradesTitle => 'Үлгерім';
 
   @override
-  String get docNew => 'Жаңа өтініш';
+  String get gradesGroupBlocked => 'Рұқсат жоқ';
 
   @override
-  String get docStatusSigning => 'Қол қойылуда';
+  String get gradesGroupOpen => 'Қорытынды бағасыз';
 
   @override
-  String get docStatusSigned => 'Қол қойылды';
+  String get gradesGroupClosed => 'Аяқталған';
 
   @override
-  String get docStatusRejected => 'Бас тартылды';
+  String get gradesJournalTitle => 'Үлгерім журналы';
 
   @override
-  String get docStatusWithdrawn => 'Қайтарып алынды';
-
-  @override
-  String get docStatusNone => 'Қолсыз';
-
-  @override
-  String get docStatusUnknown => 'Өңделуде';
-
-  @override
-  String get docCode => 'Құжат коды';
-
-  @override
-  String get docCopied => 'Код көшірілді';
-
-  @override
-  String get docSigners => 'Қол қоюшылар';
-
-  @override
-  String get docNotSigned => 'Қол қойылмаған';
-
-  @override
-  String docSignedAt(String date) {
-    return '$date қол қойылды';
+  String gradesMinimum(String minimum) {
+    return 'Емтиханға жіберу шегі: $minimum';
   }
 
   @override
-  String get docEcp => 'ЭЦҚ';
+  String get gradesRk1 => 'АБ1';
 
   @override
-  String docClosedBy(String name) {
-    return 'Жапқан: $name';
+  String get gradesRk2 => 'АБ2';
+
+  @override
+  String get gradesOutsideRk => 'АБ-дан тыс';
+
+  @override
+  String get gradesRating => 'Рейтинг';
+
+  @override
+  String get gradesExam => 'Емтихан';
+
+  @override
+  String get gradesFinal => 'Қорытынды';
+
+  @override
+  String gradesUntil(String date) {
+    return '$date дейін';
   }
 
   @override
-  String get docOpenPdf => 'PDF ашу';
+  String get gradesAdmitted => 'Жіберілді';
 
   @override
-  String get docOpenSigned => 'Қолдары бар файл';
+  String get gradesNotAdmitted => 'Жіберілмеді';
 
   @override
-  String get docSign => 'ЭЦҚ-мен қол қою';
+  String get gradesUnavailable => 'Деректер қазір қолжетімсіз';
 
   @override
-  String get docReject => 'Бас тарту';
+  String get gradesExamOral => 'ауызша';
 
   @override
-  String get docRejectReason => 'Бас тарту себебі';
+  String get gradesExamTest => 'тест';
 
   @override
-  String get docWithdraw => 'Қайтарып алу';
+  String get gradesExamMixed => 'аралас';
 
   @override
-  String get docWithdrawConfirm => 'Құжат жабылады. Жалғастыру керек пе?';
-
-  @override
-  String get docCancel => 'Болдырмау';
-
-  @override
-  String get docNoTemplates => 'Қолжетімді үлгілер жоқ';
-
-  @override
-  String get docPreview => 'PDF алдын ала қарау';
-
-  @override
-  String get docSend => 'Жіберу';
-
-  @override
-  String get docSigningTitle => 'eGov mobile арқылы қол қою';
-
-  @override
-  String get docSignWarning =>
-      'Бұл нақты қол, оны кері қайтару мүмкін емес. Алдымен құжатты оқыңыз. PDF, аты-жөніңіз бен ЖСН-іңізді SIGEX қызметі көреді.';
-
-  @override
-  String get docBindTitle => 'Алдымен ЭЦҚ-ны байланыстырыңыз';
-
-  @override
-  String get docBindExplain =>
-      'Бұл бір рет қана керек: UTS кілттің сіздікі екенін тексереді. Кілт пен құпиясөз eGov mobile-да қалады.';
-
-  @override
-  String get docBindPending => 'ЭЦҚ қызметкердің тексеруін күтуде';
-
-  @override
-  String get docEcpDisabled => 'Қол қою қазір өшірулі';
-
-  @override
-  String docConsent(String owner) {
-    return 'Құжатты оқыдым және өз ЭЦҚ-ммен ($owner) қол қоямын';
+  String gradesExamLine(String details) {
+    return 'Емтихан $details';
   }
 
   @override
-  String get docConsentBind =>
-      'ЭЦҚ-мды UTS есептік жазбасына байланыстыруға келісемін';
+  String get gradesKindFilter => 'Түрі';
 
   @override
-  String get docStartEgov => 'eGov mobile ашып, қол қою';
+  String get gradesAnyKind => 'Барлық түрі';
 
   @override
-  String get docOpenEgov => 'eGov mobile қайта ашу';
+  String get gradesFilterMarks => 'Бағасы бар';
 
   @override
-  String get docOpenBusiness => 'eGov Business ашу';
+  String get gradesFilterMissed => 'Жіберілген';
 
   @override
-  String get docScanQr =>
-      'eGov mobile басқа телефонда болса, осы QR-кодты сканерлеңіз';
+  String get gradesFilterUnmarked => 'Бағасыз';
 
   @override
-  String get docStateWaiting => 'eGov mobile-да растаңыз';
+  String get gradesNoMark => 'баға жоқ';
 
   @override
-  String get docStateScanned => 'Құжат eGov mobile-да ашылды';
+  String gradesNeedRating(String rating, String minimum) {
+    return 'Рейтинг $rating, қажеті $minimum';
+  }
 
   @override
-  String get docStateSigned => 'Қол алынды';
+  String gradesNoMarksFor(String control) {
+    return '$control бағасынсыз рейтинг жоқ';
+  }
 
   @override
-  String get docStateCancelled => 'Қол қоюдан бас тартылды';
+  String get gradesMark => 'Баға';
 
   @override
-  String get docStateExpired => 'Уақыт бітті, қайта бастаңыз';
+  String get gradesMakeup => 'Өтеу';
 
   @override
-  String get docStateFailed => 'Қолды алу мүмкін болмады';
+  String get gradesCounts => 'АБ-ға есептеледі';
 
   @override
-  String get docDone => 'Дайын';
+  String gradesMissed(String missed, String madeUp) {
+    return 'Жіберілген сабақтар: $missed, өтелгені: $madeUp';
+  }
 
   @override
-  String get docErrorNetwork => 'Сервермен байланыс жоқ';
+  String get gradesNoSubjects => 'Пәндер жоқ';
 
   @override
-  String get docErrorSession => 'Қайта кіріңіз';
+  String get gradesDemo => 'Демо деректер';
 
   @override
-  String get docErrorNotForApp => 'Бөлім әзірге қолданбаға ашылмаған';
+  String get gradesAttendanceUnavailable =>
+      'Жіберілген сабақтар қазір көрінбейді';
 
   @override
-  String get docErrorNotFound => 'Табылмады';
+  String get gradesMakeupsUnavailable => 'Өтелген сабақтар қазір көрінбейді';
 
   @override
-  String get docErrorUnavailable => 'Қызмет уақытша қолжетімсіз';
+  String gradesQuietClasses(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Бағасыз тағы $count сабақ',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get docNameDiffers => 'ЭЦҚ-дағы аты-жөні қол қоюшымен сәйкес келмейді';
+  String get gradesHideQuiet => 'Жию';
+
+  @override
+  String get gradesNoClasses => 'Бағалар әзірге жоқ';
+
+  @override
+  String get gradesAllKinds => 'Барлығы';
+
+  @override
+  String get gradesKindLecture => 'Дәріс';
+
+  @override
+  String get gradesKindPractice => 'Практика';
+
+  @override
+  String get gradesKindLab => 'Зертханалық';
+
+  @override
+  String get gradesKindSrsp => 'ОСӨЖ';
+
+  @override
+  String get gradesKindSrs => 'СӨЖ';
+
+  @override
+  String get gradesKindUnknown => 'Сабақ';
+
+  @override
+  String get gradesPresenceAbsent => 'ж';
+
+  @override
+  String get gradesPresenceExcused => 'с';
+
+  @override
+  String get gradesPresenceLate => 'к';
+
+  @override
+  String get gradesMadeUp => 'өтелді';
+
+  @override
+  String get gradesCountsZero => '0 балл';
+
+  @override
+  String get gradesErrorNotStudent => 'Тек студенттерге арналған';
+
+  @override
+  String get gradesErrorNotFound => 'Ештеңе табылмады';
+
+  @override
+  String get gradesErrorTemporary => 'Бағалар уақытша қолжетімсіз';
+
+  @override
+  String get gradesErrorNotForApp => 'Бөлім әзірге қолжетімсіз';
+
+  @override
+  String get gradesErrorGeneric => 'Бағаларды жүктеу мүмкін болмады';
+
+  @override
+  String get gradesBackToSubjects => 'Пәндер тізіміне';
+
+  @override
+  String get documentsTabServices => 'Қызметтер';
+
+  @override
+  String get documentsTabMine => 'Құжаттарым';
+
+  @override
+  String get documentsGroupNew => 'Сізге жаңа';
+
+  @override
+  String get documentsGroupCertificates => 'Анықтамалар';
+
+  @override
+  String get documentsGroupApplications => 'Өтініштер';
+
+  @override
+  String get documentsGroupUnavailable => 'Әзірге қолжетімсіз';
+
+  @override
+  String documentsUntil(String moment) {
+    return '$moment дейін';
+  }
+
+  @override
+  String documentsOpensOn(String day) {
+    return 'Ашылады: $day';
+  }
+
+  @override
+  String get documentsBlockedUnknown => 'Қазір қолжетімсіз';
+
+  @override
+  String get documentsPartial =>
+      'Апелляция мен қайта тапсыру қазір көрінбеуі мүмкін';
+
+  @override
+  String get documentsSearch => 'Қызметті табу';
+
+  @override
+  String get documentsNoServices => 'Қазір тапсырыс беретін ештеңе жоқ';
+
+  @override
+  String get documentsNoMatches => 'Ештеңе табылмады';
+
+  @override
+  String get documentsNone => 'Әзірге құжат жоқ';
+
+  @override
+  String get documentsOpenServices => 'Қызметті таңдау';
+
+  @override
+  String get documentsSectionWaiting => 'Қолыңызды күтуде';
+
+  @override
+  String get documentsSectionActive => 'Жұмыста';
+
+  @override
+  String get documentsSectionDone => 'Дайын';
+
+  @override
+  String get documentsSectionClosed => 'Кері алынғандар мен бас тартулар';
+
+  @override
+  String get documentsMore => 'Тағы көрсету';
+
+  @override
+  String get documentsStatusWaiting => 'Қолыңызды күтуде';
+
+  @override
+  String get documentsStatusPreparing => 'Дайындалуда';
+
+  @override
+  String get documentsStatusReady => 'Дайын';
+
+  @override
+  String get documentsStatusReview => 'Қаралуда';
+
+  @override
+  String get documentsStatusSigned => 'Қол қойылды';
+
+  @override
+  String get documentsStatusRejected => 'Бас тартылды';
+
+  @override
+  String get documentsStatusWithdrawn => 'Қайтарып алынды';
+
+  @override
+  String get documentsStatusCertificateWithdrawn => 'Қайтарып алынды';
+
+  @override
+  String get documentsStatusInWork => 'Жұмыста';
+
+  @override
+  String documentsValidUntil(String day) {
+    return 'Жарамды: $day дейін';
+  }
+
+  @override
+  String documentsValidDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days күн жарамды',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String documentsClosedReason(String reason) {
+    return 'Себебі: $reason';
+  }
+
+  @override
+  String get documentsWhoSigns => 'Кім қол қояды';
+
+  @override
+  String get documentsYouSign => 'Сіз, өз ЭЦҚ-ңызбен';
+
+  @override
+  String get documentsYou => 'Сіз';
+
+  @override
+  String get documentsSignerMissing => 'Тағайындалмаған';
+
+  @override
+  String get documentsProfileData => 'Профильдегі деректер';
+
+  @override
+  String get documentsPreview => 'PDF қарау';
+
+  @override
+  String get documentsOrder => 'Тапсырыс беру';
+
+  @override
+  String get documentsContinueToSign => 'Қол қоюға өту';
+
+  @override
+  String get documentsRequired => 'Өрісті толтырыңыз';
+
+  @override
+  String get documentsReasonLabel => 'Себебі';
+
+  @override
+  String documentsReasonLength(String min, String max) {
+    return '$min–$max таңба';
+  }
+
+  @override
+  String get documentsAppealWarning =>
+      'Апелляция бойынша баға төмендеуі де мүмкін.';
+
+  @override
+  String get documentsSubmitUncertain =>
+      'Жауап келмеді. Қайта жібермес бұрын «Құжаттарым» бөлімін тексеріңіз.';
+
+  @override
+  String get documentsOrdered =>
+      'Анықтамаға тапсырыс берілді. Дайын болғанда хабарлама келеді.';
+
+  @override
+  String get documentsNotSentYet =>
+      'Өтініш сіз қол қойғаннан кейін жіберіледі.';
+
+  @override
+  String get documentsSign => 'ЭЦҚ-мен қол қою';
+
+  @override
+  String get documentsSignResume => 'Қол қоюды жалғастыру';
+
+  @override
+  String get documentsSignOff => 'ЭЦҚ-мен қол қою қазір өшірулі';
+
+  @override
+  String get documentsResubmit => 'Қайта беру';
+
+  @override
+  String get documentsResubmitUnavailable =>
+      'Қазір бұл қызметке тапсырыс беруге болмайды';
+
+  @override
+  String get documentsSigners => 'Қолтаңбалар';
+
+  @override
+  String documentsSignedAt(String moment) {
+    return 'Қол қойылды: $moment';
+  }
+
+  @override
+  String get documentsSignerTurn => 'Қазір қол қояды';
+
+  @override
+  String get documentsSignerNext => 'Кезекте';
+
+  @override
+  String get documentsSignerNone => 'Қол қойылмаған';
+
+  @override
+  String get documentsEcpNameDiffers =>
+      'ЭЦҚ-дағы аты-жөні қол қоюшымен сәйкес келмейді';
+
+  @override
+  String get documentsCode => 'Құжат коды';
+
+  @override
+  String get documentsCopyCode => 'Кодты көшіру';
+
+  @override
+  String get documentsCodeCopied => 'Код көшірілді';
+
+  @override
+  String get documentsOpenPdf => 'PDF ашу';
+
+  @override
+  String get documentsActions => 'Әрекеттер';
+
+  @override
+  String get documentsWithdraw => 'Қайтарып алу';
+
+  @override
+  String get documentsWithdrawTitle => 'Құжатты қайтарып аласыз ба?';
+
+  @override
+  String get documentsWithdrawReason => 'Себебі (міндетті емес)';
+
+  @override
+  String get documentsReject => 'Бас тарту';
+
+  @override
+  String get documentsRejectTitle => 'Қол қоюдан бас тартасыз ба?';
+
+  @override
+  String get documentsEcpTitle => 'Менің ЭЦҚ-м';
+
+  @override
+  String get documentsEcpNone => 'ЭЦҚ байланыстырылмаған';
+
+  @override
+  String get documentsEcpPending => 'Қызметкердің тексеруін күтуде';
+
+  @override
+  String get documentsEcpRejected => 'Байланыстыру қабылданбады';
+
+  @override
+  String get documentsEcpMismatch => 'ЭЦҚ профильге сәйкес келмеді';
+
+  @override
+  String get documentsEcpConfirmed => 'ЭЦҚ байланыстырылды';
+
+  @override
+  String get documentsEcpUnknown => 'Күйі белгісіз';
+
+  @override
+  String get documentsEcpBind => 'ЭЦҚ байланыстыру';
+
+  @override
+  String get documentsEcpRebind => 'Қайта байланыстыру';
+
+  @override
+  String get documentsEcpOwner => 'Иесі';
+
+  @override
+  String get documentsEcpBoundAt => 'Байланыстырылды';
+
+  @override
+  String get documentsEcpNeeded =>
+      'Байланыстырмай құжатқа қол қою мүмкін емес.';
+
+  @override
+  String get documentsSigningTitle => 'ЭЦҚ-мен қол қою';
+
+  @override
+  String get documentsBindingTitle => 'ЭЦҚ байланыстыру';
+
+  @override
+  String get documentsSigningReal =>
+      'Қолтаңба нағыз, оның күшін жоюға болмайды.';
+
+  @override
+  String get documentsSigningSees =>
+      'PDF-ті, аты-жөніңіз бен ЖСН-ді SIGEX сервисі көреді.';
+
+  @override
+  String get documentsBindingSees =>
+      'Аты-жөніңіз бен ЖСН-ді SIGEX сервисі көреді.';
+
+  @override
+  String get documentsSigningConsent => 'Түсіндім, келісім беремін';
+
+  @override
+  String documentsSigningOwner(String name) {
+    return 'Қолтаңба иесі: $name';
+  }
+
+  @override
+  String get documentsOpenEgov => 'eGov mobile ашу';
+
+  @override
+  String get documentsOpenEgovBusiness => 'eGov Business ашу';
+
+  @override
+  String get documentsSigningWaiting => 'eGov mobile-де растаңыз';
+
+  @override
+  String get documentsSigningScanned => 'eGov mobile-де ашылды';
+
+  @override
+  String get documentsSigningLater =>
+      'Қолданбаны жапсаңыз да, нәтиже сақталады.';
+
+  @override
+  String get documentsSigningOpenFailed =>
+      'Қолданба ашылмады. QR-ды басқа телефонмен сканерлеңіз.';
+
+  @override
+  String get documentsSigningLinkFailed =>
+      'Қолданба ашылмады. Оның орнатылғанын тексеріңіз.';
+
+  @override
+  String get documentsSigningQr => 'Басқа телефонға арналған QR';
+
+  @override
+  String get documentsSigningOffline =>
+      'Байланыс жоқ. Өзіміз қайта тексереміз.';
+
+  @override
+  String get documentsSigningSigned => 'Құжатқа қол қойылды';
+
+  @override
+  String get documentsBindingSigned => 'ЭЦҚ жіберілді';
+
+  @override
+  String get documentsSigningCancelled => 'eGov mobile-де тоқтатылды';
+
+  @override
+  String get documentsSigningExpired => 'Уақыт бітті';
+
+  @override
+  String get documentsSigningFailed => 'Қолтаңба қабылданбады';
+
+  @override
+  String get documentsSigningAgain => 'Қайта бастау';
+
+  @override
+  String get documentsSigningBusy => 'Алдымен басталған қол қоюды аяқтаңыз';
+
+  @override
+  String get documentsSigningContinue => 'Жалғастыру';
+
+  @override
+  String get documentsSigningUnfinished => 'Қол қою аяқталмады';
+
+  @override
+  String get documentsBindingUnfinished => 'ЭЦҚ байланыстыру аяқталмады';
+
+  @override
+  String get documentsErrorForm => 'Жіберу мүмкін емес';
+
+  @override
+  String get documentsErrorEcpNotBound =>
+      'ЭЦҚ байланыстырылмаған немесе тексеруді күтуде';
+
+  @override
+  String get documentsErrorEcpRejected =>
+      'Басқа ЭЦҚ-мен қол қойылды, ол есептелмеді';
+
+  @override
+  String get documentsErrorCardNotReady => 'Әлі бәрі қол қойған жоқ';
+
+  @override
+  String get documentsErrorAlreadySigned => 'Сіз бұл құжатқа қол қойғансыз';
+
+  @override
+  String get documentsErrorNotYourTurn => 'Алдымен басқалар қол қояды';
+
+  @override
+  String get documentsErrorClosed => 'Құжат жабылған';
+
+  @override
+  String get documentsErrorComplete =>
+      'Құжатқа бәрі қол қойды, қайтарып алуға болмайды';
+
+  @override
+  String get documentsErrorChanged =>
+      'Файл бүлінген. Университетке хабарлаңыз.';
+
+  @override
+  String get documentsErrorFileMissing => 'Файл жоқ. Университетке хабарлаңыз.';
+
+  @override
+  String get documentsErrorReason => 'Себептің ұзындығын тексеріңіз';
+
+  @override
+  String get documentsErrorRequestClosed =>
+      'Беру мерзімі өтті немесе баға әлі жоқ';
+
+  @override
+  String get documentsErrorRequestExists => 'Мұндай өтініш берілген';
+
+  @override
+  String get documentsErrorRequestPending =>
+      'Осы емтихан бойынша басқа өтініш әлі қаралуда';
+
+  @override
+  String get documentsErrorRequestTooMany =>
+      'Алдымен басталған өтініштерге қол қойыңыз немесе қайтарып алыңыз';
+
+  @override
+  String get documentsErrorTemplate =>
+      'Өтініш жарияланбаған. Оқу бөліміне хабарласыңыз.';
+
+  @override
+  String get documentsErrorRateLimited => 'Тым жиі. Бір минут күтіңіз.';
+
+  @override
+  String get documentsErrorNotFound => 'Табылмады';
+
+  @override
+  String get documentsErrorForbidden => 'Рұқсат жоқ';
+
+  @override
+  String get documentsErrorTemporary => 'Құжаттар уақытша қолжетімсіз';
+
+  @override
+  String get documentsErrorGeneric => 'Болмады. Қайталап көріңіз.';
 }

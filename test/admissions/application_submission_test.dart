@@ -970,6 +970,31 @@ void main() {
     expect(session.adapter.requests, isEmpty);
   });
 
+  test('choosing a programme keeps the reviewed contract', () async {
+    final ready = readyDraft();
+    final repo = MemoryAdmissionsDraftRepository(
+      initial: AdmissionsDraft(contractReviewed: true),
+    );
+    final session = await openController(repo, ScriptedAdapter([]));
+
+    await session.controller.selectProgram(ready.program!);
+    expect(repo.draft.program?.admissionId, 'admission-program-id');
+    expect(repo.draft.contractReviewed, isTrue);
+
+    await session.controller.selectProgram(
+      const DraftProgram(
+        id: 'other-id',
+        courseId: 'course-id',
+        yearId: 'year-id',
+        name: 'Другая программа',
+        code: '6B00000',
+        admissionId: 'other-admission-id',
+      ),
+    );
+    expect(repo.draft.contractReviewed, isTrue);
+    expect(session.adapter.requests, isEmpty);
+  });
+
   test('reset cannot discard an unconfirmed submission', () async {
     final repo = MemoryAdmissionsDraftRepository(initial: readyDraft());
 

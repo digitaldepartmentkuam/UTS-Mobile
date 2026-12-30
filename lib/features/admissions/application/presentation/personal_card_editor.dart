@@ -84,6 +84,7 @@ class _ApplicantPersonalCardEditorState
       null => null,
       CardFieldIssue.required => l.admissionDraftRequired,
       CardFieldIssue.iin => l.admissionDraftInvalidIin,
+      CardFieldIssue.iinChecksum => l.studentUiInvalidIin,
       CardFieldIssue.date => l.admissionDraftInvalidDate,
       CardFieldIssue.year => l.admissionDraftInvalidYear,
       CardFieldIssue.phone => l.admissionDraftInvalidPhone,

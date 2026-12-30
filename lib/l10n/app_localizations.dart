@@ -5131,7 +5131,7 @@ abstract class AppLocalizations {
   /// No description provided for @studentUiSemesterEmpty.
   ///
   /// In ru, this message translates to:
-  /// **'В этом семестре нет дисциплин'**
+  /// **'Дисциплин нет'**
   String get studentUiSemesterEmpty;
 
   /// No description provided for @studentUiSemesterUnspecified.
@@ -8608,329 +8608,1127 @@ abstract class AppLocalizations {
   /// **'К списку комнат'**
   String get housingChooseAnotherRoom;
 
-  /// No description provided for @docTitle.
+  /// No description provided for @studyGroupClasses.
   ///
   /// In ru, this message translates to:
-  /// **'Документы'**
-  String get docTitle;
+  /// **'Занятия и оценки'**
+  String get studyGroupClasses;
 
-  /// No description provided for @docWaiting.
+  /// No description provided for @studyGroupMaterials.
   ///
   /// In ru, this message translates to:
-  /// **'Ждут вашей подписи'**
-  String get docWaiting;
+  /// **'Материалы и план'**
+  String get studyGroupMaterials;
 
-  /// No description provided for @docMine.
+  /// No description provided for @studyGroupServices.
+  ///
+  /// In ru, this message translates to:
+  /// **'Документы и сервисы'**
+  String get studyGroupServices;
+
+  /// No description provided for @gradesTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Успеваемость'**
+  String get gradesTitle;
+
+  /// No description provided for @gradesGroupBlocked.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет допуска'**
+  String get gradesGroupBlocked;
+
+  /// No description provided for @gradesGroupOpen.
+  ///
+  /// In ru, this message translates to:
+  /// **'Без итоговой оценки'**
+  String get gradesGroupOpen;
+
+  /// No description provided for @gradesGroupClosed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Завершены'**
+  String get gradesGroupClosed;
+
+  /// No description provided for @gradesJournalTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Журнал успеваемости'**
+  String get gradesJournalTitle;
+
+  /// No description provided for @gradesMinimum.
+  ///
+  /// In ru, this message translates to:
+  /// **'Порог допуска к экзамену: {minimum}'**
+  String gradesMinimum(String minimum);
+
+  /// No description provided for @gradesRk1.
+  ///
+  /// In ru, this message translates to:
+  /// **'РК1'**
+  String get gradesRk1;
+
+  /// No description provided for @gradesRk2.
+  ///
+  /// In ru, this message translates to:
+  /// **'РК2'**
+  String get gradesRk2;
+
+  /// No description provided for @gradesOutsideRk.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вне РК'**
+  String get gradesOutsideRk;
+
+  /// No description provided for @gradesRating.
+  ///
+  /// In ru, this message translates to:
+  /// **'Рейтинг'**
+  String get gradesRating;
+
+  /// No description provided for @gradesExam.
+  ///
+  /// In ru, this message translates to:
+  /// **'Экзамен'**
+  String get gradesExam;
+
+  /// No description provided for @gradesFinal.
+  ///
+  /// In ru, this message translates to:
+  /// **'Итог'**
+  String get gradesFinal;
+
+  /// No description provided for @gradesUntil.
+  ///
+  /// In ru, this message translates to:
+  /// **'до {date}'**
+  String gradesUntil(String date);
+
+  /// No description provided for @gradesAdmitted.
+  ///
+  /// In ru, this message translates to:
+  /// **'Допущен'**
+  String get gradesAdmitted;
+
+  /// No description provided for @gradesNotAdmitted.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не допущен'**
+  String get gradesNotAdmitted;
+
+  /// No description provided for @gradesUnavailable.
+  ///
+  /// In ru, this message translates to:
+  /// **'Данные сейчас недоступны'**
+  String get gradesUnavailable;
+
+  /// No description provided for @gradesExamOral.
+  ///
+  /// In ru, this message translates to:
+  /// **'устно'**
+  String get gradesExamOral;
+
+  /// No description provided for @gradesExamTest.
+  ///
+  /// In ru, this message translates to:
+  /// **'тест'**
+  String get gradesExamTest;
+
+  /// No description provided for @gradesExamMixed.
+  ///
+  /// In ru, this message translates to:
+  /// **'смешанный'**
+  String get gradesExamMixed;
+
+  /// No description provided for @gradesExamLine.
+  ///
+  /// In ru, this message translates to:
+  /// **'Экзамен {details}'**
+  String gradesExamLine(String details);
+
+  /// No description provided for @gradesKindFilter.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вид'**
+  String get gradesKindFilter;
+
+  /// No description provided for @gradesAnyKind.
+  ///
+  /// In ru, this message translates to:
+  /// **'Все виды'**
+  String get gradesAnyKind;
+
+  /// No description provided for @gradesFilterMarks.
+  ///
+  /// In ru, this message translates to:
+  /// **'С оценкой'**
+  String get gradesFilterMarks;
+
+  /// No description provided for @gradesFilterMissed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пропуски'**
+  String get gradesFilterMissed;
+
+  /// No description provided for @gradesFilterUnmarked.
+  ///
+  /// In ru, this message translates to:
+  /// **'Без оценки'**
+  String get gradesFilterUnmarked;
+
+  /// No description provided for @gradesNoMark.
+  ///
+  /// In ru, this message translates to:
+  /// **'нет оценки'**
+  String get gradesNoMark;
+
+  /// No description provided for @gradesNeedRating.
+  ///
+  /// In ru, this message translates to:
+  /// **'Рейтинг {rating}, нужно {minimum}'**
+  String gradesNeedRating(String rating, String minimum);
+
+  /// No description provided for @gradesNoMarksFor.
+  ///
+  /// In ru, this message translates to:
+  /// **'Рейтинга нет без оценки за {control}'**
+  String gradesNoMarksFor(String control);
+
+  /// No description provided for @gradesMark.
+  ///
+  /// In ru, this message translates to:
+  /// **'Оценка'**
+  String get gradesMark;
+
+  /// No description provided for @gradesMakeup.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отработка'**
+  String get gradesMakeup;
+
+  /// No description provided for @gradesCounts.
+  ///
+  /// In ru, this message translates to:
+  /// **'Идёт в РК'**
+  String get gradesCounts;
+
+  /// No description provided for @gradesMissed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пропуски: {missed}, отработано: {madeUp}'**
+  String gradesMissed(String missed, String madeUp);
+
+  /// No description provided for @gradesNoSubjects.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дисциплин нет'**
+  String get gradesNoSubjects;
+
+  /// No description provided for @gradesDemo.
+  ///
+  /// In ru, this message translates to:
+  /// **'Демо-данные'**
+  String get gradesDemo;
+
+  /// No description provided for @gradesAttendanceUnavailable.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пропуски сейчас не видны'**
+  String get gradesAttendanceUnavailable;
+
+  /// No description provided for @gradesMakeupsUnavailable.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отработки сейчас не видны'**
+  String get gradesMakeupsUnavailable;
+
+  /// No description provided for @gradesQuietClasses.
+  ///
+  /// In ru, this message translates to:
+  /// **'{count, plural, one{Ещё {count} занятие без оценки} few{Ещё {count} занятия без оценок} many{Ещё {count} занятий без оценок} other{Ещё {count} занятия без оценок}}'**
+  String gradesQuietClasses(int count);
+
+  /// No description provided for @gradesHideQuiet.
+  ///
+  /// In ru, this message translates to:
+  /// **'Свернуть'**
+  String get gradesHideQuiet;
+
+  /// No description provided for @gradesNoClasses.
+  ///
+  /// In ru, this message translates to:
+  /// **'Оценок пока нет'**
+  String get gradesNoClasses;
+
+  /// No description provided for @gradesAllKinds.
+  ///
+  /// In ru, this message translates to:
+  /// **'Все'**
+  String get gradesAllKinds;
+
+  /// No description provided for @gradesKindLecture.
+  ///
+  /// In ru, this message translates to:
+  /// **'Лекция'**
+  String get gradesKindLecture;
+
+  /// No description provided for @gradesKindPractice.
+  ///
+  /// In ru, this message translates to:
+  /// **'Практика'**
+  String get gradesKindPractice;
+
+  /// No description provided for @gradesKindLab.
+  ///
+  /// In ru, this message translates to:
+  /// **'Лабораторная'**
+  String get gradesKindLab;
+
+  /// No description provided for @gradesKindSrsp.
+  ///
+  /// In ru, this message translates to:
+  /// **'СРСП'**
+  String get gradesKindSrsp;
+
+  /// No description provided for @gradesKindSrs.
+  ///
+  /// In ru, this message translates to:
+  /// **'СРС'**
+  String get gradesKindSrs;
+
+  /// No description provided for @gradesKindUnknown.
+  ///
+  /// In ru, this message translates to:
+  /// **'Занятие'**
+  String get gradesKindUnknown;
+
+  /// No description provided for @gradesPresenceAbsent.
+  ///
+  /// In ru, this message translates to:
+  /// **'н'**
+  String get gradesPresenceAbsent;
+
+  /// No description provided for @gradesPresenceExcused.
+  ///
+  /// In ru, this message translates to:
+  /// **'ув'**
+  String get gradesPresenceExcused;
+
+  /// No description provided for @gradesPresenceLate.
+  ///
+  /// In ru, this message translates to:
+  /// **'оп'**
+  String get gradesPresenceLate;
+
+  /// No description provided for @gradesMadeUp.
+  ///
+  /// In ru, this message translates to:
+  /// **'отработано'**
+  String get gradesMadeUp;
+
+  /// No description provided for @gradesCountsZero.
+  ///
+  /// In ru, this message translates to:
+  /// **'0 баллов'**
+  String get gradesCountsZero;
+
+  /// No description provided for @gradesErrorNotStudent.
+  ///
+  /// In ru, this message translates to:
+  /// **'Раздел только для студентов'**
+  String get gradesErrorNotStudent;
+
+  /// No description provided for @gradesErrorNotFound.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ничего не найдено'**
+  String get gradesErrorNotFound;
+
+  /// No description provided for @gradesErrorTemporary.
+  ///
+  /// In ru, this message translates to:
+  /// **'Оценки временно недоступны'**
+  String get gradesErrorTemporary;
+
+  /// No description provided for @gradesErrorNotForApp.
+  ///
+  /// In ru, this message translates to:
+  /// **'Раздел пока недоступен'**
+  String get gradesErrorNotForApp;
+
+  /// No description provided for @gradesErrorGeneric.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось загрузить оценки'**
+  String get gradesErrorGeneric;
+
+  /// No description provided for @gradesBackToSubjects.
+  ///
+  /// In ru, this message translates to:
+  /// **'К списку дисциплин'**
+  String get gradesBackToSubjects;
+
+  /// No description provided for @documentsTabServices.
+  ///
+  /// In ru, this message translates to:
+  /// **'Услуги'**
+  String get documentsTabServices;
+
+  /// No description provided for @documentsTabMine.
   ///
   /// In ru, this message translates to:
   /// **'Мои документы'**
-  String get docMine;
+  String get documentsTabMine;
 
-  /// No description provided for @docEmpty.
+  /// No description provided for @documentsGroupNew.
+  ///
+  /// In ru, this message translates to:
+  /// **'Новое для вас'**
+  String get documentsGroupNew;
+
+  /// No description provided for @documentsGroupCertificates.
+  ///
+  /// In ru, this message translates to:
+  /// **'Справки'**
+  String get documentsGroupCertificates;
+
+  /// No description provided for @documentsGroupApplications.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заявления'**
+  String get documentsGroupApplications;
+
+  /// No description provided for @documentsGroupUnavailable.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пока недоступны'**
+  String get documentsGroupUnavailable;
+
+  /// No description provided for @documentsUntil.
+  ///
+  /// In ru, this message translates to:
+  /// **'до {moment}'**
+  String documentsUntil(String moment);
+
+  /// No description provided for @documentsOpensOn.
+  ///
+  /// In ru, this message translates to:
+  /// **'Откроется {day}'**
+  String documentsOpensOn(String day);
+
+  /// No description provided for @documentsBlockedUnknown.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сейчас недоступно'**
+  String get documentsBlockedUnknown;
+
+  /// No description provided for @documentsPartial.
+  ///
+  /// In ru, this message translates to:
+  /// **'Апелляции и пересдачи сейчас могут не показываться'**
+  String get documentsPartial;
+
+  /// No description provided for @documentsSearch.
+  ///
+  /// In ru, this message translates to:
+  /// **'Найти услугу'**
+  String get documentsSearch;
+
+  /// No description provided for @documentsNoServices.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сейчас заказать нечего'**
+  String get documentsNoServices;
+
+  /// No description provided for @documentsNoMatches.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ничего не найдено'**
+  String get documentsNoMatches;
+
+  /// No description provided for @documentsNone.
   ///
   /// In ru, this message translates to:
   /// **'Документов пока нет'**
-  String get docEmpty;
+  String get documentsNone;
 
-  /// No description provided for @docNew.
+  /// No description provided for @documentsOpenServices.
   ///
   /// In ru, this message translates to:
-  /// **'Новое заявление'**
-  String get docNew;
+  /// **'Выбрать услугу'**
+  String get documentsOpenServices;
 
-  /// No description provided for @docStatusSigning.
+  /// No description provided for @documentsSectionWaiting.
   ///
   /// In ru, this message translates to:
-  /// **'Подписывается'**
-  String get docStatusSigning;
+  /// **'Ждут вашей подписи'**
+  String get documentsSectionWaiting;
 
-  /// No description provided for @docStatusSigned.
-  ///
-  /// In ru, this message translates to:
-  /// **'Подписан'**
-  String get docStatusSigned;
-
-  /// No description provided for @docStatusRejected.
-  ///
-  /// In ru, this message translates to:
-  /// **'Отклонён'**
-  String get docStatusRejected;
-
-  /// No description provided for @docStatusWithdrawn.
-  ///
-  /// In ru, this message translates to:
-  /// **'Отозван'**
-  String get docStatusWithdrawn;
-
-  /// No description provided for @docStatusNone.
-  ///
-  /// In ru, this message translates to:
-  /// **'Без подписи'**
-  String get docStatusNone;
-
-  /// No description provided for @docStatusUnknown.
+  /// No description provided for @documentsSectionActive.
   ///
   /// In ru, this message translates to:
   /// **'В работе'**
-  String get docStatusUnknown;
+  String get documentsSectionActive;
 
-  /// No description provided for @docCode.
+  /// No description provided for @documentsSectionDone.
   ///
   /// In ru, this message translates to:
-  /// **'Код документа'**
-  String get docCode;
+  /// **'Готовые'**
+  String get documentsSectionDone;
 
-  /// No description provided for @docCopied.
+  /// No description provided for @documentsSectionClosed.
   ///
   /// In ru, this message translates to:
-  /// **'Код скопирован'**
-  String get docCopied;
+  /// **'Отозванные и отказы'**
+  String get documentsSectionClosed;
 
-  /// No description provided for @docSigners.
+  /// No description provided for @documentsMore.
   ///
   /// In ru, this message translates to:
-  /// **'Подписанты'**
-  String get docSigners;
+  /// **'Показать ещё'**
+  String get documentsMore;
 
-  /// No description provided for @docNotSigned.
+  /// No description provided for @documentsStatusWaiting.
   ///
   /// In ru, this message translates to:
-  /// **'Не подписано'**
-  String get docNotSigned;
+  /// **'Ждёт вашей подписи'**
+  String get documentsStatusWaiting;
 
-  /// No description provided for @docSignedAt.
+  /// No description provided for @documentsStatusPreparing.
   ///
   /// In ru, this message translates to:
-  /// **'Подписано {date}'**
-  String docSignedAt(String date);
+  /// **'Готовится'**
+  String get documentsStatusPreparing;
 
-  /// No description provided for @docEcp.
+  /// No description provided for @documentsStatusReady.
   ///
   /// In ru, this message translates to:
-  /// **'ЭЦП'**
-  String get docEcp;
+  /// **'Готова'**
+  String get documentsStatusReady;
 
-  /// No description provided for @docClosedBy.
+  /// No description provided for @documentsStatusReview.
   ///
   /// In ru, this message translates to:
-  /// **'Закрыл(а): {name}'**
-  String docClosedBy(String name);
+  /// **'На рассмотрении'**
+  String get documentsStatusReview;
 
-  /// No description provided for @docOpenPdf.
+  /// No description provided for @documentsStatusSigned.
   ///
   /// In ru, this message translates to:
-  /// **'Открыть PDF'**
-  String get docOpenPdf;
+  /// **'Подписан'**
+  String get documentsStatusSigned;
 
-  /// No description provided for @docOpenSigned.
+  /// No description provided for @documentsStatusRejected.
   ///
   /// In ru, this message translates to:
-  /// **'Файл с подписями'**
-  String get docOpenSigned;
+  /// **'Отказано'**
+  String get documentsStatusRejected;
 
-  /// No description provided for @docSign.
+  /// No description provided for @documentsStatusWithdrawn.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отозвано'**
+  String get documentsStatusWithdrawn;
+
+  /// No description provided for @documentsStatusCertificateWithdrawn.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отозвана'**
+  String get documentsStatusCertificateWithdrawn;
+
+  /// No description provided for @documentsStatusInWork.
+  ///
+  /// In ru, this message translates to:
+  /// **'В работе'**
+  String get documentsStatusInWork;
+
+  /// No description provided for @documentsValidUntil.
+  ///
+  /// In ru, this message translates to:
+  /// **'Действует до {day}'**
+  String documentsValidUntil(String day);
+
+  /// No description provided for @documentsValidDays.
+  ///
+  /// In ru, this message translates to:
+  /// **'{days, plural, one{Действует {days} день} few{Действует {days} дня} many{Действует {days} дней} other{Действует {days} дня}}'**
+  String documentsValidDays(int days);
+
+  /// No description provided for @documentsClosedReason.
+  ///
+  /// In ru, this message translates to:
+  /// **'Причина: {reason}'**
+  String documentsClosedReason(String reason);
+
+  /// No description provided for @documentsWhoSigns.
+  ///
+  /// In ru, this message translates to:
+  /// **'Кто подпишет'**
+  String get documentsWhoSigns;
+
+  /// No description provided for @documentsYouSign.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вы, своей ЭЦП'**
+  String get documentsYouSign;
+
+  /// No description provided for @documentsYou.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вы'**
+  String get documentsYou;
+
+  /// No description provided for @documentsSignerMissing.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не назначен'**
+  String get documentsSignerMissing;
+
+  /// No description provided for @documentsProfileData.
+  ///
+  /// In ru, this message translates to:
+  /// **'Данные из профиля'**
+  String get documentsProfileData;
+
+  /// No description provided for @documentsPreview.
+  ///
+  /// In ru, this message translates to:
+  /// **'Посмотреть PDF'**
+  String get documentsPreview;
+
+  /// No description provided for @documentsOrder.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заказать'**
+  String get documentsOrder;
+
+  /// No description provided for @documentsContinueToSign.
+  ///
+  /// In ru, this message translates to:
+  /// **'Продолжить к подписи'**
+  String get documentsContinueToSign;
+
+  /// No description provided for @documentsRequired.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заполните поле'**
+  String get documentsRequired;
+
+  /// No description provided for @documentsReasonLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Причина'**
+  String get documentsReasonLabel;
+
+  /// No description provided for @documentsReasonLength.
+  ///
+  /// In ru, this message translates to:
+  /// **'От {min} до {max} символов'**
+  String documentsReasonLength(String min, String max);
+
+  /// No description provided for @documentsAppealWarning.
+  ///
+  /// In ru, this message translates to:
+  /// **'По апелляции оценку могут и понизить.'**
+  String get documentsAppealWarning;
+
+  /// No description provided for @documentsSubmitUncertain.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ответ не пришёл. Проверьте «Мои документы», прежде чем отправлять ещё раз.'**
+  String get documentsSubmitUncertain;
+
+  /// No description provided for @documentsOrdered.
+  ///
+  /// In ru, this message translates to:
+  /// **'Справка заказана. Придёт уведомление, когда будет готова.'**
+  String get documentsOrdered;
+
+  /// No description provided for @documentsNotSentYet.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заявление уйдёт дальше после вашей подписи.'**
+  String get documentsNotSentYet;
+
+  /// No description provided for @documentsSign.
   ///
   /// In ru, this message translates to:
   /// **'Подписать ЭЦП'**
-  String get docSign;
+  String get documentsSign;
 
-  /// No description provided for @docReject.
+  /// No description provided for @documentsSignResume.
   ///
   /// In ru, this message translates to:
-  /// **'Отказать'**
-  String get docReject;
+  /// **'Продолжить подписание'**
+  String get documentsSignResume;
 
-  /// No description provided for @docRejectReason.
+  /// No description provided for @documentsSignOff.
   ///
   /// In ru, this message translates to:
-  /// **'Причина отказа'**
-  String get docRejectReason;
+  /// **'Подпись ЭЦП сейчас выключена'**
+  String get documentsSignOff;
 
-  /// No description provided for @docWithdraw.
+  /// No description provided for @documentsResubmit.
   ///
   /// In ru, this message translates to:
-  /// **'Отозвать'**
-  String get docWithdraw;
+  /// **'Подать заново'**
+  String get documentsResubmit;
 
-  /// No description provided for @docWithdrawConfirm.
+  /// No description provided for @documentsResubmitUnavailable.
   ///
   /// In ru, this message translates to:
-  /// **'Документ будет закрыт. Продолжить?'**
-  String get docWithdrawConfirm;
+  /// **'Сейчас эту услугу заказать нельзя'**
+  String get documentsResubmitUnavailable;
 
-  /// No description provided for @docCancel.
+  /// No description provided for @documentsSigners.
   ///
   /// In ru, this message translates to:
-  /// **'Отмена'**
-  String get docCancel;
+  /// **'Подписи'**
+  String get documentsSigners;
 
-  /// No description provided for @docNoTemplates.
+  /// No description provided for @documentsSignedAt.
   ///
   /// In ru, this message translates to:
-  /// **'Нет доступных шаблонов'**
-  String get docNoTemplates;
+  /// **'Подписано {moment}'**
+  String documentsSignedAt(String moment);
 
-  /// No description provided for @docPreview.
+  /// No description provided for @documentsSignerTurn.
   ///
   /// In ru, this message translates to:
-  /// **'Предпросмотр PDF'**
-  String get docPreview;
+  /// **'Подписывает сейчас'**
+  String get documentsSignerTurn;
 
-  /// No description provided for @docSend.
+  /// No description provided for @documentsSignerNext.
   ///
   /// In ru, this message translates to:
-  /// **'Отправить'**
-  String get docSend;
+  /// **'В очереди'**
+  String get documentsSignerNext;
 
-  /// No description provided for @docSigningTitle.
+  /// No description provided for @documentsSignerNone.
   ///
   /// In ru, this message translates to:
-  /// **'Подписание через eGov mobile'**
-  String get docSigningTitle;
+  /// **'Не подписано'**
+  String get documentsSignerNone;
 
-  /// No description provided for @docSignWarning.
-  ///
-  /// In ru, this message translates to:
-  /// **'Это настоящая подпись, отменить её нельзя. Сначала прочитайте документ. PDF, ваше ФИО и ИИН увидит сервис SIGEX.'**
-  String get docSignWarning;
-
-  /// No description provided for @docBindTitle.
-  ///
-  /// In ru, this message translates to:
-  /// **'Сначала привяжите ЭЦП'**
-  String get docBindTitle;
-
-  /// No description provided for @docBindExplain.
-  ///
-  /// In ru, this message translates to:
-  /// **'Это нужно один раз: так UTS убедится, что ключ ваш. Ключ и пароль остаются в eGov mobile.'**
-  String get docBindExplain;
-
-  /// No description provided for @docBindPending.
-  ///
-  /// In ru, this message translates to:
-  /// **'ЭЦП ждёт проверки сотрудником'**
-  String get docBindPending;
-
-  /// No description provided for @docEcpDisabled.
-  ///
-  /// In ru, this message translates to:
-  /// **'Подписание сейчас выключено'**
-  String get docEcpDisabled;
-
-  /// No description provided for @docConsent.
-  ///
-  /// In ru, this message translates to:
-  /// **'Я прочитал(а) документ и подписываю его своей ЭЦП ({owner})'**
-  String docConsent(String owner);
-
-  /// No description provided for @docConsentBind.
-  ///
-  /// In ru, this message translates to:
-  /// **'Я согласен(на) привязать свою ЭЦП к учётной записи UTS'**
-  String get docConsentBind;
-
-  /// No description provided for @docStartEgov.
-  ///
-  /// In ru, this message translates to:
-  /// **'Открыть eGov mobile и подписать'**
-  String get docStartEgov;
-
-  /// No description provided for @docOpenEgov.
-  ///
-  /// In ru, this message translates to:
-  /// **'Открыть eGov mobile ещё раз'**
-  String get docOpenEgov;
-
-  /// No description provided for @docOpenBusiness.
-  ///
-  /// In ru, this message translates to:
-  /// **'Открыть eGov Business'**
-  String get docOpenBusiness;
-
-  /// No description provided for @docScanQr.
-  ///
-  /// In ru, this message translates to:
-  /// **'Если eGov mobile на другом телефоне, отсканируйте этот QR'**
-  String get docScanQr;
-
-  /// No description provided for @docStateWaiting.
-  ///
-  /// In ru, this message translates to:
-  /// **'Подтвердите в eGov mobile'**
-  String get docStateWaiting;
-
-  /// No description provided for @docStateScanned.
-  ///
-  /// In ru, this message translates to:
-  /// **'Документ открыт в eGov mobile'**
-  String get docStateScanned;
-
-  /// No description provided for @docStateSigned.
-  ///
-  /// In ru, this message translates to:
-  /// **'Подпись получена'**
-  String get docStateSigned;
-
-  /// No description provided for @docStateCancelled.
-  ///
-  /// In ru, this message translates to:
-  /// **'Подписание отменено'**
-  String get docStateCancelled;
-
-  /// No description provided for @docStateExpired.
-  ///
-  /// In ru, this message translates to:
-  /// **'Время вышло, начните заново'**
-  String get docStateExpired;
-
-  /// No description provided for @docStateFailed.
-  ///
-  /// In ru, this message translates to:
-  /// **'Не удалось получить подпись'**
-  String get docStateFailed;
-
-  /// No description provided for @docDone.
-  ///
-  /// In ru, this message translates to:
-  /// **'Готово'**
-  String get docDone;
-
-  /// No description provided for @docErrorNetwork.
-  ///
-  /// In ru, this message translates to:
-  /// **'Нет соединения с сервером'**
-  String get docErrorNetwork;
-
-  /// No description provided for @docErrorSession.
-  ///
-  /// In ru, this message translates to:
-  /// **'Войдите снова'**
-  String get docErrorSession;
-
-  /// No description provided for @docErrorNotForApp.
-  ///
-  /// In ru, this message translates to:
-  /// **'Раздел пока не открыт для приложения'**
-  String get docErrorNotForApp;
-
-  /// No description provided for @docErrorNotFound.
-  ///
-  /// In ru, this message translates to:
-  /// **'Не найдено'**
-  String get docErrorNotFound;
-
-  /// No description provided for @docErrorUnavailable.
-  ///
-  /// In ru, this message translates to:
-  /// **'Сервис временно недоступен'**
-  String get docErrorUnavailable;
-
-  /// No description provided for @docNameDiffers.
+  /// No description provided for @documentsEcpNameDiffers.
   ///
   /// In ru, this message translates to:
   /// **'Имя в ЭЦП не совпадает с подписантом'**
-  String get docNameDiffers;
+  String get documentsEcpNameDiffers;
+
+  /// No description provided for @documentsCode.
+  ///
+  /// In ru, this message translates to:
+  /// **'Код документа'**
+  String get documentsCode;
+
+  /// No description provided for @documentsCopyCode.
+  ///
+  /// In ru, this message translates to:
+  /// **'Скопировать код'**
+  String get documentsCopyCode;
+
+  /// No description provided for @documentsCodeCopied.
+  ///
+  /// In ru, this message translates to:
+  /// **'Код скопирован'**
+  String get documentsCodeCopied;
+
+  /// No description provided for @documentsOpenPdf.
+  ///
+  /// In ru, this message translates to:
+  /// **'Открыть PDF'**
+  String get documentsOpenPdf;
+
+  /// No description provided for @documentsActions.
+  ///
+  /// In ru, this message translates to:
+  /// **'Действия'**
+  String get documentsActions;
+
+  /// No description provided for @documentsWithdraw.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отозвать'**
+  String get documentsWithdraw;
+
+  /// No description provided for @documentsWithdrawTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отозвать документ?'**
+  String get documentsWithdrawTitle;
+
+  /// No description provided for @documentsWithdrawReason.
+  ///
+  /// In ru, this message translates to:
+  /// **'Причина (необязательно)'**
+  String get documentsWithdrawReason;
+
+  /// No description provided for @documentsReject.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отказать'**
+  String get documentsReject;
+
+  /// No description provided for @documentsRejectTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отказаться подписывать?'**
+  String get documentsRejectTitle;
+
+  /// No description provided for @documentsEcpTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Моя ЭЦП'**
+  String get documentsEcpTitle;
+
+  /// No description provided for @documentsEcpNone.
+  ///
+  /// In ru, this message translates to:
+  /// **'ЭЦП не привязана'**
+  String get documentsEcpNone;
+
+  /// No description provided for @documentsEcpPending.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ждёт проверки сотрудником'**
+  String get documentsEcpPending;
+
+  /// No description provided for @documentsEcpRejected.
+  ///
+  /// In ru, this message translates to:
+  /// **'Привязка отклонена'**
+  String get documentsEcpRejected;
+
+  /// No description provided for @documentsEcpMismatch.
+  ///
+  /// In ru, this message translates to:
+  /// **'ЭЦП не совпала с профилем'**
+  String get documentsEcpMismatch;
+
+  /// No description provided for @documentsEcpConfirmed.
+  ///
+  /// In ru, this message translates to:
+  /// **'ЭЦП привязана'**
+  String get documentsEcpConfirmed;
+
+  /// No description provided for @documentsEcpUnknown.
+  ///
+  /// In ru, this message translates to:
+  /// **'Состояние неизвестно'**
+  String get documentsEcpUnknown;
+
+  /// No description provided for @documentsEcpBind.
+  ///
+  /// In ru, this message translates to:
+  /// **'Привязать ЭЦП'**
+  String get documentsEcpBind;
+
+  /// No description provided for @documentsEcpRebind.
+  ///
+  /// In ru, this message translates to:
+  /// **'Привязать заново'**
+  String get documentsEcpRebind;
+
+  /// No description provided for @documentsEcpOwner.
+  ///
+  /// In ru, this message translates to:
+  /// **'Владелец'**
+  String get documentsEcpOwner;
+
+  /// No description provided for @documentsEcpBoundAt.
+  ///
+  /// In ru, this message translates to:
+  /// **'Привязана'**
+  String get documentsEcpBoundAt;
+
+  /// No description provided for @documentsEcpNeeded.
+  ///
+  /// In ru, this message translates to:
+  /// **'Без привязки подписать документ нельзя.'**
+  String get documentsEcpNeeded;
+
+  /// No description provided for @documentsSigningTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подпись ЭЦП'**
+  String get documentsSigningTitle;
+
+  /// No description provided for @documentsBindingTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Привязка ЭЦП'**
+  String get documentsBindingTitle;
+
+  /// No description provided for @documentsSigningReal.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подпись настоящая, отменить её нельзя.'**
+  String get documentsSigningReal;
+
+  /// No description provided for @documentsSigningSees.
+  ///
+  /// In ru, this message translates to:
+  /// **'PDF, ваши ФИО и ИИН увидит сервис SIGEX.'**
+  String get documentsSigningSees;
+
+  /// No description provided for @documentsBindingSees.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ваши ФИО и ИИН увидит сервис SIGEX.'**
+  String get documentsBindingSees;
+
+  /// No description provided for @documentsSigningConsent.
+  ///
+  /// In ru, this message translates to:
+  /// **'Мне это понятно, согласие даю'**
+  String get documentsSigningConsent;
+
+  /// No description provided for @documentsSigningOwner.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подпись на имя: {name}'**
+  String documentsSigningOwner(String name);
+
+  /// No description provided for @documentsOpenEgov.
+  ///
+  /// In ru, this message translates to:
+  /// **'Открыть eGov mobile'**
+  String get documentsOpenEgov;
+
+  /// No description provided for @documentsOpenEgovBusiness.
+  ///
+  /// In ru, this message translates to:
+  /// **'Открыть eGov Business'**
+  String get documentsOpenEgovBusiness;
+
+  /// No description provided for @documentsSigningWaiting.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подтвердите в eGov mobile'**
+  String get documentsSigningWaiting;
+
+  /// No description provided for @documentsSigningScanned.
+  ///
+  /// In ru, this message translates to:
+  /// **'Открыто в eGov mobile'**
+  String get documentsSigningScanned;
+
+  /// No description provided for @documentsSigningLater.
+  ///
+  /// In ru, this message translates to:
+  /// **'Результат сохранится, даже если закрыть приложение.'**
+  String get documentsSigningLater;
+
+  /// No description provided for @documentsSigningOpenFailed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Приложение не открылось. Отсканируйте QR другим телефоном.'**
+  String get documentsSigningOpenFailed;
+
+  /// No description provided for @documentsSigningLinkFailed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Приложение не открылось. Проверьте, что оно установлено.'**
+  String get documentsSigningLinkFailed;
+
+  /// No description provided for @documentsSigningQr.
+  ///
+  /// In ru, this message translates to:
+  /// **'QR для другого телефона'**
+  String get documentsSigningQr;
+
+  /// No description provided for @documentsSigningOffline.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет связи. Проверим снова сами.'**
+  String get documentsSigningOffline;
+
+  /// No description provided for @documentsSigningSigned.
+  ///
+  /// In ru, this message translates to:
+  /// **'Документ подписан'**
+  String get documentsSigningSigned;
+
+  /// No description provided for @documentsBindingSigned.
+  ///
+  /// In ru, this message translates to:
+  /// **'ЭЦП отправлена'**
+  String get documentsBindingSigned;
+
+  /// No description provided for @documentsSigningCancelled.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отменено в eGov mobile'**
+  String get documentsSigningCancelled;
+
+  /// No description provided for @documentsSigningExpired.
+  ///
+  /// In ru, this message translates to:
+  /// **'Время вышло'**
+  String get documentsSigningExpired;
+
+  /// No description provided for @documentsSigningFailed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подпись не принята'**
+  String get documentsSigningFailed;
+
+  /// No description provided for @documentsSigningAgain.
+  ///
+  /// In ru, this message translates to:
+  /// **'Начать заново'**
+  String get documentsSigningAgain;
+
+  /// No description provided for @documentsSigningBusy.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сначала завершите начатую подпись'**
+  String get documentsSigningBusy;
+
+  /// No description provided for @documentsSigningContinue.
+  ///
+  /// In ru, this message translates to:
+  /// **'Продолжить'**
+  String get documentsSigningContinue;
+
+  /// No description provided for @documentsSigningUnfinished.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подпись не завершена'**
+  String get documentsSigningUnfinished;
+
+  /// No description provided for @documentsBindingUnfinished.
+  ///
+  /// In ru, this message translates to:
+  /// **'Привязка ЭЦП не завершена'**
+  String get documentsBindingUnfinished;
+
+  /// No description provided for @documentsErrorForm.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отправить нельзя'**
+  String get documentsErrorForm;
+
+  /// No description provided for @documentsErrorEcpNotBound.
+  ///
+  /// In ru, this message translates to:
+  /// **'ЭЦП не привязана или ждёт проверки'**
+  String get documentsErrorEcpNotBound;
+
+  /// No description provided for @documentsErrorEcpRejected.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подпись другой ЭЦП, она не засчитана'**
+  String get documentsErrorEcpRejected;
+
+  /// No description provided for @documentsErrorCardNotReady.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подписали ещё не все'**
+  String get documentsErrorCardNotReady;
+
+  /// No description provided for @documentsErrorAlreadySigned.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вы уже подписали этот документ'**
+  String get documentsErrorAlreadySigned;
+
+  /// No description provided for @documentsErrorNotYourTurn.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сначала подписывают другие'**
+  String get documentsErrorNotYourTurn;
+
+  /// No description provided for @documentsErrorClosed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Документ уже закрыт'**
+  String get documentsErrorClosed;
+
+  /// No description provided for @documentsErrorComplete.
+  ///
+  /// In ru, this message translates to:
+  /// **'Документ подписан всеми, отозвать нельзя'**
+  String get documentsErrorComplete;
+
+  /// No description provided for @documentsErrorChanged.
+  ///
+  /// In ru, this message translates to:
+  /// **'Файл повреждён. Сообщите в университет.'**
+  String get documentsErrorChanged;
+
+  /// No description provided for @documentsErrorFileMissing.
+  ///
+  /// In ru, this message translates to:
+  /// **'Файла нет. Сообщите в университет.'**
+  String get documentsErrorFileMissing;
+
+  /// No description provided for @documentsErrorReason.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверьте длину причины'**
+  String get documentsErrorReason;
+
+  /// No description provided for @documentsErrorRequestClosed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Срок подачи прошёл или оценки ещё нет'**
+  String get documentsErrorRequestClosed;
+
+  /// No description provided for @documentsErrorRequestExists.
+  ///
+  /// In ru, this message translates to:
+  /// **'Такое заявление уже подано'**
+  String get documentsErrorRequestExists;
+
+  /// No description provided for @documentsErrorRequestPending.
+  ///
+  /// In ru, this message translates to:
+  /// **'Другое заявление по этому экзамену ещё рассматривают'**
+  String get documentsErrorRequestPending;
+
+  /// No description provided for @documentsErrorRequestTooMany.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сначала подпишите или отзовите начатые заявления'**
+  String get documentsErrorRequestTooMany;
+
+  /// No description provided for @documentsErrorTemplate.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заявление не опубликовано. Обратитесь в учебный отдел.'**
+  String get documentsErrorTemplate;
+
+  /// No description provided for @documentsErrorRateLimited.
+  ///
+  /// In ru, this message translates to:
+  /// **'Слишком часто. Подождите минуту.'**
+  String get documentsErrorRateLimited;
+
+  /// No description provided for @documentsErrorNotFound.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не найдено'**
+  String get documentsErrorNotFound;
+
+  /// No description provided for @documentsErrorForbidden.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет доступа'**
+  String get documentsErrorForbidden;
+
+  /// No description provided for @documentsErrorTemporary.
+  ///
+  /// In ru, this message translates to:
+  /// **'Документы временно недоступны'**
+  String get documentsErrorTemporary;
+
+  /// No description provided for @documentsErrorGeneric.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не получилось. Попробуйте ещё раз.'**
+  String get documentsErrorGeneric;
 }
 
 class _AppLocalizationsDelegate

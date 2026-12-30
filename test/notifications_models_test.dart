@@ -130,11 +130,11 @@ void main() {
       for (var id = 0; id <= 14; id++) {
         expect(NotificationCategory.fromId(id), isNotNull, reason: '$id');
       }
+      expect(NotificationCategory.fromId(14), NotificationCategory.documents);
       expect(NotificationCategory.fromId(16), NotificationCategory.dormitories);
       expect(NotificationCategory.values.length, 16);
       expect(NotificationCategory.fromId(13), NotificationCategory.support);
       // A section the server adds later is not a crash: it simply has no counterpart yet.
-      expect(NotificationCategory.fromId(14), NotificationCategory.documents);
       expect(NotificationCategory.fromId(15), isNull);
     });
 

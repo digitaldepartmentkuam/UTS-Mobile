@@ -36,7 +36,26 @@ enum ApplicantSocialStatus {
   largeFamily,
 }
 
-enum CardFieldIssue { required, iin, date, year, phone }
+enum CardFieldIssue { required, iin, iinChecksum, date, year, phone }
+
+/// Control digit of a Kazakhstan IIN (the server rejects a wrong one with
+/// `iin_invalid`). Expects exactly 12 digits.
+bool iinChecksumValid(String iin) {
+  final digits = iin.codeUnits.map((c) => c - 48).toList();
+  int control(List<int> weights) {
+    var sum = 0;
+    for (var i = 0; i < 11; i++) {
+      sum += digits[i] * weights[i];
+    }
+    return sum % 11;
+  }
+
+  var result = control(const [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
+  if (result == 10) {
+    result = control(const [3, 4, 5, 6, 7, 8, 9, 10, 11, 1, 2]);
+  }
+  return result != 10 && result == digits[11];
+}
 
 DateTime? cardDate(String value) {
   if (!RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(value)) return null;
@@ -77,8 +96,9 @@ class ApplicantPersonalCard {
     if (text.length > 2000 || text.isEmpty) return CardFieldIssue.required;
     final now = today ?? DateTime.now();
     final dateOnly = DateTime(now.year, now.month, now.day);
-    if (field == PersonalCardField.iin && !RegExp(r'^\d{12}$').hasMatch(text)) {
-      return CardFieldIssue.iin;
+    if (field == PersonalCardField.iin) {
+      if (!RegExp(r'^\d{12}$').hasMatch(text)) return CardFieldIssue.iin;
+      if (!iinChecksumValid(text)) return CardFieldIssue.iinChecksum;
     }
     if (field == PersonalCardField.gender &&
         !{'male', 'female'}.contains(text)) {
