@@ -4798,4 +4798,630 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get housingChooseAnotherRoom => 'Back to the rooms';
+
+  @override
+  String get studyGroupClasses => 'Classes and grades';
+
+  @override
+  String get studyGroupMaterials => 'Materials and plan';
+
+  @override
+  String get studyGroupServices => 'Documents and services';
+
+  @override
+  String get gradesTitle => 'Grades';
+
+  @override
+  String get gradesGroupBlocked => 'Not admitted';
+
+  @override
+  String get gradesGroupOpen => 'No final grade yet';
+
+  @override
+  String get gradesGroupClosed => 'Completed';
+
+  @override
+  String get gradesJournalTitle => 'Grade book';
+
+  @override
+  String gradesMinimum(String minimum) {
+    return 'Exam admission threshold: $minimum';
+  }
+
+  @override
+  String get gradesRk1 => 'RC1';
+
+  @override
+  String get gradesRk2 => 'RC2';
+
+  @override
+  String get gradesOutsideRk => 'Outside RC';
+
+  @override
+  String get gradesRating => 'Rating';
+
+  @override
+  String get gradesExam => 'Exam';
+
+  @override
+  String get gradesFinal => 'Final';
+
+  @override
+  String gradesUntil(String date) {
+    return 'until $date';
+  }
+
+  @override
+  String get gradesAdmitted => 'Admitted';
+
+  @override
+  String get gradesNotAdmitted => 'Not admitted';
+
+  @override
+  String get gradesUnavailable => 'Data is unavailable right now';
+
+  @override
+  String get gradesExamOral => 'oral';
+
+  @override
+  String get gradesExamTest => 'test';
+
+  @override
+  String get gradesExamMixed => 'mixed';
+
+  @override
+  String gradesExamLine(String details) {
+    return 'Exam $details';
+  }
+
+  @override
+  String get gradesKindFilter => 'Type';
+
+  @override
+  String get gradesAnyKind => 'All types';
+
+  @override
+  String get gradesFilterMarks => 'With a mark';
+
+  @override
+  String get gradesFilterMissed => 'Missed';
+
+  @override
+  String get gradesFilterUnmarked => 'No mark';
+
+  @override
+  String get gradesNoMark => 'no mark';
+
+  @override
+  String gradesNeedRating(String rating, String minimum) {
+    return 'Rating $rating, $minimum needed';
+  }
+
+  @override
+  String gradesNoMarksFor(String control) {
+    return 'No rating without a mark for $control';
+  }
+
+  @override
+  String get gradesMark => 'Mark';
+
+  @override
+  String get gradesMakeup => 'Make-up';
+
+  @override
+  String get gradesCounts => 'Counts towards RC';
+
+  @override
+  String gradesMissed(String missed, String madeUp) {
+    return 'Missed: $missed, made up: $madeUp';
+  }
+
+  @override
+  String get gradesNoSubjects => 'No subjects';
+
+  @override
+  String get gradesDemo => 'Demo data';
+
+  @override
+  String get gradesAttendanceUnavailable =>
+      'Absences can\'t be shown right now';
+
+  @override
+  String get gradesMakeupsUnavailable => 'Make-ups can\'t be shown right now';
+
+  @override
+  String gradesQuietClasses(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count more classes without marks',
+      one: '$count more class without a mark',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get gradesHideQuiet => 'Show less';
+
+  @override
+  String get gradesNoClasses => 'No marks yet';
+
+  @override
+  String get gradesAllKinds => 'All';
+
+  @override
+  String get gradesKindLecture => 'Lecture';
+
+  @override
+  String get gradesKindPractice => 'Practice';
+
+  @override
+  String get gradesKindLab => 'Lab';
+
+  @override
+  String get gradesKindSrsp => 'SIWT';
+
+  @override
+  String get gradesKindSrs => 'SIW';
+
+  @override
+  String get gradesKindUnknown => 'Class';
+
+  @override
+  String get gradesPresenceAbsent => 'abs';
+
+  @override
+  String get gradesPresenceExcused => 'exc';
+
+  @override
+  String get gradesPresenceLate => 'late';
+
+  @override
+  String get gradesMadeUp => 'made up';
+
+  @override
+  String get gradesCountsZero => '0 points';
+
+  @override
+  String get gradesErrorNotStudent => 'For students only';
+
+  @override
+  String get gradesErrorNotFound => 'Nothing found';
+
+  @override
+  String get gradesErrorTemporary => 'Marks are temporarily unavailable';
+
+  @override
+  String get gradesErrorNotForApp => 'Not available yet';
+
+  @override
+  String get gradesErrorGeneric => 'Could not load the marks';
+
+  @override
+  String get gradesBackToSubjects => 'Back to subjects';
+
+  @override
+  String get documentsTabServices => 'Services';
+
+  @override
+  String get documentsTabMine => 'My documents';
+
+  @override
+  String get documentsGroupNew => 'New for you';
+
+  @override
+  String get documentsGroupCertificates => 'Certificates';
+
+  @override
+  String get documentsGroupApplications => 'Applications';
+
+  @override
+  String get documentsGroupUnavailable => 'Not available yet';
+
+  @override
+  String documentsUntil(String moment) {
+    return 'until $moment';
+  }
+
+  @override
+  String documentsOpensOn(String day) {
+    return 'Opens $day';
+  }
+
+  @override
+  String get documentsBlockedUnknown => 'Unavailable now';
+
+  @override
+  String get documentsPartial => 'Appeals and retakes may be missing right now';
+
+  @override
+  String get documentsSearch => 'Find a service';
+
+  @override
+  String get documentsNoServices => 'Nothing to request right now';
+
+  @override
+  String get documentsNoMatches => 'Nothing found';
+
+  @override
+  String get documentsNone => 'No documents yet';
+
+  @override
+  String get documentsOpenServices => 'Choose a service';
+
+  @override
+  String get documentsSectionWaiting => 'Waiting for your signature';
+
+  @override
+  String get documentsSectionActive => 'In progress';
+
+  @override
+  String get documentsSectionDone => 'Ready';
+
+  @override
+  String get documentsSectionClosed => 'Withdrawn and refused';
+
+  @override
+  String get documentsMore => 'Show more';
+
+  @override
+  String get documentsStatusWaiting => 'Waiting for your signature';
+
+  @override
+  String get documentsStatusPreparing => 'Being prepared';
+
+  @override
+  String get documentsStatusReady => 'Ready';
+
+  @override
+  String get documentsStatusReview => 'Under review';
+
+  @override
+  String get documentsStatusSigned => 'Signed';
+
+  @override
+  String get documentsStatusRejected => 'Refused';
+
+  @override
+  String get documentsStatusWithdrawn => 'Withdrawn';
+
+  @override
+  String get documentsStatusCertificateWithdrawn => 'Withdrawn';
+
+  @override
+  String get documentsStatusInWork => 'In progress';
+
+  @override
+  String documentsValidUntil(String day) {
+    return 'Valid until $day';
+  }
+
+  @override
+  String documentsValidDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Valid for $days days',
+      one: 'Valid for $days day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String documentsClosedReason(String reason) {
+    return 'Reason: $reason';
+  }
+
+  @override
+  String get documentsWhoSigns => 'Who signs';
+
+  @override
+  String get documentsYouSign => 'You, with your EDS';
+
+  @override
+  String get documentsYou => 'You';
+
+  @override
+  String get documentsSignerMissing => 'Not assigned';
+
+  @override
+  String get documentsProfileData => 'From your profile';
+
+  @override
+  String get documentsPreview => 'Preview PDF';
+
+  @override
+  String get documentsOrder => 'Request';
+
+  @override
+  String get documentsContinueToSign => 'Continue to signing';
+
+  @override
+  String get documentsRequired => 'Fill in this field';
+
+  @override
+  String get documentsReasonLabel => 'Reason';
+
+  @override
+  String documentsReasonLength(String min, String max) {
+    return '$min to $max characters';
+  }
+
+  @override
+  String get documentsAppealWarning => 'An appeal can also lower the mark.';
+
+  @override
+  String get documentsSubmitUncertain =>
+      'No answer came back. Check My documents before sending again.';
+
+  @override
+  String get documentsOrdered =>
+      'Certificate requested. You will be notified when it is ready.';
+
+  @override
+  String get documentsNotSentYet =>
+      'The application goes further once you sign it.';
+
+  @override
+  String get documentsSign => 'Sign with EDS';
+
+  @override
+  String get documentsSignResume => 'Continue signing';
+
+  @override
+  String get documentsSignOff => 'EDS signing is switched off now';
+
+  @override
+  String get documentsResubmit => 'Submit again';
+
+  @override
+  String get documentsResubmitUnavailable =>
+      'This service cannot be requested now';
+
+  @override
+  String get documentsSigners => 'Signatures';
+
+  @override
+  String documentsSignedAt(String moment) {
+    return 'Signed $moment';
+  }
+
+  @override
+  String get documentsSignerTurn => 'Signing now';
+
+  @override
+  String get documentsSignerNext => 'In the queue';
+
+  @override
+  String get documentsSignerNone => 'Not signed';
+
+  @override
+  String get documentsEcpNameDiffers =>
+      'The name in the digital signature does not match the signer';
+
+  @override
+  String get documentsCode => 'Document code';
+
+  @override
+  String get documentsCopyCode => 'Copy code';
+
+  @override
+  String get documentsCodeCopied => 'Code copied';
+
+  @override
+  String get documentsOpenPdf => 'Open PDF';
+
+  @override
+  String get documentsActions => 'Actions';
+
+  @override
+  String get documentsWithdraw => 'Withdraw';
+
+  @override
+  String get documentsWithdrawTitle => 'Withdraw the document?';
+
+  @override
+  String get documentsWithdrawReason => 'Reason (optional)';
+
+  @override
+  String get documentsReject => 'Refuse';
+
+  @override
+  String get documentsRejectTitle => 'Refuse to sign?';
+
+  @override
+  String get documentsEcpTitle => 'My EDS';
+
+  @override
+  String get documentsEcpNone => 'No EDS linked';
+
+  @override
+  String get documentsEcpPending => 'Waiting for a staff check';
+
+  @override
+  String get documentsEcpRejected => 'Linking was refused';
+
+  @override
+  String get documentsEcpMismatch => 'The EDS does not match your profile';
+
+  @override
+  String get documentsEcpConfirmed => 'EDS linked';
+
+  @override
+  String get documentsEcpUnknown => 'Unknown state';
+
+  @override
+  String get documentsEcpBind => 'Link EDS';
+
+  @override
+  String get documentsEcpRebind => 'Link again';
+
+  @override
+  String get documentsEcpOwner => 'Owner';
+
+  @override
+  String get documentsEcpBoundAt => 'Linked';
+
+  @override
+  String get documentsEcpNeeded => 'You cannot sign a document without it.';
+
+  @override
+  String get documentsSigningTitle => 'EDS signature';
+
+  @override
+  String get documentsBindingTitle => 'Linking EDS';
+
+  @override
+  String get documentsSigningReal =>
+      'The signature is real and cannot be undone.';
+
+  @override
+  String get documentsSigningSees =>
+      'The SIGEX service will see the PDF, your name and IIN.';
+
+  @override
+  String get documentsBindingSees =>
+      'The SIGEX service will see your name and IIN.';
+
+  @override
+  String get documentsSigningConsent => 'I understand and give my consent';
+
+  @override
+  String documentsSigningOwner(String name) {
+    return 'Signed as: $name';
+  }
+
+  @override
+  String get documentsOpenEgov => 'Open eGov mobile';
+
+  @override
+  String get documentsOpenEgovBusiness => 'Open eGov Business';
+
+  @override
+  String get documentsSigningWaiting => 'Confirm in eGov mobile';
+
+  @override
+  String get documentsSigningScanned => 'Opened in eGov mobile';
+
+  @override
+  String get documentsSigningLater =>
+      'The result is kept even if you close the app.';
+
+  @override
+  String get documentsSigningOpenFailed =>
+      'The app did not open. Scan the QR with another phone.';
+
+  @override
+  String get documentsSigningLinkFailed =>
+      'The app did not open. Check that it is installed.';
+
+  @override
+  String get documentsSigningQr => 'QR for another phone';
+
+  @override
+  String get documentsSigningOffline => 'No connection. We will check again.';
+
+  @override
+  String get documentsSigningSigned => 'Document signed';
+
+  @override
+  String get documentsBindingSigned => 'EDS sent';
+
+  @override
+  String get documentsSigningCancelled => 'Cancelled in eGov mobile';
+
+  @override
+  String get documentsSigningExpired => 'Time ran out';
+
+  @override
+  String get documentsSigningFailed => 'The signature was not accepted';
+
+  @override
+  String get documentsSigningAgain => 'Start again';
+
+  @override
+  String get documentsSigningBusy => 'Finish the signature you started first';
+
+  @override
+  String get documentsSigningContinue => 'Continue';
+
+  @override
+  String get documentsSigningUnfinished => 'Signing is not finished';
+
+  @override
+  String get documentsBindingUnfinished => 'Linking EDS is not finished';
+
+  @override
+  String get documentsErrorForm => 'Cannot be sent';
+
+  @override
+  String get documentsErrorEcpNotBound =>
+      'Your EDS is not linked or awaits a check';
+
+  @override
+  String get documentsErrorEcpRejected =>
+      'Signed with another EDS, not counted';
+
+  @override
+  String get documentsErrorCardNotReady => 'Not everyone has signed yet';
+
+  @override
+  String get documentsErrorAlreadySigned =>
+      'You have already signed this document';
+
+  @override
+  String get documentsErrorNotYourTurn => 'Others sign first';
+
+  @override
+  String get documentsErrorClosed => 'The document is already closed';
+
+  @override
+  String get documentsErrorComplete =>
+      'Everyone has signed, it cannot be withdrawn';
+
+  @override
+  String get documentsErrorChanged =>
+      'The file is damaged. Tell the university.';
+
+  @override
+  String get documentsErrorFileMissing =>
+      'The file is missing. Tell the university.';
+
+  @override
+  String get documentsErrorReason => 'Check the length of the reason';
+
+  @override
+  String get documentsErrorRequestClosed =>
+      'The deadline has passed or there is no mark yet';
+
+  @override
+  String get documentsErrorRequestExists =>
+      'This application is already submitted';
+
+  @override
+  String get documentsErrorRequestPending =>
+      'Another application for this exam is under review';
+
+  @override
+  String get documentsErrorRequestTooMany =>
+      'Sign or withdraw the applications you started first';
+
+  @override
+  String get documentsErrorTemplate =>
+      'The application is not published. Contact the academic office.';
+
+  @override
+  String get documentsErrorRateLimited => 'Too often. Wait a minute.';
+
+  @override
+  String get documentsErrorNotFound => 'Not found';
+
+  @override
+  String get documentsErrorForbidden => 'No access';
+
+  @override
+  String get documentsErrorTemporary => 'Documents are temporarily unavailable';
+
+  @override
+  String get documentsErrorGeneric => 'That did not work. Try again.';
 }

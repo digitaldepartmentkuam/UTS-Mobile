@@ -26,12 +26,15 @@ import 'package:flutter_application_1/l10n/localization_extensions.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../../../../shared/widgets/student_glass_card.dart';
 import '../../../../shared/widgets/app_exit_scope.dart';
+import '../../../../shared/widgets/fold_groups.dart';
 import '../../../../shared/widgets/nested_navigator_transition_scope.dart';
 import '../../../../shared/widgets/universal_app_bar.dart';
 import '../../../../core/providers/api_providers.dart';
 import '../../academic_calendar/presentation/academic_calendar_screen.dart';
+import '../../attestation/presentation/attestation_screen.dart';
+import '../../documents/application/documents_providers.dart';
+import '../../documents/presentation/documents_screen.dart';
 import '../../attendance/application/attendance_action_controller.dart';
 import '../../attendance/application/attendance_summary_provider.dart';
 import '../../profile/presentation/profile_preview_privacy.dart';
@@ -154,6 +157,18 @@ class _StudentShellState extends ConsumerState<StudentShell> {
     if (mounted) setState(() => _calendarOpen = false);
   }
 
+  void _openAttestation() {
+    _moduleNavigatorKey.currentState?.push<void>(
+      MaterialPageRoute(builder: (_) => const AttestationScreen()),
+    );
+  }
+
+  void _openDocuments() {
+    _moduleNavigatorKey.currentState?.push<void>(
+      MaterialPageRoute(builder: (_) => const DocumentsScreen()),
+    );
+  }
+
   void _openTeacherRating() {
     _moduleNavigatorKey.currentState?.push<void>(
       MaterialPageRoute(builder: (_) => const TeacherRatingScreen()),
@@ -183,66 +198,92 @@ class _StudentShellState extends ConsumerState<StudentShell> {
 
   Widget _moreModules(BuildContext context) {
     final l = context.l10n;
-    final modules = <(String, IconData, VoidCallback)>[
+    final groups = <(String, IconData, List<(String, IconData, VoidCallback)>)>[
       (
-        l.scheduleTitle,
-        Icons.calendar_month_outlined,
-        () => _openSchedule(ScheduleSection.lessons),
+        l.studyGroupClasses,
+        Icons.today_outlined,
+        [
+          (
+            l.scheduleTitle,
+            Icons.calendar_month_outlined,
+            () => _openSchedule(ScheduleSection.lessons),
+          ),
+          (
+            l.studentMyAttendance,
+            Icons.fact_check_outlined,
+            () => _openSchedule(ScheduleSection.attendance),
+          ),
+          (l.gradesTitle, Icons.grading_outlined, _openAttestation),
+        ],
       ),
       (
-        l.studentMyAttendance,
-        Icons.fact_check_outlined,
-        () => _openSchedule(ScheduleSection.attendance),
+        l.studyGroupMaterials,
+        Icons.auto_stories_outlined,
+        [
+          (l.studentUiSyllabusModule, Icons.menu_book_outlined, _openSyllabus),
+          (l.remoteCourses, Icons.school_outlined, _openRemoteCourses),
+          (l.studentUiCurriculum, Icons.account_tree_outlined, _openCurriculum),
+          (l.acTitle, Icons.date_range_outlined, _openAcademicCalendar),
+        ],
       ),
-      (l.studentUiSyllabusModule, Icons.menu_book_outlined, _openSyllabus),
-      (l.remoteCourses, Icons.school_outlined, _openRemoteCourses),
-      (l.studentUiCurriculum, Icons.account_tree_outlined, _openCurriculum),
-      (l.acTitle, Icons.date_range_outlined, _openAcademicCalendar),
-      (l.teacherRatingTitle, Icons.star_border, _openTeacherRating),
-      (l.dormitoryTitle, Icons.apartment_outlined, _openDormitory),
+      (
+        l.studyGroupServices,
+        Icons.widgets_outlined,
+        [
+          (l.documentsTitle, Icons.description_outlined, _openDocuments),
+          (l.dormitoryTitle, Icons.apartment_outlined, _openDormitory),
+          (l.teacherRatingTitle, Icons.star_border, _openTeacherRating),
+        ],
+      ),
     ];
     return Scaffold(
       appBar: UniversalAppBar(
         title: Text(_moreLabel(context)),
         onBack: () => _selectTab(0),
       ),
-      body: ListView(
+      body: SingleChildScrollView(
         padding: EdgeInsets.fromLTRB(
           16,
-          16,
+          8,
           16,
           FloatingGlassDock.clearance(context),
         ),
-        children: [
-          StudentGlassCard(
-            child: ListTile(
-              leading: const Icon(
-                Icons.home_outlined,
+        child: FoldGroups(
+          groups: [
+            for (final (index, (heading, groupIcon, modules)) in groups.indexed)
+              FoldGroup(
+                id: 'study-$index',
+                title: heading,
+                icon: groupIcon,
                 color: AppColors.primary,
+                dividerIndent: 58,
+                // Ждущие документы видны и у свёрнутой группы.
+                collapsedBadge:
+                    modules.any((module) => module.$1 == l.documentsTitle)
+                    ? const _DocumentsCount()
+                    : null,
+                children: [
+                  for (final (title, icon, open) in modules)
+                    ListTile(
+                      visualDensity: const VisualDensity(vertical: -2),
+                      contentPadding: const EdgeInsets.fromLTRB(18, 4, 14, 4),
+                      leading: Icon(icon),
+                      title: Text(title),
+                      trailing: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (title == l.documentsTitle)
+                            const _DocumentsCount(),
+                          const SizedBox(width: 6),
+                          const Icon(Icons.chevron_right),
+                        ],
+                      ),
+                      onTap: open,
+                    ),
+                ],
               ),
-              title: Text(
-                l.studentHomeTab,
-                style: const TextStyle(fontWeight: FontWeight.w600),
-              ),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => _selectTab(0),
-            ),
-          ),
-          const SizedBox(height: 16),
-          StudentGlassCard(
-            child: Column(
-              children: [
-                for (final module in modules)
-                  ListTile(
-                    leading: Icon(module.$2),
-                    title: Text(module.$1),
-                    trailing: const Icon(Icons.chevron_right),
-                    onTap: module.$3,
-                  ),
-              ],
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -347,6 +388,11 @@ class _StudentShellState extends ConsumerState<StudentShell> {
       if (next == null) return;
       // A reply from support may be what arrived: the badge on its button asks again.
       ref.invalidate(supportStateProvider);
+      // «Документ ждёт вашей подписи» меняет число на плитке и сами списки.
+      ref
+        ..invalidate(documentsSummaryProvider)
+        ..invalidate(documentSectionProvider)
+        ..invalidate(documentProvider);
       _showIncomingPush(next);
     });
     ref.listen<AuthState>(authStateProvider, (previous, next) {
@@ -422,6 +468,8 @@ class _StudentShellState extends ConsumerState<StudentShell> {
                                   openAcademicCalendar: _openAcademicCalendar,
                                   openRemoteCourses: _openRemoteCourses,
                                   openTeacherRating: _openTeacherRating,
+                                  openAttestation: _openAttestation,
+                                  openDocuments: _openDocuments,
                                 ),
                                 if (_visitedTabs.contains(1))
                                   ScheduleScreen(
@@ -521,6 +569,26 @@ class _StudentShellState extends ConsumerState<StudentShell> {
         child: child!,
       ),
     );
+  }
+}
+
+/// Сколько документов ждут подписи, а если таких нет — сколько новых услуг.
+class _DocumentsCount extends ConsumerWidget {
+  const _DocumentsCount();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final summary = ref.watch(documentsSummaryProvider);
+    final counts = summary.hasError ? null : summary.value;
+    final waiting = counts?.waiting ?? 0;
+    final fresh = counts?.newServices ?? 0;
+    // Красное ждёт действия, новые услуги просто синие.
+    if (waiting > 0) {
+      return Badge.count(count: waiting, backgroundColor: AppColors.error);
+    }
+    return fresh > 0
+        ? Badge.count(count: fresh, backgroundColor: AppColors.primary)
+        : const SizedBox.shrink();
   }
 }
 

@@ -10,10 +10,22 @@ import '../../../../core/constants/app_storage_keys.dart';
 import '../../../../shared/widgets/student_glass_card.dart';
 
 class DashboardModule {
-  const DashboardModule(this.title, this.icon, this.open);
+  const DashboardModule(
+    this.title,
+    this.icon,
+    this.open, {
+    this.count = 0,
+    this.urgent = true,
+  });
   final String title;
   final IconData icon;
   final VoidCallback open;
+
+  /// Сколько в разделе ждёт студента; 0 — без значка.
+  final int count;
+
+  /// Красный значок — нужно действие, синий — просто новое.
+  final bool urgent;
 }
 
 class EditableDashboardServices extends StatefulWidget {
@@ -200,6 +212,22 @@ class _EditableDashboardServicesState extends State<EditableDashboardServices>
     }
   }
 
+  Widget _icon(DashboardModule? module, {double? size}) {
+    final count = module?.count ?? 0;
+    return Badge.count(
+      count: count,
+      isLabelVisible: count > 0,
+      backgroundColor: module?.urgent ?? true
+          ? AppColors.error
+          : AppColors.primary,
+      child: Icon(
+        module?.icon ?? Icons.add,
+        size: size,
+        color: AppColors.primary,
+      ),
+    );
+  }
+
   @override
   void dispose() {
     _animation.dispose();
@@ -255,10 +283,7 @@ class _EditableDashboardServicesState extends State<EditableDashboardServices>
                                 ? Row(
                                     children: [
                                       const SizedBox(width: 18),
-                                      Icon(
-                                        module?.icon ?? Icons.add,
-                                        color: AppColors.primary,
-                                      ),
+                                      _icon(module),
                                       const SizedBox(width: 12),
                                       Expanded(
                                         child: Text(
@@ -271,11 +296,7 @@ class _EditableDashboardServicesState extends State<EditableDashboardServices>
                                     ],
                                   )
                                 : Center(
-                                    child: Icon(
-                                      module?.icon ?? Icons.add,
-                                      size: 30,
-                                      color: AppColors.primary,
-                                    ),
+                                    child: _icon(module, size: 30),
                                   ),
                           ),
                         ),
