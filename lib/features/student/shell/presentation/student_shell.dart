@@ -219,7 +219,7 @@ class _StudentShellState extends ConsumerState<StudentShell> {
 
   PreferredSizeWidget _tabHeader(BuildContext context, int tab) =>
       UniversalAppBar(
-        title: FadingTitle(switch (tab) {
+        title: Text(switch (tab) {
           0 => context.l10n.studentHomeTab,
           2 => context.l10n.studentProfile,
           _ => _moreLabel(context),

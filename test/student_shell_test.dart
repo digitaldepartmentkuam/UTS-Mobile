@@ -886,7 +886,7 @@ void main() {
     expect(back, findsNothing);
     await finger.moveBy(const Offset(-200, 0));
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 200));
+    // At once: the two titles are never seen together.
     expect(tester.getCenter(bell), place);
     expect(title(l10n.studentUiStudies), findsOneWidget);
     expect(title(l10n.studentHomeTab), findsNothing);
@@ -924,6 +924,31 @@ void main() {
     await tester.pumpAndSettle();
     expect(selectedTab(tester), 0);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the shared header looks like the header of a section', (
+    tester,
+  ) async {
+    final (container, _, _, _) = await _pumpShell(tester);
+    addTearDown(container.dispose);
+    // A page gives the tint of the header no height; the shared one must not show it.
+    (Size, Size) header() {
+      final bar = find.byType(AppBar).hitTestable().first;
+      final tint = find.descendant(
+        of: bar,
+        matching: find.byWidgetPredicate(
+          (w) =>
+              w is DecoratedBox &&
+              w.decoration is BoxDecoration &&
+              (w.decoration as BoxDecoration).gradient != null,
+        ),
+      );
+      return (tester.getSize(bar), tester.getSize(tint));
+    }
+
+    final shared = header();
+    await _openScheduleFromMore(tester);
+    expect(shared, header());
   });
 
   testWidgets('a section leaves by a swipe from the edge only', (tester) async {

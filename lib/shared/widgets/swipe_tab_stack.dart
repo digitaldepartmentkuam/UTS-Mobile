@@ -314,10 +314,14 @@ class _SwipeTabStackState extends State<SwipeTabStack>
               ignoring: other != null,
               child: FractionalTranslation(
                 translation: Offset(shift, 0),
-                child: SizedBox(
-                  height:
-                      MediaQuery.paddingOf(context).top +
-                      bar.preferredSize.height,
+                // At most this height, as in a Scaffold: a bar made to fill it
+                // looks different.
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxHeight:
+                        MediaQuery.paddingOf(context).top +
+                        bar.preferredSize.height,
+                  ),
                   child: bar,
                 ),
               ),
@@ -413,24 +417,7 @@ class SwipeTabTitle extends StatelessWidget {
   Widget build(BuildContext context) {
     return ValueListenableBuilder<double?>(
       valueListenable: swipe,
-      builder: (context, at, _) => FadingTitle(titles[at?.round() ?? index]),
-    );
-  }
-}
-
-/// A title that fades into the next one.
-class FadingTitle extends StatelessWidget {
-  const FadingTitle(this.text, {super.key});
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    final title = Text(text, key: ValueKey(text));
-    if (MediaQuery.disableAnimationsOf(context)) return title;
-    return AnimatedSwitcher(
-      duration: const Duration(milliseconds: 180),
-      child: title,
+      builder: (context, at, _) => Text(titles[at?.round() ?? index]),
     );
   }
 }

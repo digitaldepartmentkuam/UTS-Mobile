@@ -62,8 +62,8 @@ Future<void> _highlightFollows(
   expect(titled(next), findsNothing);
   await finger.moveBy(const Offset(-250, 0));
   await tester.pump();
-  await tester.pump(const Duration(milliseconds: 200));
   expect(tester.getTopLeft(header).dx, 0);
+  expect(titled(title), findsNothing);
   expect(titled(next), findsOneWidget);
   await finger.moveBy(const Offset(250, 0));
   await tester.pump(const Duration(milliseconds: 200));
