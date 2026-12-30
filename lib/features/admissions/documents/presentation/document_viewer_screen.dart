@@ -11,7 +11,10 @@ import 'package:share_plus/share_plus.dart';
 import '../../../../core/constants/app_colors.dart';
 
 class DocumentViewerScreen extends StatefulWidget {
-  const DocumentViewerScreen({super.key, required this.path, this.title, this.confirmLabel, this.onPdfRetry});
+  const DocumentViewerScreen({super.key, required this.path, this.title, this.confirmLabel, this.onPdfRetry, this.canShare = true});
+
+  /// Off for a draft or a file that must not leave the app as final.
+  final bool canShare;
   final VoidCallback? onPdfRetry;
   final String? title;
   final String? confirmLabel;
@@ -73,7 +76,7 @@ class _DocumentViewerScreenState extends State<DocumentViewerScreen> {
           icon: const Icon(Icons.search),
           onPressed: () => setState(() => _searching = !_searching),
         ),
-        IconButton(
+        if (widget.canShare) IconButton(
           tooltip: context.l10n.commonShare,
           icon: const Icon(Icons.share_outlined),
           onPressed: _share,
@@ -114,7 +117,7 @@ class _DocumentViewerScreenState extends State<DocumentViewerScreen> {
               title: widget.onPdfRetry == null ? context.l10n.admissionDocumentDisplayError : context.l10n.contractInvalidPdf,
               onAction: widget.onPdfRetry ?? retry,
               actionLabel: context.l10n.lockRetry,
-              details: TextButton(
+              details: !widget.canShare ? null : TextButton(
                 onPressed: _share,
                 child: Text(context.l10n.commonShare),
               ),

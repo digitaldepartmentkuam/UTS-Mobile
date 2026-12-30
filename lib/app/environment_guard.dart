@@ -12,6 +12,7 @@ import '../features/admissions/application/data/secure_admissions_draft_reposito
 import '../features/admissions/documents/data/document_template_store.dart';
 import '../features/app_lock/data/secure_app_lock_repository.dart';
 import '../features/app_update/application/app_update_controller.dart';
+import '../features/student/documents/data/document_file_store.dart';
 import '../features/student/remote_courses/data/remote_course_file_store.dart';
 
 /// Runs before any feature can inspect a session or subscribe to push events.
@@ -79,6 +80,7 @@ class EnvironmentGuard {
             Directory(
               '${temporary.path}/${RemoteCourseFileStore.temporaryFolder}',
             ),
+            Directory('${temporary.path}/${DocumentFileStore.temporaryFolder}'),
           ];
     final existingCaches = <Directory>[];
     for (final cache in caches) {

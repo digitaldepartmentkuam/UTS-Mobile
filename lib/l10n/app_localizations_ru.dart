@@ -2746,7 +2746,7 @@ class AppLocalizationsRu extends AppLocalizations {
       'В индивидуальном учебном плане нет дисциплин';
 
   @override
-  String get studentUiSemesterEmpty => 'В этом семестре нет дисциплин';
+  String get studentUiSemesterEmpty => 'Дисциплин нет';
 
   @override
   String get studentUiSemesterUnspecified => 'Семестр не указан';
@@ -4815,4 +4815,622 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get housingChooseAnotherRoom => 'К списку комнат';
+
+  @override
+  String get studyGroupClasses => 'Занятия и оценки';
+
+  @override
+  String get studyGroupMaterials => 'Материалы и план';
+
+  @override
+  String get studyGroupServices => 'Документы и сервисы';
+
+  @override
+  String get gradesTitle => 'Успеваемость';
+
+  @override
+  String get gradesGroupBlocked => 'Нет допуска';
+
+  @override
+  String get gradesGroupOpen => 'Без итоговой оценки';
+
+  @override
+  String get gradesGroupClosed => 'Завершены';
+
+  @override
+  String get gradesJournalTitle => 'Журнал успеваемости';
+
+  @override
+  String gradesMinimum(String minimum) {
+    return 'Порог допуска к экзамену: $minimum';
+  }
+
+  @override
+  String get gradesRk1 => 'РК1';
+
+  @override
+  String get gradesRk2 => 'РК2';
+
+  @override
+  String get gradesOutsideRk => 'Вне РК';
+
+  @override
+  String get gradesRating => 'Рейтинг';
+
+  @override
+  String get gradesExam => 'Экзамен';
+
+  @override
+  String get gradesFinal => 'Итог';
+
+  @override
+  String gradesUntil(String date) {
+    return 'до $date';
+  }
+
+  @override
+  String get gradesAdmitted => 'Допущен';
+
+  @override
+  String get gradesNotAdmitted => 'Не допущен';
+
+  @override
+  String get gradesUnavailable => 'Данные сейчас недоступны';
+
+  @override
+  String get gradesExamOral => 'устно';
+
+  @override
+  String get gradesExamTest => 'тест';
+
+  @override
+  String get gradesExamMixed => 'смешанный';
+
+  @override
+  String gradesExamLine(String details) {
+    return 'Экзамен $details';
+  }
+
+  @override
+  String get gradesKindFilter => 'Вид';
+
+  @override
+  String get gradesAnyKind => 'Все виды';
+
+  @override
+  String get gradesFilterMarks => 'С оценкой';
+
+  @override
+  String get gradesFilterMissed => 'Пропуски';
+
+  @override
+  String get gradesFilterUnmarked => 'Без оценки';
+
+  @override
+  String get gradesNoMark => 'нет оценки';
+
+  @override
+  String gradesNeedRating(String rating, String minimum) {
+    return 'Рейтинг $rating, нужно $minimum';
+  }
+
+  @override
+  String gradesNoMarksFor(String control) {
+    return 'Рейтинга нет без оценки за $control';
+  }
+
+  @override
+  String get gradesMark => 'Оценка';
+
+  @override
+  String get gradesMakeup => 'Отработка';
+
+  @override
+  String get gradesCounts => 'Идёт в РК';
+
+  @override
+  String gradesMissed(String missed, String madeUp) {
+    return 'Пропуски: $missed, отработано: $madeUp';
+  }
+
+  @override
+  String get gradesNoSubjects => 'Дисциплин нет';
+
+  @override
+  String get gradesDemo => 'Демо-данные';
+
+  @override
+  String get gradesAttendanceUnavailable => 'Пропуски сейчас не видны';
+
+  @override
+  String get gradesMakeupsUnavailable => 'Отработки сейчас не видны';
+
+  @override
+  String gradesQuietClasses(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ещё $count занятия без оценок',
+      many: 'Ещё $count занятий без оценок',
+      few: 'Ещё $count занятия без оценок',
+      one: 'Ещё $count занятие без оценки',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get gradesHideQuiet => 'Свернуть';
+
+  @override
+  String get gradesNoClasses => 'Оценок пока нет';
+
+  @override
+  String get gradesAllKinds => 'Все';
+
+  @override
+  String get gradesKindLecture => 'Лекция';
+
+  @override
+  String get gradesKindPractice => 'Практика';
+
+  @override
+  String get gradesKindLab => 'Лабораторная';
+
+  @override
+  String get gradesKindSrsp => 'СРСП';
+
+  @override
+  String get gradesKindSrs => 'СРС';
+
+  @override
+  String get gradesKindUnknown => 'Занятие';
+
+  @override
+  String get gradesPresenceAbsent => 'н';
+
+  @override
+  String get gradesPresenceExcused => 'ув';
+
+  @override
+  String get gradesPresenceLate => 'оп';
+
+  @override
+  String get gradesMadeUp => 'отработано';
+
+  @override
+  String get gradesCountsZero => '0 баллов';
+
+  @override
+  String get gradesErrorNotStudent => 'Раздел только для студентов';
+
+  @override
+  String get gradesErrorNotFound => 'Ничего не найдено';
+
+  @override
+  String get gradesErrorTemporary => 'Оценки временно недоступны';
+
+  @override
+  String get gradesErrorNotForApp => 'Раздел пока недоступен';
+
+  @override
+  String get gradesErrorGeneric => 'Не удалось загрузить оценки';
+
+  @override
+  String get gradesBackToSubjects => 'К списку дисциплин';
+
+  @override
+  String get documentsTabServices => 'Услуги';
+
+  @override
+  String get documentsTabMine => 'Мои документы';
+
+  @override
+  String get documentsGroupNew => 'Новое для вас';
+
+  @override
+  String get documentsGroupCertificates => 'Справки';
+
+  @override
+  String get documentsGroupApplications => 'Заявления';
+
+  @override
+  String get documentsGroupUnavailable => 'Пока недоступны';
+
+  @override
+  String documentsUntil(String moment) {
+    return 'до $moment';
+  }
+
+  @override
+  String documentsOpensOn(String day) {
+    return 'Откроется $day';
+  }
+
+  @override
+  String get documentsBlockedUnknown => 'Сейчас недоступно';
+
+  @override
+  String get documentsPartial =>
+      'Апелляции и пересдачи сейчас могут не показываться';
+
+  @override
+  String get documentsSearch => 'Найти услугу';
+
+  @override
+  String get documentsNoServices => 'Сейчас заказать нечего';
+
+  @override
+  String get documentsNoMatches => 'Ничего не найдено';
+
+  @override
+  String get documentsNone => 'Документов пока нет';
+
+  @override
+  String get documentsOpenServices => 'Выбрать услугу';
+
+  @override
+  String get documentsSectionWaiting => 'Ждут вашей подписи';
+
+  @override
+  String get documentsSectionActive => 'В работе';
+
+  @override
+  String get documentsSectionDone => 'Готовые';
+
+  @override
+  String get documentsSectionClosed => 'Отозванные и отказы';
+
+  @override
+  String get documentsMore => 'Показать ещё';
+
+  @override
+  String get documentsStatusWaiting => 'Ждёт вашей подписи';
+
+  @override
+  String get documentsStatusPreparing => 'Готовится';
+
+  @override
+  String get documentsStatusReady => 'Готова';
+
+  @override
+  String get documentsStatusReview => 'На рассмотрении';
+
+  @override
+  String get documentsStatusSigned => 'Подписан';
+
+  @override
+  String get documentsStatusRejected => 'Отказано';
+
+  @override
+  String get documentsStatusWithdrawn => 'Отозвано';
+
+  @override
+  String get documentsStatusCertificateWithdrawn => 'Отозвана';
+
+  @override
+  String get documentsStatusInWork => 'В работе';
+
+  @override
+  String documentsValidUntil(String day) {
+    return 'Действует до $day';
+  }
+
+  @override
+  String documentsValidDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Действует $days дня',
+      many: 'Действует $days дней',
+      few: 'Действует $days дня',
+      one: 'Действует $days день',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String documentsClosedReason(String reason) {
+    return 'Причина: $reason';
+  }
+
+  @override
+  String get documentsWhoSigns => 'Кто подпишет';
+
+  @override
+  String get documentsYouSign => 'Вы, своей ЭЦП';
+
+  @override
+  String get documentsYou => 'Вы';
+
+  @override
+  String get documentsSignerMissing => 'Не назначен';
+
+  @override
+  String get documentsProfileData => 'Данные из профиля';
+
+  @override
+  String get documentsPreview => 'Посмотреть PDF';
+
+  @override
+  String get documentsOrder => 'Заказать';
+
+  @override
+  String get documentsContinueToSign => 'Продолжить к подписи';
+
+  @override
+  String get documentsRequired => 'Заполните поле';
+
+  @override
+  String get documentsReasonLabel => 'Причина';
+
+  @override
+  String documentsReasonLength(String min, String max) {
+    return 'От $min до $max символов';
+  }
+
+  @override
+  String get documentsAppealWarning => 'По апелляции оценку могут и понизить.';
+
+  @override
+  String get documentsSubmitUncertain =>
+      'Ответ не пришёл. Проверьте «Мои документы», прежде чем отправлять ещё раз.';
+
+  @override
+  String get documentsOrdered =>
+      'Справка заказана. Придёт уведомление, когда будет готова.';
+
+  @override
+  String get documentsNotSentYet =>
+      'Заявление уйдёт дальше после вашей подписи.';
+
+  @override
+  String get documentsSign => 'Подписать ЭЦП';
+
+  @override
+  String get documentsSignResume => 'Продолжить подписание';
+
+  @override
+  String get documentsSignOff => 'Подпись ЭЦП сейчас выключена';
+
+  @override
+  String get documentsResubmit => 'Подать заново';
+
+  @override
+  String get documentsResubmitUnavailable =>
+      'Сейчас эту услугу заказать нельзя';
+
+  @override
+  String get documentsSigners => 'Подписи';
+
+  @override
+  String documentsSignedAt(String moment) {
+    return 'Подписано $moment';
+  }
+
+  @override
+  String get documentsSignerTurn => 'Подписывает сейчас';
+
+  @override
+  String get documentsSignerNext => 'В очереди';
+
+  @override
+  String get documentsSignerNone => 'Не подписано';
+
+  @override
+  String get documentsCode => 'Код документа';
+
+  @override
+  String get documentsCopyCode => 'Скопировать код';
+
+  @override
+  String get documentsCodeCopied => 'Код скопирован';
+
+  @override
+  String get documentsOpenPdf => 'Открыть PDF';
+
+  @override
+  String get documentsActions => 'Действия';
+
+  @override
+  String get documentsWithdraw => 'Отозвать';
+
+  @override
+  String get documentsWithdrawTitle => 'Отозвать документ?';
+
+  @override
+  String get documentsWithdrawReason => 'Причина (необязательно)';
+
+  @override
+  String get documentsReject => 'Отказать';
+
+  @override
+  String get documentsRejectTitle => 'Отказаться подписывать?';
+
+  @override
+  String get documentsEcpTitle => 'Моя ЭЦП';
+
+  @override
+  String get documentsEcpNone => 'ЭЦП не привязана';
+
+  @override
+  String get documentsEcpPending => 'Ждёт проверки сотрудником';
+
+  @override
+  String get documentsEcpRejected => 'Привязка отклонена';
+
+  @override
+  String get documentsEcpMismatch => 'ЭЦП не совпала с профилем';
+
+  @override
+  String get documentsEcpConfirmed => 'ЭЦП привязана';
+
+  @override
+  String get documentsEcpUnknown => 'Состояние неизвестно';
+
+  @override
+  String get documentsEcpBind => 'Привязать ЭЦП';
+
+  @override
+  String get documentsEcpRebind => 'Привязать заново';
+
+  @override
+  String get documentsEcpOwner => 'Владелец';
+
+  @override
+  String get documentsEcpBoundAt => 'Привязана';
+
+  @override
+  String get documentsEcpNeeded => 'Без привязки подписать документ нельзя.';
+
+  @override
+  String get documentsSigningTitle => 'Подпись ЭЦП';
+
+  @override
+  String get documentsBindingTitle => 'Привязка ЭЦП';
+
+  @override
+  String get documentsSigningReal => 'Подпись настоящая, отменить её нельзя.';
+
+  @override
+  String get documentsSigningSees => 'PDF, ваши ФИО и ИИН увидит сервис SIGEX.';
+
+  @override
+  String get documentsBindingSees => 'Ваши ФИО и ИИН увидит сервис SIGEX.';
+
+  @override
+  String get documentsSigningConsent => 'Мне это понятно, согласие даю';
+
+  @override
+  String documentsSigningOwner(String name) {
+    return 'Подпись на имя: $name';
+  }
+
+  @override
+  String get documentsOpenEgov => 'Открыть eGov mobile';
+
+  @override
+  String get documentsOpenEgovBusiness => 'Открыть eGov Business';
+
+  @override
+  String get documentsSigningWaiting => 'Подтвердите в eGov mobile';
+
+  @override
+  String get documentsSigningScanned => 'Открыто в eGov mobile';
+
+  @override
+  String get documentsSigningLater =>
+      'Результат сохранится, даже если закрыть приложение.';
+
+  @override
+  String get documentsSigningOpenFailed =>
+      'Приложение не открылось. Отсканируйте QR другим телефоном.';
+
+  @override
+  String get documentsSigningLinkFailed =>
+      'Приложение не открылось. Проверьте, что оно установлено.';
+
+  @override
+  String get documentsSigningQr => 'QR для другого телефона';
+
+  @override
+  String get documentsSigningOffline => 'Нет связи. Проверим снова сами.';
+
+  @override
+  String get documentsSigningSigned => 'Документ подписан';
+
+  @override
+  String get documentsBindingSigned => 'ЭЦП отправлена';
+
+  @override
+  String get documentsSigningCancelled => 'Отменено в eGov mobile';
+
+  @override
+  String get documentsSigningExpired => 'Время вышло';
+
+  @override
+  String get documentsSigningFailed => 'Подпись не принята';
+
+  @override
+  String get documentsSigningAgain => 'Начать заново';
+
+  @override
+  String get documentsSigningBusy => 'Сначала завершите начатую подпись';
+
+  @override
+  String get documentsSigningContinue => 'Продолжить';
+
+  @override
+  String get documentsSigningUnfinished => 'Подпись не завершена';
+
+  @override
+  String get documentsBindingUnfinished => 'Привязка ЭЦП не завершена';
+
+  @override
+  String get documentsErrorForm => 'Отправить нельзя';
+
+  @override
+  String get documentsErrorEcpNotBound => 'ЭЦП не привязана или ждёт проверки';
+
+  @override
+  String get documentsErrorEcpRejected =>
+      'Подпись другой ЭЦП, она не засчитана';
+
+  @override
+  String get documentsErrorCardNotReady => 'Подписали ещё не все';
+
+  @override
+  String get documentsErrorAlreadySigned => 'Вы уже подписали этот документ';
+
+  @override
+  String get documentsErrorNotYourTurn => 'Сначала подписывают другие';
+
+  @override
+  String get documentsErrorClosed => 'Документ уже закрыт';
+
+  @override
+  String get documentsErrorComplete =>
+      'Документ подписан всеми, отозвать нельзя';
+
+  @override
+  String get documentsErrorChanged => 'Файл повреждён. Сообщите в университет.';
+
+  @override
+  String get documentsErrorFileMissing => 'Файла нет. Сообщите в университет.';
+
+  @override
+  String get documentsErrorReason => 'Проверьте длину причины';
+
+  @override
+  String get documentsErrorRequestClosed =>
+      'Срок подачи прошёл или оценки ещё нет';
+
+  @override
+  String get documentsErrorRequestExists => 'Такое заявление уже подано';
+
+  @override
+  String get documentsErrorRequestPending =>
+      'Другое заявление по этому экзамену ещё рассматривают';
+
+  @override
+  String get documentsErrorRequestTooMany =>
+      'Сначала подпишите или отзовите начатые заявления';
+
+  @override
+  String get documentsErrorTemplate =>
+      'Заявление не опубликовано. Обратитесь в учебный отдел.';
+
+  @override
+  String get documentsErrorRateLimited => 'Слишком часто. Подождите минуту.';
+
+  @override
+  String get documentsErrorNotFound => 'Не найдено';
+
+  @override
+  String get documentsErrorForbidden => 'Нет доступа';
+
+  @override
+  String get documentsErrorTemporary => 'Документы временно недоступны';
+
+  @override
+  String get documentsErrorGeneric => 'Не получилось. Попробуйте ещё раз.';
 }
