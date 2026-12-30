@@ -61,8 +61,7 @@ class _Housing implements StudentHousingRepository {
   }
 
   @override
-  dynamic noSuchMethod(Invocation invocation) =>
-      super.noSuchMethod(invocation);
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 class _Card implements HousingDocumentsRepository {
@@ -169,9 +168,8 @@ HousingFile _file(List<int> bytes) =>
     HousingFile(bytes: Uint8List.fromList(bytes), name: 'scan');
 final _pdf = _file(utf8.encode('%PDF-1.7'));
 
-Matcher _fails(HousingUploadFailureKind kind) => throwsA(
-  isA<HousingUploadFailure>().having((f) => f.kind, 'kind', kind),
-);
+Matcher _fails(HousingUploadFailureKind kind) =>
+    throwsA(isA<HousingUploadFailure>().having((f) => f.kind, 'kind', kind));
 
 void main() {
   test('what the server says about the documents', () {
@@ -244,9 +242,8 @@ void main() {
         'POST /api/auth/card/benefits': (200, card([stated])),
         'POST /api/auth/card/files': (200, card([stated])),
       });
-      await _api(
-        server,
-      ).upload(HousingFileSlot.benefit, _pdf, benefitCode: 'orphan');
+      await _api(server)
+          .upload(HousingFileSlot.benefit, _pdf, benefitCode: 'orphan');
       expect(server.asked, hasLength(3));
       expect(
         server.form!.fields.map((f) => '${f.key}=${f.value}'),
@@ -255,9 +252,8 @@ void main() {
 
       server.replies['GET /api/auth/card'] = (200, card([stated]));
       server.asked.clear();
-      await _api(
-        server,
-      ).upload(HousingFileSlot.benefit, _pdf, benefitCode: 'orphan');
+      await _api(server)
+          .upload(HousingFileSlot.benefit, _pdf, benefitCode: 'orphan');
       expect(server.asked, isNot(contains('POST /api/auth/card/benefits')));
     });
 
@@ -277,7 +273,11 @@ void main() {
       );
       expect(server.asked, isEmpty);
       for (final (status, details, kind) in [
-        (400, {'code': 'card_file_invalid', 'reason': 'count'}, HousingUploadFailureKind.tooMany),
+        (
+          400,
+          {'code': 'card_file_invalid', 'reason': 'count'},
+          HousingUploadFailureKind.tooMany,
+        ),
         (409, {'code': 'card_locked'}, HousingUploadFailureKind.locked),
         (429, null, HousingUploadFailureKind.tooOften),
         (500, null, HousingUploadFailureKind.unavailable),
@@ -300,19 +300,21 @@ void main() {
       onUpload: () => housing.my = _my(_documents({'identity': 'uploaded'})),
     );
     await _pump(tester, housing, card);
-    FilledButton prepare() =>
-        tester.widget(find.byKey(const Key('housing-prepare')));
-    expect(prepare().onPressed, isNull);
-    expect(find.text('Сначала приложите удостоверение личности.'), findsOne);
+    // The one button asks for what is missing.
+    expect(find.byKey(const Key('housing-prepare')), findsNothing);
+    expect(find.text('0 из 3'), findsOne);
+    expect(find.text('Удостоверение личности'), findsNothing);
 
-    await _tap(tester, 'housing-upload-identity');
+    await _tap(tester, 'housing-add-identity');
+    expect(find.text('PDF, JPG или PNG до 10 МБ'), findsOne);
     await _tap(tester, 'housing-option-0');
     expect(_picker.asked.last, HousingFileSource.camera);
     expect(card.sent, [(HousingFileSlot.identity, null)]);
+    expect(find.text('1 из 3'), findsOne);
+    await _tap(tester, 'housing-documents-toggle');
     expect(find.text('На проверке'), findsOne);
     // No social status: said to be optional, and it stands in the way of nothing.
     expect(find.text('Необязательно, только если есть'), findsOne);
-    expect(prepare().onPressed, isNotNull);
     await _tap(tester, 'housing-prepare');
     expect(housing.prepared, 1);
   });
@@ -322,6 +324,7 @@ void main() {
   ) async {
     final card = _Card();
     await _pump(tester, _Housing(_my(_documents())), card);
+    await _tap(tester, 'housing-documents-toggle');
     await _tap(tester, 'housing-upload-medical');
     await _tap(tester, 'housing-option-2');
     await _tap(tester, 'housing-option-2');
@@ -343,6 +346,7 @@ void main() {
     );
     final my = _my(_documents({'identity': 'checked'}));
     await _pump(tester, _Housing(my), card);
+    await _tap(tester, 'housing-documents-toggle');
     expect(find.byKey(const Key('housing-upload-identity')), findsNothing);
     await _tap(tester, 'housing-upload-receipt');
     await _tap(tester, 'housing-option-2');
