@@ -1,7 +1,11 @@
 import 'dart:convert';
 
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_application_1/features/admissions/application/application/admissions_draft_providers.dart';
 import 'package:flutter_application_1/features/admissions/application/domain/admissions_draft.dart';
+import 'package:flutter_application_1/features/admissions/application/presentation/application_status_screen.dart';
+import 'package:flutter_application_1/l10n/app_localizations.dart';
 
 import 'draft_fixture.dart';
 
@@ -56,7 +60,7 @@ void main() {
       );
     },
   );
-  test('IIN is a 12 digit format check, not governmental verification', () {
+  test('IIN needs 12 digits and a valid control digit', () {
     expect(completePersonalCard().issue(PersonalCardField.iin), isNull);
     for (final input in ['123', '12345678901x', '1234567890123']) {
       expect(
@@ -65,6 +69,32 @@ void main() {
         CardFieldIssue.iin,
       );
     }
+    // First weights 1..11.
+    expect(iinChecksumValid('900101300017'), isTrue);
+    // 123456789012: first pass gives 10, second weights give 3.
+    expect(iinChecksumValid('123456789013'), isTrue);
+    for (final input in ['900101300018', '123456789012']) {
+      expect(
+        completePersonalCard(changes: {PersonalCardField.iin: input})
+            .issue(PersonalCardField.iin),
+        CardFieldIssue.iinChecksum,
+      );
+    }
+  });
+
+  test('server iin_invalid shows the IIN message', () async {
+    final l = await AppLocalizations.delegate.load(const Locale('ru'));
+    expect(
+      admissionFailureText(
+        l,
+        const SubmissionFailure(400, null, true, 'iin_invalid'),
+      ),
+      l.studentUiInvalidIin,
+    );
+    expect(
+      admissionFailureText(l, const SubmissionFailure(400, null, true)),
+      l.admissionBadFields,
+    );
   });
   test('graduation year and each phone number are validated', () {
     expect(

@@ -52,6 +52,9 @@ Color admissionStatusContainer(AdmissionVisualTone tone) => switch (tone) {
 
 String admissionFailureText(AppLocalizations l, Object? failure) {
   if (failure is! SubmissionFailure) return l.admissionNetwork;
+  if (failure.status == 400 && failure.code == 'iin_invalid') {
+    return l.studentUiInvalidIin;
+  }
   return switch (failure.status) {
     400 => l.admissionBadFields,
     404 => l.admissionMissing,

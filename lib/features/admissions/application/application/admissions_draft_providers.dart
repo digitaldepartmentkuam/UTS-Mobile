@@ -50,10 +50,14 @@ class SubmissionFailure implements Exception {
     this.status, [
     this.retryAfter,
     this.rejected = false,
+    this.code,
   ]);
   final int status;
   final int? retryAfter;
   final bool rejected;
+
+  /// Server reason from `details.code`, e.g. `iin_invalid`.
+  final String? code;
 }
 
 const _draftOperationTimeout = Duration(seconds: 10);
@@ -124,15 +128,10 @@ class AdmissionsDraftController extends AsyncNotifier<AdmissionsDraft> {
     });
   }
 
-  Future<void> selectProgram(DraftProgram program) => _edit(
-    (d) => d.copy(
-      program: program,
-      contractReviewed:
-          d.contractReviewed &&
-          d.program?.key == program.key &&
-          d.program?.label == program.label,
-    ),
-  );
+  // The paid-services contract is shared by all programmes, so choosing
+  // a programme must keep the applicant's confirmation.
+  Future<void> selectProgram(DraftProgram program) =>
+      _edit((d) => d.copy(program: program));
   Future<void> setContractReviewed(bool reviewed) =>
       _edit((d) => d.copy(contractReviewed: reviewed));
   Future<void> reopen() => _exclusive((d) async {
@@ -204,10 +203,13 @@ class AdmissionsDraftController extends AsyncNotifier<AdmissionsDraft> {
     if (status == 429 && delay != null) {
       _retryAt = DateTime.now().add(Duration(seconds: delay));
     }
+    final details = body is Map ? body['details'] : null;
+    final code = details is Map ? details['code'] : null;
     return SubmissionFailure(
       status ?? 0,
       delay,
       status == 400 && body is Map && body['success'] == false,
+      code is String ? code : null,
     );
   }
 
