@@ -34,6 +34,13 @@ void main() {
       },
     );
 
+    test('the student\'s dormitory path leads to the dormitory screen', () {
+      expect(_resolve('/home/dormitories/my'), isA<DormitoryTarget>());
+      // The wardens' pages are on the site only.
+      expect(_resolve('/home/dormitories/movements'), isA<InboxTarget>());
+      expect(_resolve('/home/dormitories'), isA<InboxTarget>());
+    });
+
     test('other /home paths have no screen yet and stay in the inbox', () {
       for (final link in [
         '/home/tasks/my',

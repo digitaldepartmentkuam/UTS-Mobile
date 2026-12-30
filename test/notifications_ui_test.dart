@@ -328,13 +328,13 @@ void main() {
           tester.getTopLeft(viewport).dy,
           greaterThanOrEqualTo(headingRect.bottom),
         );
-        final last = find.byKey(const Key('notification-category-13'));
+        final last = find.byKey(const Key('notification-category-16'));
         expect(tester.getBottomLeft(last).dy, lessThanOrEqualTo(680 - 34));
         expect(last.hitTestable(), findsOneWidget);
         expect(
           find.descendant(
             of: last,
-            matching: find.byIcon(Icons.support_agent_outlined),
+            matching: find.byIcon(Icons.apartment_outlined),
           ),
           findsOneWidget,
         );

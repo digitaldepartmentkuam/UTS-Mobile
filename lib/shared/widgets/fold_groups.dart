@@ -105,9 +105,13 @@ class _GroupCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final duration = MediaQuery.disableAnimationsOf(context)
-        ? Duration.zero
-        : const Duration(milliseconds: 220);
+    final still = MediaQuery.disableAnimationsOf(context);
+    final duration = still ? Duration.zero : const Duration(milliseconds: 220);
+    final rows = !expanded
+        ? const SizedBox(width: double.infinity)
+        : group.maxHeight == null
+        ? _rows()
+        : _ScrollingRows(maxHeight: group.maxHeight!, child: _rows());
     final count = group.count;
     return StudentGlassCard(
       margin: const EdgeInsets.only(bottom: 12),
@@ -182,16 +186,17 @@ class _GroupCard extends StatelessWidget {
               ),
             ),
           ),
-          AnimatedSize(
-            duration: duration,
-            curve: Curves.easeOutCubic,
-            alignment: Alignment.topCenter,
-            child: !expanded
-                ? const SizedBox(width: double.infinity)
-                : group.maxHeight == null
-                ? _rows()
-                : _ScrollingRows(maxHeight: group.maxHeight!, child: _rows()),
-          ),
+          // Не AnimatedSize нулевой длины: он заканчивается прямо во время
+          // раскладки, а это ошибка.
+          if (still)
+            rows
+          else
+            AnimatedSize(
+              duration: duration,
+              curve: Curves.easeOutCubic,
+              alignment: Alignment.topCenter,
+              child: rows,
+            ),
         ],
       ),
     );

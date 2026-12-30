@@ -19,6 +19,7 @@ import 'package:flutter_application_1/l10n/app_localizations.dart';
 import 'package:flutter_application_1/shared/widgets/floating_glass_dock.dart';
 import 'package:flutter_application_1/shared/widgets/nested_navigator_transition_scope.dart';
 import 'package:flutter_application_1/shared/widgets/student_glass_card.dart';
+import 'package:flutter_application_1/shared/widgets/swipe_tab_stack.dart';
 
 import 'applicant_card_metrics.dart';
 
@@ -40,23 +41,28 @@ class AdmissionsHomeScreen extends StatefulWidget {
 
 class _AdmissionsHomeScreenState extends State<AdmissionsHomeScreen> {
   int _selectedTab = 0;
-  bool _applicationsOpened = false;
   final _navigatorKey = GlobalKey<NavigatorState>();
   final _tab = ValueNotifier<int>(0);
+  final _swipe = ValueNotifier<double?>(null);
+  final _applicationsOpened = ValueNotifier<bool>(false);
 
   @override
   void dispose() {
     _tab.dispose();
+    _swipe.dispose();
+    _applicationsOpened.dispose();
     super.dispose();
   }
 
   void _selectTab(int index) {
     _navigatorKey.currentState?.popUntil((route) => route.isFirst);
-    setState(() {
-      _selectedTab = index;
-      if (index == 1) _applicationsOpened = true;
-    });
+    _peekTab(index);
+    setState(() => _selectedTab = index);
     _tab.value = index;
+  }
+
+  void _peekTab(int index) {
+    if (index == 1) _applicationsOpened.value = true;
   }
 
   @override
@@ -73,6 +79,7 @@ class _AdmissionsHomeScreenState extends State<AdmissionsHomeScreen> {
                 child: NavigatorPopHandler<Object?>(
                   onPopWithResult: (_) => _navigatorKey.currentState?.pop(),
                   child: NestedNavigatorTransitionScope(
+                    swipeBack: true,
                     child: Navigator(
                       key: _navigatorKey,
                       onGenerateRoute: (_) => MaterialPageRoute<void>(
@@ -88,20 +95,30 @@ class _AdmissionsHomeScreenState extends State<AdmissionsHomeScreen> {
                               actions: const [LanguageSelectorButton()],
                               title: ValueListenableBuilder<int>(
                                 valueListenable: _tab,
-                                builder: (_, index, _) => Text(
-                                  index == 1
-                                      ? l10n.applicantApplicationsTab
-                                      : l10n.applicant,
+                                builder: (_, index, _) => SwipeTabTitle(
+                                  titles: [
+                                    l10n.applicant,
+                                    l10n.applicantApplicationsTab,
+                                  ],
+                                  index: index,
+                                  swipe: _swipe,
                                 ),
                               ),
                               // This State's context belongs to the outer login route.
                               onBack: () =>
                                   Navigator.of(this.context).maybePop(),
                             ),
-                            body: ValueListenableBuilder<int>(
-                              valueListenable: _tab,
-                              builder: (context, index, _) => IndexedStack(
-                                index: index,
+                            body: ListenableBuilder(
+                              listenable: Listenable.merge([
+                                _tab,
+                                _applicationsOpened,
+                              ]),
+                              builder: (context, _) => SwipeTabStack(
+                                index: _tab.value,
+                                tabs: const [0, 1],
+                                swipe: _swipe,
+                                onPeek: _peekTab,
+                                onChanged: _selectTab,
                                 children: [
                                   SafeArea(
                                     bottom: false,
@@ -169,7 +186,7 @@ class _AdmissionsHomeScreenState extends State<AdmissionsHomeScreen> {
                                       ],
                                     ),
                                   ),
-                                  if (_applicationsOpened)
+                                  if (_applicationsOpened.value)
                                     const SafeArea(
                                       child: ApplicantApplicationsContent(),
                                     )
@@ -195,6 +212,7 @@ class _AdmissionsHomeScreenState extends State<AdmissionsHomeScreen> {
                     constraints: const BoxConstraints(maxWidth: 480),
                     child: FloatingGlassDock(
                       key: const Key('admissions-navigation-bar'),
+                      swipe: _swipe,
                       tabs: [
                         GlassDockTab(
                           label: l10n.studentHomeTab,

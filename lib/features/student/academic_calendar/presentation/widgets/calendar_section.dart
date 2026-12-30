@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../../core/constants/app_colors.dart';
+import '../../../../../shared/widgets/expandable_fade.dart';
 import '../../../../../shared/widgets/student_glass_card.dart';
 
 /// Collapsible glass group used by the academic calendar.
@@ -94,8 +95,9 @@ class _CalendarSectionState extends State<CalendarSection> {
                 ),
               ),
             ),
-            AnimatedCrossFade(
-              firstChild: Column(
+            ExpandableFade(
+              expanded: _expanded,
+              child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   const Divider(
@@ -117,12 +119,6 @@ class _CalendarSectionState extends State<CalendarSection> {
                   const SizedBox(height: 6),
                 ],
               ),
-              secondChild: const SizedBox(width: double.infinity),
-              crossFadeState: _expanded
-                  ? CrossFadeState.showFirst
-                  : CrossFadeState.showSecond,
-              duration: duration,
-              sizeCurve: Curves.easeInOut,
             ),
           ],
         ),

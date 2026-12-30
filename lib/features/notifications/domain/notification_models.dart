@@ -15,7 +15,8 @@ enum NotificationCategory {
   students(11),
   activity(12),
   support(13),
-  documents(14);
+  documents(14),
+  dormitories(16);
 
   const NotificationCategory(this.id);
   final int id;

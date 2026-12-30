@@ -11,12 +11,14 @@ import 'package:flutter_application_1/features/notifications/domain/notification
 import 'package:flutter_application_1/features/notifications/domain/push_gateway.dart';
 import 'package:flutter_application_1/features/notifications/presentation/notifications_screen.dart';
 import 'package:flutter_application_1/features/student/attendance/presentation/attendance_summary_screen.dart';
+import 'package:flutter_application_1/features/student/dormitory/application/student_housing_providers.dart';
 import 'package:flutter_application_1/features/student/dormitory/presentation/student_dormitory_screen.dart';
 import 'package:flutter_application_1/features/student/home/presentation/student_dashboard_screen.dart';
 import 'package:flutter_application_1/features/student/profile/presentation/student_profile_screen.dart';
 import 'package:flutter_application_1/features/student/schedule/presentation/schedule_screen.dart';
 import 'package:flutter_application_1/features/student/shell/presentation/floating_glass_dock.dart';
 import 'package:flutter_application_1/features/student/shell/presentation/student_shell_navigation.dart';
+import 'package:flutter_application_1/shared/widgets/swipe_tab_stack.dart';
 import 'package:flutter_application_1/features/student/syllabus/presentation/curriculum_screen.dart';
 import 'package:flutter_application_1/features/student/syllabus/presentation/syllabus_screen.dart';
 import 'package:flutter_application_1/features/student/teacher_rating/presentation/teacher_rating_screen.dart';
@@ -50,6 +52,7 @@ class _StudentShellState extends ConsumerState<StudentShell> {
   final GlobalKey<NavigatorState> _moduleNavigatorKey =
       GlobalKey<NavigatorState>();
   final ValueNotifier<int> _moduleVersion = ValueNotifier<int>(0);
+  final _swipe = ValueNotifier<double?>(null);
   final _outsideProfile = _OutsideProfileRoutes();
   late final StreamSubscription<int> _sessionChanges;
 
@@ -87,11 +90,21 @@ class _StudentShellState extends ConsumerState<StudentShell> {
   void dispose() {
     unawaited(_sessionChanges.cancel());
     _moduleVersion.dispose();
+    _swipe.dispose();
     _outsideProfile.dispose();
     super.dispose();
   }
 
+  static const _tabs = [0, 4, 2];
   int _index = 0;
+
+  /// The tab the open section came from, and where Back returns.
+  int _sectionTab = 0;
+
+  /// On the screen beside [_index] while the tabs slide: the one left and the one a swipe
+  /// has begun to show.
+  int? _leaving;
+  int? _peeked;
   final Set<int> _visitedTabs = <int>{0};
   bool _redirecting = false;
   bool _pushStarted = false;
@@ -99,12 +112,31 @@ class _StudentShellState extends ConsumerState<StudentShell> {
   bool _remoteCoursesOpen = false;
   bool _moduleHandlesBack = false;
 
+  void _show(int index) {
+    if (index != _index) _leaving = _index;
+    if (_tabs.contains(_index) && !_tabs.contains(index)) _sectionTab = _index;
+    _index = index;
+    _visitedTabs.add(index);
+  }
+
+  void _peekTab(int index) {
+    setState(() {
+      _peeked = index;
+      _visitedTabs.add(index);
+    });
+    _moduleVersion.value++;
+  }
+
+  void _tabsSettled() {
+    if (_leaving == null && _peeked == null) return;
+    setState(() => _leaving = _peeked = null);
+  }
+
   void _openSchedule(ScheduleSection section) {
     _moduleNavigatorKey.currentState?.popUntil((route) => route.isFirst);
     final index = section == ScheduleSection.attendance ? 6 : 1;
     setState(() {
-      _index = index;
-      _visitedTabs.add(index);
+      _show(index);
     });
     _refreshModule();
   }
@@ -112,8 +144,7 @@ class _StudentShellState extends ConsumerState<StudentShell> {
   void _openSyllabus() {
     _moduleNavigatorKey.currentState?.popUntil((route) => route.isFirst);
     setState(() {
-      _index = 3;
-      _visitedTabs.add(3);
+      _show(3);
     });
     _refreshModule();
   }
@@ -121,8 +152,7 @@ class _StudentShellState extends ConsumerState<StudentShell> {
   void _openCurriculum() {
     _moduleNavigatorKey.currentState?.popUntil((route) => route.isFirst);
     setState(() {
-      _index = 5;
-      _visitedTabs.add(5);
+      _show(5);
     });
     _refreshModule();
   }
@@ -130,8 +160,7 @@ class _StudentShellState extends ConsumerState<StudentShell> {
   void _selectTab(int index) {
     _moduleNavigatorKey.currentState?.popUntil((route) => route.isFirst);
     setState(() {
-      _index = index;
-      _visitedTabs.add(index);
+      _show(index);
     });
     _refreshModule();
   }
@@ -140,7 +169,7 @@ class _StudentShellState extends ConsumerState<StudentShell> {
     if (didPop) return;
     final handled = await _moduleNavigatorKey.currentState?.maybePop<void>();
     if (handled != true && mounted && _index != 0) {
-      setState(() => _index = 0);
+      setState(() => _show(_tabs.contains(_index) ? 0 : _sectionTab));
       _refreshModule();
     }
   }
@@ -195,6 +224,17 @@ class _StudentShellState extends ConsumerState<StudentShell> {
   }
 
   String _moreLabel(BuildContext context) => context.l10n.studentUiStudies;
+
+  PreferredSizeWidget _tabHeader(BuildContext context, int tab) =>
+      UniversalAppBar(
+        title: Text(switch (tab) {
+          0 => context.l10n.studentHomeTab,
+          2 => context.l10n.studentProfile,
+          _ => _moreLabel(context),
+        }),
+        fadeBack: true,
+        onBack: tab == 0 ? null : () => _selectTab(0),
+      );
 
   Widget _moreModules(BuildContext context) {
     final l = context.l10n;
@@ -328,6 +368,12 @@ class _StudentShellState extends ConsumerState<StudentShell> {
           return route.isFirst;
         });
         if (!alreadyOpen) module.push(supportRoute());
+      case DormitoryTarget():
+        if (module == null) return;
+        // The page keeps what it loaded before; the notice says it has changed.
+        ref.invalidate(myHousingProvider);
+        module.popUntil((route) => route.isFirst);
+        _openDormitory();
       case ExternalTarget(:final uri):
         launchUrl(uri, mode: LaunchMode.externalApplication);
     }
@@ -393,6 +439,12 @@ class _StudentShellState extends ConsumerState<StudentShell> {
         ..invalidate(documentsSummaryProvider)
         ..invalidate(documentSectionProvider)
         ..invalidate(documentProvider);
+      // The dormitory page may be open right now: it asks again too.
+      final target = resolveNotificationLink(
+        next.link,
+        trustedHost: Uri.parse(AppConfig.apiBaseUrl).host,
+      );
+      if (target is DormitoryTarget) ref.invalidate(myHousingProvider);
       _showIncomingPush(next);
     });
     ref.listen<AuthState>(authStateProvider, (previous, next) {
@@ -451,14 +503,25 @@ class _StudentShellState extends ConsumerState<StudentShell> {
                       return true;
                     },
                     child: NestedNavigatorTransitionScope(
+                      swipeBack: true,
                       child: Navigator(
                         key: _moduleNavigatorKey,
                         observers: [_outsideProfile],
                         onGenerateRoute: (_) => MaterialPageRoute<void>(
                           builder: (_) => ValueListenableBuilder<int>(
                             valueListenable: _moduleVersion,
-                            builder: (context, _, child) => IndexedStack(
+                            builder: (context, _, child) => SwipeTabStack(
                               index: _index,
+                              tabs: _tabs,
+                              sectionTab: _sectionTab,
+                              takesBack: () =>
+                                  ModalRoute.of(this.context)?.isCurrent ??
+                                  true,
+                              swipe: _swipe,
+                              header: (tab) => _tabHeader(context, tab),
+                              onPeek: _peekTab,
+                              onChanged: _selectTab,
+                              onSettled: _tabsSettled,
                               children: [
                                 StudentDashboardScreen(
                                   isActive: _index == 0,
@@ -485,17 +548,21 @@ class _StudentShellState extends ConsumerState<StudentShell> {
                                 else
                                   const SizedBox.shrink(),
                                 if (_visitedTabs.contains(3))
-                                  SyllabusScreen(onBack: () => _selectTab(0))
+                                  SyllabusScreen(
+                                    onBack: () => _selectTab(_sectionTab),
+                                  )
                                 else
                                   const SizedBox.shrink(),
                                 _moreModules(context),
                                 if (_visitedTabs.contains(5))
-                                  CurriculumScreen(onBack: () => _selectTab(0))
+                                  CurriculumScreen(
+                                    onBack: () => _selectTab(_sectionTab),
+                                  )
                                 else
                                   const SizedBox.shrink(),
                                 if (_visitedTabs.contains(6))
                                   AttendanceModuleScreen(
-                                    onBack: () => _selectTab(0),
+                                    onBack: () => _selectTab(_sectionTab),
                                   )
                                 else
                                   const SizedBox.shrink(),
@@ -518,6 +585,7 @@ class _StudentShellState extends ConsumerState<StudentShell> {
                       constraints: const BoxConstraints(maxWidth: 480),
                       child: FloatingGlassDock(
                         key: const Key('student-navigation-bar'),
+                        swipe: _swipe,
                         tabs: [
                           GlassDockTab(
                             label: l10n.studentHomeTab,
@@ -546,7 +614,7 @@ class _StudentShellState extends ConsumerState<StudentShell> {
                             : _index == 2
                             ? 2
                             : 1,
-                        onSelected: (tab) => _selectTab([0, 4, 2][tab]),
+                        onSelected: (tab) => _selectTab(_tabs[tab]),
                       ),
                     ),
                   ),
@@ -563,7 +631,7 @@ class _StudentShellState extends ConsumerState<StudentShell> {
       builder: (context, child) => ProfilePreviewPrivacy(
         // Maintenance also disables the navigator's TickerMode while it is offstage.
         enabled:
-            _index == 2 &&
+            (_index == 2 || _leaving == 2 || _peeked == 2) &&
             !_outsideProfile.isOpen &&
             TickerMode.valuesOf(context).enabled,
         child: child!,
