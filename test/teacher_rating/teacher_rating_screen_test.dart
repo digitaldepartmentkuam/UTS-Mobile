@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_application_1/features/student/teacher_rating/application/teacher_rating_repository_provider.dart';
 import 'package:flutter_application_1/features/student/teacher_rating/data/teacher_ratings_dto.dart';
 import 'package:flutter_application_1/features/student/teacher_rating/domain/teacher_rating_repository.dart';

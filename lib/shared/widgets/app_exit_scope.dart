@@ -1,7 +1,6 @@
 import 'package:flutter/foundation.dart' show kIsWeb;
 // Use the app's Material dialog and buttons.
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../core/constants/app_colors.dart';
 import '../../core/platform/mobile_host_channel.dart';

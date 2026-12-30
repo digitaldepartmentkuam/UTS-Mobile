@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_application_1/shared/widgets/universal_app_bar.dart';
 
 import 'package:flutter_application_1/core/config/app_config.dart';
@@ -79,17 +79,21 @@ class PublicContentDetailScreen extends StatelessWidget {
   }
 }
 
-const _postText = Color(0xFF101828);
-const _mediaBackdrop = Color(0xFFE9EDF2);
+const _postText = AppColors.postText;
+const _mediaBackdrop = AppColors.mediaBackdrop;
 
 final admissionPostDecoration = BoxDecoration(
   color: Colors.white,
   borderRadius: BorderRadius.circular(22),
-  border: Border.all(color: const Color(0x12101828)),
+  border: Border.all(color: AppColors.postBorder),
   boxShadow: const [
-    BoxShadow(color: Color(0x0A101828), blurRadius: 2, offset: Offset(0, 1)),
     BoxShadow(
-      color: Color(0x29101828),
+      color: AppColors.postShadowSoft,
+      blurRadius: 2,
+      offset: Offset(0, 1),
+    ),
+    BoxShadow(
+      color: AppColors.postShadow,
       blurRadius: 28,
       offset: Offset(0, 10),
       spreadRadius: -10,

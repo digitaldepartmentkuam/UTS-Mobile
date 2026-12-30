@@ -1,8 +1,7 @@
 import 'dart:async';
 
 // Material is the API of the app theme and controls.
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../l10n/localization_extensions.dart';
@@ -24,8 +23,9 @@ Route<void> _documentRoute(String id, {bool sign = false}) =>
 Route<void> _serviceRoute(DocumentService service) => MaterialPageRoute<void>(
   builder: (_) => ServiceScreen(
     service: service,
-    onSubmitted: (context, id, {required sign}) => Navigator.of(context)
-        .pushReplacement<void, void>(_documentRoute(id, sign: sign)),
+    onSubmitted: (context, id, {required sign}) =>
+        Navigator.of(context)
+            .pushReplacement<void, void>(_documentRoute(id, sign: sign)),
   ),
 );
 
@@ -58,9 +58,10 @@ void _markOpened(BuildContext context, DocumentService service) {
 /// «Подать заново»: можно ли, решает свежий список услуг. По одному шаблону
 /// бывает несколько экзаменов, тогда студент выбирает дисциплину.
 Future<void> _resubmit(BuildContext context, String templateId) async {
-  final services = await ProviderScope.containerOf(context, listen: false)
-      .read(documentsRepositoryProvider)
-      .fetchServices();
+  final services = await ProviderScope.containerOf(
+    context,
+    listen: false,
+  ).read(documentsRepositoryProvider).fetchServices();
   if (!context.mounted) return;
   final matches = services.items
       .where((item) => item.templateId == templateId && item.available)

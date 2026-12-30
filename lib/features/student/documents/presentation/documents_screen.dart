@@ -1,8 +1,7 @@
 import 'dart:async';
 
 // Material is the API of the app theme and controls.
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/constants/app_colors.dart';
@@ -183,7 +182,9 @@ class _DocumentsScreenState extends ConsumerState<DocumentsScreen>
               alignment: Alignment.center,
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
               child: Text(
-                count > 0 ? '$label · ${localizedNumber(context, count)}' : label,
+                count > 0
+                    ? '$label · ${localizedNumber(context, count)}'
+                    : label,
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 14,
@@ -220,11 +221,7 @@ class _UnfinishedSigning extends StatelessWidget {
         ),
         subtitle: session.title.isEmpty
             ? null
-            : Text(
-                session.title,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-              ),
+            : Text(session.title, maxLines: 2, overflow: TextOverflow.ellipsis),
         trailing: const Icon(Icons.chevron_right_rounded),
         onTap: () => Navigator.of(context).push<bool>(
           MaterialPageRoute(
@@ -495,8 +492,7 @@ class _MineTabState extends ConsumerState<_MineTab> {
               DocumentsErrorView(
                 error: state.error!,
                 compact: true,
-                onRetry: () =>
-                    ref.invalidate(documentSectionProvider(section)),
+                onRetry: () => ref.invalidate(documentSectionProvider(section)),
               ),
             ],
           if (!ecpFirst) const _EcpCard(),
@@ -644,9 +640,8 @@ class _EcpCard extends ConsumerWidget {
                   ),
                 ),
           trailing: const Icon(Icons.chevron_right_rounded),
-          onTap: () => Navigator.of(context).push<bool>(
-            MaterialPageRoute(builder: (_) => const EcpScreen()),
-          ),
+          onTap: () => Navigator.of(context)
+              .push<bool>(MaterialPageRoute(builder: (_) => const EcpScreen())),
         ),
       ],
     );

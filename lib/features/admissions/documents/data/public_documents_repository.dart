@@ -128,7 +128,9 @@ class PublicDocumentsRepository {
   }
 
   Future<DocumentTemplate> _download(
-    String path, Map<String, dynamic> query, String? templateName,
+    String path,
+    Map<String, dynamic> query,
+    String? templateName,
   ) async {
     final response = await _get(path, query, binary: true);
     if (response.data is! List<int>) throw const DocumentsFailure('error');
@@ -158,9 +160,14 @@ class PublicDocumentsRepository {
     };
     // Some file stores serve attachments as generic binary data.
     final generic = type == null || type == 'application/octet-stream';
-    final extension = extensions[type] ?? (generic && bytes.length >= 5 &&
-        ascii.decode(bytes.take(5).toList(), allowInvalid: true) == '%PDF-'
-        ? '.pdf' : null);
+    final extension =
+        extensions[type] ??
+        (generic &&
+                bytes.length >= 5 &&
+                ascii.decode(bytes.take(5).toList(), allowInvalid: true) ==
+                    '%PDF-'
+            ? '.pdf'
+            : null);
     if (extension == null || bytes.isEmpty) {
       throw const DocumentsFailure('error');
     }

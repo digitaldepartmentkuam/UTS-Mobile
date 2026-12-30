@@ -91,29 +91,35 @@ void main() {
   });
 
   for (final deadline in ['2000-01-01T00:00:00Z', '2099-01-01T00:00:00Z']) {
-    test('migrates legacy deadline $deadline without trusting the wall clock', () async {
-      final record = jsonDecode(seed) as Map<String, dynamic>
-        ..['version'] = 1
-        ..['blockedUntil'] = deadline
-        ..['failures'] = 10
-        ..remove('cooldownSeconds');
-      storage.value = jsonEncode(record);
-      final settings = await repository.load('A');
-      expect(settings.failedAttempts, 10);
-      expect(settings.cooldown?.remaining, const Duration(seconds: 60));
-      final saved = jsonDecode(storage.value!) as Map;
-      expect(saved['version'], 2);
-      expect(saved['cooldownSeconds'], 60);
-      expect(saved.containsKey('blockedUntil'), isFalse);
-      expect(saved['salt'], record['salt']);
-      expect(saved['hash'], record['hash']);
-      elapsed += const Duration(seconds: 59);
-      expect((await repository.verify('A', '1234')).result, PinCheck.blocked);
-      expect((await repository.load('A')).cooldown?.remaining, const Duration(seconds: 1));
-      elapsed += const Duration(seconds: 1);
-      expect((await repository.load('A')).cooldown, isNull);
-      expect((await repository.load('A')).failedAttempts, 10);
-    });
+    test(
+      'migrates legacy deadline $deadline without trusting the wall clock',
+      () async {
+        final record = jsonDecode(seed) as Map<String, dynamic>
+          ..['version'] = 1
+          ..['blockedUntil'] = deadline
+          ..['failures'] = 10
+          ..remove('cooldownSeconds');
+        storage.value = jsonEncode(record);
+        final settings = await repository.load('A');
+        expect(settings.failedAttempts, 10);
+        expect(settings.cooldown?.remaining, const Duration(seconds: 60));
+        final saved = jsonDecode(storage.value!) as Map;
+        expect(saved['version'], 2);
+        expect(saved['cooldownSeconds'], 60);
+        expect(saved.containsKey('blockedUntil'), isFalse);
+        expect(saved['salt'], record['salt']);
+        expect(saved['hash'], record['hash']);
+        elapsed += const Duration(seconds: 59);
+        expect((await repository.verify('A', '1234')).result, PinCheck.blocked);
+        expect(
+          (await repository.load('A')).cooldown?.remaining,
+          const Duration(seconds: 1),
+        );
+        elapsed += const Duration(seconds: 1);
+        expect((await repository.load('A')).cooldown, isNull);
+        expect((await repository.load('A')).failedAttempts, 10);
+      },
+    );
   }
 
   test('read and write failures cannot grant access; attempt reserved before derivation', () async {

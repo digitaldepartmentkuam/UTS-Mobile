@@ -1,12 +1,11 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:flutter_application_1/core/constants/app_colors.dart';
 import 'package:flutter_application_1/features/student/dormitory/application/student_housing_providers.dart';
 import 'package:flutter_application_1/features/student/dormitory/domain/housing_documents.dart';
+import 'package:flutter_application_1/l10n/app_localizations.dart';
 import 'package:flutter_application_1/shared/widgets/student_glass_card.dart';
-
-typedef HousingTr = String Function(String ru, String kk, String en);
 
 enum HousingItem { identity, benefit, medical, receipt }
 
@@ -16,48 +15,17 @@ mixin HousingUploads<W extends ConsumerStatefulWidget> on ConsumerState<W> {
   /// What is being sent now.
   HousingItem? sending;
 
-  String _failure(HousingTr t, HousingUploadFailureKind kind) {
+  String _failure(AppLocalizations t, HousingUploadFailureKind kind) {
     return switch (kind) {
-      HousingUploadFailureKind.network => t(
-        'Файл не отправлен: нет связи с сервером.',
-        'Файл жіберілмеді: сервермен байланыс жоқ.',
-        'The file was not sent: no connection to the server.',
-      ),
-      HousingUploadFailureKind.unauthorized => t(
-        'Сессия истекла. Войдите снова.',
-        'Сессия аяқталды. Қайта кіріңіз.',
-        'The session has expired. Sign in again.',
-      ),
-      HousingUploadFailureKind.tooLarge => t(
-        'Файл больше 10 МБ. Выберите файл меньше.',
-        'Файл 10 МБ-тан үлкен. Кішірек файл таңдаңыз.',
-        'The file is larger than 10 MB. Choose a smaller one.',
-      ),
-      HousingUploadFailureKind.wrongType => t(
-        'Подойдёт PDF или фото JPG, PNG.',
-        'PDF немесе JPG, PNG фотосы жарайды.',
-        'Use a PDF or a JPG or PNG photo.',
-      ),
-      HousingUploadFailureKind.tooMany => t(
-        'Здесь уже максимум файлов. Лишние можно удалить в анкете на сайте.',
-        'Файлдар саны шегіне жетті. Артығын сайттағы анкетада жоюға болады.',
-        'The limit of files is reached. Remove extra ones in your card on the website.',
-      ),
-      HousingUploadFailureKind.locked => t(
-        'Документ уже проверен, менять его может только офис.',
-        'Құжат тексерілген, оны тек кеңсе өзгерте алады.',
-        'The document is already checked; only the office can change it.',
-      ),
-      HousingUploadFailureKind.tooOften => t(
-        'Слишком много попыток. Подождите немного.',
-        'Әрекет тым көп. Біраз күтіңіз.',
-        'Too many attempts. Wait a little.',
-      ),
-      HousingUploadFailureKind.unavailable => t(
-        'Не удалось загрузить файл. Попробуйте позже.',
-        'Файлды жүктеу мүмкін болмады. Кейінірек көріңіз.',
-        'Could not upload the file. Try later.',
-      ),
+      HousingUploadFailureKind.network => t.housingUploadNoConnection,
+      HousingUploadFailureKind.unauthorized => t.housingSessionExpired,
+      HousingUploadFailureKind.tooLarge => t.housingUploadTooLarge,
+      HousingUploadFailureKind.wrongType => t.housingUploadWrongType,
+      HousingUploadFailureKind.tooMany => t.housingLimitFilesReachedRemoveExtra,
+      HousingUploadFailureKind.locked =>
+        t.housingDocumentAlreadyCheckedOnlyOffice,
+      HousingUploadFailureKind.tooOften => t.housingTooManyAttemptsWaitLittle,
+      HousingUploadFailureKind.unavailable => t.housingCouldNotUploadFileTry,
     };
   }
 
@@ -120,7 +88,7 @@ mixin HousingUploads<W extends ConsumerStatefulWidget> on ConsumerState<W> {
   );
 
   /// Asks which file and from where, sends it and reloads the application.
-  Future<void> addDocument(HousingItem item, HousingTr t) async {
+  Future<void> addDocument(HousingItem item, AppLocalizations t) async {
     if (sending != null) return;
     final repository = ref.read(housingDocumentsRepositoryProvider);
     try {
@@ -132,99 +100,59 @@ mixin HousingUploads<W extends ConsumerStatefulWidget> on ConsumerState<W> {
         case HousingItem.receipt:
           slot = HousingFileSlot.receipt;
         case HousingItem.medical:
-          slot = await _choose(
-            t('Какая справка?', 'Қандай анықтама?', 'Which certificate?'),
-            [
-              (
-                HousingFileSlot.medical075,
-                null,
-                t('Форма 075/у', '075/е нысаны', 'Form 075'),
-              ),
-              (
-                HousingFileSlot.medical063,
-                null,
-                t(
-                  'Форма 063 (прививки)',
-                  '063 нысаны (екпелер)',
-                  'Form 063 (vaccinations)',
-                ),
-              ),
-              (
-                HousingFileSlot.fluorography,
-                null,
-                t('Флюорография', 'Флюорография', 'Chest X-ray'),
-              ),
-            ],
-          );
+          slot = await _choose(t.housingWhichCertificate, [
+            (HousingFileSlot.medical075, null, t.housingForm075),
+            (HousingFileSlot.medical063, null, t.housingForm063Vaccinations),
+            (HousingFileSlot.fluorography, null, t.housingChestXRay),
+          ]);
         case HousingItem.benefit:
           setState(() => sending = item);
           final list = await repository.benefits();
           if (!mounted) return;
           setState(() => sending = null);
           final language = Localizations.localeOf(context).languageCode;
-          benefit = await _choose(
-            t('Какая льгота?', 'Қандай жеңілдік?', 'Which benefit?'),
-            [
-              for (final b in list)
-                (
-                  b.code,
-                  null,
-                  switch (language) {
-                    'kk' => b.nameKk ?? b.nameRu,
-                    'en' => b.nameEn ?? b.nameRu,
-                    _ => b.nameRu,
-                  },
-                ),
-            ],
-          );
+          benefit = await _choose(t.housingWhichBenefit, [
+            for (final b in list)
+              (
+                b.code,
+                null,
+                switch (language) {
+                  'kk' => b.nameKk ?? b.nameRu,
+                  'en' => b.nameEn ?? b.nameRu,
+                  _ => b.nameRu,
+                },
+              ),
+          ]);
           if (benefit != null) slot = HousingFileSlot.benefit;
       }
       if (slot == null || !mounted) return;
-      final source = await _choose(
-        t('Откуда взять файл?', 'Файлды қайдан аламыз?', 'Where is the file?'),
-        [
-          (
-            HousingFileSource.camera,
-            Icons.photo_camera_outlined,
-            t('Сфотографировать', 'Суретке түсіру', 'Take a photo'),
-          ),
-          (
-            HousingFileSource.gallery,
-            Icons.photo_library_outlined,
-            t('Выбрать фото', 'Фото таңдау', 'Choose a photo'),
-          ),
-          (
-            HousingFileSource.file,
-            Icons.attach_file,
-            t('Выбрать файл (PDF)', 'Файл таңдау (PDF)', 'Choose a file (PDF)'),
-          ),
-        ],
-        hint: t(
-          'PDF, JPG или PNG до 10 МБ',
-          'PDF, JPG немесе PNG, 10 МБ дейін',
-          'PDF, JPG or PNG up to 10 MB',
+      final source = await _choose(t.housingWhereFile, [
+        (
+          HousingFileSource.camera,
+          Icons.photo_camera_outlined,
+          t.housingTakePhoto,
         ),
-      );
+        (
+          HousingFileSource.gallery,
+          Icons.photo_library_outlined,
+          t.housingChoosePhoto,
+        ),
+        (HousingFileSource.file, Icons.attach_file, t.housingChooseFilePdf),
+      ], hint: t.housingUploadHint);
       if (source == null) return;
       final file = await ref.read(housingFilePickerProvider).pick(source);
       if (file == null || !mounted) return;
       setState(() => sending = item);
       await repository.upload(slot, file, benefitCode: benefit);
       if (!mounted) return;
-      _say(t('Документ загружен', 'Құжат жүктелді', 'Document uploaded'));
+      _say(t.housingDocumentUploaded);
       await ref.read(myHousingProvider.notifier).reload();
     } on HousingUploadFailure catch (failure) {
       if (mounted) _say(_failure(t, failure.kind));
     } catch (_) {
       // The camera or the gallery is not allowed, or the file cannot be read.
       if (mounted) {
-        _say(
-          t(
-            'Не удалось открыть файл. Проверьте разрешения приложения.',
-            'Файлды ашу мүмкін болмады. Қосымша рұқсаттарын тексеріңіз.',
-            'Could not open the file. Check the app permissions.',
-          ),
-        );
+        _say(t.housingCouldNotOpenFileCheck);
       }
     } finally {
       if (mounted) setState(() => sending = null);
@@ -337,7 +265,7 @@ class HousingDocumentsCard extends StatefulWidget {
   });
 
   final HousingDocuments documents;
-  final HousingTr t;
+  final AppLocalizations t;
   final HousingItem? sending;
   final ValueChanged<HousingItem> onAdd;
 
@@ -354,26 +282,22 @@ class _HousingDocumentsCardState extends State<HousingDocumentsCard> {
       HousingDocumentState.checked => (
         AppColors.success,
         Icons.check_circle,
-        t('Проверено', 'Тексерілді', 'Checked'),
+        t.housingDocumentChecked,
       ),
       HousingDocumentState.uploaded => (
         AppColors.warningText,
         Icons.schedule,
-        t('На проверке', 'Тексеруде', 'Being checked'),
+        t.housingBeingChecked,
       ),
       HousingDocumentState.missing => (
         AppColors.textSecondary,
         Icons.radio_button_unchecked,
-        t('Не загружено', 'Жүктелмеген', 'Not uploaded'),
+        t.housingNotUploaded,
       ),
       null => (
         AppColors.textSecondary,
         Icons.radio_button_unchecked,
-        t(
-          'Необязательно, только если есть',
-          'Міндетті емес, болса ғана',
-          'Optional, only if you have one',
-        ),
+        t.housingOptionalOnlyIfHaveOne,
       ),
     };
     final missing = state == null || state == HousingDocumentState.missing;
@@ -417,10 +341,10 @@ class _HousingDocumentsCardState extends State<HousingDocumentsCard> {
                   : null,
               child: Text(
                 missing
-                    ? t('Загрузить', 'Жүктеу', 'Upload')
+                    ? t.housingUpload
                     : item == HousingItem.receipt
-                    ? t('Заменить', 'Ауыстыру', 'Replace')
-                    : t('Добавить', 'Қосу', 'Add'),
+                    ? t.housingReplace
+                    : t.housingAdd,
               ),
             ),
         ],
@@ -455,12 +379,8 @@ class _HousingDocumentsCardState extends State<HousingDocumentsCard> {
           HousingFoldHeader(
             key: const Key('housing-documents-toggle'),
             icon: Icons.folder_outlined,
-            title: t('Документы', 'Құжаттар', 'Documents'),
-            trailing: t(
-              '$ready из ${needed.length}',
-              '$ready / ${needed.length}',
-              '$ready of ${needed.length}',
-            ),
+            title: t.housingDocuments,
+            trailing: t.housingReadyCount(ready, needed.length),
             open: _open,
             onTap: () => setState(() => _open = !_open),
           ),
@@ -471,53 +391,31 @@ class _HousingDocumentsCardState extends State<HousingDocumentsCard> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _step(t('К заявлению', 'Өтінішке', 'With the application')),
+                  _step(t.housingWithApplication),
                   _row(
                     HousingItem.identity,
-                    t(
-                      'Удостоверение личности',
-                      'Жеке куәлік',
-                      'Identity document',
-                    ),
+                    t.housingIdentityDocument,
                     documents.identity,
                   ),
                   _row(
                     HousingItem.benefit,
-                    t(
-                      'Социальный статус (льгота)',
-                      'Әлеуметтік мәртебе (жеңілдік)',
-                      'Social status (benefit)',
-                    ),
+                    t.housingSocialStatusBenefit,
                     documents.benefit,
                   ),
-                  _step(
-                    t('До заселения', 'Қоныстанғанға дейін', 'Before check-in'),
-                  ),
+                  _step(t.housingBeforeCheckIn),
                   _row(
                     HousingItem.medical,
-                    t(
-                      'Медицинская справка',
-                      'Медициналық анықтама',
-                      'Medical certificate',
-                    ),
+                    t.housingMedicalCertificate,
                     documents.medical,
                   ),
                   _row(
                     HousingItem.receipt,
-                    t(
-                      'Квитанция за проживание',
-                      'Тұру ақысының түбіртегі',
-                      'Receipt for the stay',
-                    ),
+                    t.housingReceipt,
                     documents.receipt,
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    t(
-                      'Документы берутся из вашей анкеты, квитанция хранится в общежитии.',
-                      'Құжаттар анкетаңыздан алынады, түбіртек жатақханада сақталады.',
-                      'Documents are taken from your card; the receipt is kept by the dormitory.',
-                    ),
+                    t.housingDocumentsAreTakenFromCard,
                     style: const TextStyle(
                       color: AppColors.textSecondary,
                       fontSize: 12,

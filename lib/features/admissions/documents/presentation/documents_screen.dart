@@ -3,7 +3,7 @@ import 'package:flutter_application_1/l10n/localization_extensions.dart';
 import 'dart:async';
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_application_1/shared/widgets/floating_glass_dock.dart';
 import 'package:flutter_application_1/shared/widgets/app_state_view.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -103,7 +103,9 @@ class _DocumentsScreenState extends ConsumerState<DocumentsScreen> {
   Future<void> openFile(String path, String title) async {
     if (!mounted) return;
     await Navigator.of(context).push<void>(
-      MaterialPageRoute(builder: (_) => DocumentViewerScreen(path: path, title: title)),
+      MaterialPageRoute(
+        builder: (_) => DocumentViewerScreen(path: path, title: title),
+      ),
     );
   }
 
@@ -238,7 +240,7 @@ class _DocumentsScreenState extends ConsumerState<DocumentsScreen> {
                                         fontSize: 15,
                                         height: 1.25,
                                         fontWeight: FontWeight.w600,
-                                        color: Color(0xFF111111),
+                                        color: AppColors.text,
                                       ),
                                     ),
                                     const SizedBox(height: 8),
@@ -296,15 +298,24 @@ class _DocumentsScreenState extends ConsumerState<DocumentsScreen> {
                   if (_failures[document.id] case final error?)
                     Padding(
                       padding: const EdgeInsets.only(bottom: 12),
-                      child: Row(children: [
-                        Expanded(child: Text(error.code == 'not_found'
-                            ? l.admissionTemplateMissing : l.admissionDocumentDownloadError)),
-                        TextButton.icon(
-                          onPressed: waiting(error) ? null : () => download(document),
-                          icon: const Icon(Icons.refresh),
-                          label: Text(l.lockRetry),
-                        ),
-                      ]),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              error.code == 'not_found'
+                                  ? l.admissionTemplateMissing
+                                  : l.admissionDocumentDownloadError,
+                            ),
+                          ),
+                          TextButton.icon(
+                            onPressed: waiting(error)
+                                ? null
+                                : () => download(document),
+                            icon: const Icon(Icons.refresh),
+                            label: Text(l.lockRetry),
+                          ),
+                        ],
+                      ),
                     ),
                 ],
               ],

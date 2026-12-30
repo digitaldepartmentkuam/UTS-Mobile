@@ -1,7 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_application_1/l10n/app_localizations.dart';
 import 'package:flutter_application_1/features/admissions/faq/application/faq_providers.dart';
 import 'package:flutter_application_1/features/admissions/faq/domain/faq_item.dart';
@@ -38,12 +37,7 @@ void main() {
             ],
             child: MaterialApp(
               locale: const Locale('ru'),
-              localizationsDelegates: const [
-                AppLocalizations.delegate,
-                GlobalMaterialLocalizations.delegate,
-                GlobalWidgetsLocalizations.delegate,
-                GlobalCupertinoLocalizations.delegate,
-              ],
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
               supportedLocales: const [Locale('ru')],
               builder: (context, child) => MediaQuery(
                 data: MediaQuery.of(context)
@@ -92,12 +86,7 @@ void main() {
         overrides: [faqProvider.overrideWith((ref) async => items)],
         child: MaterialApp(
           locale: const Locale('ru'),
-          localizationsDelegates: const [
-            AppLocalizations.delegate,
-            GlobalMaterialLocalizations.delegate,
-            GlobalWidgetsLocalizations.delegate,
-            GlobalCupertinoLocalizations.delegate,
-          ],
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: const [Locale('ru')],
           home: const FaqScreen(),
         ),

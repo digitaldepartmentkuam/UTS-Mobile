@@ -1,11 +1,10 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_application_1/l10n/localization_extensions.dart';
 import 'package:flutter_application_1/shared/widgets/universal_app_bar.dart';
 import 'package:flutter_application_1/app/app_route_names.dart';
 
 import 'package:flutter_application_1/core/constants/app_colors.dart';
 import 'package:flutter_application_1/features/admissions/account/domain/applicant_account.dart';
-import 'package:flutter_application_1/features/admissions/application/presentation/application_form_screen.dart';
 import 'package:flutter_application_1/features/admissions/presentation/admissions_home_screen.dart';
 import 'package:flutter_application_1/shared/widgets/student_glass_card.dart';
 
@@ -14,20 +13,13 @@ class ApplicantNextStepScreen extends StatelessWidget {
 
   final ApplicantAccount account;
 
-  void _continue(BuildContext context, {required bool fillNow}) {
-    final navigator = Navigator.of(context);
-    navigator.pushAndRemoveUntil(
+  void _continue(BuildContext context) {
+    Navigator.of(context).pushAndRemoveUntil(
       MaterialPageRoute<void>(
         settings: const RouteSettings(name: admissionsHomeRouteName),
         builder: (_) => const AdmissionsHomeScreen(),
       ),
       (route) => route.isFirst,
-    );
-    if (!fillNow) return;
-    navigator.push(
-      MaterialPageRoute<void>(
-        builder: (_) => ApplicationFormScreen(account: account),
-      ),
     );
   }
 
@@ -63,15 +55,9 @@ class ApplicantNextStepScreen extends StatelessWidget {
             ),
             const SizedBox(height: 24),
             FilledButton(
-              key: const Key('applicant-fill-now'),
-              onPressed: () => _continue(context, fillNow: true),
-              child: Text(l10n.applicantSignupFillNow),
-            ),
-            const SizedBox(height: 8),
-            TextButton(
-              key: const Key('applicant-fill-later'),
-              onPressed: () => _continue(context, fillNow: false),
-              child: Text(l10n.commonLater),
+              key: const Key('applicant-continue'),
+              onPressed: () => _continue(context),
+              child: Text(l10n.attendanceLocationAllow),
             ),
           ],
         ),

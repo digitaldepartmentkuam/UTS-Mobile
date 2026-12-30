@@ -2,7 +2,7 @@ import 'package:flutter_application_1/features/student/schedule/data/schedule_dt
 import 'package:flutter_application_1/features/student/syllabus/data/syllabus_dto.dart';
 import 'package:flutter_application_1/features/student/profile/domain/person_card_failure.dart';
 import 'package:flutter_application_1/features/student/profile/data/person_card_dto.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_application_1/core/providers/locale_provider.dart';
 import 'package:flutter_application_1/features/auth/application/auth_controller.dart';
 import 'package:flutter_application_1/features/auth/presentation/login_screen.dart';

@@ -48,8 +48,11 @@ class SecureSigningSessionStore implements SigningSessionStore {
   }
 
   @override
-  Future<void> write(String account, SigningSession session) async => _storage
-      .write(key: await _key(account), value: jsonEncode(encodeSession(session)));
+  Future<void> write(String account, SigningSession session) async =>
+      _storage.write(
+        key: await _key(account),
+        value: jsonEncode(encodeSession(session)),
+      );
 
   @override
   Future<void> clear(String account) async =>

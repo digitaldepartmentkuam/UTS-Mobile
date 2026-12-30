@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../application/admissions_draft_providers.dart';
@@ -99,9 +99,7 @@ class _ApplicantPersonalCardEditorState
       labelText: label,
       floatingLabelBehavior: FloatingLabelBehavior.auto,
       filled: true,
-      fillColor: dark
-          ? colors.surfaceContainerHighest
-          : const Color(0xFFF6F7F9),
+      fillColor: dark ? colors.surfaceContainerHighest : AppColors.fieldSurface,
       border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16),

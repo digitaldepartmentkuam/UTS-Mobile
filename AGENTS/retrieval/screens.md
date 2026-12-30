@@ -19,11 +19,11 @@
 | Программы | `programs/presentation/programs_screen.dart` → `program_details_screen.dart` |
 | Стоимость | `tuition/presentation/` |
 | Контакты | `contacts/presentation/contacts_screen.dart` |
-| Заявления | `application/presentation/applications_screen.dart` и form/preview/details/access |
+| Заявления | `application/presentation/applicant_applications_content.dart` (черновик, отправка) → `application_status_screen.dart` |
 | Календарь | `calendar/presentation/admission_calendar_screen.dart` |
 | FAQ | `faq/presentation/` |
 | Общежитие | заглушка «в разработке» |
-| Анкета | есть аккаунт → `ApplicationFormScreen`, иначе `ApplicantSignupScreen` |
+| Регистрация | приостановлена: `account/presentation/applicant_signup_screen.dart` ни откуда не открывается |
 
 ## Студент (`StudentShell`)
 

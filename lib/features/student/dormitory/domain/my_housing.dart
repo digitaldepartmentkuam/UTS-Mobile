@@ -85,8 +85,7 @@ class HousingPaper {
       state == HousingPaperState.problem ||
       state == HousingPaperState.closed;
 
-  bool get canSign =>
-      state == HousingPaperState.unsigned && documentId != null;
+  bool get canSign => state == HousingPaperState.unsigned && documentId != null;
 }
 
 /// The student's application for a place, with the bed they would like. Nobody is housed
@@ -308,6 +307,7 @@ enum HousingFailureKind {
   /// The floor is kept for other faculties (`faculty_mismatch`).
   facultyMismatch,
   roomFull,
+  roomNotFound,
   bedTaken,
   race,
   noWish,

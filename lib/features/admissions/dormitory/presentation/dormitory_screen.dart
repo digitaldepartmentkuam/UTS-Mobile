@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:flutter_application_1/core/constants/app_colors.dart';
@@ -10,20 +10,13 @@ import 'package:flutter_application_1/shared/widgets/floating_glass_dock.dart';
 import 'package:flutter_application_1/shared/widgets/student_glass_card.dart';
 import 'package:flutter_application_1/shared/widgets/universal_app_bar.dart';
 
-typedef _Tr = String Function(String ru, String kk, String en);
-
 class DormitoryScreen extends ConsumerWidget {
   const DormitoryScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
-    String t(String ru, String kk, String en) =>
-        switch (Localizations.localeOf(context).languageCode) {
-          'kk' => kk,
-          'en' => en,
-          _ => ru,
-        };
+    final t = l10n;
     final buildings = ref.watch(dormitoryBuildingsProvider);
     Future<void> refresh() async {
       ref.invalidate(dormitoryBuildingsProvider);
@@ -49,16 +42,8 @@ class DormitoryScreen extends ConsumerWidget {
         loading: () => const AppStateView.loading(),
         error: (_, _) => AppStateView(
           icon: Icons.cloud_off_outlined,
-          title: t(
-            'Не удалось загрузить данные',
-            'Деректерді жүктеу мүмкін болмады',
-            'Could not load data',
-          ),
-          description: t(
-            'Проверьте подключение и попробуйте ещё раз.',
-            'Байланысты тексеріп, қайталап көріңіз.',
-            'Check your connection and try again.',
-          ),
+          title: t.housingCouldNotLoadData,
+          description: t.housingCheckConnectionTryAgain,
           tone: AppStateTone.error,
           actionLabel: l10n.retry,
           onAction: refresh,
@@ -87,7 +72,7 @@ class DormitoryScreen extends ConsumerWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          t('Свободные места', 'Бос орындар', 'Available places'),
+                          t.housingAvailablePlaces,
                           style: Theme.of(context).textTheme.titleMedium
                               ?.copyWith(fontWeight: FontWeight.w700),
                         ),
@@ -98,7 +83,7 @@ class DormitoryScreen extends ConsumerWidget {
                               child: _FreeTile(
                                 key: const Key('dormitory-free-men'),
                                 icon: Icons.man_outlined,
-                                label: t('Мужской', 'Ер адамдар', 'Male'),
+                                label: t.housingMaleSection,
                                 value: free(DormitoryCategory.men),
                               ),
                             ),
@@ -107,7 +92,7 @@ class DormitoryScreen extends ConsumerWidget {
                               child: _FreeTile(
                                 key: const Key('dormitory-free-women'),
                                 icon: Icons.woman_outlined,
-                                label: t('Женский', 'Әйелдер', 'Female'),
+                                label: t.housingFemaleSection,
                                 value: free(DormitoryCategory.women),
                               ),
                             ),
@@ -117,11 +102,7 @@ class DormitoryScreen extends ConsumerWidget {
                           const SizedBox(height: 12),
                           _FreeTile(
                             icon: Icons.public_outlined,
-                            label: t(
-                              'Для иностранных студентов',
-                              'Шетелдік студенттерге',
-                              'International students',
-                            ),
+                            label: t.housingInternationalStudents,
                             value: free(DormitoryCategory.international),
                           ),
                         ],
@@ -131,20 +112,15 @@ class DormitoryScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: 20),
                 Text(
-                  t('Активные корпуса', 'Белсенді корпустар', 'Active buildings'),
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
+                  t.housingActiveBuildings,
+                  style: Theme.of(context).textTheme.titleMedium
+                      ?.copyWith(fontWeight: FontWeight.w700),
                 ),
                 const SizedBox(height: 12),
                 if (active.isEmpty)
                   AppStateView(
                     icon: Icons.apartment_outlined,
-                    title: t(
-                      'Нет активных корпусов',
-                      'Белсенді корпустар жоқ',
-                      'No active buildings',
-                    ),
+                    title: t.housingNoActiveBuildings,
                     scrollable: false,
                   )
                 else
@@ -154,14 +130,9 @@ class DormitoryScreen extends ConsumerWidget {
                   ],
                 const SizedBox(height: 8),
                 Text(
-                  t(
-                    'Места распределяет приёмная комиссия. Наличие свободного места не гарантирует заселение.',
-                    'Орындарды қабылдау комиссиясы бөледі. Бос орынның болуы қоныстануға кепілдік бермейді.',
-                    'Places are allocated by the admissions office. A free place does not guarantee housing.',
-                  ),
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: AppColors.textSecondary,
-                  ),
+                  t.housingPlacesAreAllocatedByAdmissions,
+                  style: Theme.of(context).textTheme.bodySmall
+                      ?.copyWith(color: AppColors.textSecondary),
                 ),
               ],
             ),
@@ -210,9 +181,8 @@ class _FreeTile extends StatelessWidget {
                 label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: Theme.of(
-                  context,
-                ).textTheme.bodySmall?.copyWith(color: AppColors.textSecondary),
+                style: Theme.of(context).textTheme.bodySmall
+                    ?.copyWith(color: AppColors.textSecondary),
               ),
             ],
           ),
@@ -226,16 +196,12 @@ class _BuildingCard extends StatelessWidget {
   const _BuildingCard({required this.building, required this.t});
 
   final DormitoryBuilding building;
-  final _Tr t;
+  final AppLocalizations t;
 
   String _label(DormitoryCategory c) => switch (c) {
-    DormitoryCategory.men => t('Мужские', 'Ер адамдар', 'Male'),
-    DormitoryCategory.women => t('Женские', 'Әйелдер', 'Female'),
-    DormitoryCategory.international => t(
-      'Иностранные',
-      'Шетелдік',
-      'International',
-    ),
+    DormitoryCategory.men => t.housingMalePlaces,
+    DormitoryCategory.women => t.housingFemalePlaces,
+    DormitoryCategory.international => t.housingInternational,
   };
 
   @override
@@ -245,15 +211,15 @@ class _BuildingCard extends StatelessWidget {
     final men = b.has(DormitoryCategory.men);
     final women = b.has(DormitoryCategory.women);
     final kind = men && !women && !b.has(DormitoryCategory.international)
-        ? t('Мужской корпус', 'Ер адамдар корпусы', 'Male building')
+        ? t.housingMaleBuilding
         : women && !men && !b.has(DormitoryCategory.international)
-        ? t('Женский корпус', 'Әйелдер корпусы', 'Female building')
+        ? t.housingFemaleBuilding
         : null;
     final lines = <String>[
       [?kind, if (b.address.isNotEmpty) b.address].join(' · '),
       for (final c in b.categories)
         '${_label(c.category)}: ${c.freePlaces} '
-            '${t('из', '/', 'of')} ${c.totalPlaces}',
+            '${t.housingOf} ${c.totalPlaces}',
     ].where((line) => line.isNotEmpty).toList();
     return StudentGlassCard(
       child: ListTile(
@@ -280,9 +246,7 @@ class _BuildingCard extends StatelessWidget {
               ),
             ),
             Text(
-              hasFree
-                  ? t('свободно', 'бос', 'free')
-                  : t('мест нет', 'орын жоқ', 'full'),
+              hasFree ? t.housingFree : t.housingFull,
               style: const TextStyle(
                 fontSize: 11,
                 color: AppColors.textSecondary,

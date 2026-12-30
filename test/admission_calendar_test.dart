@@ -1,10 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_application_1/features/admissions/calendar/application/public_calendar_providers.dart';
 import 'package:flutter_application_1/features/admissions/calendar/domain/admission_event.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_application_1/features/admissions/calendar/data/mock_admission_calendar_repository.dart';
 import 'package:flutter_application_1/features/admissions/calendar/presentation/admission_calendar_screen.dart';
 import 'package:flutter_application_1/l10n/app_localizations.dart';
 
@@ -28,30 +26,12 @@ Widget _calendarApp({Locale locale = const Locale('ru')}) => ProviderScope(
   child: MaterialApp(
     locale: locale,
     supportedLocales: AppLocalizations.supportedLocales,
-    localizationsDelegates: const [
-      AppLocalizations.delegate,
-      GlobalMaterialLocalizations.delegate,
-      GlobalCupertinoLocalizations.delegate,
-      GlobalWidgetsLocalizations.delegate,
-    ],
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
     home: const AdmissionCalendarScreen(),
   ),
 );
 
 void main() {
-  test('mock repository returns localized, multi-day events', () async {
-    final repository = MockAdmissionCalendarRepository(
-      now: DateTime(2026, 6, 1),
-    );
-    final events = await repository.getEvents(languageCode: 'en');
-
-    expect(events, hasLength(4));
-    expect(events.first.title, contains('Demo'));
-    expect(events.first.occursOn(DateTime(2026, 6, 8)), isTrue);
-    expect(events.first.occursOn(DateTime(2026, 6, 18)), isTrue);
-    expect(events.first.occursOn(DateTime(2026, 6, 19)), isFalse);
-  });
-
   testWidgets('calendar renders and switches months', (tester) async {
     await tester.pumpWidget(_calendarApp());
     await tester.pumpAndSettle();

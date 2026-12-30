@@ -139,9 +139,7 @@ Map<String, Object?> documentJson({
   'originalUrl': '/api/documents/me/$id/original',
   'signatures':
       signatures ??
-      [
-        signatureJson(name: 'Ахметова Динара', role: 'Декан', now: !canSign),
-      ],
+      [signatureJson(name: 'Ахметова Динара', role: 'Декан', now: !canSign)],
   'recipients': null,
   'canWithdraw': canWithdraw,
   'canReplaceSigners': false,

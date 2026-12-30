@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_application_1/features/student/attestation/application/grades_providers.dart';
 import 'package:flutter_application_1/features/student/attestation/data/grades_dto.dart';
 import 'package:flutter_application_1/features/student/attestation/domain/attestation_models.dart';
@@ -312,7 +312,12 @@ void main() {
           for (var i = 1; i <= 30; i++)
             journalClass(title: 'Оценено $i', value: 60 + i, counts: 60 + i),
           journalClass(title: 'Тихое'),
-          journalClass(title: 'Пропуск', kind: 1, presence: 'absent', counts: 0),
+          journalClass(
+            title: 'Пропуск',
+            kind: 1,
+            presence: 'absent',
+            counts: 0,
+          ),
           journalClass(title: 'Будущее', upcoming: true),
         ],
       ),
@@ -373,7 +378,12 @@ void main() {
       subjects: [subject],
       classes: [
         journalClass(title: 'Тихое'),
-        journalClass(title: 'Пропуск', presence: 'absent', counts: 0, control: 2),
+        journalClass(
+          title: 'Пропуск',
+          presence: 'absent',
+          counts: 0,
+          control: 2,
+        ),
       ],
     );
     await _pump(tester, _journal(subject), repository);

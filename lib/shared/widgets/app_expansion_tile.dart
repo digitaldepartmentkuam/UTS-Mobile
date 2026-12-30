@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Separates expansion state (bool) from descendant scroll offsets (double).
 /// Unkeyed scrollables such as SelectableText otherwise inherit the tile's

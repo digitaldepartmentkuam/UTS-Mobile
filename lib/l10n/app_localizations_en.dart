@@ -356,9 +356,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get attendanceCheckinFailed => 'Check-in failed';
 
   @override
-  String get attendanceScanAgain => 'Scan another QR code';
-
-  @override
   String attendancePreviousStatus(String status) {
     return 'Previous status: $status';
   }
@@ -670,9 +667,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authSessionChecking => 'Checking your saved session';
 
   @override
-  String get authSessionOffline => 'No internet connection';
-
-  @override
   String get authSessionOfflineDescription =>
       'The app cannot check your saved session. Check your connection and try again.';
 
@@ -689,33 +683,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get applicantApplicationsTab => 'Applications';
-
-  @override
-  String get applicantApplicationsDevelopment => 'In development';
-
-  @override
-  String get universityAbout => 'About the university';
-
-  @override
-  String get universityStudyTitle => 'Meet your future university';
-
-  @override
-  String get universityStudyBody =>
-      'Your next chapter starts here: inspiring classes, first projects and people you’ll want to grow with. Come join us!';
-
-  @override
-  String get universityCampusTitle => 'Somewhere you’ll want to stay';
-
-  @override
-  String get universityCampusBody =>
-      'Meet friends before class, share an idea between lectures and stay a little longer to work on your own project. That’s our kind of campus life.';
-
-  @override
-  String get universityLifeTitle => 'Your people. Your best moments.';
-
-  @override
-  String get universityLifeBody =>
-      'Classes are just part of the story. New friendships, events, creativity and shared wins — you’ll have plenty to look back on!';
 
   @override
   String get catalogAllTests => 'All tests';
@@ -802,12 +769,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get catalogEmpty => 'No programs found';
 
   @override
-  String get catalogError => 'Could not load programs';
-
-  @override
-  String get carouselError => 'Could not load posts';
-
-  @override
   String get applicantServerError => 'Server error';
 
   @override
@@ -867,9 +828,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Confirm minimum scores and admission requirements with the admissions office.';
 
   @override
-  String get catalogTuitionNote => 'Tuition for the selected program variant.';
-
-  @override
   String get catalogReset => 'Reset filters';
 
   @override
@@ -889,15 +847,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get academicYear => 'Academic year';
-
-  @override
-  String get perYear => 'per year';
-
-  @override
-  String get demoData => 'Demo data';
-
-  @override
-  String get demoWarning => 'Prices are for testing purposes only.';
 
   @override
   String get tuitionUnavailable => 'Tuition fees are not published yet';
@@ -934,23 +883,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Mobile sign-in is temporarily unavailable. Please use the UTS website.';
 
   @override
-  String get settingsTitle => 'Settings';
-
-  @override
-  String get quickSettingsTitle => 'Quick settings';
-
-  @override
   String get appLanguage => 'App language';
-
-  @override
-  String get admissionBannerLabel => 'UNIVERSITY ADMISSIONS';
-
-  @override
-  String get admissionBannerTitle => 'Your journey starts here';
-
-  @override
-  String get admissionBannerDescription =>
-      'Everything future students need in one app.';
 
   @override
   String get admissionSection => 'Admissions';
@@ -960,9 +893,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get programsSubtitle => 'Programs and fields of study';
-
-  @override
-  String get tuitionSubtitle => 'Tuition information';
 
   @override
   String get calendarTitle => 'Admission calendar';
@@ -987,36 +917,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get contactsSubtitle => 'Admissions office';
-
-  @override
-  String get tuitionSearch => 'Search educational programs';
-
-  @override
-  String get tuitionDemoWarning =>
-      'Demo prices. These are not official tuition fees.';
-
-  @override
-  String get tuitionDataSource => 'Data source';
-
-  @override
-  String get tuitionApiUnavailable => 'Tuition API is not connected yet';
-
-  @override
-  String get tuitionNoResults => 'No programs found';
-
-  @override
-  String get tuitionYear => 'Academic year';
-
-  @override
-  String get calendarDemoWarning =>
-      'Demo events. These dates are not official admissions deadlines.';
-
-  @override
-  String get calendarApiUnavailable =>
-      'The server calendar is not connected yet. Official dates have not been published.';
-
-  @override
-  String get calendarLoadError => 'Could not load the calendar';
 
   @override
   String get calendarPreviousMonth => 'Previous month';
@@ -1087,21 +987,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get calendarTypeDocuments => 'Document submission';
-
-  @override
-  String get calendarTypeExam => 'Entrance assessments';
-
-  @override
-  String get calendarTypeConsultation => 'Consultation';
-
-  @override
-  String get calendarTypeResults => 'Results publication';
-
-  @override
-  String get calendarTypeOther => 'Other event';
-
-  @override
   String get levelBachelor => 'Bachelor\'s';
 
   @override
@@ -1111,88 +996,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get levelDoctorate => 'Doctorate';
 
   @override
-  String get documentsActualityWarning =>
-      'The list is based on university-published PDFs. Confirm it for the current admissions campaign. An electronic copy does not replace an original.';
-
-  @override
-  String documentsProgress(int prepared, int total) {
-    return 'Prepared: $prepared of $total';
-  }
-
-  @override
-  String get documentsOpenOriginal => 'Open original PDF';
-
-  @override
-  String get documentsDetails => 'Detailed requirements';
-
-  @override
   String get requirementRequired => 'Required';
-
-  @override
-  String get requirementConditional => 'If applicable / conditional';
-
-  @override
-  String get requirementUnspecified => 'To be confirmed';
-
-  @override
-  String get documentsOriginalRequired => 'Original required';
-
-  @override
-  String documentsCopies(int count) {
-    return 'Copies: $count';
-  }
-
-  @override
-  String get documentsSeeOriginal => 'See the original list';
-
-  @override
-  String get documentsOriginalTitle => 'Original list';
-
-  @override
-  String get documentsPdfError =>
-      'The PDF could not be verified. Retry or open the original link.';
-
-  @override
-  String get documentsPdfReady =>
-      'The PDF was verified. Open it in the in-app browser for zooming and page scrolling.';
-
-  @override
-  String get documentsViewInApp => 'Open in app';
-
-  @override
-  String get documentsOpenBrowser => 'Open in browser';
-
-  @override
-  String get applicationSectionTitle => 'Preliminary document review';
-
-  @override
-  String get applicationSectionSubtitle =>
-      'Demo application without server submission';
-
-  @override
-  String get applicationEntryTitle => 'Document submission';
-
-  @override
-  String get applicationEntrySubtitle =>
-      'Submit, check an application, and view required documents';
-
-  @override
-  String get applicationSectionDescription =>
-      'This section is intended for a preliminary document review by the admissions office.';
-
-  @override
-  String get applicationReleaseUnavailable =>
-      'Application submission and access are currently unavailable because the university service is not connected yet.';
-
-  @override
-  String get applicationDemoWarning =>
-      'Demo mode: do not enter real personal data. Nothing is sent to the university.';
-
-  @override
-  String get applicationCreate => 'Submit documents';
-
-  @override
-  String get applicationCheck => 'Check application';
 
   @override
   String get applicationNext => 'Next';
@@ -1201,210 +1005,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get applicationBack => 'Back';
 
   @override
-  String get applicationStepProgram => 'Level and program';
-
-  @override
-  String get applicationStepProfile => 'Profile';
-
-  @override
-  String get applicationStepDocuments => 'Documents';
-
-  @override
-  String get applicationStepReview => 'Review';
-
-  @override
-  String get applicationLevel => 'Education level';
-
-  @override
   String get applicationProgram => 'Educational program';
-
-  @override
-  String get applicationDemoPrograms =>
-      'Demo programs: the API does not classify programs by level yet';
-
-  @override
-  String get applicationPersonalWarning =>
-      'Do not use real personal data; this form works only in memory.';
-
-  @override
-  String get applicationLastName => 'Last name';
-
-  @override
-  String get applicationFirstName => 'First name';
-
-  @override
-  String get applicationMiddleName => 'Middle name (optional)';
-
-  @override
-  String get applicationPhone => 'Phone';
-
-  @override
-  String get applicationEmail => 'Email (optional)';
-
-  @override
-  String get applicationRequired => 'Complete the required field';
-
-  @override
-  String get applicationInvalidEmail => 'Enter a valid email';
-
-  @override
-  String get applicationFakeFilesWarning =>
-      'Attachments are simulated using fictional file names only.';
-
-  @override
-  String get applicationNoAttachment => 'No demo attachment';
-
-  @override
-  String get applicationAttachDemo => 'Attach demo file';
-
-  @override
-  String get applicationRemoveAttachment => 'Remove demo file';
-
-  @override
-  String get applicationApplicant => 'Applicant';
-
-  @override
-  String applicationAttachedCount(int count, int total) {
-    return 'Attached: $count of $total';
-  }
-
-  @override
-  String get applicationSubmit => 'Submit for preliminary review';
-
-  @override
-  String get applicationCreated => 'Demo application created';
-
-  @override
-  String get applicationNumber => 'Application number';
-
-  @override
-  String get applicationAccessCode => 'Secret code';
-
-  @override
-  String get applicationSaveCode =>
-      'Save the number and code. These demo credentials disappear after app restart.';
-
-  @override
-  String get applicationMemoryWarning =>
-      'Demo applications exist only in memory and disappear after restart. The secret code is not saved.';
-
-  @override
-  String get applicationAccessDenied => 'Incorrect number or secret code';
-
-  @override
-  String get applicationNotFound =>
-      'Application not found, or the number and secret code do not match';
-
-  @override
-  String get applicationChecking => 'Checking…';
-
-  @override
-  String get applicationShowCode => 'Show secret code';
-
-  @override
-  String get applicationHideCode => 'Hide secret code';
-
-  @override
-  String get applicationRecentTitle => 'Recently opened applications';
-
-  @override
-  String get applicationRecentEmpty =>
-      'Applications you access during this session will appear here.';
-
-  @override
-  String get applicationOpen => 'Open application';
 
   @override
   String get applicationCreatedAt => 'Created';
 
   @override
-  String get applicationStatus => 'Status';
-
-  @override
-  String get applicationHistory => 'Status history';
-
-  @override
   String get applicationDocumentsTitle => 'Required documents';
-
-  @override
-  String get applicationDocumentsDescription =>
-      'Bachelor\'s, master\'s, doctorate';
-
-  @override
-  String get applicationDocumentsOpen => 'View list';
-
-  @override
-  String get applicationPreApprovedNotice =>
-      'Preliminary review passed. This is not university admission.';
-
-  @override
-  String get applicationReplaceDemo => 'Replace demo attachment';
-
-  @override
-  String get applicationResubmit => 'Resubmit corrections';
-
-  @override
-  String get applicationDebugStatus => 'Debug: change status';
-
-  @override
-  String get statusDraft => 'Draft';
-
-  @override
-  String get statusSubmitted => 'Submitted';
-
-  @override
-  String get statusUnderReview => 'Under review';
-
-  @override
-  String get statusRevisionRequired => 'Revision required';
-
-  @override
-  String get statusPreApproved => 'Pre-approved';
-
-  @override
-  String get statusRejected => 'Rejected';
-
-  @override
-  String get statusCancelled => 'Cancelled';
-
-  @override
-  String get demoProgramBachelor => 'Demo: bachelor\'s program';
-
-  @override
-  String get demoProgramMaster => 'Demo: master\'s program';
-
-  @override
-  String get demoProgramDoctorate => 'Demo: doctorate program';
-
-  @override
-  String get applicationAddress => 'Residential address';
-
-  @override
-  String get applicationStudyMode => 'Mode of study';
-
-  @override
-  String get applicationFundingType => 'Funding type';
-
-  @override
-  String get applicationFullTime => 'Full-time';
-
-  @override
-  String get applicationPartTime => 'Part-time';
-
-  @override
-  String get applicationGrant => 'Scholarship grant';
-
-  @override
-  String get applicationPaid => 'Tuition-funded';
-
-  @override
-  String get applicationPreview => 'Preview application';
-
-  @override
-  String get attendanceTitle => 'Attendance';
-
-  @override
-  String get attendanceLessonStatus => 'Attendance status';
 
   @override
   String get attendanceEntryNotYet => 'Code and QR check-in is not open yet';
@@ -1430,9 +1037,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get attendanceCheckin => 'Check in';
 
   @override
-  String get attendanceMarked => 'Attendance marked';
-
-  @override
   String get attendanceNotMarked => 'Not marked';
 
   @override
@@ -1446,11 +1050,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get attendanceUnavailable => 'Attendance check-in is unavailable';
-
-  @override
-  String attendanceSeconds(int seconds) {
-    return 'Changes in $seconds sec.';
-  }
 
   @override
   String get attendanceCameraPermission =>
@@ -1500,9 +1099,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get attendanceNetworkError => 'Could not connect to the server.';
 
   @override
-  String get attendanceClose => 'Close scanner';
-
-  @override
   String get scheduleTitle => 'Schedule';
 
   @override
@@ -1513,15 +1109,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get scheduleLoading => 'Loading schedule…';
-
-  @override
-  String get scheduleNoLessons => 'No lessons';
-
-  @override
-  String get scheduleViewByDay => 'By day';
-
-  @override
-  String get scheduleViewWeekList => 'List';
 
   @override
   String get scheduleNoLessonsWeek => 'No lessons this week';
@@ -1563,13 +1150,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get studentProfile => 'Profile';
 
   @override
-  String get studentGreeting => 'Hello';
-
-  @override
   String get studentUpcomingLessons => 'Upcoming lessons';
-
-  @override
-  String get studentOpenSchedule => 'Open schedule';
 
   @override
   String get studentScheduleUnavailable =>
@@ -1579,37 +1160,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get studentNoUpcomingLessons => 'No upcoming lessons';
 
   @override
-  String get studentLesson => 'Lesson';
-
-  @override
   String get studentUniversityServices => 'University services';
-
-  @override
-  String get studentScheduleServiceSubtitle => 'Classes and academic weeks';
 
   @override
   String get studentMyAttendance => 'My attendance';
 
   @override
-  String get studentAttendanceServiceSubtitle => 'Statistics and history';
-
-  @override
   String get studentPersonalInfo => 'Personal information';
-
-  @override
-  String get studentFullName => 'Full name';
-
-  @override
-  String get studentGroup => 'Study group';
 
   @override
   String get studentSettings => 'Settings';
 
   @override
   String get studentSecurity => 'Security';
-
-  @override
-  String get studentServerSession => 'Server authorization';
 
   @override
   String get studentServerSessionDescription => 'Manage connected devices';
@@ -1762,16 +1325,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileRetrySync => 'Retry refresh';
 
   @override
-  String get scheduleLessonsTab => 'Lessons';
-
-  @override
-  String get attendanceOverall => 'Overall statistics';
-
-  @override
   String get attendanceRate => 'Attendance';
-
-  @override
-  String get attendanceRateWithExcused => 'Including excused';
 
   @override
   String get attendanceMarkedCount => 'Attendance records';
@@ -1809,13 +1363,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get attendanceReferencesPartial =>
       'Some subject names are temporarily unavailable.';
-
-  @override
-  String get attendanceEmptyTitle => 'No statistics yet';
-
-  @override
-  String get attendanceEmptyMessage =>
-      'Attendance will appear here after marks are recorded.';
 
   @override
   String get attendanceSummaryUnauthorized =>
@@ -2413,9 +1960,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get studentUiSyllabusModule => 'Course materials';
 
   @override
-  String get studentUiSyllabiSubtitle => 'Course syllabi';
-
-  @override
   String get studentUiSyllabiLoadFailed => 'Could not load syllabi';
 
   @override
@@ -2520,19 +2064,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get studentUiPractice => 'Practical classes';
 
   @override
-  String get studentUiLabs => 'Laboratory classes';
-
-  @override
-  String get studentUiLabAbbreviation => 'Lab';
-
-  @override
-  String get studentUiIndependentWithTeacher =>
-      'Instructor-guided independent study';
-
-  @override
-  String get studentUiIndependentStudy => 'Independent study';
-
-  @override
   String get studentUiHourLectures => 'Lectures';
 
   @override
@@ -2579,13 +2110,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get studentUiSubmissionFormat => 'Submission format';
 
   @override
-  String get studentUiHours => 'Hours';
-
-  @override
   String get studentUiUntitledTopic => 'Untitled topic';
-
-  @override
-  String get studentUiResource => 'Resource';
 
   @override
   String get studentUiTopicMaterial => 'Topic material';
@@ -2774,9 +2299,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get studentUiNavigation => 'Main navigation';
 
   @override
-  String get studentUiStudentEntry => 'Sign in to your account';
-
-  @override
   String get studentUiLessonTypeUnknown => 'Class type not specified';
 
   @override
@@ -2801,24 +2323,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get studentUiReferencesPartial =>
       'Some names are temporarily unavailable';
-
-  @override
-  String get studentUiWeekDatesMissing => 'Week dates unavailable';
-
-  @override
-  String get studentUiIncompleteGrid =>
-      'The server returned an incomplete calendar grid.';
-
-  @override
-  String get studentUiEmptyDayUnconfirmed =>
-      'Could not confirm that the day is free';
-
-  @override
-  String get studentUiInvalidScheduleData =>
-      'Some schedule entries contain invalid dates or groups.';
-
-  @override
-  String get studentUiDayFree => 'There are no classes on the selected day.';
 
   @override
   String get studentUiScheduleForbidden =>
@@ -2905,9 +2409,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get studentUiDateTime => 'Date and time';
-
-  @override
-  String get studentUiRoom => 'Room';
 
   @override
   String get studentUiStudyGroups => 'Study groups';
@@ -3248,11 +2749,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String studentUiSemesterCredits(String semester, String credits) {
-    return '$semester · $credits';
-  }
-
-  @override
   String studentUiVariant(String number) {
     return 'Version $number';
   }
@@ -3284,13 +2780,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get studentUiCurriculumSubtitle => 'Subjects and hours';
-
-  @override
   String get acTitle => 'Academic calendar';
-
-  @override
-  String get acSubtitle => 'Periods and important dates';
 
   @override
   String get acToday => 'Today';
@@ -3301,24 +2791,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get acMonth => 'Month';
-
-  @override
-  String get acYear => 'Year';
-
-  @override
-  String get acList => 'List';
-
-  @override
   String get acCalendar => 'Calendar';
 
   @override
   String get acNoYears => 'No academic years available';
-
-  @override
-  String acUnnamedYear(String number) {
-    return 'Year name unavailable ($number)';
-  }
 
   @override
   String get acEmpty => 'The published calendar has no periods yet';
@@ -3334,9 +2810,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get acUpcoming => 'Upcoming';
-
-  @override
-  String get acPast => 'Completed';
 
   @override
   String acDays(int count) {
@@ -3371,13 +2844,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get acNoTerm => 'No semester';
-
-  @override
   String get acAllTypes => 'All types';
-
-  @override
-  String get acAllTerms => 'All semesters';
 
   @override
   String acUnknownType(String id) {
@@ -3437,36 +2904,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get acError => 'Could not load the calendar';
 
   @override
-  String get acWarningMismatch => 'Period and semester dates differ';
-
-  @override
-  String get acWarningInvalid =>
-      'Academic weeks are unavailable for one semester';
-
-  @override
-  String get acWarningCoverage =>
-      'Academic weeks do not cover the entire semester';
-
-  @override
   String get acPreviousMonth => 'Previous month';
 
   @override
   String get acNextMonth => 'Next month';
 
   @override
-  String get acNoMatches => 'No periods match the selected filters';
-
-  @override
   String get acLoading => 'Loading calendar';
-
-  @override
-  String get acLegend => 'Period types';
-
-  @override
-  String get acTypeFilter => 'Period type';
-
-  @override
-  String get acTermFilter => 'Semester';
 
   @override
   String get contactsPlacesTitle => 'Our campuses';
@@ -3506,13 +2950,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your unfinished form is kept only while the app is open. If you close the app completely before sending it, you’ll need to fill it out again.';
 
   @override
-  String get admissionShowLogin => 'Show login';
-
-  @override
   String get admissionCopyLogin => 'Copy login';
-
-  @override
-  String get admissionLocalStatus => 'Application status';
 
   @override
   String get admissionAccepted => 'Accepted';
@@ -3520,10 +2958,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get admissionAwaitFeedback =>
       'Your application was accepted. Please wait for the call centre to contact you.';
-
-  @override
-  String get admissionDraftIntro =>
-      'Choose an educational program and complete your personal card.';
 
   @override
   String get admissionPersonalCard => 'Personal card';
@@ -3558,10 +2992,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get admissionSendApplication => 'Send application';
 
   @override
-  String get admissionDraftLocalNotice =>
-      'The draft is stored only on this device. Your information has not been sent to the university.';
-
-  @override
   String admissionDraftProgress(int completed) {
     return 'Completed: $completed of 16';
   }
@@ -3570,9 +3000,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String admissionDraftStep(int step, int total) {
     return 'Step $step of $total';
   }
-
-  @override
-  String get admissionDraftSelectProgram => 'Choose an educational program';
 
   @override
   String get admissionDraftProgramsError =>
@@ -3599,9 +3026,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get admissionApplicationsHistory => 'My application';
 
   @override
-  String get admissionSaveToHistory => 'Save to history';
-
-  @override
   String get admissionApplicationsHistoryEmpty => 'No saved applications yet.';
 
   @override
@@ -3611,21 +3035,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get admissionDraftFinish => 'Finish';
 
   @override
-  String get admissionDraftEdit => 'Fill in or continue';
-
-  @override
   String get admissionDraftReady => 'Personal card complete';
-
-  @override
-  String get admissionDraftContractHint =>
-      'Information for preparing the contract';
-
-  @override
-  String get admissionDraftSubmitHint => 'Check your documents';
-
-  @override
-  String get admissionDraftContractPending =>
-      'The official contract form will be added later. For now, complete your personal card and choose a program.';
 
   @override
   String get admissionDraftSendingPending =>
@@ -3692,9 +3102,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get admissionDraftChecklistCard => 'Personal card completed';
 
   @override
-  String get admissionDraftChecklistContract => 'Official contract form';
-
-  @override
   String get admissionDraftNotReady => 'Not ready yet';
 
   @override
@@ -3709,9 +3116,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get admissionDraftCancel => 'Cancel';
-
-  @override
-  String get admissionDraftDelete => 'Delete';
 
   @override
   String get admissionDraftClose => 'Close';
@@ -4208,9 +3612,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get supportTitle => 'Support';
 
   @override
-  String get supportHubApplicantSubtitle => 'FAQ and chat with the call center';
-
-  @override
   String get supportHubFaqTitle => 'Frequently asked questions';
 
   @override
@@ -4467,13 +3868,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get admissionCalendarDefaultYear => 'Selected by administration';
 
   @override
-  String get admissionContractSample => 'Sample · No. 000';
-
-  @override
-  String get admissionContractDescription =>
-      'The university provides educational services. The final agreement will specify the study period and payment terms.';
-
-  @override
   String get admissionContractReviewed => 'I have read the agreement';
 
   @override
@@ -4521,11 +3915,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Use this login and the password you set to sign in to UTS Mobile and uts.kuam.kz.';
 
   @override
-  String admissionSectionComingSoon(String section) {
-    return '$section: Coming soon';
-  }
-
-  @override
   String get applicantSignupCredentials => 'Sign-in details';
 
   @override
@@ -4555,168 +3944,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get applicantSignupFillNow => 'Complete the form';
-
-  @override
-  String get commonLater => 'Later';
-
-  @override
-  String get applicationPreviewResetZoom => 'Reset zoom';
-
-  @override
-  String get applicationPreviewZoomDescription =>
-      'Zoom relative to screen width';
-
-  @override
   String get admissionEnrolled => 'Enrolled';
-
-  @override
-  String get admissionChecklistApplication => 'Application to the rector';
-
-  @override
-  String get admissionChecklistPhotos => 'Six 3×4 photographs';
-
-  @override
-  String get admissionChecklistMedical =>
-      'Medical certificate No. 075-U, including fluorography';
-
-  @override
-  String get admissionChecklistBachelorEducation =>
-      'School certificate or diploma with supplement';
-
-  @override
-  String get admissionChecklistBachelorIdentity => 'Copy of identity document';
-
-  @override
-  String get admissionChecklistEnt => 'UNT certificate';
-
-  @override
-  String get admissionChecklistDiploma => 'Diploma with supplements';
-
-  @override
-  String get admissionChecklistEmployment => 'Employment record';
-
-  @override
-  String get admissionChecklistIdentityCopies => 'Two identity document copies';
-
-  @override
-  String get admissionChecklistPublications => 'List of academic works';
-
-  @override
-  String get admissionChecklistComprehensiveTest =>
-      'Comprehensive testing certificate';
-
-  @override
-  String get admissionChecklistResearch =>
-      'Publications for 3 years, research plan and essay';
-
-  @override
-  String get admissionChecklistKaztest => 'KAZTEST certificate';
-
-  @override
-  String get admissionChecklistRequirementDescription =>
-      'Requirement from the original published list.';
-
-  @override
-  String applicationPreviewRecipient(String university) {
-    return 'To the Rector of $university';
-  }
-
-  @override
-  String applicationPreviewApplicant(String name) {
-    return 'from $name';
-  }
-
-  @override
-  String applicationPreviewAddress(String value) {
-    return 'Address: $value';
-  }
-
-  @override
-  String applicationPreviewPhone(String value) {
-    return 'Phone: $value';
-  }
-
-  @override
-  String applicationPreviewEmail(String value) {
-    return 'Email: $value';
-  }
-
-  @override
-  String applicationPreviewBody(String university) {
-    return 'Please review my documents as part of the preliminary admission process at $university.';
-  }
-
-  @override
-  String applicationPreviewEducationLine(String value) {
-    return 'Level of education: $value.';
-  }
-
-  @override
-  String applicationPreviewProgramLine(String code, String name) {
-    return 'Degree program: $code — $name.';
-  }
-
-  @override
-  String applicationPreviewStudyModeLine(String value) {
-    return 'Mode of study: $value.';
-  }
-
-  @override
-  String applicationPreviewFundingLine(String value) {
-    return 'Funding type: $value.';
-  }
-
-  @override
-  String applicationPreviewDateLine(String value) {
-    return 'Date: $value';
-  }
-
-  @override
-  String get applicationPreviewSignature => 'Signature: __________________';
-
-  @override
-  String get applicationPreviewDocumentTitle => 'APPLICATION';
-
-  @override
-  String get applicationPreviewRecipientShort => 'To the University Rector';
-
-  @override
-  String get applicationPreviewRecipientReference =>
-      'See page 2 for official details';
-
-  @override
-  String get applicationPreviewApplicantShort => 'from the applicant';
-
-  @override
-  String get applicationPreviewApplicantReference =>
-      'See page 2 for full details';
-
-  @override
-  String get applicationPreviewDetailsReference =>
-      'The level, degree program, mode of study and funding type are listed on page 2.';
-
-  @override
-  String get applicationPreviewUniversity => 'University';
-
-  @override
-  String get applicationPreviewRector => 'Rector';
-
-  @override
-  String get applicationPreviewName => 'Applicant’s full name';
-
-  @override
-  String get applicationPreviewProgramCode => 'Program code';
-
-  @override
-  String get applicationPreviewContinuation => 'APPLICATION CONTINUED';
-
-  @override
-  String get applicationPreviewContinuationHelp =>
-      'All data is shown in full. Scroll within the page to read longer entries.';
-
-  @override
-  String get applicationDemoProgramCode => 'Program code pending (demo)';
 
   @override
   String get housingFitHigh => 'Great fit';
@@ -4798,6 +4026,524 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get housingChooseAnotherRoom => 'Back to the rooms';
+
+  @override
+  String get housingMaleFloor => 'Male floor';
+
+  @override
+  String get housingFemaleFloor => 'Female floor';
+
+  @override
+  String get housingInternationalStudents => 'International students';
+
+  @override
+  String get housingNoConnection =>
+      'No connection to the server. Check the internet.';
+
+  @override
+  String get housingSessionExpired => 'The session has expired. Sign in again.';
+
+  @override
+  String get housingNotForApp =>
+      'This section is not open to the mobile app yet.';
+
+  @override
+  String get housingSectionStudentsOnly => 'This section is for students only.';
+
+  @override
+  String get housingSexUnknown =>
+      'Your sex is not on your record, so you cannot choose a room. Contact the dean\'s office.';
+
+  @override
+  String get housingAlreadyResiding => 'You already live in the dormitory.';
+
+  @override
+  String get housingCategoryMismatch => 'This room is not available to you.';
+
+  @override
+  String get housingFacultyMismatch =>
+      'This floor is kept for another faculty. Choose another room.';
+
+  @override
+  String get housingBedTaken =>
+      'A student has already moved into this place. Choose another one.';
+
+  @override
+  String get housingRoomFull =>
+      'This room has no free places left. Choose another one.';
+
+  @override
+  String get housingRace =>
+      'Your choice is already changing. Refresh the page.';
+
+  @override
+  String get housingRoomNotAvailableChooseAnother =>
+      'This room is not available to you. Choose another one.';
+
+  @override
+  String get housingThereNoActiveApplication =>
+      'There is no active application.';
+
+  @override
+  String get housingAttachIdentityDocumentFirst =>
+      'Attach your identity document first.';
+
+  @override
+  String get housingServiceTemporarilyUnavailableTryLater =>
+      'The service is temporarily unavailable. Try later.';
+
+  @override
+  String get housingCouldNotLoadData => 'Could not load data';
+
+  @override
+  String get housingChoosingRoomUnavailable => 'Choosing a room is unavailable';
+
+  @override
+  String get housingBuilding => 'Building';
+
+  @override
+  String get housingAddress => 'Address';
+
+  @override
+  String get housingFloor => 'Floor';
+
+  @override
+  String get housingSection => 'Section';
+
+  @override
+  String get housingRoom => 'Room';
+
+  @override
+  String get housingBed => 'Bed';
+
+  @override
+  String get housingYouLiveHere => 'You live in the dormitory';
+
+  @override
+  String get housingCheckedInAt => 'Checked in';
+
+  @override
+  String get housingDocumentsOrDataAreNot =>
+      'The documents or data are not true';
+
+  @override
+  String get housingDocumentsDoNotMeetRequirements =>
+      'The documents do not meet the requirements';
+
+  @override
+  String get housingNoConsentAccessPersonalData =>
+      'No consent to access personal data';
+
+  @override
+  String get housingNoFreePlaceDormitory => 'No free place in the dormitory';
+
+  @override
+  String get housingNoGroundsPlace => 'No grounds for a place';
+
+  @override
+  String get housingDocumentsOrDataAreMissing =>
+      'Documents or data are missing';
+
+  @override
+  String get housingDormitoryRulesWereBrokenBefore =>
+      'Dormitory rules were broken before';
+
+  @override
+  String get housingFloorLower => 'floor';
+
+  @override
+  String get housingRoomLower => 'room';
+
+  @override
+  String get housingBedLower => 'bed';
+
+  @override
+  String get housingApplicationSubmitted => 'Application submitted';
+
+  @override
+  String get housingAnotherBedChosen => 'Another bed chosen';
+
+  @override
+  String get housingApplicationSigned => 'Application signed';
+
+  @override
+  String get housingApplicationWithdrawn => 'Application withdrawn';
+
+  @override
+  String get housingApplicationRefused => 'Application refused';
+
+  @override
+  String get housingYouCheckedIn => 'You are checked in';
+
+  @override
+  String get housingYouMoved => 'You were moved';
+
+  @override
+  String get housingYouCheckedOut => 'You are checked out';
+
+  @override
+  String get housingApplicationStatus => 'Application status';
+
+  @override
+  String get housingApplicationHistory => 'Application history';
+
+  @override
+  String get housingApplication => 'Application';
+
+  @override
+  String get housingShowLess => 'Show less';
+
+  @override
+  String get housingShowAll => 'Show all';
+
+  @override
+  String get housingChooseRoom => 'Choose a room';
+
+  @override
+  String get housingSignApplication => 'Sign the application';
+
+  @override
+  String get housingUploadIdentityDocument => 'Upload the identity document';
+
+  @override
+  String get housingMakeApplicationAnew => 'Make the application anew';
+
+  @override
+  String get housingMakeApplication => 'Make the application';
+
+  @override
+  String get housingOpenApplication => 'Open the application';
+
+  @override
+  String get housingWishBedTaken =>
+      'Another student has moved into this place. Choose another room below.';
+
+  @override
+  String get housingWishFacultyMismatch =>
+      'This floor is now kept for another faculty. Choose another room below.';
+
+  @override
+  String get housingAttachIdentityDocumentMakeApplication =>
+      'Attach your identity document to make the application.';
+
+  @override
+  String get housingFirstAttachOtherDocumentsIf =>
+      'First attach the other documents, if you have them: the application will list them.';
+
+  @override
+  String get housingMakeApplicationThenSign =>
+      'Make the application, then sign it.';
+
+  @override
+  String get housingApplicationCouldNotBeMade =>
+      'The application could not be made. Try again.';
+
+  @override
+  String get housingApplicationWasRefusedOrWithdrawn =>
+      'The application was refused or withdrawn. Your choice of a bed is kept; make the application anew.';
+
+  @override
+  String get housingApplicationBeingPreparedWillNeed =>
+      'The application is being prepared. You will need to sign it when it is ready.';
+
+  @override
+  String get housingApplicationReadyWaitsSignature =>
+      'The application is ready and waits for your signature.';
+
+  @override
+  String get housingHaveSignedOthersAreApproving =>
+      'You have signed it, others are approving it. Nothing is needed from you now.';
+
+  @override
+  String get housingWardenConsideringApplication =>
+      'The warden is considering the application.';
+
+  @override
+  String get housingUploadCertificateReceiptBeforeCheck =>
+      'Upload the certificate and the receipt before check-in.';
+
+  @override
+  String get housingUploadCertificateBeforeCheck =>
+      'Upload the certificate before check-in.';
+
+  @override
+  String get housingUploadReceiptBeforeCheck =>
+      'Upload the receipt before check-in.';
+
+  @override
+  String get housingWarden => 'Warden';
+
+  @override
+  String get housingCheckIn => 'Check-in';
+
+  @override
+  String get housingRequest => 'Application';
+
+  @override
+  String get housingDocuments => 'Documents';
+
+  @override
+  String get housingSignature => 'Signature';
+
+  @override
+  String get housingApproval => 'Approval';
+
+  @override
+  String get housingWithdrawQuestion => 'Withdraw your application?';
+
+  @override
+  String get housingCannotBeCheckedWithoutApplication =>
+      'You cannot be checked in without an application. You can submit a new one at any time.';
+
+  @override
+  String get housingNo => 'No';
+
+  @override
+  String get housingWithdraw => 'Withdraw';
+
+  @override
+  String get housingYourRequest => 'Your application';
+
+  @override
+  String get housingWithdrawAction => 'Withdraw application';
+
+  @override
+  String get housingWardenAssignsBedAtCheck =>
+      'The warden assigns your bed at check-in.';
+
+  @override
+  String get housingChosen => 'Chosen';
+
+  @override
+  String get housingPlacesAreGivenOnlyBy =>
+      'Places are given only by application.';
+
+  @override
+  String get housingOnlyFloorsThatSuitAre =>
+      'Only floors that suit you are shown';
+
+  @override
+  String get housingApplyPlaceChooseRoom => 'Apply for a place: choose a room';
+
+  @override
+  String get housingChooseOtherRoom => 'Choose another room';
+
+  @override
+  String get housingCouldNotLoadRooms => 'Could not load rooms';
+
+  @override
+  String get housingNoFreePlaces => 'No free places';
+
+  @override
+  String get housingYourFacultyFloors => 'Floors of your faculty';
+
+  @override
+  String get housingOpenFloors => 'Open floors';
+
+  @override
+  String get housingRoomsUnit => 'rooms';
+
+  @override
+  String get housingPlacesUnit => 'free';
+
+  @override
+  String get housingClose => 'Close';
+
+  @override
+  String get housingCouldNotLoadRoom => 'Could not load the room';
+
+  @override
+  String get housingBedsInRoom => 'Beds in the room';
+
+  @override
+  String get housingFree => 'free';
+
+  @override
+  String get housingCanChangeApplicationBeforeCheck =>
+      'You can change your application before check-in. The warden assigns the bed.';
+
+  @override
+  String get housingCouldNotCheckPhoneNumber =>
+      'Could not check your phone number. Retry';
+
+  @override
+  String get housingSubmitRequestAddPrimaryPhone =>
+      'To submit your request, add your primary phone number in Profile → Contacts.';
+
+  @override
+  String get housingChooseBed => 'Choose a bed';
+
+  @override
+  String get housingApplyBed => 'Apply · bed';
+
+  @override
+  String get housingTaken => 'taken';
+
+  @override
+  String get housingYourChoice => 'your choice';
+
+  @override
+  String get housingWanted => 'wanted';
+
+  @override
+  String get housingUploadNoConnection =>
+      'The file was not sent: no connection to the server.';
+
+  @override
+  String get housingUploadTooLarge =>
+      'The file is larger than 10 MB. Choose a smaller one.';
+
+  @override
+  String get housingUploadWrongType => 'Use a PDF or a JPG or PNG photo.';
+
+  @override
+  String get housingLimitFilesReachedRemoveExtra =>
+      'The limit of files is reached. Remove extra ones in your card on the website.';
+
+  @override
+  String get housingDocumentAlreadyCheckedOnlyOffice =>
+      'The document is already checked; only the office can change it.';
+
+  @override
+  String get housingTooManyAttemptsWaitLittle =>
+      'Too many attempts. Wait a little.';
+
+  @override
+  String get housingCouldNotUploadFileTry =>
+      'Could not upload the file. Try later.';
+
+  @override
+  String get housingWhichCertificate => 'Which certificate?';
+
+  @override
+  String get housingForm075 => 'Form 075';
+
+  @override
+  String get housingForm063Vaccinations => 'Form 063 (vaccinations)';
+
+  @override
+  String get housingChestXRay => 'Chest X-ray';
+
+  @override
+  String get housingWhichBenefit => 'Which benefit?';
+
+  @override
+  String get housingWhereFile => 'Where is the file?';
+
+  @override
+  String get housingTakePhoto => 'Take a photo';
+
+  @override
+  String get housingChoosePhoto => 'Choose a photo';
+
+  @override
+  String get housingChooseFilePdf => 'Choose a file (PDF)';
+
+  @override
+  String get housingUploadHint => 'PDF, JPG or PNG up to 10 MB';
+
+  @override
+  String get housingDocumentUploaded => 'Document uploaded';
+
+  @override
+  String get housingCouldNotOpenFileCheck =>
+      'Could not open the file. Check the app permissions.';
+
+  @override
+  String get housingDocumentChecked => 'Checked';
+
+  @override
+  String get housingBeingChecked => 'Being checked';
+
+  @override
+  String get housingNotUploaded => 'Not uploaded';
+
+  @override
+  String get housingOptionalOnlyIfHaveOne => 'Optional, only if you have one';
+
+  @override
+  String get housingUpload => 'Upload';
+
+  @override
+  String get housingReplace => 'Replace';
+
+  @override
+  String get housingAdd => 'Add';
+
+  @override
+  String get housingWithApplication => 'With the application';
+
+  @override
+  String get housingIdentityDocument => 'Identity document';
+
+  @override
+  String get housingSocialStatusBenefit => 'Social status (benefit)';
+
+  @override
+  String get housingBeforeCheckIn => 'Before check-in';
+
+  @override
+  String get housingMedicalCertificate => 'Medical certificate';
+
+  @override
+  String get housingReceipt => 'Receipt for the stay';
+
+  @override
+  String get housingDocumentsAreTakenFromCard =>
+      'Documents are taken from your card; the receipt is kept by the dormitory.';
+
+  @override
+  String get housingCheckConnectionTryAgain =>
+      'Check your connection and try again.';
+
+  @override
+  String get housingAvailablePlaces => 'Available places';
+
+  @override
+  String get housingMaleSection => 'Male';
+
+  @override
+  String get housingFemaleSection => 'Female';
+
+  @override
+  String get housingActiveBuildings => 'Active buildings';
+
+  @override
+  String get housingNoActiveBuildings => 'No active buildings';
+
+  @override
+  String get housingPlacesAreAllocatedByAdmissions =>
+      'Places are allocated by the admissions office. A free place does not guarantee housing.';
+
+  @override
+  String get housingMalePlaces => 'Male';
+
+  @override
+  String get housingFemalePlaces => 'Female';
+
+  @override
+  String get housingInternational => 'International';
+
+  @override
+  String get housingMaleBuilding => 'Male building';
+
+  @override
+  String get housingFemaleBuilding => 'Female building';
+
+  @override
+  String get housingOf => 'of';
+
+  @override
+  String get housingFull => 'full';
+
+  @override
+  String get housingRoomNotFound =>
+      'The room was not found. Refresh the list and choose another one.';
+
+  @override
+  String housingReadyCount(int ready, int total) {
+    return '$ready of $total';
+  }
 
   @override
   String get studyGroupClasses => 'Classes and grades';

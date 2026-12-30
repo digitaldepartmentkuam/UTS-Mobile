@@ -3,7 +3,7 @@ import 'package:intl/intl.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../shared/widgets/student_glass_card.dart';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_application_1/shared/widgets/app_state_view.dart';
 
 import '../../../../shared/widgets/floating_glass_dock.dart';
@@ -354,7 +354,7 @@ class _SessionCard extends ConsumerWidget {
                           l10n.mobileSessionsCurrent,
                           style: theme.textTheme.labelMedium?.copyWith(
                             color: dark
-                                ? const Color(0xFF81C995)
+                                ? AppColors.successOnDark
                                 : AppColors.success,
                             fontWeight: FontWeight.w600,
                           ),
@@ -369,7 +369,7 @@ class _SessionCard extends ConsumerWidget {
                 if (session.isCurrent)
                   Icon(
                     Icons.verified_user_outlined,
-                    color: dark ? const Color(0xFF81C995) : AppColors.success,
+                    color: dark ? AppColors.successOnDark : AppColors.success,
                     size: 24,
                   )
                 else

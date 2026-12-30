@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_application_1/l10n/localization_extensions.dart';
 import 'package:flutter_application_1/shared/widgets/universal_app_bar.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -115,7 +115,7 @@ class _ApplicantSignupScreenState extends ConsumerState<ApplicantSignupScreen> {
                       style: Theme.of(context).textTheme.headlineSmall
                           ?.copyWith(
                             fontWeight: FontWeight.w700,
-                            color: const Color(0xFF111111),
+                            color: AppColors.text,
                             letterSpacing: -.5,
                           ),
                     ),
@@ -123,7 +123,7 @@ class _ApplicantSignupScreenState extends ConsumerState<ApplicantSignupScreen> {
                     Text(
                       l10n.applicantSignupIntro,
                       style: const TextStyle(
-                        color: Color(0x9E111111),
+                        color: AppColors.textSecondary,
                         height: 1.5,
                       ),
                     ),
@@ -339,9 +339,7 @@ class _ApplicantSignupScreenState extends ConsumerState<ApplicantSignupScreen> {
   }) {
     final border = OutlineInputBorder(
       borderRadius: BorderRadius.circular(14),
-      borderSide: BorderSide(
-        color: const Color(0xFF111111).withValues(alpha: .09),
-      ),
+      borderSide: BorderSide(color: AppColors.text.withValues(alpha: .09)),
     );
     return InputDecoration(
       labelText: labelText,
@@ -352,8 +350,8 @@ class _ApplicantSignupScreenState extends ConsumerState<ApplicantSignupScreen> {
       filled: true,
       fillColor: Colors.white.withValues(alpha: .55),
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-      labelStyle: const TextStyle(color: Color(0x9E111111), fontSize: 14),
-      helperStyle: const TextStyle(color: Color(0x9E111111), height: 1.4),
+      labelStyle: const TextStyle(color: AppColors.textSecondary, fontSize: 14),
+      helperStyle: const TextStyle(color: AppColors.textSecondary, height: 1.4),
       prefixIconColor: AppColors.primary,
       suffixIconColor: AppColors.primary,
       border: border,
@@ -387,7 +385,7 @@ class _SignupSectionTitle extends StatelessWidget {
           style: const TextStyle(
             fontSize: 15,
             fontWeight: FontWeight.w700,
-            color: Color(0xFF111111),
+            color: AppColors.text,
           ),
         ),
       ),

@@ -33,27 +33,30 @@ void main() {
 
   int starts() => repository.calls.where((c) => c.startsWith('start')).length;
 
-  test('signing continues after the app is closed, without a second start', () async {
-    await launch()
-        .read(signingProvider.notifier)
-        .begin(documentId: 'doc', title: 'Заявление');
+  test(
+    'signing continues after the app is closed, without a second start',
+    () async {
+      await launch()
+          .read(signingProvider.notifier)
+          .begin(documentId: 'doc', title: 'Заявление');
 
-    final next = launch();
-    final session = await next.read(signingProvider.future);
-    expect(session!.documentId, 'doc');
-    expect(session.title, 'Заявление');
-    expect(session.operation.id, 'operation-1');
-    expect(session.operation.mobileLink, 'egov://1');
+      final next = launch();
+      final session = await next.read(signingProvider.future);
+      expect(session!.documentId, 'doc');
+      expect(session.title, 'Заявление');
+      expect(session.operation.id, 'operation-1');
+      expect(session.operation.mobileLink, 'egov://1');
 
-    await next.read(signingProvider.notifier).begin(documentId: 'doc');
-    expect(starts(), 1);
+      await next.read(signingProvider.notifier).begin(documentId: 'doc');
+      expect(starts(), 1);
 
-    repository.polls = [operation(SigningStatus.signed)];
-    final result = await next.read(signingProvider.notifier).poll();
-    expect(result!.status, SigningStatus.signed);
-    expect(next.read(signingProvider).value, isNull);
-    expect(store.saved, isEmpty);
-  });
+      repository.polls = [operation(SigningStatus.signed)];
+      final result = await next.read(signingProvider.notifier).poll();
+      expect(result!.status, SigningStatus.signed);
+      expect(next.read(signingProvider).value, isNull);
+      expect(store.saved, isEmpty);
+    },
+  );
 
   test('signed while the app was closed: nothing is started again', () async {
     await launch().read(signingProvider.notifier).begin(documentId: 'doc');
@@ -115,10 +118,7 @@ void main() {
 
   test('another account does not see the operation', () async {
     await launch().read(signingProvider.notifier).begin(documentId: 'doc');
-    expect(
-      await launch(account: 'other').read(signingProvider.future),
-      isNull,
-    );
+    expect(await launch(account: 'other').read(signingProvider.future), isNull);
     expect(await launch().read(signingProvider.future), isNotNull);
   });
 }

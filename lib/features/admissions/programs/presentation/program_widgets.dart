@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 
 import 'package:flutter_application_1/core/constants/app_colors.dart';
@@ -7,8 +7,8 @@ import 'package:flutter_application_1/shared/widgets/student_glass_card.dart';
 
 import '../domain/education_program.dart';
 
-const programText = Color(0xFF111111);
-const programSecondary = Color(0x9E111111);
+const programText = AppColors.text;
+const programSecondary = AppColors.textSecondary;
 
 String programLevel(BuildContext context, String level) {
   final l = AppLocalizations.of(context)!;

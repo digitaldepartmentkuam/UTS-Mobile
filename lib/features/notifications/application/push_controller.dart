@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -146,7 +147,8 @@ class PushController extends Notifier<PushStatus> {
       } else {
         state = PushStatus.denied;
       }
-    } catch (_) {
+    } catch (error) {
+      _logFailure('start', error);
       if (_isCurrent(scope)) state = PushStatus.off;
     }
   }
@@ -169,7 +171,8 @@ class PushController extends Notifier<PushStatus> {
         _listen(scope);
         await _register(scope);
       }
-    } catch (_) {
+    } catch (error) {
+      _logFailure('enable', error);
       if (_isCurrent(scope)) state = PushStatus.off;
     }
     return _isCurrent(scope) ? state : PushStatus.off;
@@ -190,7 +193,9 @@ class PushController extends Notifier<PushStatus> {
       await ref.read(pushPermissionCoordinatorProvider).requestOnce();
       if (!_isCurrent(scope)) return;
       await _queueApplication(scope, null, false);
-    } catch (_) {}
+    } catch (error) {
+      _logFailure('startGuest', error);
+    }
   }
 
   Future<bool> _initialize(_PushScope scope) async {
@@ -204,7 +209,8 @@ class PushController extends Notifier<PushStatus> {
     try {
       final initial = await _gateway.initialMessage();
       if (initial != null && _isCurrent(scope)) _handleOpened(initial);
-    } catch (_) {
+    } catch (error) {
+      _logFailure('openInitialMessage', error);
       // Opening from a push is a convenience; it must not stop registration.
     }
   }
@@ -310,7 +316,8 @@ class PushController extends Notifier<PushStatus> {
         }, isCurrent: current);
       }
       if (current()) state = remove ? PushStatus.off : PushStatus.on;
-    } catch (_) {
+    } catch (error) {
+      _logFailure('registerApplication', error);
       if (current()) state = PushStatus.off;
     }
   }
@@ -356,7 +363,8 @@ class PushController extends Notifier<PushStatus> {
           state == PushStatus.on) {
         state = PushStatus.denied;
       }
-    } catch (_) {
+    } catch (error) {
+      _logFailure('refreshPermission', error);
       // Keep the current state.
     }
   }
@@ -391,7 +399,8 @@ class PushController extends Notifier<PushStatus> {
       await _removeFromServer(scope, lookup: false);
       await _clearStoredEnabled(scope);
       if (_isCurrent(scope)) state = PushStatus.off;
-    } catch (_) {
+    } catch (error) {
+      _logFailure('prepareForLogout', error);
       // Logging out must always proceed.
     }
   }
@@ -411,22 +420,27 @@ class PushController extends Notifier<PushStatus> {
       await _gateway.deleteToken();
       await _clearStoredEnabled(scope);
       if (_isCurrent(scope)) state = PushStatus.off;
-    } catch (_) {
+    } catch (error) {
+      _logFailure('discardLocalToken', error);
       // Ending the session must always proceed.
     }
   }
 
+  /// Only the type: an error text may hold a token.
+  void _logFailure(String operation, Object error) =>
+      debugPrint('PUSH $operation failed: ${error.runtimeType}');
+
   void _listen(_PushScope scope) {
     _refreshSub ??= _gateway.tokenRefreshes.listen(
       (token) => unawaited(_register(scope, token)),
-      onError: (_) {},
+      onError: (Object error) => _logFailure('tokenRefreshes', error),
     );
     _foregroundSub ??= _gateway.foregroundMessages.listen((message) {
       if (_isCurrent(scope)) _handleForeground(message);
-    }, onError: (_) {});
+    }, onError: (Object error) => _logFailure('foregroundMessages', error));
     _openedSub ??= _gateway.openedMessages.listen((message) {
       if (_isCurrent(scope)) _handleOpened(message);
-    }, onError: (_) {});
+    }, onError: (Object error) => _logFailure('openedMessages', error));
   }
 
   void _cancelListeners() {
@@ -503,7 +517,8 @@ class PushController extends Notifier<PushStatus> {
       try {
         appVersion =
             (await ref.read(mobileDeviceInfoProvider).read()).appVersion;
-      } catch (_) {
+      } catch (error) {
+        _logFailure('register', error);
         appVersion = null;
       }
       if (!_isCurrent(scope)) return;
@@ -530,13 +545,16 @@ class PushController extends Notifier<PushStatus> {
               .read(admissionsDraftProvider.notifier)
               .completePushHandoff(isCurrent: () => _isCurrent(scope));
         }
-      } catch (_) {}
+      } catch (error) {
+        _logFailure('register', error);
+      }
       if (!_isCurrent(scope)) return;
       if (!scope.isApplicant) {
         ref.invalidate(notificationPrefsProvider);
       }
       state = PushStatus.on;
-    } catch (_) {
+    } catch (error) {
+      _logFailure('register', error);
       if (_isCurrent(scope)) state = PushStatus.off;
     }
   }
@@ -555,7 +573,8 @@ class PushController extends Notifier<PushStatus> {
             .read(notificationsRepositoryProvider)
             .removeDevice(token, deviceKey: deviceKey, version: _nextVersion())
             .timeout(const Duration(seconds: 4));
-      } catch (_) {
+      } catch (error) {
+        _logFailure('removeFromServer', error);
         // Best effort — see prepareForLogout.
       }
     }
@@ -569,7 +588,8 @@ class PushController extends Notifier<PushStatus> {
     try {
       final prefs = await SharedPreferences.getInstance();
       return prefs.getBool(AppStorageKeys.pushEnabled);
-    } catch (_) {
+    } catch (error) {
+      _logFailure('storedEnabled', error);
       return null;
     }
   }
@@ -580,13 +600,17 @@ class PushController extends Notifier<PushStatus> {
       if (_isCurrent(scope)) {
         await prefs.setBool(AppStorageKeys.pushEnabled, value);
       }
-    } catch (_) {}
+    } catch (error) {
+      _logFailure('storeEnabled', error);
+    }
   }
 
   Future<void> _clearStoredEnabled(_PushScope scope) async {
     try {
       final prefs = await SharedPreferences.getInstance();
       if (_isCurrent(scope)) await prefs.remove(AppStorageKeys.pushEnabled);
-    } catch (_) {}
+    } catch (error) {
+      _logFailure('clearStoredEnabled', error);
+    }
   }
 }

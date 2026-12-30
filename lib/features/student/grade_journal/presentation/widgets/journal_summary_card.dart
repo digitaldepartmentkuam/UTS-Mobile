@@ -17,9 +17,7 @@ class _SummaryCard extends StatelessWidget {
     final examAhead = subject.exam == null && !subject.isClosed;
     final failed = subject.admitted == false;
     // Без допуска дата экзамена только противоречила бы ему.
-    final exam = examAhead && !failed
-        ? gradesExamLine(context, subject)
-        : null;
+    final exam = examAhead && !failed ? gradesExamLine(context, subject) : null;
     final reason = subject.isClosed || subject.finalMark != null
         ? null
         : gradesBlockReason(context, subject, minimum);
