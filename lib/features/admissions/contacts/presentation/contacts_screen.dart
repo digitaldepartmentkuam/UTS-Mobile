@@ -1,7 +1,7 @@
 import '../../../../l10n/localization_extensions.dart';
 import '../../../../shared/widgets/student_glass_card.dart';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_application_1/shared/widgets/floating_glass_dock.dart';
 import 'package:flutter_application_1/shared/widgets/app_state_view.dart';
 import 'package:flutter_application_1/shared/widgets/universal_app_bar.dart';
@@ -22,7 +22,7 @@ class ContactsScreen extends ConsumerWidget {
   Future<void> _openUrl(BuildContext context, Uri uri) async {
     try {
       final opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
-      if (!opened) throw Exception('Не удалось открыть ссылку');
+      if (!opened) throw StateError('launchUrl returned false');
     } catch (_) {
       if (!context.mounted) return;
       ScaffoldMessenger.of(

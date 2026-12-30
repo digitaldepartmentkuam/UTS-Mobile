@@ -9,10 +9,11 @@ import 'documents_providers.dart';
 ///
 /// Операция записывается на устройство: после закрытия приложения она
 /// продолжается. Пока она жива, вторая не начинается.
-final signingProvider = AsyncNotifierProvider<SigningController, SigningSession?>(
-  SigningController.new,
-  retry: (_, _) => null,
-);
+final signingProvider =
+    AsyncNotifierProvider<SigningController, SigningSession?>(
+      SigningController.new,
+      retry: (_, _) => null,
+    );
 
 class SigningController extends AsyncNotifier<SigningSession?> {
   Future<SigningOperation>? _starting;
@@ -35,8 +36,10 @@ class SigningController extends AsyncNotifier<SigningSession?> {
   /// Живую операцию той же цели продолжает; если жива другая, бросает
   /// [SigningBusy]. Если узнать её состояние не удалось, новая не начинается.
   Future<SigningOperation> begin({String? documentId, String title = ''}) =>
-      _starting ??= _begin(documentId, title)
-          .whenComplete(() => _starting = null);
+      _starting ??= _begin(
+        documentId,
+        title,
+      ).whenComplete(() => _starting = null);
 
   Future<SigningOperation> _begin(String? documentId, String title) async {
     final active = await future;

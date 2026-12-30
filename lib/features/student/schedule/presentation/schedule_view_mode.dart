@@ -1,1 +1,0 @@
-enum ScheduleViewMode { day, weekList }

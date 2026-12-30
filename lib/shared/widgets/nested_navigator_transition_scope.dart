@@ -1,6 +1,5 @@
 // Use the Material transition builders already used by the app's routes.
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'swipe_back_page_transitions_builder.dart';
 

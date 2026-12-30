@@ -1,6 +1,5 @@
 // Material is the API of the app theme and controls.
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../../../core/constants/app_colors.dart';
 import '../../../../../l10n/localized_formatters.dart';
@@ -67,9 +66,7 @@ class DocumentsRow extends StatelessWidget {
                     fontSize: 15,
                     height: 1.25,
                     fontWeight: FontWeight.w700,
-                    color: onTap == null
-                        ? AppColors.textMuted
-                        : AppColors.text,
+                    color: onTap == null ? AppColors.textMuted : AppColors.text,
                   ),
                 ),
                 for (final detail in details)
@@ -82,10 +79,7 @@ class DocumentsRow extends StatelessWidget {
           ),
           if (onTap != null) ...[
             const SizedBox(width: 6),
-            const Icon(
-              Icons.chevron_right_rounded,
-              color: AppColors.textMuted,
-            ),
+            const Icon(Icons.chevron_right_rounded, color: AppColors.textMuted),
           ],
         ],
       ),

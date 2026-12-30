@@ -2,7 +2,7 @@ import 'package:flutter_application_1/app/app_header_actions.dart';
 
 import 'dart:typed_data';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -189,8 +189,7 @@ class _Housing implements StudentHousingRepository {
   }
 
   @override
-  dynamic noSuchMethod(Invocation invocation) =>
-      super.noSuchMethod(invocation);
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 var _housing = _Housing();
@@ -227,9 +226,7 @@ Future<(ProviderContainer, _Auth, _OrderedRepo, FakePushGateway)> _pumpShell(
       scheduleRepositoryProvider.overrideWithValue(_Schedule()),
       attendanceSummaryRepositoryProvider.overrideWithValue(_Summary()),
       profilePhotoRepositoryProvider.overrideWithValue(_Photo()),
-      studentHousingRepositoryProvider.overrideWithValue(
-        _housing = _Housing(),
-      ),
+      studentHousingRepositoryProvider.overrideWithValue(_housing = _Housing()),
       notificationsRepositoryProvider.overrideWithValue(notifications),
       supportRepositoryProvider.overrideWithValue(_support),
       pushGatewayProvider.overrideWithValue(push),

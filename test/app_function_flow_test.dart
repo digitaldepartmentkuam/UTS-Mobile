@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_application_1/features/admissions/documents/data/applicant_contract.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -332,8 +332,8 @@ void main() {
             publicDocumentsProvider('bachelor').overrideWith((ref) async => []),
             admissionYearsProvider.overrideWith((ref) async => []),
             publicCalendarProvider(null).overrideWith((ref) async => []),
-          applicantContractProvider.overrideWith((_) async => null),
-          dormitoryBuildingsProvider.overrideWith((ref) async => []),
+            applicantContractProvider.overrideWith((_) async => null),
+            dormitoryBuildingsProvider.overrideWith((ref) async => []),
             campusContactsProvider.overrideWith(
               (ref) async => const CampusContacts(
                 callCenter: null,

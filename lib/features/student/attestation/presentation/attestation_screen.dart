@@ -1,6 +1,5 @@
 // Material is the API of the app theme and controls.
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../l10n/localization_extensions.dart';
@@ -25,9 +24,7 @@ int _markRank(AttestationSubject subject) {
   if (subject.finalMark != null) return 0;
   if (subject.unavailable) return subject.exam == null ? 2 : 1;
   if (subject.rating != null) return 0;
-  return subject.first != null ||
-          subject.second != null ||
-          subject.exam != null
+  return subject.first != null || subject.second != null || subject.exam != null
       ? 1
       : 2;
 }
@@ -105,21 +102,9 @@ class AttestationScreen extends StatelessWidget {
       FoldGroups(
         key: ValueKey('grades-groups-${overview.termIdEnc}'),
         groups: [
-          ?group(
-            _Group.blocked,
-            l.gradesGroupBlocked,
-            Icons.block_rounded,
-          ),
-          ?group(
-            _Group.open,
-            l.gradesGroupOpen,
-            Icons.timelapse_rounded,
-          ),
-          ?group(
-            _Group.closed,
-            l.gradesGroupClosed,
-            Icons.check_rounded,
-          ),
+          ?group(_Group.blocked, l.gradesGroupBlocked, Icons.block_rounded),
+          ?group(_Group.open, l.gradesGroupOpen, Icons.timelapse_rounded),
+          ?group(_Group.closed, l.gradesGroupClosed, Icons.check_rounded),
         ],
       ),
     ];

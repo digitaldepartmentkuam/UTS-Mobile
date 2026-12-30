@@ -1,5 +1,5 @@
 import 'package:flutter_application_1/app/app_header_actions.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_application_1/features/auth/application/auth_controller.dart';
 import 'package:flutter_application_1/features/auth/domain/auth_user.dart';
 import 'package:flutter_application_1/features/notifications/application/notifications_providers.dart';

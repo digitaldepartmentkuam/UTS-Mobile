@@ -1,6 +1,6 @@
 import '../schedule/domain/schedule_models.dart';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_application_1/l10n/localization_extensions.dart';
 import 'package:flutter_application_1/l10n/localized_formatters.dart';
 

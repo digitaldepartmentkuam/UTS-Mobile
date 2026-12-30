@@ -47,9 +47,7 @@ void invalidateUserSessionCache(Ref ref) {
   ref.invalidate(attestationProvider);
   ref.invalidate(gradeJournalProvider);
   ref.invalidate(gradesRepositoryProvider);
-  unawaited(
-    ref.read(documentFilesProvider).clear().catchError((Object _) {}),
-  );
+  unawaited(ref.read(documentFilesProvider).clear().catchError((Object _) {}));
   ref.invalidate(documentsSummaryProvider);
   ref.invalidate(documentServicesProvider);
   ref.invalidate(serviceFormProvider);

@@ -48,9 +48,8 @@ class SecureAppLockRepository implements AppLockRepository {
   SecureAppLockRepository({
     AppLockStorage? storage,
     Duration Function()? elapsed,
-  })
-    : _storage = storage ?? DeviceAppLockStorage(),
-      _elapsed = elapsed ?? (() => _processClock.elapsed);
+  }) : _storage = storage ?? DeviceAppLockStorage(),
+       _elapsed = elapsed ?? (() => _processClock.elapsed);
 
   static final _processClock = Stopwatch()..start();
   static const iterations = 600000;
@@ -127,9 +126,7 @@ class SecureAppLockRepository implements AppLockRepository {
   }) => _serial(() async {
     final raw = await _storage.read();
     final record = raw == null ? null : _Record.decode(raw);
-    if (!passwordLogin &&
-        protectionExpected &&
-        record?.pinEnabled != true) {
+    if (!passwordLogin && protectionExpected && record?.pinEnabled != true) {
       throw StateError('Expected protected app lock record is unavailable');
     }
     // Ciphertext is not an account identity. Retain the existing opaque owner

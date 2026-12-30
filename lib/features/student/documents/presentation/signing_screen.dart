@@ -3,8 +3,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 // Material is the API of the app theme and controls.
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -215,7 +214,9 @@ class _SigningScreenState extends ConsumerState<SigningScreen>
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: UniversalAppBar(
-        title: Text(_binding ? l.documentsBindingTitle : l.documentsSigningTitle),
+        title: Text(
+          _binding ? l.documentsBindingTitle : l.documentsSigningTitle,
+        ),
       ),
       body: _preparing
           ? const AppStateView.loading(compact: false)
@@ -266,7 +267,9 @@ class _SigningScreenState extends ConsumerState<SigningScreen>
 
   List<Widget> _agreement() {
     final l = context.l10n;
-    final owner = _binding ? null : ref.watch(ecpStateProvider).value?.ownerName;
+    final owner = _binding
+        ? null
+        : ref.watch(ecpStateProvider).value?.ownerName;
     return [
       if (_error case final error?)
         DocumentsNotice(title: documentsErrorText(l, error), isError: true),
@@ -280,10 +283,7 @@ class _SigningScreenState extends ConsumerState<SigningScreen>
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   if (owner != null)
-                    _Line(
-                      Icons.person_outline,
-                      l.documentsSigningOwner(owner),
-                    ),
+                    _Line(Icons.person_outline, l.documentsSigningOwner(owner)),
                   if (!_binding)
                     _Line(Icons.gavel_outlined, l.documentsSigningReal),
                   _Line(

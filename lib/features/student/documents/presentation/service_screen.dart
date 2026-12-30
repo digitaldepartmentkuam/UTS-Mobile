@@ -1,6 +1,5 @@
 // Material is the API of the app theme and controls.
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -19,8 +18,11 @@ import 'documents_labels.dart';
 import 'widgets/document_elements.dart';
 
 /// Документ создан; `sign` — сразу вести к подписи.
-typedef ServiceSubmitted =
-    void Function(BuildContext context, String documentId, {required bool sign});
+typedef ServiceSubmitted = void Function(
+  BuildContext context,
+  String documentId, {
+  required bool sign,
+});
 
 /// Форма справки или заявления; у апелляции и пересдачи — причина вместо
 /// предпросмотра.
@@ -392,8 +394,9 @@ class _ServiceScreenState extends ConsumerState<ServiceScreen> {
             for (final option in field.options.toSet())
               DropdownMenuItem(value: option, child: Text(option)),
           ],
-          onChanged: (value) =>
-              setState(() => value == null ? null : _choices[field.name] = value),
+          onChanged: (value) => setState(
+            () => value == null ? null : _choices[field.name] = value,
+          ),
           validator: (value) =>
               field.required && value == null ? l.documentsRequired : null,
         ),

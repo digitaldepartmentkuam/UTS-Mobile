@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import '../core/constants/app_colors.dart';
@@ -57,9 +57,13 @@ ThemeData buildAppTheme() {
     dialogTheme: const DialogThemeData(
       backgroundColor: AppColors.surface,
       surfaceTintColor: Colors.transparent,
+      barrierColor: AppColors.modalBarrier,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.all(Radius.circular(22)),
       ),
+    ),
+    bottomSheetTheme: const BottomSheetThemeData(
+      modalBarrierColor: AppColors.modalBarrier,
     ),
     dividerTheme: const DividerThemeData(color: AppColors.divider),
   );

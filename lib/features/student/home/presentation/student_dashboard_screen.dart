@@ -18,7 +18,7 @@ import '../../remote_courses/presentation/remote_courses_screen.dart';
 import '../../teacher_rating/presentation/teacher_rating_screen.dart';
 import '../../attendance/application/attendance_action_controller.dart';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_application_1/shared/widgets/app_state_view.dart';
 import 'package:flutter_application_1/core/constants/app_colors.dart';
 import 'package:flutter_application_1/features/student/schedule/application/schedule_controller.dart';

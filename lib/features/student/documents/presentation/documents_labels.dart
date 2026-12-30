@@ -1,6 +1,5 @@
 // Material is the API of the app theme and controls.
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
@@ -63,8 +62,7 @@ Color documentStatusColor(StudentDocument document) =>
     switch (document.status) {
       DocumentStatus.signing =>
         document.canSign ? AppColors.warning : AppColors.primary,
-      DocumentStatus.signed ||
-      DocumentStatus.noSignatures => AppColors.success,
+      DocumentStatus.signed || DocumentStatus.noSignatures => AppColors.success,
       DocumentStatus.rejected => AppColors.error,
       DocumentStatus.withdrawn ||
       DocumentStatus.unknown => AppColors.textSecondary,
@@ -104,8 +102,7 @@ Color ecpStateColor(EcpState state) => !state.enabled
     : switch (state.binding) {
         EcpBindingState.confirmed => AppColors.success,
         EcpBindingState.none || EcpBindingState.pending => AppColors.warning,
-        EcpBindingState.rejected ||
-        EcpBindingState.mismatch => AppColors.error,
+        EcpBindingState.rejected || EcpBindingState.mismatch => AppColors.error,
         EcpBindingState.unknown => AppColors.textSecondary,
       };
 

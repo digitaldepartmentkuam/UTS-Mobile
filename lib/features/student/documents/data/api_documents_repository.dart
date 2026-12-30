@@ -74,12 +74,8 @@ class ApiDocumentsRepository implements DocumentsRepository {
       _get('services', '$_root/services', parseServices);
 
   @override
-  Future<void> markSeen(String? key) => _post<void>(
-    'seen',
-    '$_root/services/seen',
-    (_) {},
-    data: {'key': key},
-  );
+  Future<void> markSeen(String? key) =>
+      _post<void>('seen', '$_root/services/seen', (_) {}, data: {'key': key});
 
   @override
   Future<DocumentForm> fetchForm(String templateId) =>
@@ -225,27 +221,22 @@ class ApiDocumentsRepository implements DocumentsRepository {
     } on ApiEnvelopeException catch (error) {
       throw _log(operation, _failure(error.statusCode, error.responseData));
     } on ApiTransportException catch (error) {
-      throw _log(
-        operation,
-        switch (error.kind) {
-          ApiTransportFailureKind.http => _failure(
-            error.statusCode,
-            _json(error.responseData),
-          ),
-          ApiTransportFailureKind.timeout => const DocumentsFailure(
-            DocumentsFailureKind.timeout,
-          ),
-          ApiTransportFailureKind.connection || ApiTransportFailureKind.tls =>
-            const DocumentsFailure(DocumentsFailureKind.network),
-          ApiTransportFailureKind.invalidResponse => const DocumentsFailure(
-            DocumentsFailureKind.invalidResponse,
-          ),
-          ApiTransportFailureKind.cancelled ||
-          ApiTransportFailureKind.unknown => const DocumentsFailure(
-            DocumentsFailureKind.unknown,
-          ),
-        },
-      );
+      throw _log(operation, switch (error.kind) {
+        ApiTransportFailureKind.http => _failure(
+          error.statusCode,
+          _json(error.responseData),
+        ),
+        ApiTransportFailureKind.timeout => const DocumentsFailure(
+          DocumentsFailureKind.timeout,
+        ),
+        ApiTransportFailureKind.connection || ApiTransportFailureKind.tls =>
+          const DocumentsFailure(DocumentsFailureKind.network),
+        ApiTransportFailureKind.invalidResponse => const DocumentsFailure(
+          DocumentsFailureKind.invalidResponse,
+        ),
+        ApiTransportFailureKind.cancelled || ApiTransportFailureKind.unknown =>
+          const DocumentsFailure(DocumentsFailureKind.unknown),
+      });
     } on FormatException {
       throw _log(
         operation,

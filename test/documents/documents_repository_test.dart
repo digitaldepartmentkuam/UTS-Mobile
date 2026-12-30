@@ -74,53 +74,56 @@ const _operation = {
 };
 
 void main() {
-  test('every POST to documents carries the action header, GET does not', () async {
-    final adapter = JsonQueueAdapter([
-      JsonReply(200, jsonEnvelope(true)),
-      JsonReply(201, jsonEnvelope(documentJson())),
-      JsonReply(200, jsonEnvelope(documentJson())),
-      JsonReply(200, jsonEnvelope(documentJson())),
-      JsonReply(200, jsonEnvelope(_operation)),
-      JsonReply(200, jsonEnvelope(_operation)),
-      JsonReply(200, jsonEnvelope(_operation)),
-      JsonReply(200, jsonEnvelope(_operation)),
-    ]);
-    final repository = _repository(adapter);
-    await repository.markSeen(null);
-    await repository.submit('t', {'Куда': 'в банк'});
-    await repository.withdraw('d');
-    await repository.reject('d', reason: 'Не моё');
-    await repository.startSigning('d');
-    await repository.startSigning(null);
-    await repository.fetchSigning('d', 'op');
-    await repository.fetchSigning(null, 'op');
+  test(
+    'every POST to documents carries the action header, GET does not',
+    () async {
+      final adapter = JsonQueueAdapter([
+        JsonReply(200, jsonEnvelope(true)),
+        JsonReply(201, jsonEnvelope(documentJson())),
+        JsonReply(200, jsonEnvelope(documentJson())),
+        JsonReply(200, jsonEnvelope(documentJson())),
+        JsonReply(200, jsonEnvelope(_operation)),
+        JsonReply(200, jsonEnvelope(_operation)),
+        JsonReply(200, jsonEnvelope(_operation)),
+        JsonReply(200, jsonEnvelope(_operation)),
+      ]);
+      final repository = _repository(adapter);
+      await repository.markSeen(null);
+      await repository.submit('t', {'Куда': 'в банк'});
+      await repository.withdraw('d');
+      await repository.reject('d', reason: 'Не моё');
+      await repository.startSigning('d');
+      await repository.startSigning(null);
+      await repository.fetchSigning('d', 'op');
+      await repository.fetchSigning(null, 'op');
 
-    expect(adapter.requests.map((r) => '${r.method} ${r.path}'), [
-      'POST /api/documents/services/seen',
-      'POST /api/documents/catalog/t',
-      'POST /api/documents/me/d/withdraw',
-      'POST /api/documents/me/d/reject',
-      'POST /api/documents/me/d/ecp/qr',
-      'POST /api/documents/me/ecp/binding/qr',
-      'GET /api/documents/me/d/ecp/qr/op',
-      'GET /api/documents/me/ecp/binding/qr/op',
-    ]);
-    for (final request in adapter.requests) {
-      expect(
-        request.headers[ApiDocumentsRepository.actionHeader],
-        request.method == 'POST' ? '1' : isNull,
-      );
-      expect(
-        request.extra[sessionPolicyExtraKey],
-        SessionRequestPolicy.protected,
-      );
-    }
-    expect(adapter.requests.first.data, {'key': null});
-    expect(adapter.requests[1].data, {
-      'values': {'Куда': 'в банк'},
-    });
-    expect(adapter.requests[2].data, {'reason': null});
-  });
+      expect(adapter.requests.map((r) => '${r.method} ${r.path}'), [
+        'POST /api/documents/services/seen',
+        'POST /api/documents/catalog/t',
+        'POST /api/documents/me/d/withdraw',
+        'POST /api/documents/me/d/reject',
+        'POST /api/documents/me/d/ecp/qr',
+        'POST /api/documents/me/ecp/binding/qr',
+        'GET /api/documents/me/d/ecp/qr/op',
+        'GET /api/documents/me/ecp/binding/qr/op',
+      ]);
+      for (final request in adapter.requests) {
+        expect(
+          request.headers[ApiDocumentsRepository.actionHeader],
+          request.method == 'POST' ? '1' : isNull,
+        );
+        expect(
+          request.extra[sessionPolicyExtraKey],
+          SessionRequestPolicy.protected,
+        );
+      }
+      expect(adapter.requests.first.data, {'key': null});
+      expect(adapter.requests[1].data, {
+        'values': {'Куда': 'в банк'},
+      });
+      expect(adapter.requests[2].data, {'reason': null});
+    },
+  );
 
   test('sections ask the documented filters', () async {
     final adapter = JsonQueueAdapter([
@@ -159,11 +162,8 @@ void main() {
       subjectIdEnc: 'Ll6+/==',
       subjectName: 'Базы данных',
     );
-    final request = await _repository(adapter).submitExam(
-      exam,
-      reason: 'Причина подачи',
-      values: const {},
-    );
+    final request = await _repository(adapter)
+        .submitExam(exam, reason: 'Причина подачи', values: const {});
     expect(request.documentId, 'doc-exam');
     expect(adapter.requests.single.path, '/api/grades/student/requests');
     expect(adapter.requests.single.data, {
@@ -224,21 +224,23 @@ void main() {
     final bytes = await _repository(adapter).preview('t', {'Куда': 'в банк'});
     expect(bytes, demoPdf());
     expect(adapter.request!.path, '/api/documents/catalog/t/preview');
-    expect(
-      adapter.request!.headers[ApiDocumentsRepository.actionHeader],
-      '1',
-    );
+    expect(adapter.request!.headers[ApiDocumentsRepository.actionHeader], '1');
   });
 
-  test('a refusal of a PDF keeps its code although it comes as bytes', () async {
-    final adapter = _BytesAdapter(
-      409,
-      utf8.encode(jsonEncode(_refusal(409, 'card_not_ready'))),
-      'application/json',
-    );
-    final failure = await _failureOf(_repository(adapter).downloadSigned('d'));
-    expect(failure.kind, DocumentsFailureKind.cardNotReady);
-  });
+  test(
+    'a refusal of a PDF keeps its code although it comes as bytes',
+    () async {
+      final adapter = _BytesAdapter(
+        409,
+        utf8.encode(jsonEncode(_refusal(409, 'card_not_ready'))),
+        'application/json',
+      );
+      final failure = await _failureOf(
+        _repository(adapter).downloadSigned('d'),
+      );
+      expect(failure.kind, DocumentsFailureKind.cardNotReady);
+    },
+  );
 
   test('a page instead of a PDF is refused', () async {
     final adapter = _BytesAdapter(200, utf8.encode('<html>'), 'text/html');

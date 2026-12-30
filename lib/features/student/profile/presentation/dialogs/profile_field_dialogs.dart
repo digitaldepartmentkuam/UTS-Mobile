@@ -1,6 +1,6 @@
 part of '../profile_detail_screens.dart';
 
-const _profileDialogSurface = Color(0xFFFAF9F6);
+const _profileDialogSurface = AppColors.dialogSurface;
 
 class _FieldEditDialog extends StatefulWidget {
   const _FieldEditDialog({

@@ -1,6 +1,5 @@
 // Material is the API of the app theme and controls.
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../../../core/constants/app_colors.dart';
 import '../../../../../l10n/localization_extensions.dart';

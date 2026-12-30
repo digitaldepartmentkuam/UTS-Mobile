@@ -2,7 +2,7 @@ import 'package:flutter_application_1/l10n/localization_extensions.dart';
 
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../core/constants/app_colors.dart';
@@ -295,9 +295,7 @@ class _EditableDashboardServicesState extends State<EditableDashboardServices>
                                       const SizedBox(width: 18),
                                     ],
                                   )
-                                : Center(
-                                    child: _icon(module, size: 30),
-                                  ),
+                                : Center(child: _icon(module, size: 30)),
                           ),
                         ),
                       ),

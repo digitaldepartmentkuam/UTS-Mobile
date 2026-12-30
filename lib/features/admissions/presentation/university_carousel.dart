@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_application_1/shared/widgets/app_state_view.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -255,7 +255,7 @@ class _CarouselCard extends StatelessWidget {
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
-                            color: Color(0xFF101828),
+                            color: AppColors.postText,
                             fontSize: 18,
                             height: 1.25,
                             fontWeight: FontWeight.w700,
@@ -283,7 +283,7 @@ class _FeedMedia extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ColoredBox(
-      color: const Color(0xFFE9EDF2),
+      color: AppColors.mediaBackdrop,
       child: Image.network(
         url,
         fit: BoxFit.cover,
@@ -291,7 +291,7 @@ class _FeedMedia extends StatelessWidget {
         height: double.infinity,
         cacheWidth: 1000,
         errorBuilder: (_, _, _) => const ColoredBox(
-          color: Color(0xFFE9EDF2),
+          color: AppColors.mediaBackdrop,
           child: Icon(Icons.photo_outlined, color: AppColors.primary),
         ),
       ),

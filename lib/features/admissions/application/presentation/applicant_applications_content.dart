@@ -1,6 +1,6 @@
 import '../../../../app/admissions_submission.dart';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_application_1/shared/widgets/app_state_view.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -160,21 +160,29 @@ class _ApplicantApplicationsContentState
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Row(children: [
-                    Expanded(child: Text(l.admissionPaidContract,
-                        style: theme.textTheme.titleLarge)),
-                    IconButton(
-                      tooltip: l.admissionDraftClose,
-                      onPressed: () => Navigator.pop(sheetContext),
-                      icon: const Icon(Icons.close),
-                    ),
-                  ]),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          l.admissionPaidContract,
+                          style: theme.textTheme.titleLarge,
+                        ),
+                      ),
+                      IconButton(
+                        tooltip: l.admissionDraftClose,
+                        onPressed: () => Navigator.pop(sheetContext),
+                        icon: const Icon(Icons.close),
+                      ),
+                    ],
+                  ),
                   const Divider(),
-                  Flexible(child: SingleChildScrollView(
-                    child: ApplicantContractPreview(
-                      onReady: () => refresh(() => ready = true),
+                  Flexible(
+                    child: SingleChildScrollView(
+                      child: ApplicantContractPreview(
+                        onReady: () => refresh(() => ready = true),
+                      ),
                     ),
-                  )),
+                  ),
                   const Divider(),
                   CheckboxListTile(
                     contentPadding: EdgeInsets.zero,

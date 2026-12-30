@@ -64,6 +64,9 @@ dependencies:
   office_viewer: ^0.1.0
   flutter_svg: ^2.5.1
   package_info_plus: ^9.0.1
+  # Material and Cupertino, moved out of the Flutter SDK.
+  material_ui: ^1.12.0
+  cupertino_ui: ^1.1.7
 
 dev_dependencies:
   flutter_test:

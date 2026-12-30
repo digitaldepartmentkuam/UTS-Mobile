@@ -1,8 +1,7 @@
 import 'dart:async';
 
 // Material is the API of the app theme and controls.
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -186,7 +185,9 @@ class _DocumentScreenState extends ConsumerState<DocumentScreen>
 
   Future<void> _copyCode(String code) async {
     await Clipboard.setData(ClipboardData(text: code));
-    if (mounted) showDocumentsMessage(context, context.l10n.documentsCodeCopied);
+    if (mounted) {
+      showDocumentsMessage(context, context.l10n.documentsCodeCopied);
+    }
   }
 
   @override

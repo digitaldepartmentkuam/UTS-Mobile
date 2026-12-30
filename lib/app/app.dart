@@ -4,11 +4,10 @@ import 'dart:convert';
 
 import 'package:cryptography/cryptography.dart';
 import 'package:cryptography/dart.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_application_1/l10n/localization_extensions.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'package:flutter_application_1/core/providers/locale_provider.dart';
 import 'package:flutter_application_1/features/auth/presentation/login_screen.dart';
@@ -507,12 +506,7 @@ class _UtsAppState extends ConsumerState<UtsApp> with WidgetsBindingObserver {
 
       supportedLocales: const [Locale('ru'), Locale('kk'), Locale('en')],
 
-      localizationsDelegates: const [
-        AppLocalizations.delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-      ],
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
 
       theme: buildAppTheme(),
 
@@ -531,7 +525,14 @@ class _UtsAppState extends ConsumerState<UtsApp> with WidgetsBindingObserver {
               child: MaintenanceGate(
                 recovering: _recoveringAfterMaintenance,
                 child: _navigationStarted && child != null
-                    ? AppUpdateGate(child: AppLockGate(child: child))
+                    ? AppUpdateGate(
+                        child: AppLockGate(
+                          // For plugins that still use the SDK's Material:
+                          // office_viewer, flutter_math_fork.
+                          // ignore: deprecated_member_use
+                          child: MaterialUiCompatibilityBridge(child: child),
+                        ),
+                      )
                     : null,
               ),
             ),

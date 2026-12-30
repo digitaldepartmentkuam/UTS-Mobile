@@ -244,7 +244,9 @@ RoomDetails decodeRoomDetails(Object? value) {
           BedOption(
             number: _int(bed, 'bedNumber'),
             free: bed['free'] == true && bed['bedID_Enc'] is String,
-            bedId: bed['bedID_Enc'] is String ? bed['bedID_Enc'] as String : null,
+            bedId: bed['bedID_Enc'] is String
+                ? bed['bedID_Enc'] as String
+                : null,
             wishes: bed['wishes'] is int ? bed['wishes'] as int : 0,
             mine: bed['mine'] == true,
           )
@@ -349,7 +351,7 @@ HousingFailureKind housingFailureFor(int? status, String? code) =>
       (_, 'faculty_mismatch') => HousingFailureKind.facultyMismatch,
       (_, 'room_full') => HousingFailureKind.roomFull,
       (_, 'bed_taken' || 'bed_not_found') => HousingFailureKind.bedTaken,
-      (_, 'room_not_found') => HousingFailureKind.roomFull,
+      (_, 'room_not_found') => HousingFailureKind.roomNotFound,
       (_, 'race') => HousingFailureKind.race,
       (_, 'no_wish') => HousingFailureKind.noWish,
       (_, 'identity_required') => HousingFailureKind.identityRequired,

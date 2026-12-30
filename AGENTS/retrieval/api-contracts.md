@@ -23,8 +23,6 @@
 
 ## Публичный каталог — `features/admissions/programs/data/api_program_repository.dart`
 
-Только если `DATA_SOURCE=api`. Иначе `MockProgramRepository`.
-
 | Метод | Путь | Модель |
 |---|---|---|
 | GET | `/api/admissions/public/programs?academicYearId&page&pageSize` | `ProgramsPage` |

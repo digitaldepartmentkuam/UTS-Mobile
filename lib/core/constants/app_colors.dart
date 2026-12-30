@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 abstract final class AppColors {
   static const primary = Color(0xFF0F52BA);
@@ -36,10 +36,25 @@ abstract final class AppColors {
   static const shadowStrong = Color(0x25000000);
   static const onPrimarySecondary = Color(0xDDF7FBFC);
 
+  static const fieldSurface = Color(0xFFF6F7F9);
+  static const dialogSurface = Color(0xFFFAF9F6);
+  static const successOnDark = Color(0xFF81C995);
+  static const dockShadow = Color(0x17000000);
+
+  // Posts of the public admissions feed.
+  static const postText = Color(0xFF101828);
+  static const mediaBackdrop = Color(0xFFE9EDF2);
+  static const postBorder = Color(0x12101828);
+  static const postShadowSoft = Color(0x0A101828);
+  static const postShadow = Color(0x29101828);
+
   static const outline = Color(0x1A111111);
   static const divider = Color(0x10111111);
   static const subtleSurface = Color(0x14111111);
   static const shadow = Color(0x14000000);
   static const shadowSubtle = Color(0x10000000);
   static const shadowSoft = Color(0x0D000000);
+
+  /// Behind dialogs and bottom sheets: 54% black.
+  static const modalBarrier = Color(0x8A000000);
 }

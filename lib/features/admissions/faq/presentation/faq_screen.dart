@@ -6,7 +6,7 @@ import 'package:flutter_application_1/shared/widgets/app_expansion_tile.dart';
 
 import '../data/api_faq_repository.dart';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_application_1/shared/widgets/floating_glass_dock.dart';
 import 'package:flutter_application_1/shared/widgets/app_state_view.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -263,7 +263,7 @@ class _FaqScreenState extends ConsumerState<FaqScreen> {
                                 title: Text(
                                   item.question,
                                   style: const TextStyle(
-                                    color: Color(0xFF111111),
+                                    color: AppColors.text,
                                     fontSize: 14,
                                     height: 1.35,
                                     fontWeight: FontWeight.w600,

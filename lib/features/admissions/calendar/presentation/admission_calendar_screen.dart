@@ -7,7 +7,7 @@ import '../../../../shared/widgets/student_glass_card.dart';
 import '../application/public_calendar_providers.dart';
 import '../data/api_admission_calendar_repository.dart';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_application_1/shared/widgets/floating_glass_dock.dart';
 import 'package:flutter_application_1/shared/widgets/app_state_view.dart';
 import 'package:flutter_application_1/shared/widgets/universal_app_bar.dart';

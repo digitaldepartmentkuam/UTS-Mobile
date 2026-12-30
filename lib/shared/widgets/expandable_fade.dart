@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The part of a card that opens and closes; [child] keeps its state while closed.
 class ExpandableFade extends StatelessWidget {
