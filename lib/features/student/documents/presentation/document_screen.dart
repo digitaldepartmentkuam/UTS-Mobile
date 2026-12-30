@@ -404,6 +404,10 @@ class _DocumentScreenState extends ConsumerState<DocumentScreen>
             : document.status == DocumentStatus.signing
             ? l.documentsSignerNext
             : l.documentsSignerNone,
+        if (signature.ecpNameDiffers)
+          signature.ecpOwner == null
+              ? l.documentsEcpNameDiffers
+              : '${l.documentsEcpNameDiffers}: ${signature.ecpOwner}',
       ],
     );
   }

@@ -413,6 +413,35 @@ void main() {
     expect(find.text('UTS-7KQ4-M9XP'), findsOneWidget);
   });
 
+  testWidgets('warns when the ECP belongs to another name', (tester) async {
+    Map<String, Object?> signed(String name, Object? ecp) => {
+      ...signatureJson(name: name, role: 'Декан'),
+      'signedAtUtc': '2026-12-28T07:56:25Z',
+      'ecp': ecp,
+    };
+    _repository.documents = {
+      'doc-1': documentJson(
+        signatures: [
+          signed('Ахметова Динара', {
+            'ownerName': 'ИВАНОВА АННА',
+            'ownerMatches': false,
+          }),
+          signed('Нурланов Нурлан', {
+            'ownerName': 'НУРЛАНОВ НУРЛАН',
+            'ownerMatches': true,
+          }),
+          signed('Иванов Иван', null),
+        ],
+      ),
+    };
+    await _pump(tester, _document());
+    expect(
+      find.text('Имя в ЭЦП не совпадает с подписантом: ИВАНОВА АННА'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('не совпадает'), findsOneWidget);
+  });
+
   group('document', () {
     testWidgets('withdraws after a confirmation', (tester) async {
       _repository.documents = {'doc-1': documentJson(canWithdraw: true)};
@@ -536,6 +565,19 @@ void main() {
       expect(find.byType(SigningScreen), findsNothing);
       expect(find.text('На рассмотрении'), findsOneWidget);
       expect(_calls('start'), 1);
+    });
+
+    testWidgets('only an https link leaves the app', (tester) async {
+      _repository.starts = [
+        operation(SigningStatus.waiting, mobileLink: 'intent://egov.test/1'),
+      ];
+      await _pump(tester, const SigningScreen(documentId: 'doc-1'));
+      await tester.tap(find.byKey(const Key('documents-signing-consent')));
+      await tester.pump();
+      await tester.tap(find.byKey(const Key('documents-signing-start')));
+      await tester.pumpAndSettle();
+      expect(_calls('start'), 1);
+      expect(_links, isEmpty);
     });
 
     testWidgets('another person\'s key: the reason is shown', (tester) async {

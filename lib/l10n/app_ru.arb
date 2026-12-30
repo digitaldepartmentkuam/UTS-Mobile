@@ -1812,6 +1812,7 @@
   "documentsSignerTurn": "Подписывает сейчас",
   "documentsSignerNext": "В очереди",
   "documentsSignerNone": "Не подписано",
+  "documentsEcpNameDiffers": "Имя в ЭЦП не совпадает с подписантом",
   "documentsCode": "Код документа",
   "documentsCopyCode": "Скопировать код",
   "documentsCodeCopied": "Код скопирован",

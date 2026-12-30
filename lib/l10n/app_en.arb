@@ -1636,6 +1636,7 @@
   "documentsSignerTurn": "Signing now",
   "documentsSignerNext": "In the queue",
   "documentsSignerNone": "Not signed",
+  "documentsEcpNameDiffers": "The name in the digital signature does not match the signer",
   "documentsCode": "Document code",
   "documentsCopyCode": "Copy code",
   "documentsCodeCopied": "Code copied",

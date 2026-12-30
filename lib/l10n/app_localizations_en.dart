@@ -5196,6 +5196,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get documentsSignerNone => 'Not signed';
 
   @override
+  String get documentsEcpNameDiffers =>
+      'The name in the digital signature does not match the signer';
+
+  @override
   String get documentsCode => 'Document code';
 
   @override

@@ -5158,6 +5158,10 @@ class AppLocalizationsKk extends AppLocalizations {
   String get documentsSignerNone => 'Қол қойылмаған';
 
   @override
+  String get documentsEcpNameDiffers =>
+      'ЭЦҚ-дағы аты-жөні қол қоюшымен сәйкес келмейді';
+
+  @override
   String get documentsCode => 'Құжат коды';
 
   @override

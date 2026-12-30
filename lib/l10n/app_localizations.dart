@@ -9310,6 +9310,12 @@ abstract class AppLocalizations {
   /// **'Не подписано'**
   String get documentsSignerNone;
 
+  /// No description provided for @documentsEcpNameDiffers.
+  ///
+  /// In ru, this message translates to:
+  /// **'Имя в ЭЦП не совпадает с подписантом'**
+  String get documentsEcpNameDiffers;
+
   /// No description provided for @documentsCode.
   ///
   /// In ru, this message translates to:

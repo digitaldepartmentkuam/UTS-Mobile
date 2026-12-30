@@ -221,7 +221,15 @@ class DocumentSignature {
     required this.isMine,
     required this.canSignNow,
     this.signedAt,
+    this.ecpOwner,
+    this.ecpNameDiffers = false,
   });
+
+  /// На кого выпущена ЭЦП, которой подписали.
+  final String? ecpOwner;
+
+  /// Сервер сверил имена: ЭЦП выпущена не на подписанта.
+  final bool ecpNameDiffers;
 
   final String signerName;
   final String role;

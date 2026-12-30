@@ -5217,6 +5217,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get documentsSignerNone => 'Не подписано';
 
   @override
+  String get documentsEcpNameDiffers => 'Имя в ЭЦП не совпадает с подписантом';
+
+  @override
   String get documentsCode => 'Код документа';
 
   @override

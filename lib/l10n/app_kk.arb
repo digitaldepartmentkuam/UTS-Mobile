@@ -1636,6 +1636,7 @@
   "documentsSignerTurn": "Қазір қол қояды",
   "documentsSignerNext": "Кезекте",
   "documentsSignerNone": "Қол қойылмаған",
+  "documentsEcpNameDiffers": "ЭЦҚ-дағы аты-жөні қол қоюшымен сәйкес келмейді",
   "documentsCode": "Құжат коды",
   "documentsCopyCode": "Кодты көшіру",
   "documentsCodeCopied": "Код көшірілді",

@@ -195,9 +195,11 @@ class _SigningScreenState extends ConsumerState<SigningScreen>
     var opened = false;
     try {
       final uri = Uri.tryParse(link);
+      // Ссылку прислал сервер, но открывается она вне приложения.
       opened =
           uri != null &&
-          uri.hasScheme &&
+          uri.isScheme('https') &&
+          uri.host.isNotEmpty &&
           await ref.read(signingLinkLauncherProvider)(uri);
     } catch (_) {
       // Приложения нет: остаётся QR.

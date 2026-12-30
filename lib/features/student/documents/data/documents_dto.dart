@@ -203,6 +203,14 @@ StudentDocument parseDocument(Object? data) {
               isMine: raw['isMine'] == true,
               canSignNow: raw['canSignNow'] == true,
               signedAt: _moment(raw['signedAtUtc']),
+              ecpOwner: switch (raw['ecp']) {
+                {'ownerName': final Object? owner} => _text(owner),
+                _ => null,
+              },
+              ecpNameDiffers: switch (raw['ecp']) {
+                {'ownerMatches': false} => true,
+                _ => false,
+              },
             ),
     ],
     closed: closed is Map
