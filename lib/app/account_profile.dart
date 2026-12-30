@@ -18,6 +18,7 @@ import 'package:flutter_application_1/features/student/profile/presentation/prof
 import 'package:flutter_application_1/features/student/profile/presentation/profile_edit_forms.dart';
 import 'package:flutter_application_1/features/student/schedule/application/schedule_controller.dart';
 import 'package:flutter_application_1/l10n/localization_extensions.dart';
+import 'package:flutter_application_1/shared/widgets/expandable_fade.dart';
 import 'package:flutter_application_1/shared/widgets/student_glass_card.dart';
 import 'package:flutter_application_1/shared/widgets/universal_app_bar.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -749,8 +750,9 @@ class _SectionState extends State<_Section> {
                 ),
               ),
             ),
-            AnimatedCrossFade(
-              firstChild: Column(
+            ExpandableFade(
+              expanded: _expanded,
+              child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   const Divider(
@@ -783,14 +785,6 @@ class _SectionState extends State<_Section> {
                   const SizedBox(height: 6),
                 ],
               ),
-              secondChild: const SizedBox(width: double.infinity),
-              crossFadeState: _expanded
-                  ? CrossFadeState.showFirst
-                  : CrossFadeState.showSecond,
-              duration: reduceMotion
-                  ? Duration.zero
-                  : const Duration(milliseconds: 220),
-              sizeCurve: Curves.easeInOut,
             ),
           ],
         ),

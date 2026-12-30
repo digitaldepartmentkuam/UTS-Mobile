@@ -1,3 +1,4 @@
+import 'package:flutter_application_1/shared/widgets/expandable_fade.dart';
 import 'package:flutter_application_1/shared/widgets/student_glass_card.dart';
 
 import 'package:flutter/material.dart';
@@ -181,8 +182,9 @@ class _DayCardState extends State<_DayCard> {
                 ),
               ),
             ),
-            AnimatedCrossFade(
-              firstChild: Column(
+            ExpandableFade(
+              expanded: _expanded,
+              child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   const Divider(
@@ -198,14 +200,6 @@ class _DayCardState extends State<_DayCard> {
                   ),
                 ],
               ),
-              secondChild: const SizedBox(width: double.infinity),
-              crossFadeState: _expanded
-                  ? CrossFadeState.showFirst
-                  : CrossFadeState.showSecond,
-              duration: reduceMotion
-                  ? Duration.zero
-                  : const Duration(milliseconds: 220),
-              sizeCurve: Curves.easeInOut,
             ),
           ],
         ),
