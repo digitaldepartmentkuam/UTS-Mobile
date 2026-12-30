@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show PredictiveBackEvent;
 
+import 'universal_app_bar.dart';
+
 /// Keeps every tab alive, like an [IndexedStack], and slides between them: with the finger
 /// on a swipe, by itself when [index] changes.
 class SwipeTabStack extends StatefulWidget {
@@ -12,6 +14,7 @@ class SwipeTabStack extends StatefulWidget {
     this.takesBack,
     this.swipe,
     this.sectionSlot = 1,
+    this.header,
     required this.onPeek,
     required this.onChanged,
     this.onSettled,
@@ -38,6 +41,10 @@ class SwipeTabStack extends StatefulWidget {
 
   /// The place in [tabs] that [swipe] gives a section.
   final int sectionSlot;
+
+  /// One header for all [tabs], given the tab it is for now. It stays while they slide and
+  /// leaves with them for a section, which has its own. Null: each has its own.
+  final PreferredSizeWidget Function(int tab)? header;
 
   /// The child starts to show under the finger; it is not chosen yet.
   final ValueChanged<int> onPeek;
@@ -268,7 +275,61 @@ class _SwipeTabStackState extends State<SwipeTabStack>
     super.dispose();
   }
 
+  /// The tab the header speaks for: past the middle of a swipe it is the next one.
+  int get _headerTab {
+    final other = _other;
+    if (!widget.tabs.contains(widget.index)) return other ?? widget.sectionTab;
+    return other != null &&
+            widget.tabs.contains(other) &&
+            _position.value.abs() > 0.5
+        ? other
+        : widget.index;
+  }
+
+  Widget _header(PreferredSizeWidget Function(int tab) header) {
+    // Built once for a tab, not on every step of the slide.
+    int? built;
+    late PreferredSizeWidget bar;
+    return Positioned(
+      left: 0,
+      right: 0,
+      top: 0,
+      child: AnimatedBuilder(
+        animation: _position,
+        builder: (context, _) {
+          final other = _other;
+          final onTab = widget.tabs.contains(widget.index);
+          final besideTab = other != null && widget.tabs.contains(other);
+          final tab = _headerTab;
+          if (built != tab) {
+            built = tab;
+            bar = header(tab);
+          }
+          final shift = onTab
+              ? (other == null || besideTab ? 0.0 : _position.value)
+              : (besideTab ? _position.value + _side : 0.0);
+          return Offstage(
+            offstage: !onTab && !besideTab,
+            child: IgnorePointer(
+              ignoring: other != null,
+              child: FractionalTranslation(
+                translation: Offset(shift, 0),
+                child: SizedBox(
+                  height:
+                      MediaQuery.paddingOf(context).top +
+                      bar.preferredSize.height,
+                  child: bar,
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
   Widget _child(int index) {
+    final page = widget.children[index];
     final current = index == widget.index;
     final shown = current || index == _other;
     return Offstage(
@@ -286,7 +347,11 @@ class _SwipeTabStackState extends State<SwipeTabStack>
               ),
               child: child,
             ),
-            child: RepaintBoundary(child: widget.children[index]),
+            child: RepaintBoundary(
+              child: widget.header != null && widget.tabs.contains(index)
+                  ? SharedHeaderScope(child: page)
+                  : page,
+            ),
           ),
         ),
       ),
@@ -307,6 +372,7 @@ class _SwipeTabStackState extends State<SwipeTabStack>
           fit: StackFit.expand,
           children: [
             for (var i = 0; i < widget.children.length; i++) _child(i),
+            if (widget.header case final header?) _header(header),
             if (!isTab)
               Positioned(
                 left: 0,
@@ -325,6 +391,46 @@ class _SwipeTabStackState extends State<SwipeTabStack>
           ],
         ),
       ),
+    );
+  }
+}
+
+/// The title of a header that stays while the tabs below it slide: it changes when the
+/// swipe is halfway to the next tab.
+class SwipeTabTitle extends StatelessWidget {
+  const SwipeTabTitle({
+    super.key,
+    required this.titles,
+    required this.index,
+    required this.swipe,
+  });
+
+  final List<String> titles;
+  final int index;
+  final ValueNotifier<double?> swipe;
+
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<double?>(
+      valueListenable: swipe,
+      builder: (context, at, _) => FadingTitle(titles[at?.round() ?? index]),
+    );
+  }
+}
+
+/// A title that fades into the next one.
+class FadingTitle extends StatelessWidget {
+  const FadingTitle(this.text, {super.key});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final title = Text(text, key: ValueKey(text));
+    if (MediaQuery.disableAnimationsOf(context)) return title;
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 180),
+      child: title,
     );
   }
 }

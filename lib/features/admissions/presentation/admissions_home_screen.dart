@@ -65,21 +65,6 @@ class _AdmissionsHomeScreenState extends State<AdmissionsHomeScreen> {
     if (index == 1) _applicationsOpened.value = true;
   }
 
-  /// [body] is built inside the page: its insets are what the dock is measured from.
-  Widget _page(String title, WidgetBuilder body) => Scaffold(
-    backgroundColor: AppColors.background,
-    appBar: UniversalAppBar(
-      showNotifications: false,
-      showSupport: false,
-      centeredActionsWidth: 88,
-      actions: const [LanguageSelectorButton()],
-      title: Text(title),
-      // This State's context belongs to the outer login route.
-      onBack: () => Navigator.of(context).maybePop(),
-    ),
-    body: Builder(builder: body),
-  );
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -101,21 +86,41 @@ class _AdmissionsHomeScreenState extends State<AdmissionsHomeScreen> {
                         builder: (context) {
                           final l10n = AppLocalizations.of(context)!;
                           final sections = _sections(context);
-                          return ListenableBuilder(
-                            listenable: Listenable.merge([
-                              _tab,
-                              _applicationsOpened,
-                            ]),
-                            builder: (context, _) => SwipeTabStack(
-                              index: _tab.value,
-                              tabs: const [0, 1],
-                              swipe: _swipe,
-                              onPeek: _peekTab,
-                              onChanged: _selectTab,
-                              children: [
-                                _page(
-                                  l10n.applicant,
-                                  (context) => SafeArea(
+                          return Scaffold(
+                            backgroundColor: AppColors.background,
+                            appBar: UniversalAppBar(
+                              showNotifications: false,
+                              showSupport: false,
+                              centeredActionsWidth: 88,
+                              actions: const [LanguageSelectorButton()],
+                              title: ValueListenableBuilder<int>(
+                                valueListenable: _tab,
+                                builder: (_, index, _) => SwipeTabTitle(
+                                  titles: [
+                                    l10n.applicant,
+                                    l10n.applicantApplicationsTab,
+                                  ],
+                                  index: index,
+                                  swipe: _swipe,
+                                ),
+                              ),
+                              // This State's context belongs to the outer login route.
+                              onBack: () =>
+                                  Navigator.of(this.context).maybePop(),
+                            ),
+                            body: ListenableBuilder(
+                              listenable: Listenable.merge([
+                                _tab,
+                                _applicationsOpened,
+                              ]),
+                              builder: (context, _) => SwipeTabStack(
+                                index: _tab.value,
+                                tabs: const [0, 1],
+                                swipe: _swipe,
+                                onPeek: _peekTab,
+                                onChanged: _selectTab,
+                                children: [
+                                  SafeArea(
                                     bottom: false,
                                     child: ListView(
                                       key: const PageStorageKey(
@@ -181,17 +186,14 @@ class _AdmissionsHomeScreenState extends State<AdmissionsHomeScreen> {
                                       ],
                                     ),
                                   ),
-                                ),
-                                if (_applicationsOpened.value)
-                                  _page(
-                                    l10n.applicantApplicationsTab,
-                                    (_) => const SafeArea(
+                                  if (_applicationsOpened.value)
+                                    const SafeArea(
                                       child: ApplicantApplicationsContent(),
-                                    ),
-                                  )
-                                else
-                                  const SizedBox.shrink(),
-                              ],
+                                    )
+                                  else
+                                    const SizedBox.shrink(),
+                                ],
+                              ),
                             ),
                           );
                         },

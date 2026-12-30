@@ -217,6 +217,17 @@ class _StudentShellState extends ConsumerState<StudentShell> {
 
   String _moreLabel(BuildContext context) => context.l10n.studentUiStudies;
 
+  PreferredSizeWidget _tabHeader(BuildContext context, int tab) =>
+      UniversalAppBar(
+        title: FadingTitle(switch (tab) {
+          0 => context.l10n.studentHomeTab,
+          2 => context.l10n.studentProfile,
+          _ => _moreLabel(context),
+        }),
+        fadeBack: true,
+        onBack: tab == 0 ? null : () => _selectTab(0),
+      );
+
   Widget _moreModules(BuildContext context) {
     final l = context.l10n;
     final modules = <(String, IconData, VoidCallback)>[
@@ -469,6 +480,7 @@ class _StudentShellState extends ConsumerState<StudentShell> {
                                   ModalRoute.of(this.context)?.isCurrent ??
                                   true,
                               swipe: _swipe,
+                              header: (tab) => _tabHeader(context, tab),
                               onPeek: _peekTab,
                               onChanged: _selectTab,
                               onSettled: _tabsSettled,

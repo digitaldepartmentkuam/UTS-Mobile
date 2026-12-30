@@ -17,6 +17,7 @@ import 'package:flutter_application_1/features/notifications/application/push_co
 import 'package:flutter_application_1/features/support/application/support_providers.dart';
 import 'package:flutter_application_1/features/support/presentation/support_hub_screen.dart';
 import 'package:flutter_application_1/shared/widgets/floating_glass_dock.dart';
+import 'package:flutter_application_1/shared/widgets/universal_app_bar.dart';
 
 import 'admissions/mobile_lifecycle_test.dart' as lifecycle;
 import 'helpers/localized_app.dart';
@@ -32,8 +33,15 @@ Future<void> _swipe(WidgetTester tester, double dx) async {
   await tester.pumpAndSettle();
 }
 
-/// Half a swipe to the next tab takes the highlight of the dock half the way.
-Future<void> _highlightFollows(WidgetTester tester, Key from, Key to) async {
+/// Part of a swipe to the next tab takes the highlight of the dock along, and the header
+/// stays: only its title changes, past the middle.
+Future<void> _highlightFollows(
+  WidgetTester tester,
+  Key from,
+  Key to, {
+  required String title,
+  required String next,
+}) async {
   double x(Finder finder) => tester.getCenter(finder).dx;
   final highlight = find.descendant(
     of: find.byType(FloatingGlassDock),
@@ -46,9 +54,24 @@ Future<void> _highlightFollows(WidgetTester tester, Key from, Key to) async {
   await tester.pump();
   expect(x(highlight), greaterThan(start + (end - start) * 0.2));
   expect(x(highlight), lessThan(end));
+  final header = find.byType(UniversalAppBar);
+  Finder titled(String text) =>
+      find.descendant(of: header, matching: find.text(text));
+  expect(tester.getTopLeft(header).dx, 0);
+  expect(titled(title), findsOneWidget);
+  expect(titled(next), findsNothing);
+  await finger.moveBy(const Offset(-250, 0));
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 200));
+  expect(tester.getTopLeft(header).dx, 0);
+  expect(titled(next), findsOneWidget);
+  await finger.moveBy(const Offset(250, 0));
+  await tester.pump(const Duration(milliseconds: 200));
   await finger.cancel();
   await tester.pumpAndSettle();
   expect(x(highlight), closeTo(start, 0.5));
+  expect(titled(title), findsOneWidget);
+  expect(titled(next), findsNothing);
 }
 
 /// Android reports a swipe from the edge of the screen.
@@ -113,6 +136,7 @@ void main() {
     await tester.pumpWidget(
       localizedTestApp(
         container: container,
+        locale: const Locale('ru'),
         home: const AuthenticatedApplicantShell(),
       ),
     );
@@ -127,6 +151,8 @@ void main() {
       tester,
       const ValueKey('applicant-tab-0'),
       const ValueKey('applicant-tab-1'),
+      title: 'Главная',
+      next: 'Заявки',
     );
     await _swipe(tester, 380);
     expect(_selected(tester), 0);
@@ -172,6 +198,8 @@ void main() {
       tester,
       const Key('admissions-tab-home'),
       const Key('admissions-tab-applications'),
+      title: 'Абитуриент',
+      next: 'Заявки',
     );
     await _swipe(tester, -380);
     expect(_selected(tester), 1);

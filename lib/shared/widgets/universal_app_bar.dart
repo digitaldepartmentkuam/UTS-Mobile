@@ -22,6 +22,18 @@ class UniversalAppBarActions extends InheritedWidget {
       notifications != oldWidget.notifications || support != oldWidget.support;
 }
 
+/// Below it a [UniversalAppBar] only keeps its place: one header shared by several pages
+/// is drawn there instead.
+class SharedHeaderScope extends InheritedWidget {
+  const SharedHeaderScope({super.key, required super.child});
+
+  static bool covers(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<SharedHeaderScope>() != null;
+
+  @override
+  bool updateShouldNotify(SharedHeaderScope oldWidget) => false;
+}
+
 class UniversalAppBar extends StatelessWidget implements PreferredSizeWidget {
   const UniversalAppBar({
     super.key,
@@ -33,6 +45,7 @@ class UniversalAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.showSupport = true,
     this.centeredActionsWidth,
     this.transparentOverlay = false,
+    this.fadeBack = false,
   });
 
   final Widget title;
@@ -43,6 +56,9 @@ class UniversalAppBar extends StatelessWidget implements PreferredSizeWidget {
   final double? centeredActionsWidth;
   final bool transparentOverlay;
 
+  /// The back button comes and goes smoothly, for a header whose page changes under it.
+  final bool fadeBack;
+
   /// The headset button next to the bell; the support screens turn it off.
   final bool showSupport;
 
@@ -51,6 +67,11 @@ class UniversalAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (SharedHeaderScope.covers(context)) {
+      return SizedBox(
+        height: MediaQuery.paddingOf(context).top + toolbarHeight,
+      );
+    }
     final scope = showNotifications || showSupport
         ? UniversalAppBarActions.maybeOf(context)
         : null;
@@ -107,22 +128,31 @@ class UniversalAppBar extends StatelessWidget implements PreferredSizeWidget {
             ),
       leading: Builder(
         builder: (buttonContext) {
-          if (onBack == null && ModalRoute.canPopOf(buttonContext) != true) {
-            return const SizedBox.shrink();
+          final hidden =
+              onBack == null && ModalRoute.canPopOf(buttonContext) != true;
+          final button = hidden
+              ? const SizedBox.shrink()
+              : Padding(
+                  padding: const EdgeInsetsDirectional.only(start: 12),
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: _HeaderAction(
+                      key: const Key('universal-header-back'),
+                      icon: Icons.chevron_left_rounded,
+                      tooltip: MaterialLocalizations.of(buttonContext)
+                          .backButtonTooltip,
+                      onPressed:
+                          onBack ??
+                          () => Navigator.of(buttonContext).maybePop(),
+                    ),
+                  ),
+                );
+          if (!fadeBack || MediaQuery.disableAnimationsOf(buttonContext)) {
+            return button;
           }
-          return Padding(
-            padding: const EdgeInsetsDirectional.only(start: 12),
-            child: Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: _HeaderAction(
-                key: const Key('universal-header-back'),
-                icon: Icons.chevron_left_rounded,
-                tooltip: MaterialLocalizations.of(buttonContext)
-                    .backButtonTooltip,
-                onPressed:
-                    onBack ?? () => Navigator.of(buttonContext).maybePop(),
-              ),
-            ),
+          return AnimatedSwitcher(
+            duration: const Duration(milliseconds: 180),
+            child: button,
           );
         },
       ),

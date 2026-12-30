@@ -858,6 +858,74 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('the header of the tabs stays; a section brings its own', (
+    tester,
+  ) async {
+    final (container, _, _, _) = await _pumpShell(tester);
+    addTearDown(container.dispose);
+    final l10n = AppLocalizations.of(
+      tester.element(find.byType(StudentDashboardScreen)),
+    )!;
+    final bell = find.byKey(const Key('notification-bell'));
+    final back = find.byKey(const Key('universal-header-back'));
+    Finder title(String text) => find.descendant(
+      of: find.byType(UniversalAppBar),
+      matching: find.text(text),
+    );
+    final place = tester.getCenter(bell);
+    expect(back, findsNothing);
+
+    final finger = await tester.startGesture(const Offset(700, 300));
+    await finger.moveBy(const Offset(-40, 0));
+    await finger.moveBy(const Offset(-300, 0));
+    await tester.pump();
+    // One bell, where it was; the title waits for the middle.
+    expect(bell, findsOneWidget);
+    expect(tester.getCenter(bell), place);
+    expect(title(l10n.studentHomeTab), findsOneWidget);
+    expect(back, findsNothing);
+    await finger.moveBy(const Offset(-200, 0));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(tester.getCenter(bell), place);
+    expect(title(l10n.studentUiStudies), findsOneWidget);
+    expect(title(l10n.studentHomeTab), findsNothing);
+    expect(back, findsOneWidget);
+    await finger.up();
+    await tester.pumpAndSettle();
+    expect(selectedTab(tester), 1);
+    // The page still starts below the header.
+    expect(
+      tester.getTopLeft(find.byType(ListView).hitTestable().first).dy,
+      tester.getBottomLeft(find.byType(AppBar).hitTestable().first).dy,
+    );
+
+    await _openScheduleFromMore(tester);
+    expect(title(l10n.scheduleTitle), findsOneWidget);
+    expect(title(l10n.studentUiStudies), findsNothing);
+    expect(bell, findsOneWidget);
+    // Swiped back, the section takes its header away and the tab brings the shared one.
+    await _systemSwipe(tester, 'startBackGesture', 0);
+    await _systemSwipe(tester, 'updateBackGestureProgress', 0.25);
+    await tester.pump();
+    final width = tester.getSize(find.byType(ScheduleScreen)).width;
+    final bells = [
+      for (final e in bell.evaluate())
+        tester.getCenter(find.byElementPredicate((x) => x == e)).dx,
+    ]..sort();
+    expect(bells, hasLength(2));
+    expect(bells.first, closeTo(place.dx - width * 3 / 4, 1));
+    expect(bells.last, closeTo(place.dx + width / 4, 1));
+    await _systemSwipe(tester, 'commitBackGesture');
+    await tester.pumpAndSettle();
+    expect(bell, findsOneWidget);
+    expect(tester.getCenter(bell), place);
+    await tester.tap(back);
+    await tester.pumpAndSettle();
+    expect(selectedTab(tester), 0);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('a section leaves by a swipe from the edge only', (tester) async {
     final (container, _, _, _) = await _pumpShell(tester);
     addTearDown(container.dispose);

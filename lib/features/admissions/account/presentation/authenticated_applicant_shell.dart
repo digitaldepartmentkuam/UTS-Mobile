@@ -316,22 +316,28 @@ class _ApplicantShellState extends ConsumerState<AuthenticatedApplicantShell>
                           l.applicantApplicationsTab,
                           l.studentProfile,
                         ];
-                        return SwipeTabStack(
-                          index: _tab.value,
-                          tabs: const [0, 1, 2],
-                          swipe: _swipe,
-                          onPeek: _peekTab,
-                          onChanged: _selectTab,
-                          children: [
-                            for (final (tab, title) in titles.indexed)
-                              if (_visited.value.contains(tab))
-                                Scaffold(
-                                  appBar: UniversalAppBar(title: Text(title)),
-                                  body: _body(context, tab),
-                                )
-                              else
-                                const SizedBox.shrink(),
-                          ],
+                        return Scaffold(
+                          appBar: UniversalAppBar(
+                            title: SwipeTabTitle(
+                              titles: titles,
+                              index: _tab.value,
+                              swipe: _swipe,
+                            ),
+                          ),
+                          body: SwipeTabStack(
+                            index: _tab.value,
+                            tabs: const [0, 1, 2],
+                            swipe: _swipe,
+                            onPeek: _peekTab,
+                            onChanged: _selectTab,
+                            children: [
+                              for (var tab = 0; tab < titles.length; tab++)
+                                if (_visited.value.contains(tab))
+                                  _body(context, tab)
+                                else
+                                  const SizedBox.shrink(),
+                            ],
+                          ),
                         );
                       },
                     ),
