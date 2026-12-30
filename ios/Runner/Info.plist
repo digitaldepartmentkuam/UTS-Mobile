@@ -7,9 +7,9 @@
 		<key>NSFaceIDUsageDescription</key>
 		<string>Use Face ID to unlock UTS Mobile with your permission.</string>
 		<key>NSCameraUsageDescription</key>
-		<string>Камера используется для фотографии профиля и сканирования QR-кода посещаемости.</string>
+		<string>Камера используется для фотографии профиля, сканирования QR-кода посещаемости и фото документов.</string>
 		<key>NSPhotoLibraryUsageDescription</key>
-		<string>Галерея используется для выбора фотографии профиля.</string>
+		<string>Галерея используется для выбора фотографии профиля и фото документов.</string>
 		<key>CADisableMinimumFrameDurationOnPhone</key>
 		<true/>
 		<key>CFBundleDevelopmentRegion</key>

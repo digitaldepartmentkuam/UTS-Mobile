@@ -1,11 +1,22 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:flutter_application_1/core/providers/api_providers.dart';
+import 'package:flutter_application_1/features/student/dormitory/data/api_housing_documents_repository.dart';
 import 'package:flutter_application_1/features/student/dormitory/data/api_student_housing_repository.dart';
+import 'package:flutter_application_1/features/student/dormitory/data/device_housing_file_picker.dart';
+import 'package:flutter_application_1/features/student/dormitory/domain/housing_documents.dart';
 import 'package:flutter_application_1/features/student/dormitory/domain/my_housing.dart';
 
 final studentHousingRepositoryProvider = Provider<StudentHousingRepository>(
   (ref) => ApiStudentHousingRepository(ref.watch(apiHandlerProvider)),
+);
+
+final housingDocumentsRepositoryProvider = Provider<HousingDocumentsRepository>(
+  (ref) => ApiHousingDocumentsRepository(ref.watch(apiHandlerProvider)),
+);
+
+final housingFilePickerProvider = Provider<HousingFilePicker>(
+  (ref) => DeviceHousingFilePicker(),
 );
 
 /// Free rooms on the floors the student may choose; reloaded after every choice.
@@ -33,6 +44,20 @@ class MyHousingController extends AsyncNotifier<MyHousing> {
       _change((repo) => repo.wish(bedId));
 
   Future<HousingFailure?> withdraw() => _change((repo) => repo.withdraw());
+
+  /// The same page with fresh data, without the full-screen spinner in between.
+  Future<void> reload() async {
+    try {
+      final fresh = await ref.read(studentHousingRepositoryProvider).load();
+      if (ref.mounted) state = AsyncData(fresh);
+    } on HousingFailure {
+      if (ref.mounted) ref.invalidateSelf();
+    }
+  }
+
+  /// Asks for the application to sign.
+  Future<HousingFailure?> preparePaper() =>
+      _change((repo) => repo.preparePaper());
 
   Future<HousingFailure?> _change(
     Future<MyHousing> Function(StudentHousingRepository repo) action,

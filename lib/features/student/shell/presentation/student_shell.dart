@@ -11,6 +11,7 @@ import 'package:flutter_application_1/features/notifications/domain/notification
 import 'package:flutter_application_1/features/notifications/domain/push_gateway.dart';
 import 'package:flutter_application_1/features/notifications/presentation/notifications_screen.dart';
 import 'package:flutter_application_1/features/student/attendance/presentation/attendance_summary_screen.dart';
+import 'package:flutter_application_1/features/student/dormitory/application/student_housing_providers.dart';
 import 'package:flutter_application_1/features/student/dormitory/presentation/student_dormitory_screen.dart';
 import 'package:flutter_application_1/features/student/documents/presentation/documents_screen.dart';
 import 'package:flutter_application_1/features/student/home/presentation/student_dashboard_screen.dart';
@@ -295,6 +296,12 @@ class _StudentShellState extends ConsumerState<StudentShell> {
           return route.isFirst;
         });
         if (!alreadyOpen) module.push(supportRoute());
+      case DormitoryTarget():
+        if (module == null) return;
+        // The page keeps what it loaded before; the notice says it has changed.
+        ref.invalidate(myHousingProvider);
+        module.popUntil((route) => route.isFirst);
+        _openDormitory();
       case ExternalTarget(:final uri):
         launchUrl(uri, mode: LaunchMode.externalApplication);
     }
@@ -355,6 +362,12 @@ class _StudentShellState extends ConsumerState<StudentShell> {
       if (next == null) return;
       // A reply from support may be what arrived: the badge on its button asks again.
       ref.invalidate(supportStateProvider);
+      // The dormitory page may be open right now: it asks again too.
+      final target = resolveNotificationLink(
+        next.link,
+        trustedHost: Uri.parse(AppConfig.apiBaseUrl).host,
+      );
+      if (target is DormitoryTarget) ref.invalidate(myHousingProvider);
       _showIncomingPush(next);
     });
     ref.listen<AuthState>(authStateProvider, (previous, next) {

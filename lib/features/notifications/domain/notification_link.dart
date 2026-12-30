@@ -24,6 +24,11 @@ final class SupportTarget extends NotificationTarget {
   const SupportTarget();
 }
 
+/// Открыть «Общежитие» студента: его место и статус заявки.
+final class DormitoryTarget extends NotificationTarget {
+  const DormitoryTarget();
+}
+
 /// Открыть адрес в браузере. Только адреса университета (`trustedHost`).
 final class ExternalTarget extends NotificationTarget {
   const ExternalTarget(this.uri);
@@ -36,6 +41,8 @@ final class ExternalTarget extends NotificationTarget {
 /// * `/home/timetable/...` → расписание;
 /// * `/home/support` → служба поддержки (рабочее место оператора
 ///   `/home/support/desk` — страница сайта, приложению не нужна);
+/// * `/home/dormitories/my` → «Общежитие» студента (остальные страницы
+///   общежития — для коменданта, на сайте);
 /// * прочие `/home/...` (задачи, тесты, клубы…): экранов в приложении пока нет,
 ///   остаёмся во входящих;
 /// * абсолютный `https`-адрес открывается в браузере только если хост равен
@@ -55,6 +62,7 @@ NotificationTarget resolveNotificationLink(
       return const ScheduleTarget();
     }
     if (path == '/home/support') return const SupportTarget();
+    if (path == '/home/dormitories/my') return const DormitoryTarget();
     if (path == '/home' || path.startsWith('/home/')) {
       return const InboxTarget();
     }

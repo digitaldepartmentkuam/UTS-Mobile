@@ -1,5 +1,6 @@
 import 'package:flutter_application_1/core/network/api_handler.dart';
 import 'package:flutter_application_1/core/network/session_coordinator.dart';
+import 'package:flutter_application_1/features/student/dormitory/domain/housing_documents.dart';
 import 'package:flutter_application_1/features/student/dormitory/domain/my_housing.dart';
 
 const _base = '/api/dormitories-api/my';
@@ -41,6 +42,87 @@ HousingPlace decodeHousingPlace(Object? value) {
   );
 }
 
+HousingEventKind? _eventKind(Object? value) => switch (value) {
+  'Submitted' => HousingEventKind.submitted,
+  'Changed' => HousingEventKind.changed,
+  'Signed' => HousingEventKind.signed,
+  'Withdrawn' => HousingEventKind.withdrawn,
+  'Rejected' => HousingEventKind.rejected,
+  'CheckedIn' => HousingEventKind.checkedIn,
+  'Transferred' => HousingEventKind.transferred,
+  'CheckedOut' => HousingEventKind.checkedOut,
+  _ => null,
+};
+
+/// An older server sends no history; a kind this app does not know is left out.
+List<HousingEvent> decodeHousingHistory(Object? value) => [
+  if (value is List)
+    for (final event in value)
+      if (event is Map)
+        if (_eventKind(event['kind']) case final kind?)
+          HousingEvent(
+            kind: kind,
+            at: _instant(event, 'atUtc'),
+            place: decodeHousingPlace(event['place']),
+            reasonCode: _optional(event['reasonCode']),
+            reason: _optional(event['reason']),
+            comment: _optional(event['comment']),
+          ),
+];
+
+/// An older server sends no application; a state this app does not know asks nothing
+/// of the student.
+HousingPaper decodeHousingPaper(Object? value) {
+  if (value is! Map) return const HousingPaper();
+  return HousingPaper(
+    state: switch (value['state']) {
+      'missing' => HousingPaperState.missing,
+      'preparing' => HousingPaperState.preparing,
+      'problem' => HousingPaperState.problem,
+      'unsigned' => HousingPaperState.unsigned,
+      'approving' => HousingPaperState.approving,
+      'signed' => HousingPaperState.signed,
+      'closed' => HousingPaperState.closed,
+      'paper' => HousingPaperState.onPaper,
+      _ => HousingPaperState.none,
+    },
+    number: _optional(value['number']),
+    documentId: _optional(value['documentId']),
+    problem: _optional(value['problem']),
+    documents: _documents(value['documents']),
+  );
+}
+
+HousingDocuments? _documents(Object? value) {
+  if (value is! Map) return null;
+  int count(String key) => value[key] is int ? value[key] as int : 0;
+  HousingDocumentState marked(String key) => value['${key}Accepted'] == true
+      ? HousingDocumentState.checked
+      : value[key] == true
+      ? HousingDocumentState.uploaded
+      : HousingDocumentState.missing;
+  final benefits = count('benefits');
+  return HousingDocuments(
+    identity: switch (value['identity']) {
+      'checked' => HousingDocumentState.checked,
+      'uploaded' => HousingDocumentState.uploaded,
+      _ => HousingDocumentState.missing,
+    },
+    benefit: benefits == 0
+        ? null
+        : count('benefitsConfirmed') >= benefits
+        ? HousingDocumentState.checked
+        : count('benefitsWithPaper') > 0
+        ? HousingDocumentState.uploaded
+        : HousingDocumentState.missing,
+    medical: marked('medical'),
+    receipt: marked('receipt'),
+  );
+}
+
+String? _optional(Object? value) =>
+    value is String && value.trim().isNotEmpty ? value.trim() : null;
+
 MyHousing decodeMyHousing(Object? value) {
   if (value is! Map) throw const FormatException('Expected object');
   final categories = value['categories'];
@@ -68,8 +150,11 @@ MyHousing decodeMyHousing(Object? value) {
             place: decodeHousingPlace(wish['place']),
             chosenAtUtc: _instant(wish, 'chosenAtUtc'),
             stillFree: wish['stillFree'] != false,
+            stillSuitable: wish['stillSuitable'] != false,
+            paper: decodeHousingPaper(wish['application']),
           )
         : null,
+    history: decodeHousingHistory(value['history']),
   );
 }
 
@@ -130,6 +215,10 @@ List<BuildingRoomOptions> decodeRoomOptions(Object? value) {
                   capacity: _int(room, 'capacity'),
                   freePlaces: _int(room, 'freePlaces'),
                   fit: decodeRoomFit(room),
+                  myFaculty: room['myFaculty'] == true,
+                  faculties: room['faculties'] is List
+                      ? (room['faculties'] as List).whereType<String>().toList()
+                      : const [],
                 ),
           ],
         )
@@ -220,6 +309,15 @@ class ApiStudentHousingRepository implements StudentHousingRepository {
     ),
   );
 
+  @override
+  Future<MyHousing> preparePaper() => _read(
+    () => _handler.postData(
+      '$_base/application',
+      decode: decodeMyHousing,
+      options: protectedSessionOptions,
+    ),
+  );
+
   Future<T> _read<T>(Future<ApiEnvelope<T>> Function() request) async {
     try {
       return (await request()).data;
@@ -248,11 +346,13 @@ HousingFailureKind housingFailureFor(int? status, String? code) =>
       (_, 'sex_unknown') => HousingFailureKind.sexUnknown,
       (_, 'already_residing') => HousingFailureKind.alreadyResiding,
       (_, 'category_mismatch') => HousingFailureKind.categoryMismatch,
+      (_, 'faculty_mismatch') => HousingFailureKind.facultyMismatch,
       (_, 'room_full') => HousingFailureKind.roomFull,
       (_, 'bed_taken' || 'bed_not_found') => HousingFailureKind.bedTaken,
       (_, 'room_not_found') => HousingFailureKind.roomFull,
       (_, 'race') => HousingFailureKind.race,
       (_, 'no_wish') => HousingFailureKind.noWish,
+      (_, 'identity_required') => HousingFailureKind.identityRequired,
       (_, 'room_sex_mismatch') => HousingFailureKind.roomSexMismatch,
       _ => HousingFailureKind.unavailable,
     };

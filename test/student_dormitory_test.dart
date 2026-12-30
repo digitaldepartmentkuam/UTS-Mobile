@@ -7,6 +7,10 @@ import 'package:flutter_application_1/features/student/dormitory/data/api_studen
 import 'package:flutter_application_1/features/student/dormitory/domain/my_housing.dart';
 import 'package:flutter_application_1/features/student/dormitory/presentation/student_dormitory_screen.dart';
 
+import 'package:flutter_application_1/features/student/documents/application/documents_providers.dart';
+import 'package:flutter_application_1/features/student/documents/domain/documents.dart';
+import 'package:flutter_application_1/features/student/documents/domain/documents_repository.dart';
+import 'package:flutter_application_1/features/student/documents/presentation/document_screen.dart';
 import 'package:flutter_application_1/features/student/profile/application/person_card_controller.dart';
 import 'package:flutter_application_1/features/student/profile/data/person_card_dto.dart';
 import 'package:flutter_application_1/features/student/profile/domain/person_card.dart';
@@ -21,6 +25,34 @@ Map<String, Object?> _place() => {
   'roomNumber': '12',
   'bedNumber': 2,
 };
+
+/// A standing application whose paper is as the server says.
+MyHousing _withPaper(Map<String, Object?>? paper) => decodeMyHousing({
+  'categories': ['Men'],
+  'wish': {
+    'place': _place(),
+    'chosenAtUtc': '2026-12-14T09:00:00Z',
+    'application': ?paper,
+  },
+  'history': [
+    {'kind': 'Submitted', 'atUtc': '2026-12-14T09:00:00Z', 'place': _place()},
+  ],
+});
+
+class _Documents implements DocumentsRepository {
+  final asked = <String>[];
+  @override
+  Future<UtsDocument> get(String id) async {
+    asked.add(id);
+    throw const DocumentFailure(DocumentFailureKind.notFound);
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) =>
+      super.noSuchMethod(invocation);
+}
+
+final _documents = _Documents();
 
 const _details = RoomDetails(
   roomId: 'enc-room-12',
@@ -79,6 +111,17 @@ class _FakeRepo implements StudentHousingRepository {
     );
   }
 
+  int prepared = 0;
+  @override
+  Future<MyHousing> preparePaper() async {
+    prepared++;
+    return state = _withPaper({
+      'state': 'unsigned',
+      'number': '2026-0007',
+      'documentId': 'doc-1',
+    });
+  }
+
   @override
   Future<MyHousing> withdraw() async {
     withdrawals++;
@@ -88,7 +131,14 @@ class _FakeRepo implements StudentHousingRepository {
 
 const _free = MyHousing(categories: [DormitoryCategory.men]);
 
-RoomOption _room(String number, int floor, {RoomFit? fit}) => RoomOption(
+RoomOption _room(
+  String number,
+  int floor, {
+  RoomFit? fit,
+  List<String> faculties = const [],
+}) => RoomOption(
+  myFaculty: faculties.isNotEmpty,
+  faculties: faculties,
   roomId: 'enc-room-$number',
   floorNumber: floor,
   category: DormitoryCategory.men,
@@ -154,6 +204,7 @@ Future<_FakeRepo> _pump(WidgetTester tester, _FakeRepo repo, {
   final container = ProviderContainer(
     overrides: [
       studentHousingRepositoryProvider.overrideWithValue(repo),
+      documentsRepositoryProvider.overrideWithValue(_documents),
       personCardProvider.overrideWith(() => _TestCard(phone)),
     ],
   );
@@ -291,7 +342,62 @@ void main() {
       expect(rooms[0].rooms.map((r) => r.roomNumber), ['701', '702', '703']);
     });
 
+    test('faculties of a floor: decoded when sent, open on an older server', () {
+      Map<String, Object?> room(Map<String, Object?> more) => {
+        'roomID_Enc': 'a',
+        'floorNumber': 1,
+        'category': 'Men',
+        'roomNumber': '101',
+        'capacity': 4,
+        'freePlaces': 1,
+        ...more,
+      };
+      final rooms = decodeRoomOptions([
+        {
+          'name': 'Корпус №1',
+          'rooms': [
+            room({'myFaculty': true, 'faculties': ['Факультет права']}),
+            room({}),
+          ],
+        },
+      ]).single.rooms;
+      expect(rooms[0].myFaculty, isTrue);
+      expect(rooms[0].faculties, ['Факультет права']);
+      expect(rooms[1].myFaculty, isFalse);
+      expect(rooms[1].faculties, isEmpty);
+
+      final wish = {'place': _place(), 'chosenAtUtc': '2026-12-14T09:00:00Z'};
+      MyHousing my(Map<String, Object?> more) => decodeMyHousing({
+        'categories': ['Men'],
+        'wish': {...wish, ...more},
+      });
+      expect(my({'stillSuitable': false}).wish!.stillSuitable, isFalse);
+      expect(my({}).wish!.stillSuitable, isTrue);
+    });
+
+    test('history: decoded when sent, absent on an older server', () {
+      Map<String, Object?> event(String kind) => {
+        'kind': kind,
+        'atUtc': '2026-12-14T09:00:00Z',
+        'place': _place(),
+      };
+      final my = decodeMyHousing({
+        'categories': ['Men'],
+        'history': [event('CheckedIn'), event('SomethingNew'), event('Submitted')],
+      });
+      expect(my.history.map((e) => e.kind), [
+        HousingEventKind.checkedIn,
+        HousingEventKind.submitted,
+      ]);
+      expect(my.history.first.at, DateTime.utc(2026, 12, 14, 9));
+      expect(decodeMyHousing({'categories': ['Men']}).history, isEmpty);
+    });
+
     test('server codes', () {
+      expect(
+        housingFailureFor(422, 'faculty_mismatch'),
+        HousingFailureKind.facultyMismatch,
+      );
       expect(
         housingFailureFor(422, 'room_sex_mismatch'),
         HousingFailureKind.roomSexMismatch,
@@ -321,10 +427,62 @@ void main() {
     expect(find.byKey(const Key('housing-room-41-4')), findsNothing);
   });
 
+  testWidgets('floors of the own faculty come first, under their heading', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      _FakeRepo(
+        _free,
+        roomsList: [
+          BuildingRoomOptions(
+            name: 'Корпус №1',
+            address: '',
+            rooms: [
+              _room('12', 3),
+              _room('41', 4, faculties: ['Факультет права']),
+            ],
+          ),
+        ],
+      ),
+    );
+    double top(String text) => tester.getTopLeft(find.text(text)).dy;
+    expect(top('Этажи вашего факультета'), lessThan(top('Этаж 4')));
+    expect(top('Этаж 4'), lessThan(top('Общие этажи')));
+    expect(top('Общие этажи'), lessThan(top('Этаж 3')));
+    expect(find.text('Факультет права'), findsOneWidget);
+  });
+
+  testWidgets('no kept floors: one list without headings', (tester) async {
+    await _pump(tester, _FakeRepo(_free, roomsList: _twoFloors));
+    expect(find.text('Этажи вашего факультета'), findsNothing);
+    expect(find.text('Общие этажи'), findsNothing);
+  });
+
+  testWidgets('the floor of the wish went to another faculty', (tester) async {
+    await _pump(
+      tester,
+      _FakeRepo(
+        MyHousing(
+          categories: const [DormitoryCategory.men],
+          wish: HousingWish(
+            place: decodeHousingPlace(_place()),
+            chosenAtUtc: DateTime.utc(2026, 12, 14, 9),
+            stillFree: true,
+            stillSuitable: false,
+          ),
+        ),
+        roomsList: _oneFloor,
+      ),
+    );
+    expect(find.textContaining('закрепили за другим факультетом'), findsOneWidget);
+    expect(find.textContaining('место назначит комендант'), findsNothing);
+  });
+
   testWidgets('room → bed → the wish is saved, the chooser stays', (tester) async {
     final repo = await _pump(tester, _FakeRepo(_free, roomsList: _oneFloor));
 
-    expect(find.text('Выберите желаемую комнату'), findsOneWidget);
+    expect(find.text('Подайте заявку: выберите комнату'), findsOneWidget);
     expect(find.text('2/4'), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('housing-room-12-3')));
@@ -339,16 +497,16 @@ void main() {
 
     await tester.tap(find.byKey(const Key('housing-bed-3')));
     await tester.pumpAndSettle();
-    expect(find.text('Хочу жить здесь · место 3'), findsOneWidget);
+    expect(find.text('Подать заявку · место 3'), findsOneWidget);
     await tester.tap(find.byKey(const Key('housing-choose-bed')));
     await tester.pumpAndSettle();
 
     expect(repo.wished, ['enc-bed-3']);
     expect(find.byKey(const Key('housing-wish')), findsOneWidget);
-    expect(find.text('Ваш выбор'), findsOneWidget);
+    expect(find.text('Ваша заявка'), findsOneWidget);
     expect(find.textContaining('место назначит комендант'), findsOneWidget);
     // The wish can be changed: the rooms are still there.
-    expect(find.text('Изменить выбор'), findsOneWidget);
+    expect(find.text('Изменить заявку'), findsOneWidget);
   });
 
   testWidgets('a bed occupied meanwhile: said in the dialog', (tester) async {
@@ -482,7 +640,7 @@ void main() {
     // A hint, not a lock: a free bed can still be chosen.
     await tester.tap(find.byKey(const Key('housing-bed-3')));
     await tester.pumpAndSettle();
-    expect(find.text('Хочу жить здесь · место 3'), findsOneWidget);
+    expect(find.text('Подать заявку · место 3'), findsOneWidget);
   });
 
   testWidgets('room of the other sex: the server message and the way back', (
@@ -527,7 +685,204 @@ void main() {
       ),
     );
     expect(find.byKey(const Key('housing-residence')), findsOneWidget);
-    expect(find.text('Выберите желаемую комнату'), findsNothing);
+    expect(find.text('Подайте заявку: выберите комнату'), findsNothing);
+  });
+
+  HousingEvent event(HousingEventKind kind, int day) => HousingEvent(
+    kind: kind,
+    at: DateTime.utc(2026, 12, day, 9),
+    place: decodeHousingPlace(_place()),
+  );
+  MyHousing waiting({bool stillFree = true}) => MyHousing(
+    categories: const [DormitoryCategory.men],
+    wish: HousingWish(
+      place: decodeHousingPlace(_place()),
+      chosenAtUtc: DateTime.utc(2026, 12, 14, 9),
+      stillFree: stillFree,
+    ),
+    history: [event(HousingEventKind.submitted, 14)],
+  );
+
+  testWidgets('status line: the waiting step stands above what is done', (tester) async {
+    await _pump(tester, _FakeRepo(waiting(), roomsList: _oneFloor));
+    double top(String text) => tester.getTopLeft(find.text(text)).dy;
+    expect(top('Статус заявки'), lessThan(top('На рассмотрении у коменданта')));
+    expect(top('На рассмотрении у коменданта'), lessThan(top('Заявка подана')));
+    expect(find.text('Корпус №1, этаж 3, комната 12, место 2'), findsOneWidget);
+    expect(find.byKey(const Key('housing-status-all')), findsNothing);
+  });
+
+  testWidgets('status line: the bed is gone, choose another', (tester) async {
+    await _pump(tester, _FakeRepo(waiting(stillFree: false), roomsList: _oneFloor));
+    expect(find.text('Нужно выбрать другое место'), findsOneWidget);
+    expect(find.text('На рассмотрении у коменданта'), findsNothing);
+  });
+
+  testWidgets('an unsigned application asks for the signature and opens the document', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      _FakeRepo(
+        _withPaper({
+          'state': 'unsigned',
+          'number': '2026-0007',
+          'documentId': 'doc-1',
+        }),
+        roomsList: _oneFloor,
+      ),
+    );
+    expect(find.textContaining('Заявление № 2026-0007'), findsOneWidget);
+    expect(find.text('Подпишите заявление'), findsOneWidget);
+    expect(find.text('На рассмотрении у коменданта'), findsNothing);
+    await tester.ensureVisible(find.byKey(const Key('housing-sign')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('housing-sign')));
+    await tester.pumpAndSettle();
+    expect(find.byType(DocumentScreen), findsOneWidget);
+    expect(_documents.asked, ['doc-1']);
+  });
+
+  testWidgets('the signature is a step of its own, with its time', (tester) async {
+    final my = decodeMyHousing({
+      'categories': ['Men'],
+      'wish': {
+        'place': _place(),
+        'chosenAtUtc': '2026-12-14T09:00:00Z',
+        'application': {'state': 'signed', 'documentId': 'doc-1'},
+      },
+      'history': [
+        {'kind': 'Signed', 'atUtc': '2026-12-15T09:00:00Z', 'place': _place()},
+        {'kind': 'Submitted', 'atUtc': '2026-12-14T09:00:00Z', 'place': _place()},
+      ],
+    });
+    await _pump(tester, _FakeRepo(my, roomsList: _oneFloor));
+    double top(String text) => tester.getTopLeft(find.text(text)).dy;
+    expect(top('На рассмотрении у коменданта'), lessThan(top('Заявление подписано')));
+    expect(top('Заявление подписано'), lessThan(top('Заявка подана')));
+    expect(find.textContaining('15 декабря 2026'), findsOneWidget);
+    // The place is said once, at the submission: the application names no bed.
+    expect(find.text('Корпус №1, этаж 3, комната 12, место 2'), findsOneWidget);
+  });
+
+  testWidgets('no document yet: why, and the student asks for it', (tester) async {
+    final repo = _FakeRepo(
+      _withPaper({
+        'state': 'problem',
+        'number': '2026-0007',
+        'problem': 'В вашем профиле не заполнено: курс.',
+      }),
+      roomsList: _oneFloor,
+    );
+    await _pump(tester, repo);
+    expect(find.text('Оформите заявление'), findsOneWidget);
+    expect(find.text('В вашем профиле не заполнено: курс.'), findsOneWidget);
+    await tester.ensureVisible(find.byKey(const Key('housing-prepare')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('housing-prepare')));
+    await tester.pumpAndSettle();
+    expect(repo.prepared, 1);
+    expect(find.text('Подпишите заявление'), findsOneWidget);
+  });
+
+  testWidgets('signed, on paper, not asked for or unknown: only the warden is waited for', (
+    tester,
+  ) async {
+    for (final paper in [
+      {'state': 'signed', 'documentId': 'doc-1'},
+      {'state': 'paper'},
+      {'state': 'none'},
+      {'state': 'something-new'},
+      null,
+    ]) {
+      await tester.pumpWidget(const SizedBox());
+      await _pump(tester, _FakeRepo(_withPaper(paper), roomsList: _oneFloor));
+      expect(find.text('На рассмотрении у коменданта'), findsOneWidget, reason: '$paper');
+      expect(find.byKey(const Key('housing-sign')), findsNothing);
+      expect(find.byKey(const Key('housing-prepare')), findsNothing);
+    }
+  });
+
+  testWidgets('a refusal says why, and the student may apply again', (tester) async {
+    final my = decodeMyHousing({
+      'categories': ['Men'],
+      'history': [
+        {
+          'kind': 'Rejected',
+          'atUtc': '2026-12-15T09:00:00Z',
+          'place': _place(),
+          'reasonCode': 'MissingDocuments',
+          'reason': 'слова сервера',
+          'comment': ' Принесите справку ',
+        },
+        {'kind': 'Submitted', 'atUtc': '2026-12-14T09:00:00Z', 'place': _place()},
+      ],
+    });
+    await _pump(tester, _FakeRepo(my, roomsList: _oneFloor));
+    expect(find.text('В заселении отказано'), findsOneWidget);
+    expect(find.text('Не хватает документов или данных. Принесите справку'), findsOneWidget);
+    expect(find.text('Подайте заявку: выберите комнату'), findsOneWidget);
+  });
+
+  testWidgets('«another reason» shows the comment; an unknown code the words of the server', (
+    tester,
+  ) async {
+    HousingEvent refused(String code, {String? comment}) => HousingEvent(
+      kind: HousingEventKind.rejected,
+      at: DateTime.utc(2026, 12, 15, 9),
+      place: decodeHousingPlace(_place()),
+      reasonCode: code,
+      reason: 'Слова сервера',
+      comment: comment,
+    );
+    await _pump(
+      tester,
+      _FakeRepo(
+        MyHousing(
+          categories: const [DormitoryCategory.men],
+          history: [refused('RejectOther', comment: 'Мест для вас нет'), refused('New')],
+        ),
+        roomsList: _oneFloor,
+      ),
+    );
+    expect(find.text('Мест для вас нет'), findsOneWidget);
+    expect(find.text('Слова сервера'), findsOneWidget);
+  });
+
+  testWidgets('status line of a resident: folded, then all of it', (tester) async {
+    await _pump(
+      tester,
+      _FakeRepo(
+        MyHousing(
+          categories: const [DormitoryCategory.men],
+          residence: HousingResidence(
+            place: decodeHousingPlace(_place()),
+            checkedInUtc: DateTime.utc(2026, 12, 19, 9),
+          ),
+          history: [
+            event(HousingEventKind.transferred, 19),
+            event(HousingEventKind.checkedIn, 18),
+            event(HousingEventKind.submitted, 17),
+            event(HousingEventKind.withdrawn, 16),
+            event(HousingEventKind.submitted, 15),
+          ],
+        ),
+      ),
+    );
+    expect(find.text('Вас переселили'), findsOneWidget);
+    expect(find.text('Вы заселены'), findsOneWidget);
+    expect(find.text('Заявка подана'), findsOneWidget);
+    expect(find.byKey(const Key('housing-status-waiting')), findsNothing);
+    await tester.ensureVisible(find.byKey(const Key('housing-status-all')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('housing-status-all')));
+    await tester.pumpAndSettle();
+    expect(find.text('Заявка подана'), findsNWidgets(2));
+  });
+
+  testWidgets('an older server sends no history: no status card', (tester) async {
+    await _pump(tester, _FakeRepo(_free, roomsList: _oneFloor));
+    expect(find.byKey(const Key('housing-status')), findsNothing);
   });
 
   testWidgets('no sex on the card: no chooser, an explanation', (tester) async {
@@ -536,7 +891,7 @@ void main() {
       _FakeRepo(const MyHousing(categories: []), roomsList: _oneFloor),
     );
     expect(find.text('Выбор комнаты недоступен'), findsOneWidget);
-    expect(find.text('Выберите желаемую комнату'), findsNothing);
+    expect(find.text('Подайте заявку: выберите комнату'), findsNothing);
   });
 
   testWidgets('withdraws the wish after confirming', (tester) async {
@@ -551,6 +906,6 @@ void main() {
 
     expect(repo.withdrawals, 1);
     expect(find.byKey(const Key('housing-wish')), findsNothing);
-    expect(find.text('Выберите желаемую комнату'), findsOneWidget);
+    expect(find.text('Подайте заявку: выберите комнату'), findsOneWidget);
   });
 }

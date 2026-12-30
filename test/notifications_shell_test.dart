@@ -24,6 +24,9 @@ import 'package:flutter_application_1/features/student/attendance/domain/attenda
 import 'package:flutter_application_1/features/student/attendance/domain/attendance_models.dart';
 import 'package:flutter_application_1/features/student/attendance/domain/attendance_summary.dart';
 import 'package:flutter_application_1/features/student/attendance/domain/attendance_summary_repository.dart';
+import 'package:flutter_application_1/features/student/dormitory/application/student_housing_providers.dart';
+import 'package:flutter_application_1/features/student/dormitory/domain/my_housing.dart';
+import 'package:flutter_application_1/features/student/dormitory/presentation/student_dormitory_screen.dart';
 import 'package:flutter_application_1/features/student/profile/application/profile_photo_controller.dart';
 import 'package:flutter_application_1/features/student/profile/domain/profile_photo.dart';
 import 'package:flutter_application_1/features/student/profile/domain/profile_photo_repository.dart';
@@ -176,6 +179,22 @@ class _Photo implements ProfilePhotoRepository {
   Future<void> upload(ProfilePhotoFile file) async {}
 }
 
+/// Counts how often the student's place was asked for.
+class _Housing implements StudentHousingRepository {
+  int loads = 0;
+  @override
+  Future<MyHousing> load() async {
+    loads++;
+    return const MyHousing(categories: []);
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) =>
+      super.noSuchMethod(invocation);
+}
+
+var _housing = _Housing();
+
 /// Records removeDevice in the shared order list.
 class _OrderedRepo extends FakeNotificationsRepository {
   _OrderedRepo({super.items});
@@ -208,6 +227,9 @@ Future<(ProviderContainer, _Auth, _OrderedRepo, FakePushGateway)> _pumpShell(
       scheduleRepositoryProvider.overrideWithValue(_Schedule()),
       attendanceSummaryRepositoryProvider.overrideWithValue(_Summary()),
       profilePhotoRepositoryProvider.overrideWithValue(_Photo()),
+      studentHousingRepositoryProvider.overrideWithValue(
+        _housing = _Housing(),
+      ),
       notificationsRepositoryProvider.overrideWithValue(notifications),
       supportRepositoryProvider.overrideWithValue(_support),
       pushGatewayProvider.overrideWithValue(push),
@@ -267,6 +289,41 @@ void main() {
       expect(_tab(tester), 1);
     },
   );
+
+  testWidgets('a dormitory notice opens the page once, freshly loaded', (
+    tester,
+  ) async {
+    final (container, _, _, _) = await _pumpShell(
+      tester,
+      pendingTarget: const DormitoryTarget(),
+    );
+    expect(find.byType(StudentDormitoryScreen), findsOneWidget);
+    expect(_housing.loads, 1);
+
+    // Another notice while the page is open: the same page, asked again.
+    container
+        .read(notificationNavigationProvider.notifier)
+        .request(const DormitoryTarget());
+    await tester.pumpAndSettle();
+    expect(
+      find.byType(StudentDormitoryScreen, skipOffstage: false),
+      findsOneWidget,
+    );
+    expect(_housing.loads, 2);
+
+    // A push that only arrives refreshes the page under its banner.
+    container
+        .read(incomingPushProvider.notifier)
+        .show(
+          const PushMessage(
+            title: 'Вы заселены',
+            body: '',
+            link: '/home/dormitories/my',
+          ),
+        );
+    await tester.pumpAndSettle();
+    expect(_housing.loads, 3);
+  });
 
   testWidgets('an inbox target waiting for the shell opens the inbox', (
     tester,

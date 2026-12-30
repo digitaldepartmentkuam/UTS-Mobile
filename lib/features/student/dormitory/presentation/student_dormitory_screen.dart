@@ -7,6 +7,8 @@ import 'package:flutter_application_1/features/auth/application/auth_controller.
 import 'package:flutter_application_1/features/student/profile/application/person_card_controller.dart';
 import 'package:flutter_application_1/features/student/dormitory/application/student_housing_providers.dart';
 import 'package:flutter_application_1/features/student/dormitory/domain/my_housing.dart';
+import 'package:flutter_application_1/features/student/dormitory/presentation/housing_documents_card.dart';
+import 'package:flutter_application_1/features/student/documents/presentation/document_screen.dart';
 import 'package:flutter_application_1/l10n/app_localizations.dart';
 import 'package:flutter_application_1/shared/widgets/app_state_view.dart';
 import 'package:flutter_application_1/shared/widgets/floating_glass_dock.dart';
@@ -73,6 +75,11 @@ String _failureText(_Tr t, HousingFailureKind kind) => switch (kind) {
     'Бұл бөлме сізге сәйкес келмейді.',
     'This room is not available to you.',
   ),
+  HousingFailureKind.facultyMismatch => t(
+    'Этот этаж закреплён за другим факультетом. Выберите другую комнату.',
+    'Бұл қабат басқа факультетке бекітілген. Басқа бөлмені таңдаңыз.',
+    'This floor is kept for another faculty. Choose another room.',
+  ),
   HousingFailureKind.bedTaken => t(
     'На это место уже заселили студента. Выберите другое.',
     'Бұл орынға студент қоныстанды. Басқасын таңдаңыз.',
@@ -94,9 +101,14 @@ String _failureText(_Tr t, HousingFailureKind kind) => switch (kind) {
     'This room is not available to you. Choose another one.',
   ),
   HousingFailureKind.noWish => t(
-    'Выбранного места нет.',
-    'Таңдалған орын жоқ.',
-    'There is no chosen place.',
+    'Активной заявки нет.',
+    'Белсенді өтініш жоқ.',
+    'There is no active application.',
+  ),
+  HousingFailureKind.identityRequired => t(
+    'Сначала приложите удостоверение личности.',
+    'Алдымен жеке куәлікті тіркеңіз.',
+    'Attach your identity document first.',
   ),
   HousingFailureKind.unavailable => t(
     'Сервис временно недоступен. Попробуйте позже.',
@@ -263,9 +275,13 @@ class StudentDormitoryScreen extends ConsumerWidget {
               FloatingGlassDock.clearance(context),
             ),
             children: [
-              if (my.residence case final residence?)
-                _ResidenceCard(residence: residence, t: t)
-              else if (my.categories.isEmpty)
+              if (my.residence case final residence?) ...[
+                _ResidenceCard(residence: residence, t: t),
+                if (my.history.isNotEmpty) ...[
+                  const SizedBox(height: 16),
+                  _StatusCard(my: my, t: t),
+                ],
+              ] else if (my.categories.isEmpty)
                 StudentGlassCard(
                   child: ListTile(
                     leading: const Icon(Icons.info_outline),
@@ -284,6 +300,14 @@ class StudentDormitoryScreen extends ConsumerWidget {
               else ...[
                 if (my.wish case final wish?) ...[
                   _WishCard(wish: wish, t: t),
+                  const SizedBox(height: 16),
+                  if (wish.paper.documents case final documents?) ...[
+                    HousingDocumentsCard(documents: documents, t: t),
+                    const SizedBox(height: 16),
+                  ],
+                ],
+                if (my.history.isNotEmpty) ...[
+                  _StatusCard(my: my, t: t),
                   const SizedBox(height: 16),
                 ],
                 _RoomChooser(my: my, t: t),
@@ -407,7 +431,279 @@ class _ResidenceCard extends StatelessWidget {
   );
 }
 
-/// The bed the student would like. Not a booking: the warden sees it and decides.
+/// «Статус заявки»: what happened to the application, newest first, like a parcel's
+/// tracking. While it waits, the step on top says what it is waiting for.
+class _StatusCard extends StatefulWidget {
+  const _StatusCard({required this.my, required this.t});
+
+  final MyHousing my;
+  final _Tr t;
+
+  @override
+  State<_StatusCard> createState() => _StatusCardState();
+}
+
+class _StatusCardState extends State<_StatusCard> {
+  static const _folded = 4;
+  bool _all = false;
+
+  String _title(HousingEventKind kind) {
+    final t = widget.t;
+    return switch (kind) {
+      HousingEventKind.submitted => t('Заявка подана', 'Өтініш берілді', 'Application submitted'),
+      HousingEventKind.changed => t('Выбрано другое место', 'Басқа орын таңдалды', 'Another bed chosen'),
+      HousingEventKind.signed => t('Заявление подписано', 'Өтінішке қол қойылды', 'Application signed'),
+      HousingEventKind.withdrawn => t('Заявка отозвана', 'Өтініш қайтарып алынды', 'Application withdrawn'),
+      HousingEventKind.rejected => t('В заселении отказано', 'Қоныстандырудан бас тартылды', 'Application refused'),
+      HousingEventKind.checkedIn => t('Вы заселены', 'Сіз қоныстандыңыз', 'You are checked in'),
+      HousingEventKind.transferred => t('Вас переселили', 'Сізді көшірді', 'You were moved'),
+      HousingEventKind.checkedOut => t('Вы выселены', 'Сіз шығарылдыңыз', 'You are checked out'),
+    };
+  }
+
+  /// Why the application was refused, with what the warden wrote; null for other steps.
+  String? _refusal(HousingEvent event) {
+    if (event.kind != HousingEventKind.rejected) return null;
+    final t = widget.t;
+    final reason = switch (event.reasonCode) {
+      'FalseData' => t('Недостоверные документы или сведения', 'Құжаттар немесе мәліметтер дұрыс емес', 'The documents or data are not true'),
+      'DocumentsUnfit' => t('Документы не соответствуют требованиям', 'Құжаттар талаптарға сәйкес емес', 'The documents do not meet the requirements'),
+      'NoConsent' => t('Нет согласия на доступ к персональным данным', 'Дербес деректерге қол жеткізуге келісім жоқ', 'No consent to access personal data'),
+      'NoPlaces' => t('Нет свободного места в общежитии', 'Жатақханада бос орын жоқ', 'No free place in the dormitory'),
+      // Offered for a day in December 2026; an old refusal may have one.
+      'NoGrounds' => t('Нет оснований для предоставления места', 'Орын беруге негіз жоқ', 'No grounds for a place'),
+      'MissingDocuments' => t('Не хватает документов или данных', 'Құжаттар немесе деректер жетіспейді', 'Documents or data are missing'),
+      'PastViolations' => t('Нарушение правил общежития в прошлом', 'Бұрын жатақхана ережелері бұзылған', 'Dormitory rules were broken before'),
+      // The comment is the reason then.
+      'RejectOther' when event.comment != null => null,
+      _ => event.reason,
+    };
+    final parts = [?reason, ?event.comment];
+    return parts.isEmpty ? null : parts.join('. ');
+  }
+
+  Color _currentColor(HousingEventKind kind) => switch (kind) {
+    HousingEventKind.checkedIn || HousingEventKind.transferred => AppColors.success,
+    HousingEventKind.rejected => AppColors.error,
+    _ => AppColors.text,
+  };
+
+  String _place(HousingPlace place) {
+    final t = widget.t;
+    return [
+      place.buildingName,
+      '${t('этаж', 'қабат', 'floor')} ${place.floorNumber}',
+      '${t('комната', 'бөлме', 'room')} ${place.roomNumber}',
+      '${t('место', 'орын', 'bed')} ${place.bedNumber}',
+    ].join(', ');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = widget.t;
+    final wish = widget.my.wish;
+    final events = widget.my.history;
+    final shown = _all ? events : events.take(_folded).toList();
+    return StudentGlassCard(
+      key: const Key('housing-status'),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _CardTitle(
+              icon: Icons.route_outlined,
+              color: AppColors.primary,
+              text: t('Статус заявки', 'Өтініш мәртебесі', 'Application status'),
+            ),
+            const SizedBox(height: 16),
+            if (wish != null)
+              if (wish.stillFree && wish.stillSuitable)
+                switch (wish.paper.state) {
+                  HousingPaperState.none ||
+                  HousingPaperState.signed ||
+                  HousingPaperState.onPaper => _StatusStep(
+                    key: const Key('housing-status-waiting'),
+                    icon: Icons.hourglass_top,
+                    color: AppColors.success,
+                    title: t(
+                      'На рассмотрении у коменданта',
+                      'Комендант қарап жатыр',
+                      'The warden is considering it',
+                    ),
+                  ),
+                  HousingPaperState.approving => _StatusStep(
+                    icon: Icons.hourglass_top,
+                    color: AppColors.success,
+                    title: t(
+                      'Вы подписали заявление, его согласовывают',
+                      'Сіз өтінішке қол қойдыңыз, ол келісілуде',
+                      'You have signed it, others are approving it',
+                    ),
+                  ),
+                  HousingPaperState.preparing => _StatusStep(
+                    icon: Icons.hourglass_top,
+                    color: AppColors.primary,
+                    title: t(
+                      'Заявление готовится',
+                      'Өтініш дайындалуда',
+                      'The application is being prepared',
+                    ),
+                  ),
+                  HousingPaperState.unsigned => _StatusStep(
+                    key: const Key('housing-status-sign'),
+                    icon: Icons.draw_outlined,
+                    color: AppColors.warningText,
+                    title: t(
+                      'Подпишите заявление',
+                      'Өтінішке қол қойыңыз',
+                      'Sign the application',
+                    ),
+                  ),
+                  _ => _StatusStep(
+                    icon: Icons.priority_high,
+                    color: AppColors.warningText,
+                    title: t(
+                      'Оформите заявление',
+                      'Өтінішті рәсімдеңіз',
+                      'Complete the application',
+                    ),
+                  ),
+                }
+              else
+                _StatusStep(
+                  key: const Key('housing-status-choose-again'),
+                  icon: Icons.priority_high,
+                  color: AppColors.warningText,
+                  title: t(
+                    'Нужно выбрать другое место',
+                    'Басқа орын таңдау керек',
+                    'Choose another bed',
+                  ),
+                ),
+            for (final (index, event) in shown.indexed)
+              _StatusStep(
+                icon: event.kind == HousingEventKind.rejected ? Icons.close : Icons.check,
+                color: wish == null && index == 0 ? _currentColor(event.kind) : null,
+                title: _title(event.kind),
+                note: _refusal(event),
+                // The application names the building only, not the bed.
+                place: event.kind == HousingEventKind.signed
+                    ? null
+                    : _place(event.place),
+                time: _when(context, event.at),
+                last: index == shown.length - 1,
+              ),
+            if (events.length > _folded)
+              TextButton(
+                key: const Key('housing-status-all'),
+                onPressed: () => setState(() => _all = !_all),
+                child: Text(
+                  _all
+                      ? t('Свернуть', 'Жинау', 'Show less')
+                      : t('Показать всё', 'Барлығын көрсету', 'Show all'),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// One step of the status line. [color] marks the step the application is at now;
+/// the steps already behind it are muted.
+class _StatusStep extends StatelessWidget {
+  const _StatusStep({
+    super.key,
+    required this.icon,
+    required this.title,
+    this.color,
+    this.note,
+    this.place,
+    this.time,
+    this.last = false,
+  });
+
+  final IconData icon;
+  final String title;
+  final Color? color;
+  final String? note;
+  final String? place;
+  final String? time;
+  final bool last;
+
+  @override
+  Widget build(BuildContext context) {
+    final mark = color ?? AppColors.textSecondary;
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Column(
+            children: [
+              Container(
+                width: 28,
+                height: 28,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(color: mark, width: 1.5),
+                ),
+                child: Icon(icon, size: 16, color: mark),
+              ),
+              if (!last)
+                Expanded(
+                  child: Container(
+                    width: 2,
+                    margin: const EdgeInsets.symmetric(vertical: 4),
+                    color: color ?? AppColors.outline,
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Padding(
+              padding: EdgeInsets.only(top: 4, bottom: last ? 0 : 18),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: TextStyle(
+                      color: color ?? AppColors.text,
+                      fontWeight: color == null ? FontWeight.w500 : FontWeight.w700,
+                    ),
+                  ),
+                  if (note case final note?) ...[
+                    const SizedBox(height: 2),
+                    Text(note),
+                  ],
+                  if (place case final place?) ...[
+                    const SizedBox(height: 2),
+                    Text(place, style: const TextStyle(fontSize: 13)),
+                  ],
+                  if (time case final time?) ...[
+                    const SizedBox(height: 2),
+                    Text(
+                      time,
+                      style: const TextStyle(
+                        color: AppColors.textSecondary,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The student's application. Not a booking: the warden sees it and decides.
 class _WishCard extends ConsumerStatefulWidget {
   const _WishCard({required this.wish, required this.t});
 
@@ -421,19 +717,101 @@ class _WishCard extends ConsumerStatefulWidget {
 class _WishCardState extends ConsumerState<_WishCard> {
   bool _busy = false;
 
+  /// The document is signed in «Документы»; what came of it is asked on return.
+  Future<void> _sign(String documentId) async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => DocumentScreen(id: documentId)),
+    );
+    if (mounted) ref.invalidate(myHousingProvider);
+  }
+
+  Future<void> _prepare() async {
+    setState(() => _busy = true);
+    final failure = await ref.read(myHousingProvider.notifier).preparePaper();
+    if (!mounted) return;
+    setState(() => _busy = false);
+    if (failure == null) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(_failureText(widget.t, failure.kind))),
+    );
+  }
+
+  /// What the student has to do about the application as a paper; nothing when no
+  /// signature is asked for or it is given.
+  List<Widget> _paper(HousingPaper paper) {
+    final t = widget.t;
+    final documentId = paper.documentId;
+    return [
+      if (paper.problem case final problem?) ...[
+        Text(problem, style: const TextStyle(color: AppColors.warningText)),
+        const SizedBox(height: 8),
+      ],
+      if (paper.canSign)
+        SizedBox(
+          width: double.infinity,
+          child: FilledButton.icon(
+            key: const Key('housing-sign'),
+            onPressed: _busy ? null : () => _sign(documentId!),
+            icon: const Icon(Icons.draw_outlined),
+            label: Text(
+              t('Подписать заявление', 'Өтінішке қол қою', 'Sign the application'),
+            ),
+          ),
+        )
+      else if (paper.canPrepare) ...[
+        // The application lists what is attached, so the documents come first.
+        if (paper.documents case final documents?) ...[
+          Text(
+            documents.readyToApply
+                ? t(
+                    'Приложите все документы и оформите заявление: в нём будет их список.',
+                    'Барлық құжатты тіркеп, өтінішті рәсімдеңіз: онда олардың тізімі болады.',
+                    'Attach all documents, then make the application: it will list them.',
+                  )
+                : _failureText(t, HousingFailureKind.identityRequired),
+            key: const Key('housing-documents-first'),
+            style: const TextStyle(color: AppColors.textSecondary),
+          ),
+          const SizedBox(height: 8),
+        ],
+        SizedBox(
+          width: double.infinity,
+          child: FilledButton.icon(
+            key: const Key('housing-prepare'),
+            onPressed: _busy || paper.documents?.readyToApply == false
+                ? null
+                : _prepare,
+            icon: const Icon(Icons.description_outlined),
+            label: Text(
+              paper.state == HousingPaperState.closed
+                  ? t('Оформить заявление заново', 'Өтінішті қайта рәсімдеу', 'Make the application anew')
+                  : t('Оформить заявление', 'Өтінішті рәсімдеу', 'Make the application'),
+            ),
+          ),
+        ),
+      ] else if (documentId != null)
+        TextButton.icon(
+          key: const Key('housing-open-paper'),
+          onPressed: _busy ? null : () => _sign(documentId),
+          icon: const Icon(Icons.description_outlined),
+          label: Text(t('Открыть заявление', 'Өтінішті ашу', 'Open the application')),
+        ),
+    ];
+  }
+
   Future<void> _withdraw() async {
     final t = widget.t;
     final sure = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
         title: Text(
-          t('Отменить выбор?', 'Таңдауды болдырмау керек пе?', 'Withdraw your choice?'),
+          t('Отозвать заявку?', 'Өтінішті қайтарып аласыз ба?', 'Withdraw your application?'),
         ),
         content: Text(
           t(
-            'Комендант больше не увидит, где вы хотели бы жить. Выбрать снова можно в любой момент.',
-            'Комендант сіздің қайда тұрғыңыз келетінін көрмейді. Қайта кез келген уақытта таңдауға болады.',
-            'The warden will no longer see where you would like to live. You can choose again at any time.',
+            'Без заявки вас не смогут заселить. Подать новую можно в любой момент.',
+            'Өтінішсіз сізді қоныстандыра алмайды. Жаңасын кез келген уақытта беруге болады.',
+            'You cannot be checked in without an application. You can submit a new one at any time.',
           ),
         ),
         actions: [
@@ -444,7 +822,7 @@ class _WishCardState extends ConsumerState<_WishCard> {
           FilledButton(
             key: const Key('housing-confirm-withdraw'),
             onPressed: () => Navigator.pop(context, true),
-            child: Text(t('Отменить', 'Болдырмау', 'Withdraw')),
+            child: Text(t('Отозвать', 'Қайтарып алу', 'Withdraw')),
           ),
         ],
       ),
@@ -458,7 +836,7 @@ class _WishCardState extends ConsumerState<_WishCard> {
       SnackBar(
         content: Text(
           failure == null
-              ? t('Выбор отменён', 'Таңдау болдырылды', 'Choice withdrawn')
+              ? t('Заявка отозвана', 'Өтініш қайтарып алынды', 'Application withdrawn')
               : _failureText(t, failure.kind),
         ),
       ),
@@ -469,7 +847,17 @@ class _WishCardState extends ConsumerState<_WishCard> {
   Widget build(BuildContext context) {
     final t = widget.t;
     final wish = widget.wish;
-    final (background, foreground, text) = wish.stillFree
+    final (background, foreground, text) = wish.stillFree && !wish.stillSuitable
+        ? (
+            AppColors.warningContainer,
+            AppColors.warningText,
+            t(
+              'Этот этаж закрепили за другим факультетом. Выберите другую комнату ниже.',
+              'Бұл қабат басқа факультетке бекітілді. Төменнен басқа бөлме таңдаңыз.',
+              'This floor is now kept for another faculty. Choose another room below.',
+            ),
+          )
+        : wish.stillFree
         ? (
             AppColors.primaryContainer,
             AppColors.primaryText,
@@ -498,13 +886,17 @@ class _WishCardState extends ConsumerState<_WishCard> {
             _CardTitle(
               icon: Icons.star_outline,
               color: AppColors.primary,
-              text: t('Ваш выбор', 'Сіздің таңдауыңыз', 'Your choice'),
+              text: t('Ваша заявка', 'Сіздің өтінішіңіз', 'Your application'),
             ),
             const SizedBox(height: 12),
             _PlaceLines(place: wish.place, t: t),
             const SizedBox(height: 4),
             Text(
-              '${t('Выбрано', 'Таңдалды', 'Chosen')}: ${_when(context, wish.chosenAtUtc)}',
+              [
+                if (wish.paper.number case final number?)
+                  '${t('Заявление', 'Өтініш', 'Application')} № $number',
+                '${t('Выбрано', 'Таңдалды', 'Chosen')}: ${_when(context, wish.chosenAtUtc)}',
+              ].join('\n'),
               style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
             ),
             const SizedBox(height: 12),
@@ -518,6 +910,7 @@ class _WishCardState extends ConsumerState<_WishCard> {
               child: Text(text, style: TextStyle(color: foreground)),
             ),
             const SizedBox(height: 12),
+            ..._paper(wish.paper),
             SizedBox(
               width: double.infinity,
               child: OutlinedButton.icon(
@@ -529,7 +922,7 @@ class _WishCardState extends ConsumerState<_WishCard> {
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
                     : const Icon(Icons.close),
-                label: Text(t('Отменить выбор', 'Таңдауды болдырмау', 'Withdraw choice')),
+                label: Text(t('Отозвать заявку', 'Өтінішті қайтарып алу', 'Withdraw application')),
               ),
             ),
           ],
@@ -576,9 +969,9 @@ class _RoomChooserState extends ConsumerState<_RoomChooser> {
         SnackBar(
           content: Text(
             t(
-              'Выбор сохранён',
-              'Таңдау сақталды',
-              'Choice saved',
+              'Заявка подана',
+              'Өтініш берілді',
+              'Application submitted',
             ),
           ),
         ),
@@ -599,17 +992,18 @@ class _RoomChooserState extends ConsumerState<_RoomChooser> {
             title: Text(
               widget.my.wish == null
                   ? t(
-                      'Выберите желаемую комнату',
-                      'Қалаған бөлмені таңдаңыз',
-                      'Choose the room you want',
+                      'Подайте заявку: выберите комнату',
+                      'Өтініш беріңіз: бөлме таңдаңыз',
+                      'Apply for a place: choose a room',
                     )
                   : t(
-                      'Изменить выбор',
-                      'Таңдауды өзгерту',
-                      'Change your choice',
+                      'Изменить заявку',
+                      'Өтінішті өзгерту',
+                      'Change your application',
                     ),
             ),
             subtitle: Text(
+              '${t('Заселяют только по заявке.', 'Тек өтініш бойынша қоныстандырады.', 'Places are given only by application.')} '
               '${t('Показаны только подходящие вам этажи', 'Тек сізге сәйкес қабаттар көрсетілген', 'Only floors that suit you are shown')}: '
               '${widget.my.categories.map((c) => _categoryLabel(t, c).toLowerCase()).join(', ')}.',
             ),
@@ -652,6 +1046,10 @@ class _RoomChooserState extends ConsumerState<_RoomChooser> {
               byFloor.putIfAbsent(room.floorNumber, () => []).add(room);
             }
             final floors = byFloor.keys.toList()..sort();
+            // Floors kept for the student's faculty first, then those open to everybody. With no kept
+            // floor in the building (or an older server) there is one list and no headings.
+            final mine = floors.where((f) => byFloor[f]!.first.myFaculty).toList();
+            final open = floors.where((f) => !byFloor[f]!.first.myFaculty).toList();
             // The server ranks rooms best first; its top great fits are the recommendation.
             final recommended = building.rooms
                 .where((r) => r.fit?.recommended ?? false)
@@ -750,18 +1148,35 @@ class _RoomChooserState extends ConsumerState<_RoomChooser> {
                       ),
                     ),
                   ),
-                for (final floor in floors) ...[
-                  _FloorSection(
-                    // A new building starts with its floors folded.
-                    key: ValueKey('${building.name}-$floor'),
-                    floor: floor,
-                    rooms: byFloor[floor]!,
-                    initiallyExpanded: floors.length == 1,
-                    t: t,
-                    onRoom: (room) => _open(building, room),
+                for (final (heading, group) in [
+                  (
+                    t('Этажи вашего факультета', 'Факультетіңіздің қабаттары', 'Floors of your faculty'),
+                    mine,
                   ),
-                  const SizedBox(height: 8),
-                ],
+                  (t('Общие этажи', 'Ортақ қабаттар', 'Open floors'), open),
+                ])
+                  if (group.isNotEmpty) ...[
+                    if (mine.isNotEmpty)
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(4, 8, 4, 8),
+                        child: Text(
+                          heading,
+                          style: const TextStyle(fontWeight: FontWeight.w700),
+                        ),
+                      ),
+                    for (final floor in group) ...[
+                      _FloorSection(
+                        // A new building starts with its floors folded.
+                        key: ValueKey('${building.name}-$floor'),
+                        floor: floor,
+                        rooms: byFloor[floor]!,
+                        initiallyExpanded: floors.length == 1,
+                        t: t,
+                        onRoom: (room) => _open(building, room),
+                      ),
+                      const SizedBox(height: 8),
+                    ],
+                  ],
               ],
             );
           },
@@ -848,6 +1263,16 @@ class _FloorSectionState extends State<_FloorSection> {
                             fontSize: 12,
                           ),
                         ),
+                        if (widget.rooms.first.faculties.isNotEmpty)
+                          Text(
+                            widget.rooms.first.faculties.join(', '),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: AppColors.textSecondary,
+                              fontSize: 12,
+                            ),
+                          ),
                       ],
                     ),
                   ),
@@ -1108,10 +1533,11 @@ class _RoomSheetState extends ConsumerState<_RoomSheet> {
               child: Center(child: CircularProgressIndicator()),
             ),
             error: (error, _) {
-              // Somebody of the other sex has moved in: this room is gone for the student,
+              // Somebody of the other sex has moved in, or the floor went to another faculty: this room is gone for the student,
               // send them back to a fresh list instead of retrying.
               final elsewhere = error is HousingFailure &&
-                  error.kind == HousingFailureKind.roomSexMismatch;
+                  (error.kind == HousingFailureKind.roomSexMismatch ||
+                      error.kind == HousingFailureKind.facultyMismatch);
               return AppStateView(
                 icon: elsewhere ? Icons.no_meeting_room_outlined : Icons.cloud_off_outlined,
                 title: error is HousingFailure
@@ -1191,7 +1617,8 @@ class _RoomSheetState extends ConsumerState<_RoomSheet> {
                       key: const Key('housing-wish-failure'),
                       style: const TextStyle(color: AppColors.error),
                     ),
-                    if (failure.kind == HousingFailureKind.roomSexMismatch)
+                    if (failure.kind == HousingFailureKind.roomSexMismatch ||
+                        failure.kind == HousingFailureKind.facultyMismatch)
                       TextButton.icon(
                         key: const Key('housing-back-to-rooms'),
                         onPressed: _backToRooms,
@@ -1204,9 +1631,9 @@ class _RoomSheetState extends ConsumerState<_RoomSheet> {
                   const SizedBox(height: 16),
                   Text(
                     t(
-                      'Выбор можно изменить до заселения. Место назначит комендант.',
-                      'Қоныстанғанға дейін таңдауды өзгерте аласыз. Орынды комендант тағайындайды.',
-                      'You can change your choice before check-in. The warden assigns the bed.',
+                      'Заявку можно изменить до заселения. Место назначит комендант.',
+                      'Қоныстанғанға дейін өтінішті өзгерте аласыз. Орынды комендант тағайындайды.',
+                      'You can change your application before check-in. The warden assigns the bed.',
                     ),
                     style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
                   ),
@@ -1237,7 +1664,7 @@ class _RoomSheetState extends ConsumerState<_RoomSheet> {
                           : Text(
                               selected == null
                                   ? t('Выберите место', 'Орынды таңдаңыз', 'Choose a bed')
-                                  : '${t('Хочу жить здесь · место', 'Осында тұрғым келеді · орын', 'I want to live here · bed')} ${selected.number}',
+                                  : '${t('Подать заявку · место', 'Өтініш беру · орын', 'Apply · bed')} ${selected.number}',
                             ),
                     ),
                   ),
