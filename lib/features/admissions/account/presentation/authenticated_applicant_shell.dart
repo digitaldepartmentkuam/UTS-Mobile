@@ -42,6 +42,7 @@ class _ApplicantShellState extends ConsumerState<AuthenticatedApplicantShell>
     with WidgetsBindingObserver {
   final _navigator = GlobalKey<NavigatorState>();
   final _tab = ValueNotifier(0);
+  final _swipe = ValueNotifier<double?>(null);
 
   /// Tabs that have been on the screen: the others load nothing yet.
   final _visited = ValueNotifier(const {0});
@@ -68,6 +69,7 @@ class _ApplicantShellState extends ConsumerState<AuthenticatedApplicantShell>
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _tab.dispose();
+    _swipe.dispose();
     _visited.dispose();
     super.dispose();
   }
@@ -317,6 +319,7 @@ class _ApplicantShellState extends ConsumerState<AuthenticatedApplicantShell>
                         return SwipeTabStack(
                           index: _tab.value,
                           tabs: const [0, 1, 2],
+                          swipe: _swipe,
                           onPeek: _peekTab,
                           onChanged: _selectTab,
                           children: [
@@ -346,6 +349,7 @@ class _ApplicantShellState extends ConsumerState<AuthenticatedApplicantShell>
                 constraints: const BoxConstraints(maxWidth: 480),
                 child: FloatingGlassDock(
                   selectedIndex: _index,
+                  swipe: _swipe,
                   onSelected: _selectTab,
                   tabs: [
                     for (var i = 0; i < 3; i++)

@@ -50,6 +50,7 @@ class _StudentShellState extends ConsumerState<StudentShell> {
   final GlobalKey<NavigatorState> _moduleNavigatorKey =
       GlobalKey<NavigatorState>();
   final ValueNotifier<int> _moduleVersion = ValueNotifier<int>(0);
+  final _swipe = ValueNotifier<double?>(null);
   final _outsideProfile = _OutsideProfileRoutes();
   late final StreamSubscription<int> _sessionChanges;
 
@@ -87,6 +88,7 @@ class _StudentShellState extends ConsumerState<StudentShell> {
   void dispose() {
     unawaited(_sessionChanges.cancel());
     _moduleVersion.dispose();
+    _swipe.dispose();
     _outsideProfile.dispose();
     super.dispose();
   }
@@ -466,6 +468,7 @@ class _StudentShellState extends ConsumerState<StudentShell> {
                               takesBack: () =>
                                   ModalRoute.of(this.context)?.isCurrent ??
                                   true,
+                              swipe: _swipe,
                               onPeek: _peekTab,
                               onChanged: _selectTab,
                               onSettled: _tabsSettled,
@@ -530,6 +533,7 @@ class _StudentShellState extends ConsumerState<StudentShell> {
                       constraints: const BoxConstraints(maxWidth: 480),
                       child: FloatingGlassDock(
                         key: const Key('student-navigation-bar'),
+                        swipe: _swipe,
                         tabs: [
                           GlassDockTab(
                             label: l10n.studentHomeTab,

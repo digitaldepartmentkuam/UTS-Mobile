@@ -797,6 +797,67 @@ void main() {
     expect(privacy, [true, false]);
   });
 
+  testWidgets('the highlight of the dock goes along with the swipe', (
+    tester,
+  ) async {
+    final (container, _, _, _) = await _pumpShell(tester);
+    addTearDown(container.dispose);
+    final highlight = find.descendant(
+      of: find.byType(FloatingGlassDock),
+      matching: find.byType(AnimatedPositioned),
+    );
+    double at() => tester.getCenter(highlight).dx;
+    double icon(String tab) =>
+        tester.getCenter(find.byKey(Key('student-tab-$tab'))).dx;
+    expect(at(), closeTo(icon('home'), 0.5));
+
+    final finger = await tester.startGesture(const Offset(600, 300));
+    await finger.moveBy(const Offset(-40, 0));
+    await tester.pump();
+    await finger.moveBy(const Offset(-200, 0));
+    await tester.pump();
+    final page = find.byType(StudentDashboardScreen);
+    double share() =>
+        -tester.getTopLeft(page).dx / tester.getSize(page).width;
+    final step = icon('more') - icon('home');
+    expect(share(), greaterThan(0.2));
+    expect(at(), closeTo(icon('home') + step * share(), 0.5));
+    // Back under the finger, then on, past the middle.
+    await finger.moveBy(const Offset(100, 0));
+    await tester.pump();
+    expect(at(), closeTo(icon('home') + step * share(), 0.5));
+    await finger.moveBy(const Offset(-350, 0));
+    await tester.pump(const Duration(seconds: 1));
+    final held = at();
+    await finger.up();
+    // Let go: no jump, and no way back before it arrives.
+    await tester.pump();
+    expect(at(), closeTo(held, 1));
+    var last = held;
+    for (var i = 0; i < 30; i++) {
+      await tester.pump(const Duration(milliseconds: 16));
+      expect(at(), greaterThanOrEqualTo(last - 0.01));
+      expect(at(), lessThanOrEqualTo(icon('more') + 0.5));
+      last = at();
+    }
+    await tester.pumpAndSettle();
+    expect(at(), closeTo(icon('more'), 0.5));
+
+    // Not far enough: it returns with the page.
+    await tester.dragFrom(const Offset(400, 300), const Offset(-120, 0));
+    await tester.pumpAndSettle();
+    expect(at(), closeTo(icon('more'), 0.5));
+
+    // A tap in the middle of a slide wins.
+    await tester.dragFrom(const Offset(600, 300), const Offset(-450, 0));
+    await tester.pump(const Duration(milliseconds: 60));
+    await tester.tap(find.byKey(const Key('student-tab-home')));
+    await tester.pumpAndSettle();
+    expect(selectedTab(tester), 0);
+    expect(at(), closeTo(icon('home'), 0.5));
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('a section leaves by a swipe from the edge only', (tester) async {
     final (container, _, _, _) = await _pumpShell(tester);
     addTearDown(container.dispose);

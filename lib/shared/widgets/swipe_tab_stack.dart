@@ -10,6 +10,8 @@ class SwipeTabStack extends StatefulWidget {
     required this.tabs,
     this.sectionTab = 0,
     this.takesBack,
+    this.swipe,
+    this.sectionSlot = 1,
     required this.onPeek,
     required this.onChanged,
     this.onSettled,
@@ -29,6 +31,13 @@ class SwipeTabStack extends StatefulWidget {
   /// Whether the system's Back goes between the tabs now: false when something above them
   /// takes it, null when it never does.
   final ValueGetter<bool>? takesBack;
+
+  /// While a swipe moves the tabs, where it is between them, in places of [tabs]: 0.5 is
+  /// halfway from the first to the second. Null when nothing is swiped.
+  final ValueNotifier<double?>? swipe;
+
+  /// The place in [tabs] that [swipe] gives a section.
+  final int sectionSlot;
 
   /// The child starts to show under the finger; it is not chosen yet.
   final ValueChanged<int> onPeek;
@@ -54,6 +63,9 @@ class _SwipeTabStackState extends State<SwipeTabStack>
   int? _other;
   int _side = 1;
 
+  /// The slide began under a finger, not by a choice in the dock.
+  bool _swiped = false;
+
   bool get _reduceMotion => MediaQuery.disableAnimationsOf(context);
 
   int? _neighbour(int side) {
@@ -78,6 +90,13 @@ class _SwipeTabStackState extends State<SwipeTabStack>
       _position.value += _side;
       _side = -_side;
     } else {
+      if (_swiped) {
+        _swiped = false;
+        // Not now: the dock listens, and this is a build.
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted && !_swiped) widget.swipe?.value = null;
+        });
+      }
       // A page above that is leaving is motion enough.
       final covered =
           !(ModalRoute.of(context)?.secondaryAnimation?.isDismissed ?? true);
@@ -97,8 +116,31 @@ class _SwipeTabStackState extends State<SwipeTabStack>
 
   void _settledAfterFrame() =>
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted && _other == null) widget.onSettled?.call();
+        if (mounted && _other == null) _settled();
       });
+
+  void _settled() {
+    _swiped = false;
+    widget.swipe?.value = null;
+    widget.onSettled?.call();
+  }
+
+  int _slot(int index) {
+    final at = widget.tabs.indexOf(index);
+    return at < 0 ? widget.sectionSlot : at;
+  }
+
+  void _reportSwipe() {
+    final other = _other;
+    if (!_swiped || other == null) return;
+    final from = _slot(widget.index);
+    widget.swipe?.value =
+        from + (_slot(other) - from) * _position.value.abs().clamp(0.0, 1.0);
+  }
+
+  void _onSlide() {
+    if (_position.isAnimating) _reportSwipe();
+  }
 
   void _settle() {
     if (_reduceMotion) {
@@ -116,7 +158,7 @@ class _SwipeTabStackState extends State<SwipeTabStack>
         .then((_) {
           if (!mounted) return;
           setState(() => _other = null);
-          widget.onSettled?.call();
+          _settled();
         });
   }
 
@@ -162,7 +204,7 @@ class _SwipeTabStackState extends State<SwipeTabStack>
     // Caught on the way: the new swipe starts from where this one was to end.
     setState(() => _other = null);
     _position.value = 0;
-    widget.onSettled?.call();
+    _settled();
   }
 
   void _dragUpdate(DragUpdateDetails details) {
@@ -180,12 +222,19 @@ class _SwipeTabStackState extends State<SwipeTabStack>
   void _moveTo(double position, int? neighbour) {
     final side = position < 0 ? 1 : -1;
     _position.value = neighbour == null ? 0 : position;
-    if (neighbour == _other) return;
-    setState(() {
-      _other = neighbour;
-      _side = side;
-    });
-    if (neighbour != null) widget.onPeek(neighbour);
+    _swiped = neighbour != null;
+    if (neighbour != _other) {
+      setState(() {
+        _other = neighbour;
+        _side = side;
+      });
+      if (neighbour != null) widget.onPeek(neighbour);
+    }
+    if (neighbour == null) {
+      widget.swipe?.value = null;
+    } else {
+      _reportSwipe();
+    }
   }
 
   void _dragEnd(DragEndDetails details) {
@@ -208,6 +257,7 @@ class _SwipeTabStackState extends State<SwipeTabStack>
   @override
   void initState() {
     super.initState();
+    _position.addListener(_onSlide);
     WidgetsBinding.instance.addObserver(this);
   }
 

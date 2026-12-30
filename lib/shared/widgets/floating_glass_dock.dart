@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui';
 
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/material.dart';
 import 'package:flutter_application_1/core/constants/app_colors.dart';
 import 'package:flutter_application_1/l10n/localization_extensions.dart';
@@ -62,12 +63,17 @@ class FloatingGlassDock extends StatefulWidget {
     required this.selectedIndex,
     required this.onSelected,
     this.primary = AppColors.primary,
+    this.swipe,
   }) : assert(tabs.length >= 2);
 
   final List<GlassDockTab> tabs;
   final int selectedIndex;
   final ValueChanged<int> onSelected;
   final Color primary;
+
+  /// Where a swipe over the pages is between the tabs; the highlight goes along with it.
+  /// Null: it stands at [selectedIndex].
+  final ValueListenable<double?>? swipe;
 
   @override
   State<FloatingGlassDock> createState() => _FloatingGlassDockState();
@@ -83,6 +89,7 @@ class _DockScope extends InheritedWidget {
 class _FloatingGlassDockState extends State<FloatingGlassDock> {
   static const _buttonHeight = 64.0;
   static const _gap = 4.0;
+  static const _noSwipe = AlwaysStoppedAnimation<double?>(null);
   final ScrollController _scrollController = ScrollController();
   Timer? _frameTimer;
   Offset? _start;
@@ -123,7 +130,7 @@ class _FloatingGlassDockState extends State<FloatingGlassDock> {
     super.dispose();
   }
 
-  double _centerFor(int index) =>
+  double _centerFor(num index) =>
       6 + index * (_buttonWidth + _gap) + _buttonWidth / 2;
   double _selectedLensX() => _centerFor(widget.selectedIndex) - _lensWidth / 2;
   double _maxLensX() =>
@@ -256,7 +263,6 @@ class _FloatingGlassDockState extends State<FloatingGlassDock> {
         final lift = _dragging && _start != null
             ? ((_start!.dy - _fingerY) * .28).clamp(-3.0, 12.0)
             : 0.0;
-        final lensLeft = _dragging ? _lensX : _selectedLensX();
         final accent = widget.primary;
         return Semantics(
           label: context.l10n.studentUiNavigation,
@@ -311,15 +317,24 @@ class _FloatingGlassDockState extends State<FloatingGlassDock> {
                           child: Stack(
                             clipBehavior: Clip.none,
                             children: [
-                              AnimatedPositioned(
-                                duration: _dragging
-                                    ? Duration.zero
-                                    : _duration(350),
-                                curve: Curves.easeOutBack,
-                                left: lensLeft,
-                                top: 12 - lift,
-                                width: _lensWidth,
-                                height: 52,
+                              ValueListenableBuilder<double?>(
+                                valueListenable: widget.swipe ?? _noSwipe,
+                                builder: (context, swipe, lens) =>
+                                    AnimatedPositioned(
+                                      duration: _dragging || swipe != null
+                                          ? Duration.zero
+                                          : _duration(350),
+                                      curve: Curves.easeOutBack,
+                                      left: _dragging
+                                          ? _lensX
+                                          : swipe != null
+                                          ? _centerFor(swipe) - _lensWidth / 2
+                                          : _selectedLensX(),
+                                      top: 12 - lift,
+                                      width: _lensWidth,
+                                      height: 52,
+                                      child: lens!,
+                                    ),
                                 child: AnimatedScale(
                                   scale: _pressed ? 1.18 : 1.08,
                                   duration: _duration(180),

@@ -32,6 +32,25 @@ Future<void> _swipe(WidgetTester tester, double dx) async {
   await tester.pumpAndSettle();
 }
 
+/// Half a swipe to the next tab takes the highlight of the dock half the way.
+Future<void> _highlightFollows(WidgetTester tester, Key from, Key to) async {
+  double x(Finder finder) => tester.getCenter(finder).dx;
+  final highlight = find.descendant(
+    of: find.byType(FloatingGlassDock),
+    matching: find.byType(AnimatedPositioned),
+  );
+  final start = x(find.byKey(from)), end = x(find.byKey(to));
+  final finger = await tester.startGesture(const Offset(600, 300));
+  await finger.moveBy(const Offset(-40, 0));
+  await finger.moveBy(const Offset(-200, 0));
+  await tester.pump();
+  expect(x(highlight), greaterThan(start + (end - start) * 0.2));
+  expect(x(highlight), lessThan(end));
+  await finger.cancel();
+  await tester.pumpAndSettle();
+  expect(x(highlight), closeTo(start, 0.5));
+}
+
 /// Android reports a swipe from the edge of the screen.
 Future<void> _systemSwipe(
   WidgetTester tester,
@@ -104,6 +123,11 @@ void main() {
       findsNothing,
     );
 
+    await _highlightFollows(
+      tester,
+      const ValueKey('applicant-tab-0'),
+      const ValueKey('applicant-tab-1'),
+    );
     await _swipe(tester, 380);
     expect(_selected(tester), 0);
     await _swipe(tester, -380);
@@ -144,6 +168,11 @@ void main() {
     await _swipesBack(tester, find.byType(FaqScreen));
 
     expect(find.byType(ApplicantApplicationsContent), findsNothing);
+    await _highlightFollows(
+      tester,
+      const Key('admissions-tab-home'),
+      const Key('admissions-tab-applications'),
+    );
     await _swipe(tester, -380);
     expect(_selected(tester), 1);
     expect(find.byType(ApplicantApplicationsContent), findsOneWidget);

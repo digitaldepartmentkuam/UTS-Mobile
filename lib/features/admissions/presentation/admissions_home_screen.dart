@@ -43,11 +43,13 @@ class _AdmissionsHomeScreenState extends State<AdmissionsHomeScreen> {
   int _selectedTab = 0;
   final _navigatorKey = GlobalKey<NavigatorState>();
   final _tab = ValueNotifier<int>(0);
+  final _swipe = ValueNotifier<double?>(null);
   final _applicationsOpened = ValueNotifier<bool>(false);
 
   @override
   void dispose() {
     _tab.dispose();
+    _swipe.dispose();
     _applicationsOpened.dispose();
     super.dispose();
   }
@@ -107,6 +109,7 @@ class _AdmissionsHomeScreenState extends State<AdmissionsHomeScreen> {
                             builder: (context, _) => SwipeTabStack(
                               index: _tab.value,
                               tabs: const [0, 1],
+                              swipe: _swipe,
                               onPeek: _peekTab,
                               onChanged: _selectTab,
                               children: [
@@ -207,6 +210,7 @@ class _AdmissionsHomeScreenState extends State<AdmissionsHomeScreen> {
                     constraints: const BoxConstraints(maxWidth: 480),
                     child: FloatingGlassDock(
                       key: const Key('admissions-navigation-bar'),
+                      swipe: _swipe,
                       tabs: [
                         GlassDockTab(
                           label: l10n.studentHomeTab,
